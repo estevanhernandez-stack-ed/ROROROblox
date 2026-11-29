@@ -1,6 +1,7 @@
 # RoRoRo v1.41.0.0: release notes
 
-> **Store live 2026-11-29.** The Store certified submission 1152921505702529761, and the public
+> **SHIPPED 2026-11-29, both channels.** Tag `v1.41.0.0` on `92ebc9d`; GitHub release published as
+> Latest at 06:29 CST. **Store live 2026-11-29.** The Store certified submission 1152921505702529761, and the public
 > catalog (`displaycatalog`) served 1.41.0.0 for x64 and arm64 between 05:51 and 05:56 CST. The tag
 > and GitHub release follow, and Este ruled the release ships without checklist item 15's three
 > update-day runs (`docs/decisions.md`, 2026-11-29). This was drafted from
