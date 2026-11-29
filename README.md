@@ -38,9 +38,23 @@ Building your own? Start at [`docs/plugins/AUTHOR_GUIDE.md`](docs/plugins/AUTHOR
 
 ---
 
-## What's new in v1.40
+## What's new in v1.41
 
-The Store edition and the direct download are both on **v1.40.0.0** (2026-11-18). The [Releases page](https://github.com/estevanhernandez-stack-ed/ROROROblox/releases) carries the notes for every version.
+The Store edition and the direct download are both on **v1.41.0.0** (2026-11-29). The [Releases page](https://github.com/estevanhernandez-stack-ed/ROROROblox/releases) carries the notes for every version.
+
+**RoRoRo tells you when Roblox has an update waiting,** before you launch. The next launch installs it, Launch multiple holds your other accounts until it is done, and the notice clears by itself.
+
+**When Roblox reports a problem** with its website, games, avatars or joining games, one line says so and links to Roblox's status page. When nothing is wrong, nothing shows.
+
+**Your saved games show how many people are playing right now** and when each game last changed.
+
+**Fixed:** Launch multiple could hold your other accounts behind "Roblox is updating" when Roblox was already up to date. One switch in Settings turns the status line and the player counts off.
+
+---
+
+## In v1.40
+
+Shipped 2026-11-18.
 
 **An Update available button.** On a Store install, RoRoRo asks the Microsoft Store (through Windows) whether an update is waiting, after it starts and every six hours, and the button opens RoRoRo's Store page. It tells you about the next update, not the one that brings it. On the direct download it reads Quit to update once an update is downloaded: quit RoRoRo and open it again.
 

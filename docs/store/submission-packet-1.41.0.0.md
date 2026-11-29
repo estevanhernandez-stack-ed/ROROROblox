@@ -310,4 +310,15 @@ Done when the hosted page carries the status row, the client-version and games w
 
 ## 8. Shipped
 
-Not shipped.
+- **Store:** submission `1152921505702529761`, committed from the console about 21:30 CST 2026-11-27 after a
+  clean pre-commit verify (`store-listing-console/out/verify-rororo-1.41.0.0-precommit.txt`). The owner reported it
+  certified on 2026-11-29. The public catalog served 1.41.0.0 for x64 and arm64 between 05:51:16 and 05:56:16 CST
+  on 2026-11-29, about 32.4 h from commit.
+- **Tag:** `v1.41.0.0` on `92ebc9d`, the merge of #306 (`src/` identical to `bb70e82`). `release.yml` run
+  46261770639 green; `ci.yml` green on `main` at the same commit.
+- **GitHub release:** published as Latest 2026-11-29 12:29 UTC with 13 assets, including
+  `RORORO-Sideload-x64-1.41.0.0.msix` (112,583,877 bytes, SHA-256
+  `258A2E4B2A689117E3E64E1C3575900DBCED13A48569A13EEF9BF7A695502525`, signer `8232F92D70CE24B9EF2CCEB4B458F8C26D94AB87`)
+  and v1.40's `dev-cert.cer` (same thumbprint).
+- **Shipped without checklist item 15's update-day runs,** on the owner's ruling (`docs/decisions.md`, 2026-11-29).
+- **Not observed:** the v1.40 Store update button finding this release.
