@@ -1540,3 +1540,13 @@ Mine, not Este's, and open to a veto: the first measurement of the new text pair
 **Consequences:** The playbook's What's new step now says the sheets are the source and the copy happens in the same commit. Left alone: the Spanish UI itself is split (three theme-status strings say "Ajustes" while the page title says "Configuración"), and the Spanish features list says "Ajustes". Neither is part of 1.41.
 
 **Evidence:** commits `9f8f67d`, `44e9769` and the commit after them; `docs/store/submission-packet-1.41.0.0.md` items 3 and 4; `docs/store/release-playbook.md`. Dashboard decisions `9TmxCHKlofEnkE1Kv6kL`, `BmlbSaXP7XR6BBd4xOAC`.
+
+### 2026-11-29 — 1.41 ships without the three update-day runs
+
+**Context:** Checklist item 15 kept the `v1.41.0.0` tag back until three runs were recorded: a batch on a current client (run 1, Este's hands), and the notice and the hold on the day Roblox ships a client (runs 2 and 3). None of the three was recorded. Roblox's endpoint still answered `0.748.0.7481526`. The Store certified submission 1152921505702529761, and the public catalog served 1.41.0.0 for x64 and arm64 between 05:51 and 05:56 CST on 2026-11-29, about 32.4 h after the console commit (from the catalog poll run by session rororoblox-a2).
+
+**Decision:** Este ruled in session: ship without the runs ("Ship without the runs"). The tag goes on the merge commit of #306, which has the same tree as the built packages (`bb70e82` plus the catalog bump and the release notes, both docs). All three runs are listed as known issues in `release-notes-1.41.0.0.md`, along with the status line during a real incident, which also hasn't been seen.
+
+**Consequences:** On the next Roblox client day, runs 2 and 3 are taken against the shipped build and recorded in `docs/store/smoke-2026-11-26-roblox-feeds.md`. Run 1 can be done on any day. `docs/store/plugins-catalog.json` gets Ur Task 0.13.1 in the same PR (v0.13.1 went Latest 2026-11-26; without it the drift check exits 1 and `release.yml` fails the tag). The sideload MSIX was built at 05:54 by rororoblox-a2 from the `bb70e82` tree: 112,583,877 bytes, SHA-256 `258A2E4B2A689117E3E64E1C3575900DBCED13A48569A13EEF9BF7A695502525`, the same dev-cert signer as 1.40.
+
+**What would revisit it:** a run on update day showing the notice stuck, the hold wrong, or the false hold back.
