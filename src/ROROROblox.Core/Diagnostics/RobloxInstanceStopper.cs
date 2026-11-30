@@ -25,6 +25,7 @@ public sealed class RobloxInstanceStopper : IRobloxInstanceStopper
     private readonly Func<int, TimeSpan, bool> _waitForExitByPid;
     private readonly int _exitWaitBudgetMs;
     private readonly ILogger<RobloxInstanceStopper> _log;
+    private readonly Func<IReadOnlyList<RobloxProcessInfo>, TrayRecord> _readTrayRecord;
 
     public RobloxInstanceStopper(
         IRobloxRunningProbe probe,
@@ -32,7 +33,8 @@ public sealed class RobloxInstanceStopper : IRobloxInstanceStopper
         Action<int>? killByPid = null,
         ILogger<RobloxInstanceStopper>? log = null,
         Func<int, TimeSpan, bool>? waitForExitByPid = null,
-        int? exitWaitBudgetMs = null)
+        int? exitWaitBudgetMs = null,
+        Func<IReadOnlyList<RobloxProcessInfo>, TrayRecord>? readTrayRecord = null)
     {
         _probe = probe ?? throw new ArgumentNullException(nameof(probe));
         // Optional: StopAll (the probe-driven "kill everything" lane) never needed a pid->account
@@ -44,6 +46,7 @@ public sealed class RobloxInstanceStopper : IRobloxInstanceStopper
         _waitForExitByPid = waitForExitByPid ?? WaitForExitByPid;
         _exitWaitBudgetMs = exitWaitBudgetMs ?? ExitWaitBudgetMs;
         _log = log ?? NullLogger<RobloxInstanceStopper>.Instance;
+        _readTrayRecord = readTrayRecord ?? TrayHandoff.ReadRecord;
     }
 
     public int StopAll()
@@ -99,30 +102,80 @@ public sealed class RobloxInstanceStopper : IRobloxInstanceStopper
             return 0;
         }
 
-        // The safety-critical filter lives in TrayClient.IsIdleTrayClient and fails closed: an
-        // unreadable command line, a window, or a tracked pid all keep the process alive.
+        var (plan, record) = Plan(players, isTracked, minAge);
+        return Execute(plan, record, players, "StopIdleTrayClients");
+    }
+
+    public TrayHandoffPlan ClearIdleTrayClientsForLaunch(Func<int, bool> isTracked)
+    {
+        ArgumentNullException.ThrowIfNull(isTracked);
+
+        IReadOnlyList<RobloxProcessInfo> players;
+        try
+        {
+            players = _probe.GetRunningPlayers();
+        }
+        catch (Exception ex)
+        {
+            _log.LogWarning(ex, "ClearIdleTrayClientsForLaunch: running-process scan failed; stopped nothing.");
+            return TrayHandoffPlan.Nothing;
+        }
+
+        var (plan, record) = Plan(players, isTracked, minAge: null);
+        Execute(plan, record, players, "ClearIdleTrayClientsForLaunch");
+        return plan;
+    }
+
+    /// <summary>
+    /// The safety-critical filter lives in TrayClient.IsIdleTrayClient and fails closed (an unreadable
+    /// command line, a window, or a tracked pid keep the process alive); TrayHandoff then keeps the one
+    /// tray client Roblox's record names while anything else runs (#309).
+    /// </summary>
+    private (TrayHandoffPlan Plan, TrayRecord Record) Plan(IReadOnlyList<RobloxProcessInfo> players, Func<int, bool> isTracked, TimeSpan? minAge)
+    {
+        TrayRecord record;
+        try { record = _readTrayRecord(players); }
+        catch { record = TrayRecord.Unreadable; }
+        return (TrayHandoff.Plan(players, isTracked, minAge, DateTimeOffset.UtcNow, record), record);
+    }
+
+    private int Execute(TrayHandoffPlan plan, TrayRecord record, IReadOnlyList<RobloxProcessInfo> players, string label)
+    {
         var now = DateTimeOffset.UtcNow;
-        var idle = players.Where(p => TrayClient.IsIdleTrayClient(p, isTracked, minAge, now)).ToArray();
-        if (idle.Length == 0)
+        if (plan.Stop.Count > 0 || plan.Kept.Count > 0 || plan.HandoffPid is not null)
+        {
+            // What the decision was read from, so a log shows why a tray client was kept or ended (#309).
+            _log.LogInformation(
+                "{Label}: Roblox tray record {Record}; {Players} Roblox client(s) running.",
+                label,
+                record.Kind == TrayRecordKind.Named ? $"names pid {record.Pid}" : record.Kind.ToString().ToLowerInvariant(),
+                players.Count);
+        }
+
+        if (plan.Kept.Count > 0)
+        {
+            _log.LogInformation(
+                "{Label}: kept idle tray client pid(s) {Pids}: another Roblox client is running, and ending the one Roblox's tray record names would make every later launch crash (#309).",
+                label, string.Join(", ", plan.Kept));
+        }
+
+        if (plan.Stop.Count == 0)
         {
             return 0;
         }
 
-        if (minAge is not null)
+        // One line per kill on every path, pid and age only (never account identity). The pre-launch
+        // path used to log nothing per pid, which hid the #309 trigger for a day.
+        foreach (var pid in plan.Stop)
         {
-            // The sweeper path: one line per kill, pid and age only (never account identity).
-            foreach (var p in idle)
-            {
-                _log.LogInformation(
-                    "StopIdleTrayClients: ending idle tray client pid {Pid}, age {AgeSeconds} s.",
-                    p.Pid, (int)(now - p.StartedAt!.Value).TotalSeconds);
-            }
+            var started = players.FirstOrDefault(p => p.Pid == pid).StartedAt;
+            _log.LogInformation(
+                "{Label}: ending idle tray client pid {Pid}, age {Age}.",
+                label, pid, started is { } s ? $"{(int)(now - s).TotalSeconds} s" : "unknown");
         }
 
-        var pids = idle.Select(p => p.Pid).ToArray();
-
         // KillAndWaitAll logs the signalled count at Information under this label.
-        return KillAndWaitAll(pids, "StopIdleTrayClients");
+        return KillAndWaitAll(plan.Stop, label);
     }
 
     /// <summary>

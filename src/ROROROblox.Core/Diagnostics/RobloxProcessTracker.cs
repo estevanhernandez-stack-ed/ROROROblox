@@ -561,7 +561,12 @@ public sealed class RobloxProcessTracker : IRobloxProcessTracker, IForegroundAcc
                 uptime is { } up ? $"{(int)up.TotalMinutes}m{up.Seconds:D2}s" : "unknown");
 
             Raise(ProcessExited, nameof(ProcessExited),
-                new RobloxProcessEventArgs(accountId, process.Id) { Superseded = superseded });
+                new RobloxProcessEventArgs(accountId, process.Id)
+                {
+                    Superseded = superseded,
+                    ExitCode = exitCode,
+                    Uptime = uptime,
+                });
         }
         finally
         {

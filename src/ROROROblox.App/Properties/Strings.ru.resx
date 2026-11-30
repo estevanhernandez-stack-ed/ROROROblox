@@ -3822,6 +3822,9 @@ RoRoRo спрашивает про обводку кнопок только дл
   <data name="RobloxLine_Update_One" xml:space="preserve">
     <value>У Roblox есть обновление. Следующий запуск установит его.</value>
   </data>
+  <data name="RobloxLine_StaleHandoff" xml:space="preserve">
+    <value>Roblox не смог запустить этот клиент. Закрой все окна Roblox и запусти снова.</value>
+  </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Что изменилось</value>
   </data>

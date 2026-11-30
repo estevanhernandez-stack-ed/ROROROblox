@@ -46,4 +46,17 @@ public interface IRobloxInstanceStopper
     /// whose start time is unknown, is left alone. Null (the pre-launch clear) applies no age rule.
     /// </summary>
     int StopIdleTrayClients(Func<int, bool> isTracked, TimeSpan? minAge);
+
+    /// <summary>
+    /// The pre-launch clear (#241, revised for #309). Ends the idle tray clients that are safe to end and
+    /// returns the plan: which were kept because ending them would leave Roblox's tray record naming a
+    /// dead process while another client runs, and which one Roblox will hand this launch to, so the
+    /// caller can adopt it instead of losing the game. See <see cref="TrayHandoff"/>. The default (test
+    /// fakes) is the old clear with no handoff.
+    /// </summary>
+    TrayHandoffPlan ClearIdleTrayClientsForLaunch(Func<int, bool> isTracked)
+    {
+        StopIdleTrayClients(isTracked, null);
+        return TrayHandoffPlan.Nothing;
+    }
 }

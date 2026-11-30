@@ -98,6 +98,28 @@ public sealed class RobloxNoticeResolverTests : IDisposable
     }
 
     [Fact]
+    public void AStaleHandoff_BeatsEverything_AndIsAWarningWithNoLink()
+    {
+        var state = RobloxNoticeResolver.Resolve(Everything() with { StaleHandoff = true });
+
+        Assert.Equal(RobloxNoticeKind.StaleHandoff, state.Top!.Kind);
+        Assert.Equal(RobloxNoticeTone.Warning, state.Top.Tone);
+        Assert.False(state.Top.WithLink);
+        Assert.Equal("Roblox couldn't start that client. Close every Roblox window, then launch again.", state.Top.Text);
+        Assert.Equal(RobloxNoticeKind.Contested, state.More[0].Kind);
+        Assert.Equal(5, state.More.Count);
+    }
+
+    [Fact]
+    public void AStaleHandoffAlone_IsTheOnlyNotice()
+    {
+        var state = RobloxNoticeResolver.Resolve(Quiet() with { StaleHandoff = true });
+
+        Assert.Equal(RobloxNoticeKind.StaleHandoff, state.Top!.Kind);
+        Assert.Empty(state.More);
+    }
+
+    [Fact]
     public void AKnownIssueBehindAHigherNoticeIsInMore_AndItsTextIsKeptWhole()
     {
         var state = RobloxNoticeResolver.Resolve(Only(RobloxNoticeKind.Contested, RobloxNoticeKind.KnownIssue));
@@ -258,14 +280,14 @@ public sealed class RobloxNoticeResolverTests : IDisposable
     }
 
     [Fact]
-    public void TheSeventeenSentencesCarryNoneOfTheForbiddenWords()
+    public void TheEighteenSentencesCarryNoneOfTheForbiddenWords()
     {
         var values = RobloxLineValues();
 
-        // Seventeen keys, two of them plural families (one/other/few/many) in the catalog.
+        // Eighteen keys (the stale handoff joined on 2026-11-30, #309), two of them plural families (one/other/few/many) in the catalog.
         var bases = values.Keys.Select(k => Regex.Replace(k, "_(one|other|few|many)$", "")).Distinct().ToList();
-        Assert.Equal(17, bases.Count);
-        Assert.Equal(23, values.Count);
+        Assert.Equal(18, bases.Count);
+        Assert.Equal(24, values.Count);
 
         foreach (var (key, value) in values)
         {

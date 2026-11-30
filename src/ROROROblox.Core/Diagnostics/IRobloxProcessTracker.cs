@@ -79,4 +79,10 @@ public sealed record RobloxProcessEventArgs(Guid AccountId, int Pid)
     /// for every other exit, including the exit of the newer process.
     /// </summary>
     public bool Superseded { get; init; }
+
+    /// <summary>On an exit: the process's exit code, or null when it could not be read. Null on attach events.</summary>
+    public int? ExitCode { get; init; }
+
+    /// <summary>On an exit: how long the process ran, or null when it could not be read. Null on attach events.</summary>
+    public TimeSpan? Uptime { get; init; }
 }
