@@ -1560,3 +1560,13 @@ Mine, not Este's, and open to a veto: the first measurement of the new text pair
 **Consequences:** Reading Roblox's record relies on an internal layout measured on 0.748.0.7481526; it fails closed (a missed sweep costs memory, a wrong kill costs every launch). While a game runs, the recorded tray client stays alive until a launch consumes it. The launcher's short exit still stamps a brief closed state before the adoption re-attaches.
 
 **What would revisit it:** Roblox changing the record's layout or name (the plan then keeps every tray client), or a live run where the adopted tray client turns out to be the wrong account.
+
+### 2026-11-30 — Status.io read for 1.42: make the direct read gentler, no mirror
+
+**Context:** The 100k board (`docs/cycles/2026-11-30-ready-for-100k/board.md`, row 1) worried that every client reading api.status.io every ten minutes would put the whole fleet on a third party. The probes found Status.io served from a CloudFront edge cache (`X-Cache: Hit`, `Age` 70 to 80 s, an API Gateway origin), so the load lands on the cache rather than the origin. No terms or rate limits were found.
+
+**Decision:** Este ruled option B alone for 1.42: jitter each client's phase, honour `Retry-After`, and widen the interval to 15 minutes. The signed GitHub mirror (option A) is not scheduled.
+
+**Consequences:** Status.io stays in PRIVACY.md's host list, and RoRoRo still depends on Status.io directly. No new Action, signing step or GitHub feed.
+
+**What would revisit it:** Status.io objecting or rate-limiting, or the fleet outgrowing what the edge cache absorbs.
