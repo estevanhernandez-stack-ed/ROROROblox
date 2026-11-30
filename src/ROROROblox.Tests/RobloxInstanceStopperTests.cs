@@ -321,6 +321,34 @@ public class RobloxInstanceStopperTests
     }
 
     [Fact]
+    public void ClearIdleTrayClientsForLaunch_LogsWhatTheRecordSaid()
+    {
+        var log = new CapturingLogger<RobloxInstanceStopper>();
+        var stopper = new RobloxInstanceStopper(
+            new FakeProbeWithWindows(
+                new RobloxProcessInfo(101, false, TrayCmd),
+                new RobloxProcessInfo(404, true, LoaderCmd)),
+            killByPid: _ => { }, log: log, waitForExitByPid: (_, _) => true, readTrayRecord: _ => TrayRecord.Named(101));
+
+        stopper.ClearIdleTrayClientsForLaunch(_ => false);
+
+        Assert.Contains(log.Snapshot(), l => l.Contains("tray record names pid 101; 2 Roblox client(s) running"));
+    }
+
+    [Fact]
+    public void StopIdleTrayClients_LogsNoRecordLine_WhenThereIsNothingToJudge()
+    {
+        var log = new CapturingLogger<RobloxInstanceStopper>();
+        var stopper = new RobloxInstanceStopper(
+            new FakeProbeWithWindows(new RobloxProcessInfo(404, true, LoaderCmd)),
+            killByPid: _ => { }, log: log, waitForExitByPid: (_, _) => true, readTrayRecord: _ => TrayRecord.Named(0));
+
+        stopper.StopIdleTrayClients(_ => false, null);
+
+        Assert.DoesNotContain(log.Snapshot(), l => l.Contains("tray record"));
+    }
+
+    [Fact]
     public void StopIdleTrayClients_UnreadableRecord_WhileAGameRuns_KillsNothing()
     {
         var killed = new List<int>();

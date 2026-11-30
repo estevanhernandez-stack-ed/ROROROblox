@@ -102,7 +102,8 @@ public sealed class RobloxInstanceStopper : IRobloxInstanceStopper
             return 0;
         }
 
-        return Execute(Plan(players, isTracked, minAge), players, "StopIdleTrayClients");
+        var (plan, record) = Plan(players, isTracked, minAge);
+        return Execute(plan, record, players, "StopIdleTrayClients");
     }
 
     public TrayHandoffPlan ClearIdleTrayClientsForLaunch(Func<int, bool> isTracked)
@@ -120,8 +121,8 @@ public sealed class RobloxInstanceStopper : IRobloxInstanceStopper
             return TrayHandoffPlan.Nothing;
         }
 
-        var plan = Plan(players, isTracked, minAge: null);
-        Execute(plan, players, "ClearIdleTrayClientsForLaunch");
+        var (plan, record) = Plan(players, isTracked, minAge: null);
+        Execute(plan, record, players, "ClearIdleTrayClientsForLaunch");
         return plan;
     }
 
@@ -130,17 +131,27 @@ public sealed class RobloxInstanceStopper : IRobloxInstanceStopper
     /// command line, a window, or a tracked pid keep the process alive); TrayHandoff then keeps the one
     /// tray client Roblox's record names while anything else runs (#309).
     /// </summary>
-    private TrayHandoffPlan Plan(IReadOnlyList<RobloxProcessInfo> players, Func<int, bool> isTracked, TimeSpan? minAge)
+    private (TrayHandoffPlan Plan, TrayRecord Record) Plan(IReadOnlyList<RobloxProcessInfo> players, Func<int, bool> isTracked, TimeSpan? minAge)
     {
         TrayRecord record;
         try { record = _readTrayRecord(players); }
         catch { record = TrayRecord.Unreadable; }
-        return TrayHandoff.Plan(players, isTracked, minAge, DateTimeOffset.UtcNow, record);
+        return (TrayHandoff.Plan(players, isTracked, minAge, DateTimeOffset.UtcNow, record), record);
     }
 
-    private int Execute(TrayHandoffPlan plan, IReadOnlyList<RobloxProcessInfo> players, string label)
+    private int Execute(TrayHandoffPlan plan, TrayRecord record, IReadOnlyList<RobloxProcessInfo> players, string label)
     {
         var now = DateTimeOffset.UtcNow;
+        if (plan.Stop.Count > 0 || plan.Kept.Count > 0 || plan.HandoffPid is not null)
+        {
+            // What the decision was read from, so a log shows why a tray client was kept or ended (#309).
+            _log.LogInformation(
+                "{Label}: Roblox tray record {Record}; {Players} Roblox client(s) running.",
+                label,
+                record.Kind == TrayRecordKind.Named ? $"names pid {record.Pid}" : record.Kind.ToString().ToLowerInvariant(),
+                players.Count);
+        }
+
         if (plan.Kept.Count > 0)
         {
             _log.LogInformation(
