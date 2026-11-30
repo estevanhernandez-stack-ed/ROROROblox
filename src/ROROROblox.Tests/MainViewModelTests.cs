@@ -2041,7 +2041,10 @@ public class MainViewModelTests
         // before returning a Task), so this must complete cleanly for any test that exercises the
         // Started/success path (e.g. the Task 8 recycle tests below).
         public Task TrackLaunchAsync(Guid accountId, DateTimeOffset launchedAtUtc, CancellationToken ct = default) => Task.CompletedTask;
-        public bool AttachExisting(Guid accountId, int pid) => throw new NotImplementedException();
+        /// <summary>Null keeps the old behaviour (throws). #309's handoff tests set it to record adoptions.</summary>
+        public Func<Guid, int, bool>? OnAttachExisting;
+        public bool AttachExisting(Guid accountId, int pid) =>
+            OnAttachExisting is { } attach ? attach(accountId, pid) : throw new NotImplementedException();
 
         // Task 9: ProcessTrackerAccountStopperTests' own FakeTracker plays the "in-game client"
         // role; this one only needs to answer honestly for the ProcessTrackerAccountStopper wiring
@@ -2068,6 +2071,14 @@ public class MainViewModelTests
             OrderLog?.Add("clear");
             if (ThrowOnStopIdle is not null) throw ThrowOnStopIdle;
             return 0;
+        }
+
+        /// <summary>#309: the plan the pre-launch clear returns. Null keeps the interface default (no handoff).</summary>
+        public TrayHandoffPlan? HandoffPlan;
+        public TrayHandoffPlan ClearIdleTrayClientsForLaunch(Func<int, bool> isTracked)
+        {
+            StopIdleTrayClients(isTracked, null);
+            return HandoffPlan ?? TrayHandoffPlan.Nothing;
         }
     }
     // ---- v1.36 item 4: a follow launch's history row learns its place from presence ----
