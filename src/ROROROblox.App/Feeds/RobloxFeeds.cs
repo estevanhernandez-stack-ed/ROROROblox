@@ -36,6 +36,7 @@ internal sealed class RobloxFeeds : IDisposable
     private readonly SemaphoreSlim _statusLane = new(1, 1);
     private readonly CancellationTokenSource _stopping = new();
     private readonly HashSet<RobloxStatusRow> _warnedMissing = [];
+    private readonly Func<double> _random;
 
     private RobloxUpdateState _update = RobloxUpdateState.Unknown;
     private RobloxStatusReading _status = RobloxStatusReading.None;
@@ -48,6 +49,8 @@ internal sealed class RobloxFeeds : IDisposable
     private bool _statusLastRefused;
     private bool _statusEarlyRequested;
     private DateTimeOffset? _statusLastGoodAt;
+    private DateTimeOffset? _statusNotBefore;
+    private double _statusJitter;
     private ITimer? _timer;
     private bool _started;
     private bool _disposed;
@@ -59,7 +62,8 @@ internal sealed class RobloxFeeds : IDisposable
         IBloxstrapDetector straps,
         TimeProvider? time = null,
         ILogger<RobloxFeeds>? log = null,
-        FeedOptions? options = null)
+        FeedOptions? options = null,
+        Func<double>? random = null)
     {
         _probeFactory = probeFactory ?? throw new ArgumentNullException(nameof(probeFactory));
         _statusFactory = statusFactory ?? throw new ArgumentNullException(nameof(statusFactory));
@@ -67,6 +71,22 @@ internal sealed class RobloxFeeds : IDisposable
         _time = time ?? TimeProvider.System;
         _log = (ILogger?)log ?? NullLogger.Instance;
         _options = options ?? FeedOptions.Default;
+        _random = random ?? Random.Shared.NextDouble;
+        _statusJitter = DrawJitter();
+    }
+
+    /// <summary>A fresh draw in [0, 1) for the next status wait. A source that throws or strays reads as 0.</summary>
+    private double DrawJitter()
+    {
+        try
+        {
+            var r = _random();
+            return double.IsFinite(r) ? Math.Clamp(r, 0, 1) : 0;
+        }
+        catch (Exception)
+        {
+            return 0;
+        }
     }
 
     /// <summary>Raised after <see cref="Update"/> or <see cref="Status"/> changes, on whichever thread caused it.</summary>
@@ -150,6 +170,7 @@ internal sealed class RobloxFeeds : IDisposable
                 _statusEnabledAt = _time.GetUtcNow();
                 _statusLastAttempt = null;
                 _statusLastRefused = false;
+                _statusNotBefore = null;
             }
             else
             {
@@ -279,7 +300,7 @@ internal sealed class RobloxFeeds : IDisposable
             return new FeedClock(
                 _firstVisibleAt, _visible, strap, _statusEnabled,
                 _updateLastAttempt, _statusLastAttempt, _statusLastRefused, _statusEarlyRequested,
-                _statusEnabledAt);
+                _statusEnabledAt, _statusJitter, _statusNotBefore);
         }
     }
 
@@ -380,12 +401,14 @@ internal sealed class RobloxFeeds : IDisposable
             }
 
             FeedOutcome outcome;
+            TimeSpan? retryAfter = null;
             RobloxStatusReading? reading = null;
             try
             {
                 var api = _statusFactory();
                 var read = await Task.Run(() => api.ReadAsync(_stopping.Token)).ConfigureAwait(false);
                 outcome = read.Outcome;
+                retryAfter = read.RetryAfter;
                 if (outcome == FeedOutcome.Ok)
                 {
                     if (read.Snapshot is null)
@@ -409,6 +432,10 @@ internal sealed class RobloxFeeds : IDisposable
             lock (_gate)
             {
                 _statusLastRefused = outcome == FeedOutcome.Refused;
+                _statusJitter = DrawJitter();
+                _statusNotBefore = retryAfter is { } wait
+                    ? _time.GetUtcNow() + (wait > FeedOptions.MaxRetryAfter ? FeedOptions.MaxRetryAfter : wait)
+                    : null;
                 if (_disposed || !_statusEnabled)
                 {
                     // Switched off while the read was in flight: the answer is dropped.
@@ -436,7 +463,7 @@ internal sealed class RobloxFeeds : IDisposable
     private FeedClock BuildClockLocked(bool strap) => new(
         _firstVisibleAt, _visible, strap, _statusEnabled,
         _updateLastAttempt, _statusLastAttempt, _statusLastRefused, _statusEarlyRequested,
-        _statusEnabledAt);
+        _statusEnabledAt, _statusJitter, _statusNotBefore);
 
     private void WarnMissingOnce(RobloxStatusRow row)
     {

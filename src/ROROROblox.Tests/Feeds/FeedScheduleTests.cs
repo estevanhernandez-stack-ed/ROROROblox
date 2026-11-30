@@ -26,10 +26,13 @@ public class FeedScheduleTests
         Assert.Equal(TimeSpan.FromSeconds(30), O.Tick);
         Assert.Equal(TimeSpan.FromSeconds(30), O.SettleAfterShown);
         Assert.Equal(TimeSpan.FromMinutes(30), O.UpdateInterval);
-        Assert.Equal(TimeSpan.FromMinutes(10), O.StatusInterval);
+        Assert.Equal(TimeSpan.FromMinutes(15), O.StatusInterval);
         Assert.Equal(TimeSpan.FromMinutes(60), O.StatusRefusedInterval);
         Assert.Equal(TimeSpan.FromSeconds(60), O.StatusEarlyReadSpacing);
-        Assert.Equal(TimeSpan.FromMinutes(30), O.StatusTrust);
+        Assert.Equal(TimeSpan.FromMinutes(45), O.StatusTrust);
+        Assert.Equal(TimeSpan.FromMinutes(5), O.StatusIntervalJitter);
+        Assert.Equal(TimeSpan.FromSeconds(60), O.StatusEarlyReadJitter);
+        Assert.Equal(TimeSpan.FromHours(6), FeedOptions.MaxRetryAfter);
     }
 
     [Fact]
@@ -76,13 +79,44 @@ public class FeedScheduleTests
     }
 
     [Fact]
-    public void Status_IsDueEveryTenMinutes()
+    public void Status_IsDueEveryFifteenMinutes_WithNoJitter()
     {
         var last = T0.AddSeconds(30);
         var clock = Shown(update: last, status: last);
 
-        Assert.False(FeedSchedule.Decide(last.AddMinutes(9).AddSeconds(59), clock, O).HasFlag(FeedDue.Status));
-        Assert.True(FeedSchedule.Decide(last.AddMinutes(10), clock, O).HasFlag(FeedDue.Status));
+        Assert.False(FeedSchedule.Decide(last.AddMinutes(14).AddSeconds(59), clock, O).HasFlag(FeedDue.Status));
+        Assert.True(FeedSchedule.Decide(last.AddMinutes(15), clock, O).HasFlag(FeedDue.Status));
+    }
+
+    [Fact]
+    public void Status_TheJitterDraw_SpreadsTheWaitAcrossFifteenToTwentyMinutes()
+    {
+        var last = T0.AddSeconds(30);
+        var top = Shown(update: last, status: last) with { StatusJitter = 0.999 };
+
+        Assert.False(FeedSchedule.Decide(last.AddMinutes(19).AddSeconds(59), top, O).HasFlag(FeedDue.Status));
+        Assert.True(FeedSchedule.Decide(last.AddMinutes(20), top, O).HasFlag(FeedDue.Status));
+    }
+
+    [Fact]
+    public void Status_TheJitterDraw_AlsoSpreadsAnEarlyRead()
+    {
+        var last = T0.AddSeconds(30);
+        var half = Shown(update: last, status: last, early: true) with { StatusJitter = 0.5 };
+
+        Assert.False(FeedSchedule.Decide(last.AddSeconds(89), half, O).HasFlag(FeedDue.Status));
+        Assert.True(FeedSchedule.Decide(last.AddSeconds(90), half, O).HasFlag(FeedDue.Status));
+    }
+
+    [Fact]
+    public void Status_RetryAfter_IsAFloor_EvenForAFirstOrEarlyRead()
+    {
+        var hold = T0.AddMinutes(20);
+        var first = Shown(early: true) with { StatusNotBefore = hold };
+
+        Assert.False(FeedSchedule.Decide(hold.AddSeconds(-1), first, O).HasFlag(FeedDue.Status));
+        Assert.True(FeedSchedule.Decide(hold, first, O).HasFlag(FeedDue.Status));
+        Assert.True(FeedSchedule.Decide(hold.AddSeconds(-1), first, O).HasFlag(FeedDue.Update), "the hold is the status lane's alone");
     }
 
     [Fact]
