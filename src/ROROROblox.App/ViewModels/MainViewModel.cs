@@ -2005,6 +2005,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         summary.StatusText = Loc.Get("Shell_Status_Launching");
         OnPropertyChanged(nameof(CompactRows));
         OnPropertyChanged(nameof(HasCompactRows));
+        // #309: the notice describes the last launch. A new attempt clears it; if Roblox's handoff is
+        // still stale, this launch dies the same way within seconds and sets it again.
+        _ui.Invoke(() => SetStaleHandoff(false));
         _log.LogInformation("Launching account {AccountId} ({DisplayName}) target={Target}",
             summary.Id, summary.DisplayName, overrideTarget?.GetType().Name ?? "from-row");
         try
@@ -2134,18 +2137,30 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
             // #241, live 2026-10-26: a closing game window makes Roblox spawn a windowless
             // `--launch-to-tray` child (seamless takeover spawns one too), and an idle tray client
-            // takes the NEXT roblox-player launch. The game then runs in that untracked process and
-            // our tracked launcher exits after ~4 s. End the idle tray clients right before the
-            // launch so it gets its own process. Here because this is the one site every launch path
-            // crosses (UI, plugin, Squad, auto-rejoin, Recycle); Recycle's stop has already finished
-            // by the time its relaunch reaches this line. The classifier fails closed: anything
-            // windowed, tracked, or whose command line it cannot read is left alone. Pids are
-            // snapshotted here on the UI thread (the tracker hands back a copy); the kill and its
-            // bounded exit wait run on the pool so they never block the UI. Never blocks the launch.
+            // takes the NEXT roblox-player launch: the game runs in that process and our tracked
+            // launcher exits after ~4 s. #309, live 2026-11-30: ending that tray client while another
+            // Roblox client runs leaves Roblox's tray record naming a dead process, and every later
+            // launch crashes until every client is closed. So the clear now ends only what is safe
+            // (TrayHandoff), and when Roblox will hand this launch to a tray client it says which one,
+            // and the launch is adopted from it when the launcher exits (AdoptHandoffAsync). Here
+            // because this is the one site every launch path crosses (UI, plugin, Squad, auto-rejoin,
+            // Recycle). Pids are snapshotted on the UI thread; the scan and kill run on the pool.
+            // Never blocks the launch.
             try
             {
                 var trackedPids = _processTracker.Attached.Values.Select(p => p.Pid).ToHashSet();
-                await Task.Run(() => _instanceStopper.StopIdleTrayClients(trackedPids.Contains, minAge: null));
+                var plan = await Task.Run(() => _instanceStopper.ClearIdleTrayClientsForLaunch(trackedPids.Contains));
+                if (plan.HandoffPid is { } handoffPid)
+                {
+                    _pendingHandoffs[summary.Id] = (handoffPid, DateTimeOffset.UtcNow);
+                    _log.LogInformation(
+                        "Launch for {AccountId} goes to Roblox tray client pid {Pid}; adopting it when the launcher hands off (#309).",
+                        summary.Id, handoffPid);
+                }
+                else
+                {
+                    _pendingHandoffs.TryRemove(summary.Id, out _);
+                }
             }
             catch (Exception ex)
             {
@@ -3745,6 +3760,10 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             RelayCommand.RaiseCanExecuteChanged();
             DiscordPresence?.Refresh();
         });
+
+        CheckForStaleHandoff(e);
+        CheckForTrayHandoff(e);
+
         // The history end-stamp rides the same both-signals rule as LastClosedAtUtc above (fired
         // fire-and-forget from inside the branches that stamp the close). Until 2026-08-30 it was
         // stamped here unconditionally, so a bootstrapper-respawned client ended its history row
@@ -5963,6 +5982,171 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         _gamePulse.AllowReadsFrom(from);
     }
 
+    // === #309: adopting a launch Roblox handed to its tray client ===
+    //
+    // The launch path records which tray client Roblox will give the launch to. When that launch's
+    // launcher exits cleanly within seconds, the game is starting in the tray client: once it has a
+    // window, the tray client becomes the account's tracked client (the tracker raises ProcessAttached,
+    // so the row, the decorator's title and plugins all follow). Only the exact pid Roblox's record
+    // named is ever adopted, so another account's client can never be claimed.
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, (int Pid, DateTimeOffset At)> _pendingHandoffs = new();
+
+    /// <summary>A pending handoff older than this is stale: the launch never reached the tray client.</summary>
+    private static readonly TimeSpan PendingHandoffLifetime = TimeSpan.FromSeconds(90);
+
+    /// <summary>
+    /// Whether a pid has its game window: true, false, or null when the process is gone. Test seam;
+    /// production asks the process for its main window.
+    /// </summary>
+    internal Func<int, bool?> TrayClientWindowState { get; set; } = pid =>
+    {
+        try
+        {
+            using var process = System.Diagnostics.Process.GetProcessById(pid);
+            if (process.HasExited) return null;
+            process.Refresh();
+            return process.MainWindowHandle != IntPtr.Zero;
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
+    };
+
+    /// <summary>Delay between window checks. Test seam.</summary>
+    internal Func<TimeSpan, Task> HandoffPollDelay { get; set; } = d => Task.Delay(d);
+
+    /// <summary>The last adoption watch, for tests to await. Null until a handoff exit arrives.</summary>
+    internal Task? TrayHandoffTask { get; private set; }
+
+    internal bool HasPendingHandoff(Guid accountId) => _pendingHandoffs.ContainsKey(accountId);
+
+    private void CheckForTrayHandoff(RobloxProcessEventArgs e)
+    {
+        if (e.Superseded || !_pendingHandoffs.TryRemove(e.AccountId, out var pending))
+        {
+            return;
+        }
+
+        if (DateTimeOffset.UtcNow - pending.At > PendingHandoffLifetime
+            || !TrayHandoff.IsHandoffExit(e.ExitCode, e.Uptime))
+        {
+            return;
+        }
+
+        TrayHandoffTask = AdoptHandoffAsync(e.AccountId, pending.Pid);
+    }
+
+    private async Task AdoptHandoffAsync(Guid accountId, int trayPid)
+    {
+        var deadline = DateTimeOffset.UtcNow + TrayHandoff.AdoptWindow;
+        try
+        {
+            while (true)
+            {
+                var state = TrayClientWindowState(trayPid);
+                if (state is null)
+                {
+                    _log.LogInformation("Tray handoff for {AccountId}: tray client pid {Pid} exited before it showed a game; nothing to adopt.", accountId, trayPid);
+                    return;
+                }
+
+                if (state == true)
+                {
+                    var adopted = _processTracker.AttachExisting(accountId, trayPid);
+                    _log.LogInformation(
+                        "Tray handoff for {AccountId}: {Outcome} Roblox tray client pid {Pid}, which now runs the game (#309).",
+                        accountId, adopted ? "adopted" : "could not adopt", trayPid);
+                    return;
+                }
+
+                if (DateTimeOffset.UtcNow >= deadline)
+                {
+                    _log.LogInformation("Tray handoff for {AccountId}: tray client pid {Pid} showed no game window within {Seconds} s; not adopted.",
+                        accountId, trayPid, (int)TrayHandoff.AdoptWindow.TotalSeconds);
+                    return;
+                }
+
+                await HandoffPollDelay(TimeSpan.FromMilliseconds(500)).ConfigureAwait(false);
+            }
+        }
+        catch (Exception ex)
+        {
+            _log.LogDebug(ex, "Tray handoff adoption for {AccountId} threw; leaving the client as it is.", accountId);
+        }
+    }
+
+    // === #309: Roblox's stale tray handoff ===
+    //
+    // A client that dies about three seconds after start with 0xC0000409, and whose own log names
+    // Roblox's SingleInstanceGuard, was handed to a tray instance that no longer exists. Only closing
+    // every Roblox client clears it (see StaleTrayHandoff), so the line says that instead of the row
+    // quietly going from launching to closed.
+
+    private bool _staleHandoff;
+
+    /// <summary>
+    /// Reads the crashed client's log. Test seam; production reads Roblox's log folder. Runs off the UI
+    /// thread, and only for an exit that already looks like the start-up fast-fail.
+    /// </summary>
+    internal Func<RobloxProcessEventArgs, bool> StaleHandoffLogCheck { get; set; } =
+        e => StaleTrayHandoff.AnyLogShowsStaleHandoff(StaleTrayHandoff.DefaultLogDirectory, e.OccurredAtUtc, e.Uptime ?? TimeSpan.Zero);
+
+    /// <summary>The last log check, for tests to await. Null until a candidate exit arrives.</summary>
+    internal Task? StaleHandoffCheckTask { get; private set; }
+
+    internal bool StaleHandoffShowing => _staleHandoff;
+
+    private void CheckForStaleHandoff(RobloxProcessEventArgs e)
+    {
+        if (e.Superseded || !StaleTrayHandoff.IsCandidateExit(e.ExitCode, e.Uptime))
+        {
+            return;
+        }
+
+        var check = StaleHandoffLogCheck;
+        StaleHandoffCheckTask = Task.Run(() =>
+        {
+            bool matched;
+            try
+            {
+                matched = check(e);
+            }
+            catch (Exception ex)
+            {
+                _log.LogDebug(ex, "Stale-handoff log check threw; treating it as no match.");
+                return;
+            }
+
+            if (!matched)
+            {
+                return;
+            }
+
+            _log.LogWarning(
+                "Roblox client pid {Pid} for account {AccountId} died at start on Roblox's stale tray handoff (SingleInstanceGuard, #309). Closing every Roblox client clears it.",
+                e.Pid, e.AccountId);
+            _ui.Invoke(() => SetStaleHandoff(true));
+        });
+    }
+
+    /// <summary>UI thread.</summary>
+    private void SetStaleHandoff(bool showing)
+    {
+        if (_staleHandoff == showing)
+        {
+            return;
+        }
+
+        _staleHandoff = showing;
+        RecomputeRobloxLine();
+    }
+
     /// <summary>UI thread. Runs on every input of the line: contested, known issues, hold banner, accounts, compact, feeds, culture.</summary>
     private void RecomputeRobloxLine()
     {
@@ -5974,7 +6158,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             Update: _robloxUpdateState,
             HoldBannerShowing: _robloxUpdating,
             HasMultipleAccounts: HasMultipleAccounts,
-            Compact: _isCompact)));
+            Compact: _isCompact,
+            StaleHandoff: _staleHandoff)));
     }
 
     // === The header's update button (2026-11-17) ===

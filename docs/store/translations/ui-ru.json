@@ -1286,5 +1286,6 @@
   "RobloxLine_More_Name_many": "Ещё {0} уведомлений Roblox",
   "SettingsPage_RobloxFeeds": "Показывать статус Roblox и активность в играх.",
   "SettingsPage_RobloxFeeds_Description": "Проверяет страницу статуса Roblox и считывает, сколько людей в твоих сохранённых играх. Проверка статуса идёт на Status.io — сторонний сервис, который размещает эту страницу для Roblox. Ничего о тебе или твоих аккаунтах не отправляется.",
-  "Library_Pulse_Updated": "обновлено {0}"
+  "Library_Pulse_Updated": "обновлено {0}",
+  "RobloxLine_StaleHandoff": "Roblox не смог запустить этот клиент. Закрой все окна Roblox и запусти снова."
 }

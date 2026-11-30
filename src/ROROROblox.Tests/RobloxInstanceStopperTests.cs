@@ -253,7 +253,7 @@ public class RobloxInstanceStopperTests
                 new RobloxProcessInfo(404, true, TrayCmd),      // windowed game
                 new RobloxProcessInfo(505, false, null),        // unreadable command line
                 new RobloxProcessInfo(606, false, LoaderCmd)),  // untracked browser-started loader
-            killByPid: killed.Add, waitForExitByPid: (_, _) => true);
+            killByPid: killed.Add, waitForExitByPid: (_, _) => true, readTrayRecord: _ => TrayRecord.Absent);
 
         var count = stopper.StopIdleTrayClients(tracked.Contains, null);
 
@@ -281,7 +281,82 @@ public class RobloxInstanceStopperTests
             new FakeProbeWithWindows(
                 new RobloxProcessInfo(101, true, TrayCmd),
                 new RobloxProcessInfo(202, false, LoaderCmd)),
-            killByPid: killed.Add, waitForExitByPid: (_, _) => true);
+            killByPid: killed.Add, waitForExitByPid: (_, _) => true, readTrayRecord: _ => TrayRecord.Absent);
+
+        Assert.Equal(0, stopper.StopIdleTrayClients(_ => false, null));
+        Assert.Empty(killed);
+    }
+
+    [Fact]
+    public void StopIdleTrayClients_KeepsTheTrayClientRobloxsRecordNames_WhileAGameRuns()
+    {
+        // #309: ending it would leave the record naming a dead process and every later launch crashes.
+        var killed = new List<int>();
+        var stopper = new RobloxInstanceStopper(
+            new FakeProbeWithWindows(
+                new RobloxProcessInfo(101, false, TrayCmd),     // recorded tray client
+                new RobloxProcessInfo(102, false, TrayCmd),     // another idle tray client, not recorded
+                new RobloxProcessInfo(404, true, LoaderCmd)),   // a game that keeps the record alive
+            killByPid: killed.Add, waitForExitByPid: (_, _) => true, readTrayRecord: _ => TrayRecord.Named(101));
+
+        Assert.Equal(1, stopper.StopIdleTrayClients(_ => false, null));
+        Assert.Equal(new[] { 102 }, killed);
+    }
+
+    [Fact]
+    public void ClearIdleTrayClientsForLaunch_ReturnsTheRecordedTrayClientAsTheHandoff()
+    {
+        var killed = new List<int>();
+        var stopper = new RobloxInstanceStopper(
+            new FakeProbeWithWindows(
+                new RobloxProcessInfo(101, false, TrayCmd),
+                new RobloxProcessInfo(404, true, LoaderCmd)),
+            killByPid: killed.Add, waitForExitByPid: (_, _) => true, readTrayRecord: _ => TrayRecord.Named(101));
+
+        var plan = stopper.ClearIdleTrayClientsForLaunch(_ => false);
+
+        Assert.Empty(killed);
+        Assert.Equal(101, plan.HandoffPid);
+        Assert.Equal(new[] { 101 }, plan.Kept);
+    }
+
+    [Fact]
+    public void ClearIdleTrayClientsForLaunch_LogsWhatTheRecordSaid()
+    {
+        var log = new CapturingLogger<RobloxInstanceStopper>();
+        var stopper = new RobloxInstanceStopper(
+            new FakeProbeWithWindows(
+                new RobloxProcessInfo(101, false, TrayCmd),
+                new RobloxProcessInfo(404, true, LoaderCmd)),
+            killByPid: _ => { }, log: log, waitForExitByPid: (_, _) => true, readTrayRecord: _ => TrayRecord.Named(101));
+
+        stopper.ClearIdleTrayClientsForLaunch(_ => false);
+
+        Assert.Contains(log.Snapshot(), l => l.Contains("tray record names pid 101; 2 Roblox client(s) running"));
+    }
+
+    [Fact]
+    public void StopIdleTrayClients_LogsNoRecordLine_WhenThereIsNothingToJudge()
+    {
+        var log = new CapturingLogger<RobloxInstanceStopper>();
+        var stopper = new RobloxInstanceStopper(
+            new FakeProbeWithWindows(new RobloxProcessInfo(404, true, LoaderCmd)),
+            killByPid: _ => { }, log: log, waitForExitByPid: (_, _) => true, readTrayRecord: _ => TrayRecord.Named(0));
+
+        stopper.StopIdleTrayClients(_ => false, null);
+
+        Assert.DoesNotContain(log.Snapshot(), l => l.Contains("tray record"));
+    }
+
+    [Fact]
+    public void StopIdleTrayClients_UnreadableRecord_WhileAGameRuns_KillsNothing()
+    {
+        var killed = new List<int>();
+        var stopper = new RobloxInstanceStopper(
+            new FakeProbeWithWindows(
+                new RobloxProcessInfo(101, false, TrayCmd),
+                new RobloxProcessInfo(404, true, LoaderCmd)),
+            killByPid: killed.Add, waitForExitByPid: (_, _) => true, readTrayRecord: _ => TrayRecord.Unreadable);
 
         Assert.Equal(0, stopper.StopIdleTrayClients(_ => false, null));
         Assert.Empty(killed);
