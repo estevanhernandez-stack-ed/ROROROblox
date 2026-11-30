@@ -1329,6 +1329,7 @@ public partial class App : Application
         // UpdateChecker when it has staged an update, a dev build is neither. The probe is built but
         // never called unless IsPackaged: the WinRT call needs package identity.
         services.AddSingleton<IStoreUpdateProbe>(sp => new StoreContextUpdateProbe(
+            Distribution.AppVersion.Display(new Distribution.Win32DistributionMode()),
             sp.GetRequiredService<ILogger<StoreContextUpdateProbe>>()));
         services.AddSingleton(sp => new UpdateAvailability(
             sp.GetRequiredService<Distribution.IDistributionMode>().IsPackaged,
