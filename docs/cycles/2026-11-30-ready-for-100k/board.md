@@ -67,8 +67,9 @@ repo's own history. Not yet tested by creating one.**
 - **A (the mirror) is now about something else:** independence from a block nobody can see coming,
   and taking a third party out of PRIVACY.md.
 
-That is a smaller reason than the one row 1 was written on. **The owner picks: B alone in 1.42, or B
-now and A later.**
+That is a smaller reason than the one row 1 was written on. **The owner ruled on 2026-11-30: B alone
+in 1.42.** A is not scheduled; it comes back only if Status.io objects, starts rate-limiting, or the
+fleet grows past what CloudFront absorbs.
 
 ## Rows
 
@@ -115,7 +116,10 @@ building, because they may settle the choice between the options below.
 | B | **Make the direct read gentler.** Jitter each client's ten-minute phase, honour `Retry-After`, and widen the interval to 15 to 20 minutes. | Small change, no new infrastructure. | Status.io still serves the whole fleet; this only smooths the load and cuts it by a constant. |
 | C | **An endpoint hosted by 626 Labs** (for example a Cloudflare Worker with caching). | Fresh data, and the cadence is ours to control. | A new host for PRIVACY.md and the reviewer letter, plus infrastructure to run and pay for, and a new trust root unless it also signs. |
 
-**Recommendation: A, with B's jitter added.** It is the only option that removes the third party's
+**Superseded 2026-11-30 by the probes and the owner's ruling: B alone in 1.42.** The original
+recommendation is kept below as history.
+
+**Recommendation (original): A, with B's jitter added.** It is the only option that removes the third party's
 fleet load rather than reducing it, and nearly everything it needs already exists in `compat.yml`
 and `tools/CompatSigner`.
 
@@ -233,7 +237,8 @@ look at the button when 1.42 publishes.
 
 1. Row 1's two probes: Status.io's terms, and confirming that a pre-release leaves `latest` and
    Velopack untouched. If either fails, the design changes before anything is built.
-2. Row 5 (XS) and row 1, built together for 1.42.
+2. Row 5 (XS) and row 1 as option B (jitter, `Retry-After`, a 15-minute interval), built together
+   for 1.42.
 3. Row 3's templates and FAQ. These are docs-only and can merge at any time.
 4. Row 2's playbook now, and its runs on Roblox's next client day.
 5. Row 4 on 2027-02-20.
