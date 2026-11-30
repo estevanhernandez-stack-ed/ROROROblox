@@ -2005,6 +2005,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         summary.StatusText = Loc.Get("Shell_Status_Launching");
         OnPropertyChanged(nameof(CompactRows));
         OnPropertyChanged(nameof(HasCompactRows));
+        // #309: the notice describes the last launch. A new attempt clears it; if Roblox's handoff is
+        // still stale, this launch dies the same way within seconds and sets it again.
+        _ui.Invoke(() => SetStaleHandoff(false));
         _log.LogInformation("Launching account {AccountId} ({DisplayName}) target={Target}",
             summary.Id, summary.DisplayName, overrideTarget?.GetType().Name ?? "from-row");
         try
@@ -3745,6 +3748,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             RelayCommand.RaiseCanExecuteChanged();
             DiscordPresence?.Refresh();
         });
+
+        CheckForStaleHandoff(e);
+
         // The history end-stamp rides the same both-signals rule as LastClosedAtUtc above (fired
         // fire-and-forget from inside the branches that stamp the close). Until 2026-08-30 it was
         // stamped here unconditionally, so a bootstrapper-respawned client ended its history row
@@ -5963,6 +5969,72 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         _gamePulse.AllowReadsFrom(from);
     }
 
+    // === #309: Roblox's stale tray handoff ===
+    //
+    // A client that dies about three seconds after start with 0xC0000409, and whose own log names
+    // Roblox's SingleInstanceGuard, was handed to a tray instance that no longer exists. Only closing
+    // every Roblox client clears it (see StaleTrayHandoff), so the line says that instead of the row
+    // quietly going from launching to closed.
+
+    private bool _staleHandoff;
+
+    /// <summary>
+    /// Reads the crashed client's log. Test seam; production reads Roblox's log folder. Runs off the UI
+    /// thread, and only for an exit that already looks like the start-up fast-fail.
+    /// </summary>
+    internal Func<RobloxProcessEventArgs, bool> StaleHandoffLogCheck { get; set; } =
+        e => StaleTrayHandoff.AnyLogShowsStaleHandoff(StaleTrayHandoff.DefaultLogDirectory, e.OccurredAtUtc, e.Uptime ?? TimeSpan.Zero);
+
+    /// <summary>The last log check, for tests to await. Null until a candidate exit arrives.</summary>
+    internal Task? StaleHandoffCheckTask { get; private set; }
+
+    internal bool StaleHandoffShowing => _staleHandoff;
+
+    private void CheckForStaleHandoff(RobloxProcessEventArgs e)
+    {
+        if (e.Superseded || !StaleTrayHandoff.IsCandidateExit(e.ExitCode, e.Uptime))
+        {
+            return;
+        }
+
+        var check = StaleHandoffLogCheck;
+        StaleHandoffCheckTask = Task.Run(() =>
+        {
+            bool matched;
+            try
+            {
+                matched = check(e);
+            }
+            catch (Exception ex)
+            {
+                _log.LogDebug(ex, "Stale-handoff log check threw; treating it as no match.");
+                return;
+            }
+
+            if (!matched)
+            {
+                return;
+            }
+
+            _log.LogWarning(
+                "Roblox client pid {Pid} for account {AccountId} died at start on Roblox's stale tray handoff (SingleInstanceGuard, #309). Closing every Roblox client clears it.",
+                e.Pid, e.AccountId);
+            _ui.Invoke(() => SetStaleHandoff(true));
+        });
+    }
+
+    /// <summary>UI thread.</summary>
+    private void SetStaleHandoff(bool showing)
+    {
+        if (_staleHandoff == showing)
+        {
+            return;
+        }
+
+        _staleHandoff = showing;
+        RecomputeRobloxLine();
+    }
+
     /// <summary>UI thread. Runs on every input of the line: contested, known issues, hold banner, accounts, compact, feeds, culture.</summary>
     private void RecomputeRobloxLine()
     {
@@ -5974,7 +6046,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             Update: _robloxUpdateState,
             HoldBannerShowing: _robloxUpdating,
             HasMultipleAccounts: HasMultipleAccounts,
-            Compact: _isCompact)));
+            Compact: _isCompact,
+            StaleHandoff: _staleHandoff)));
     }
 
     // === The header's update button (2026-11-17) ===

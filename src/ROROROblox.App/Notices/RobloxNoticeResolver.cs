@@ -5,15 +5,16 @@ using ROROROblox.Core.Feeds;
 namespace ROROROblox.App.Notices;
 
 /// <summary>Declaration order is the precedence: the first notice that is true is drawn, the rest wait behind "more".</summary>
-internal enum RobloxNoticeKind { Contested, Outage, KnownIssue, Drift, Update }
+internal enum RobloxNoticeKind { StaleHandoff, Contested, Outage, KnownIssue, Drift, Update }
 
-/// <summary>Contested, outage and drift are warnings; a known issue and an update are plain statements (ruled A1, 2026-11-26).</summary>
+/// <summary>A stale handoff, contested, outage and drift are warnings; a known issue and an update are plain statements (ruled A1, 2026-11-26).</summary>
 public enum RobloxNoticeTone { Warning, Info }
 
 /// <param name="ContestedText">Empty when the name is not contested.</param>
 /// <param name="KnownIssueText">Empty when there is nothing to show or it was dismissed. Not blanked by a higher notice.</param>
 /// <param name="DriftText">Always empty in the app until the drift banner is repaired; the order is defined and tested anyway.</param>
 /// <param name="HoldBannerShowing"><c>MainViewModel.RobloxUpdating</c>: the hold banner already says the update is being installed.</param>
+/// <param name="StaleHandoff">The last launch died at start on Roblox's stale tray handoff (#309); cleared by the next launch or when no client is left.</param>
 internal sealed record RobloxLineInputs(
     string ContestedText,
     RobloxStatusReading Status,
@@ -22,7 +23,8 @@ internal sealed record RobloxLineInputs(
     RobloxUpdateState Update,
     bool HoldBannerShowing,
     bool HasMultipleAccounts,
-    bool Compact);
+    bool Compact,
+    bool StaleHandoff = false);
 
 /// <param name="WithLink">The notice carries a link out: the status page for an outage, the release notes for a newer update.</param>
 internal sealed record RobloxNotice(RobloxNoticeKind Kind, string Text, RobloxNoticeTone Tone, bool WithLink);
@@ -42,7 +44,13 @@ internal static class RobloxNoticeResolver
     {
         ArgumentNullException.ThrowIfNull(inputs);
 
-        var notices = new List<RobloxNotice>(5);
+        var notices = new List<RobloxNotice>(6);
+
+        if (inputs.StaleHandoff)
+        {
+            // First: until every client is closed, no launch can work, so nothing below it matters as much.
+            notices.Add(new(RobloxNoticeKind.StaleHandoff, Loc.Get("RobloxLine_StaleHandoff"), RobloxNoticeTone.Warning, WithLink: false));
+        }
 
         if (inputs.ContestedText.Length > 0)
         {

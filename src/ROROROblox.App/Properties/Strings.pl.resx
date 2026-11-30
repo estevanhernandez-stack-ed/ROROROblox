@@ -3822,6 +3822,9 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
   <data name="RobloxLine_Update_One" xml:space="preserve">
     <value>Roblox ma aktualizację. Następne uruchomienie ją zainstaluje.</value>
   </data>
+  <data name="RobloxLine_StaleHandoff" xml:space="preserve">
+    <value>Roblox nie mógł uruchomić tego klienta. Zamknij wszystkie okna Roblox i uruchom go ponownie.</value>
+  </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Co się zmieniło</value>
   </data>
