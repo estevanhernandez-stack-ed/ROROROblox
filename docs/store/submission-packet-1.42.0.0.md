@@ -1,0 +1,83 @@
+# Submission packet — v1.42.0.0
+
+> **PREPARED 2026-12-01 on `docs/release-1.42`, NOT SUBMITTED.** Source commit `aae426e` (main after
+> #313, #314 and #315). Nothing is built, tagged or written to the Store yet.
+
+## Open items for Este, before anything is submitted
+
+1. **Live pass of the tray handoff adoption.** Swap in the main build (`spike\main-build\`), close one
+   game window, launch an alt. Pass = a `Roblox - {name}` title and the log line "goes to Roblox tray
+   client pid … adopting". On a pass, edit the first new known issue in the release notes (the banner
+   there says how). On a fail, the release stops.
+2. **Approve the copy:** `whats-new-1.42.0.0.md` (seven blocks) and the release notes' short list.
+3. **The update-day known issue says "no run of the notice was recorded" on 2026-11-30.** If you
+   watched the update notice that night, say so and it gets rewritten.
+4. **The Store-write word** for `/store-api` (plan, apply, captions, verify), then your two Partner
+   Center pages, then the word for commit.
+
+## 1. Version
+
+`1.42.0.0`. Minor bump: a user-visible behaviour change (launches after a closed game) plus the
+backoff. Fourth component 0. `finalize-store-build.ps1 -Version 1.42.0.0` stamps the csproj and the
+manifest.
+
+## 2. Listing
+
+### The three-surface audit
+
+Read against the 1.42 release notes on 2026-12-01:
+
+- **Short description:** unchanged. It claims multi-instance and the vault; nothing in 1.42 moves
+  either.
+- **Long description:** unchanged. The privacy paragraph names Status.io and the switch without a
+  cadence, so the slower read does not make it wrong. No new host, so no new sentence.
+- **Product features (20/20):** unchanged. "Live status for every account" stays true: a refused
+  account was already shown as limited; it is now asked less often. The tray fix is a fix, not a
+  feature claim.
+- **Hub page (`docs/index.md`):** unchanged, same reasons.
+
+Outcome: **listing audited, unchanged.** No image changes (variant B experiment runs to 2027-02-20).
+
+## 3. What's new in this version
+
+`whats-new-1.42.0.0.md`. English 1,121 characters; translations 1,171 (ru) to 1,372 (fr). Every
+block is under the 1,500 cap. `scripts/export-listing-translations.py` now points at 1.42.0.0.
+
+## 4. Notes for certification
+
+`reviewer-letter-1.42.0.0.md` / `.paste.txt`. New since v1.41's letter: it names the five read-only
+native imports and two registry reads instead of claiming zero (section 7).
+
+## 5. Age rating, privacy, screenshots
+
+Age rating unchanged. Screenshots unchanged (experiment). Privacy policy: `docs/PRIVACY.md` changed
+one row (Status.io cadence) in `1b15096`, already on main, so the Store's privacy URL is current.
+
+### Text for the hosted privacy page (#300)
+
+`hub-privacy-1.42.0.0.md`. It amends one clause of the 1.41 handoff, whose hub issue (#327) is still
+open, so the two apply together.
+
+## 7. Verification
+
+- **Section 3 of the letter, measured on `aae426e` against `v1.41.0.0`, 2026-12-01:**
+  - `git diff --stat v1.41.0.0..aae426e -- src/ROROROblox.App/Package.appxmanifest`: empty.
+  - `git diff --stat v1.41.0.0..aae426e -- '*.proto' '*NativeMethods.txt'`: empty.
+  - Added lines under `src/ROROROblox.App` and `src/ROROROblox.Core` (tests excluded) matching
+    `SendInput|keybd_event|mouse_event|SetWindowsHookEx|SendMessage|PostMessage|WriteProcessMemory|OpenProcess|DllImport|LibraryImport`:
+    **5**, all `DllImport` in `Core/Diagnostics/TrayHandoff.cs`: `OpenFileMapping`, `MapViewOfFile`,
+    `UnmapViewOfFile`, `CloseHandle` (kernel32), `IsWindow` (user32). The section is opened with
+    `FileMapRead` only.
+  - Added http(s) addresses in the same scope: none.
+  - Added lines matching `Registry\.|RegistryKey|CreateSubKey|SetValue\(`: 2, both `OpenSubKey` reads
+    of the `roblox-player` handler (HKCU Classes, then HKCR). No write.
+  - Shipped source: 24 files, +1,355 / -63.
+- **Listing verifier:** the local server ingested the delta (`listing-translations-1.42-delta.json`,
+  6 pairs, no cap violations) and judged 0 of 6: both shapes stopped by budget, one language
+  (de) stopped "complete" with nothing judged. Same failure as 1.41. Cloud run: see below once
+  done.
+- **Not run yet:** the full suite on this branch, the Store builds, any live check.
+
+## 8. Shipped
+
+Not yet.
