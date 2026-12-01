@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Time.Testing;
 using ROROROblox.Core;
 using ROROROblox.Core.Diagnostics;
 
@@ -694,6 +695,141 @@ public class PresenceServiceTests
         await service.PollOnceAsync();
         Assert.Equal(1, LinesFor(accountB));
         Assert.Equal(3, LinesFor(accountA));
+    }
+
+    // ---- the backoff (2026-12-01): Roblox refusing an account pauses its polls ----
+
+    private static (PresenceService Service, FakeRobloxApi Api, FakeAccountStore Store, FakeTimeProvider Clock, AccountBackoff Backoff)
+        BackoffRig(Guid accountId, long userId)
+    {
+        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 1, 11, 21, 3, TimeSpan.Zero));
+        var backoff = new AccountBackoff(clock);
+        var store = new FakeAccountStore { CookieByAccount = { [accountId] = Cookie } };
+        var api = new FakeRobloxApi
+        {
+            PresenceByCookie = { [Cookie] = [new UserPresence(userId, UserPresenceType.Offline, null, null, null)] },
+        };
+        var service = new PresenceService(api, store, () => [new PresenceTarget(accountId, userId)],
+            NullLogger<PresenceService>.Instance, pollInterval: null, maxJitter: NoJitter, backoff: backoff);
+        return (service, api, store, clock, backoff);
+    }
+
+    [Fact]
+    public async Task AFlaggedAccount_ThreeHoursOf25SecondPolls_ReachRobloxEightTimes_NotFourHundredThirtyTwo()
+    {
+        // CECPapa, 2026-12-01 05:21: every presence call answered 403 and RoRoRo polled it every
+        // 25 s, 415 times in a row. Three refusals flip the row and start the pause; then one try
+        // each at 5, 10, 20, 40 and 60 minutes: t = 50 s, 350, 950, 2150, 4550, 8150.
+        var id = Guid.NewGuid();
+        var (service, api, _, clock, backoff) = BackoffRig(id, 4539347773);
+        using var _s = service;
+        api.SessionLimitedCookies.Add(Cookie);
+        var limitedFlips = 0;
+        service.AccountSessionLimited += (_, _) => limitedFlips++;
+
+        for (var tick = 0; tick < 3 * 60 * 60 / 25; tick++)
+        {
+            await service.PollOnceAsync();
+            clock.Advance(TimeSpan.FromSeconds(25));
+        }
+
+        Assert.Equal(8, api.GetPresenceCalls);
+        Assert.True(limitedFlips >= 1, "the row still flips to Session limited");
+        Assert.True(backoff.IsPaused(id, 0));
+    }
+
+    [Fact]
+    public async Task OneStray403_PausesNothing()
+    {
+        var id = Guid.NewGuid();
+        var (service, api, _, clock, backoff) = BackoffRig(id, 77);
+        using var _s = service;
+
+        api.SessionLimitedCookies.Add(Cookie);
+        await service.PollOnceAsync();
+        api.SessionLimitedCookies.Clear();
+        clock.Advance(TimeSpan.FromSeconds(25));
+        await service.PollOnceAsync();
+        clock.Advance(TimeSpan.FromSeconds(25));
+        await service.PollOnceAsync();
+
+        Assert.Equal(3, api.GetPresenceCalls);
+        Assert.False(backoff.IsPaused(id, 0));
+    }
+
+    [Fact]
+    public async Task APassedChallenge_IsSeenOnTheNextLaunchCheck_AndPollingResumes()
+    {
+        var id = Guid.NewGuid();
+        var (service, api, _, clock, backoff) = BackoffRig(id, 77);
+        using var _s = service;
+        api.SessionLimitedCookies.Add(Cookie);
+        for (var i = 0; i < 3; i++) { await service.PollOnceAsync(); clock.Advance(TimeSpan.FromSeconds(25)); }
+        Assert.True(backoff.IsPaused(id, 0));
+
+        // The user passes the check in game; a launch end asks for a fast confirm.
+        api.SessionLimitedCookies.Clear();
+        var updates = 0;
+        service.AccountPresenceUpdated += (_, _) => updates++;
+        await service.RequestImmediateRefreshAsync(id);
+
+        Assert.Equal(4, api.GetPresenceCalls);
+        Assert.Equal(1, updates);
+        Assert.False(backoff.IsPaused(id, 0));
+        await service.PollOnceAsync();
+        Assert.Equal(5, api.GetPresenceCalls);
+    }
+
+    [Fact]
+    public async Task LaunchChecks_OnAPausedAccount_GoThroughAtMostOnceAMinute()
+    {
+        var id = Guid.NewGuid();
+        var (service, api, _, clock, _) = BackoffRig(id, 77);
+        using var _s = service;
+        api.SessionLimitedCookies.Add(Cookie);
+        for (var i = 0; i < 3; i++) { await service.PollOnceAsync(); clock.Advance(TimeSpan.FromSeconds(25)); }
+
+        await service.RequestImmediateRefreshAsync(id);
+        await service.RequestImmediateRefreshAsync(id);
+        Assert.Equal(4, api.GetPresenceCalls);
+
+        clock.Advance(TimeSpan.FromMinutes(1));
+        await service.RequestImmediateRefreshAsync(id);
+        Assert.Equal(5, api.GetPresenceCalls);
+    }
+
+    [Fact]
+    public async Task AReLogin_EndsThePause_OnTheNextPoll()
+    {
+        var id = Guid.NewGuid();
+        var (service, api, store, clock, _) = BackoffRig(id, 77);
+        using var _s = service;
+        api.SessionLimitedCookies.Add(Cookie);
+        for (var i = 0; i < 3; i++) { await service.PollOnceAsync(); clock.Advance(TimeSpan.FromSeconds(25)); }
+        await service.PollOnceAsync();
+        Assert.Equal(3, api.GetPresenceCalls);
+
+        api.SessionLimitedCookies.Clear();
+        store.CookieGeneration[id] = 1; // Re-authenticate saved a new cookie
+        await service.PollOnceAsync();
+
+        Assert.Equal(4, api.GetPresenceCalls);
+    }
+
+    [Fact]
+    public async Task A401_PausesTheAccountToo()
+    {
+        var id = Guid.NewGuid();
+        var (service, api, _, clock, backoff) = BackoffRig(id, 77);
+        using var _s = service;
+        api.ThrowCookieExpiredForCookie.Add(Cookie);
+
+        await service.PollOnceAsync();
+        clock.Advance(TimeSpan.FromSeconds(25));
+        await service.PollOnceAsync();
+
+        Assert.Equal(1, api.GetPresenceCalls);
+        Assert.True(backoff.IsPaused(id, 0));
     }
 
     // ---- fakes ----

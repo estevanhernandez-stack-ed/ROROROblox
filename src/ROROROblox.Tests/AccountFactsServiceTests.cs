@@ -308,6 +308,67 @@ public class AccountFactsServiceTests
         Assert.Equal(rig.Ids[1], rig.Service.RunTick());
     }
 
+    // ---- the backoff (2026-12-01): Roblox refusing an account pauses its checks ----
+
+    [Theory]
+    [InlineData(401)]
+    [InlineData(403)]
+    public async Task ARefusedRefresh_PausesTheAccount_AndTheTimerSkipsIt_UntilThePauseRunsOut(int status)
+    {
+        using var rig = await Rig.CreateAsync(2);
+        rig.Api.Throw = (label, kind) => label == "A0" && kind == "robux" ? new AccountFactsRequestException(status) : null;
+        Assert.Equal(rig.Ids[0], rig.Service.RunTick());
+        await rig.PumpUntilAsync(() => rig.Updates.Count == 1);
+        Assert.True(rig.Backoff.IsPaused(rig.Ids[0], 0));
+
+        // Presence is refused twice more meanwhile: the pause is now 20 minutes, longer than the
+        // timer's own 10-minute floor, so only the backoff can be what keeps A0 out.
+        rig.Backoff.RecordRefusal(rig.Ids[0], 0, 403, "presence");
+        rig.Backoff.RecordRefusal(rig.Ids[0], 0, 403, "presence");
+        rig.Clock.Advance(TimeSpan.FromMinutes(11));
+        rig.SetAge(1, TimeSpan.FromMinutes(1));
+        Assert.Null(rig.Service.RunTick()); // A0 stale but paused, A1 fresh: nothing to do
+
+        rig.Clock.Advance(TimeSpan.FromMinutes(10));
+        rig.SetAge(1, TimeSpan.FromMinutes(1));
+        Assert.Equal(rig.Ids[0], rig.Service.RunTick()); // the pause ran out: one retry
+    }
+
+    [Fact]
+    public async Task APresenceRefusal_PausesTheFactsLaneToo_BecauseTheyShareOneBackoff()
+    {
+        using var rig = await Rig.CreateAsync(2);
+        rig.Backoff.RecordRefusal(rig.Ids[0], 0, 403, "presence");
+
+        Assert.Equal(rig.Ids[1], rig.Service.RunTick()); // A0 is the first never-fetched, but paused
+        await rig.PumpUntilAsync(() => rig.Updates.Count == 1);
+        Assert.DoesNotContain(rig.Api.Snapshot(), c => c.Label == "A0");
+    }
+
+    [Fact]
+    public async Task AnExpand_OnAPausedAccount_StillChecksOnce_AndAnAnswerClearsThePause()
+    {
+        using var rig = await Rig.CreateAsync(1);
+        rig.Backoff.RecordRefusal(rig.Ids[0], 0, 403, "presence");
+
+        Assert.True(rig.Service.Enqueue(rig.Ids[0])); // the user's own action
+        await rig.PumpUntilAsync(() => rig.Updates.Count == 1);
+
+        Assert.Contains(rig.Api.Snapshot(), c => c.Label == "A0");
+        Assert.False(rig.Backoff.IsPaused(rig.Ids[0], 0));
+    }
+
+    [Fact]
+    public async Task ANetworkFailure_PausesNothing()
+    {
+        using var rig = await Rig.CreateAsync(1);
+        rig.Api.Throw = (_, kind) => kind == "robux" ? new AccountFactsRequestException(503) : null;
+        Assert.Equal(rig.Ids[0], rig.Service.RunTick());
+        await rig.PumpUntilAsync(() => rig.Updates.Count == 1);
+
+        Assert.False(rig.Backoff.IsPaused(rig.Ids[0], 0));
+    }
+
     [Fact]
     public async Task UnchangedFacts_StillRotateBetweenAccounts_OnTheTimer()
     {
@@ -661,14 +722,17 @@ public class AccountFactsServiceTests
         public List<Guid> Ids { get; } = [];
         public List<AccountFactsUpdatedEventArgs> Updates { get; } = [];
 
+        public AccountBackoff Backoff { get; }
+
         private Rig(string dir, int count, bool membershipEnabled)
         {
+            Backoff = new AccountBackoff(Clock);
             _dir = dir;
             Store = new AccountStore(Path.Combine(dir, "accounts.dat"));
             var labels = new Dictionary<string, string>();
             for (var i = 0; i < count; i++) { labels[CookieFor(i)] = $"A{i}"; }
             Api = new ScriptedFactsApi(() => Clock.GetUtcNow(), labels);
-            Service = new AccountFactsService(Store, Api, Snapshot, time: Clock, membershipEnabled: membershipEnabled);
+            Service = new AccountFactsService(Store, Api, Snapshot, time: Clock, membershipEnabled: membershipEnabled, backoff: Backoff);
             // What MainViewModel.ApplyFacts does to the live row, so the next decision sees fresh facts.
             Service.AccountFactsUpdated += (_, e) =>
             {

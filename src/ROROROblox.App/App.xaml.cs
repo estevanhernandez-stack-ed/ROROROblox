@@ -1378,6 +1378,10 @@ public partial class App : Application
         // eagerly here would form a construction cycle. The lazy capture below resolves
         // MainViewModel only when the delegate fires (first tick / fast-confirm), well after the
         // graph is built. It snapshots non-expired, userId-resolved accounts as PresenceTargets.
+        // One per-account pause, read by presence and the facts lane alike: when Roblox refuses an
+        // account, both stop asking for it (5 min, doubling to an hour) until it answers or is
+        // re-logged (2026-12-01; AccountBackoff explains the field report behind it).
+        services.AddSingleton(sp => new AccountBackoff(TimeProvider.System, sp.GetRequiredService<ILogger<AccountBackoff>>()));
         services.AddSingleton<IPresenceService>(sp => new PresenceService(
             sp.GetRequiredService<IRobloxApi>(),
             sp.GetRequiredService<IAccountStore>(),
@@ -1389,7 +1393,8 @@ public partial class App : Application
                     .Where(a => !a.SessionExpired && a.RobloxUserId is > 0)
                     .Select(a => new PresenceTarget(a.Id, a.RobloxUserId!.Value))
                     .ToList(),
-            sp.GetRequiredService<ILogger<PresenceService>>()));
+            sp.GetRequiredService<ILogger<PresenceService>>(),
+            backoff: sp.GetRequiredService<AccountBackoff>()));
 
         // Cycle 4 startup gate — detects RobloxPlayerBeta.exe running BEFORE RoRoRo so we
         // can hard-block instead of silently entering the broken state where every Launch As
@@ -1443,7 +1448,8 @@ public partial class App : Application
             // every cookie, true only for the account Este confirmed is on Plus. Core keeps it off by
             // default so a construction site that has not measured it cannot turn it on by accident.
             membershipEnabled: true,
-            icons: sp.GetRequiredService<IGameIconCache>()));
+            icons: sp.GetRequiredService<IGameIconCache>(),
+            backoff: sp.GetRequiredService<AccountBackoff>()));
 
         // Library join (v1.36): favourites + saved servers + Recent. ListAsync is a pure read; icon
         // lookups happen only when a caller asks for a place on screen, and they ride the facts
