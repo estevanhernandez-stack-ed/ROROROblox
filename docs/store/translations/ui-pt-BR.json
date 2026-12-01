@@ -1287,5 +1287,6 @@
   "SettingsPage_RobloxFeeds": "Mostrar o status do Roblox e a atividade dos jogos.",
   "SettingsPage_RobloxFeeds_Description": "Consulta a página de status do Roblox e lê quantas pessoas estão nos seus jogos salvos. A consulta de status vai para o Status.io, um terceiro que hospeda a página para o Roblox. Nada sobre você ou suas contas é enviado.",
   "Library_Pulse_Updated": "atualizado {0}",
-  "RobloxLine_StaleHandoff": "O Roblox não conseguiu iniciar esse cliente. Feche todas as janelas do Roblox e inicie de novo."
+  "RobloxLine_StaleHandoff": "O Roblox não conseguiu iniciar esse cliente. Feche todas as janelas do Roblox e inicie de novo.",
+  "RobloxLine_StaleHandoff_Named": "O Roblox não conseguiu iniciar esse cliente. Feche as janelas do Roblox de {0} e inicie de novo."
 }

@@ -25,7 +25,11 @@ public sealed class RobloxInstanceStopper : IRobloxInstanceStopper
     private readonly Func<int, TimeSpan, bool> _waitForExitByPid;
     private readonly int _exitWaitBudgetMs;
     private readonly ILogger<RobloxInstanceStopper> _log;
-    private readonly Func<IReadOnlyList<RobloxProcessInfo>, TrayRecord> _readTrayRecord;
+    private readonly Func<IReadOnlyList<RobloxProcessInfo>, TrayRecord>? _readTrayRecord;
+    private readonly Func<string, TrayRecord> _readInstallRecord;
+    private readonly Func<string?> _readLaunchInstall;
+    private readonly object _staleGate = new();
+    private string? _lastStaleKey;
 
     public RobloxInstanceStopper(
         IRobloxRunningProbe probe,
@@ -34,7 +38,9 @@ public sealed class RobloxInstanceStopper : IRobloxInstanceStopper
         ILogger<RobloxInstanceStopper>? log = null,
         Func<int, TimeSpan, bool>? waitForExitByPid = null,
         int? exitWaitBudgetMs = null,
-        Func<IReadOnlyList<RobloxProcessInfo>, TrayRecord>? readTrayRecord = null)
+        Func<IReadOnlyList<RobloxProcessInfo>, TrayRecord>? readTrayRecord = null,
+        Func<string, TrayRecord>? readInstallRecord = null,
+        Func<string?>? readLaunchInstall = null)
     {
         _probe = probe ?? throw new ArgumentNullException(nameof(probe));
         // Optional: StopAll (the probe-driven "kill everything" lane) never needed a pid->account
@@ -46,7 +52,11 @@ public sealed class RobloxInstanceStopper : IRobloxInstanceStopper
         _waitForExitByPid = waitForExitByPid ?? WaitForExitByPid;
         _exitWaitBudgetMs = exitWaitBudgetMs ?? ExitWaitBudgetMs;
         _log = log ?? NullLogger<RobloxInstanceStopper>.Instance;
-        _readTrayRecord = readTrayRecord ?? TrayHandoff.ReadRecord;
+        // readTrayRecord is the single-record seam (one record for every client); without it each
+        // install's record is read on its own and the handler says which install the launch uses.
+        _readTrayRecord = readTrayRecord;
+        _readInstallRecord = readInstallRecord ?? TrayHandoff.ReadInstallRecord;
+        _readLaunchInstall = readLaunchInstall ?? TrayHandoff.ReadLaunchInstall;
     }
 
     public int StopAll()
@@ -131,25 +141,119 @@ public sealed class RobloxInstanceStopper : IRobloxInstanceStopper
     /// command line, a window, or a tracked pid keep the process alive); TrayHandoff then keeps the one
     /// tray client Roblox's record names while anything else runs (#309).
     /// </summary>
-    private (TrayHandoffPlan Plan, TrayRecord Record) Plan(IReadOnlyList<RobloxProcessInfo> players, Func<int, bool> isTracked, TimeSpan? minAge)
-    {
-        TrayRecord record;
-        try { record = _readTrayRecord(players); }
-        catch { record = TrayRecord.Unreadable; }
-        return (TrayHandoff.Plan(players, isTracked, minAge, DateTimeOffset.UtcNow, record), record);
-    }
-
-    private int Execute(TrayHandoffPlan plan, TrayRecord record, IReadOnlyList<RobloxProcessInfo> players, string label)
+    private (TrayHandoffPlan Plan, string Records) Plan(IReadOnlyList<RobloxProcessInfo> players, Func<int, bool> isTracked, TimeSpan? minAge)
     {
         var now = DateTimeOffset.UtcNow;
+        if (_readTrayRecord is not null)
+        {
+            TrayRecord record;
+            try { record = _readTrayRecord(players); }
+            catch { record = TrayRecord.Unreadable; }
+            return (TrayHandoff.Plan(players, isTracked, minAge, now, record), Describe(record, null));
+        }
+
+        // Each install once per plan: the planner and the log line read the same answers.
+        var records = new Dictionary<string, TrayRecord>(StringComparer.OrdinalIgnoreCase);
+        TrayRecord RecordFor(string install)
+        {
+            if (!records.TryGetValue(install, out var r))
+            {
+                try { r = _readInstallRecord(install); }
+                catch { r = TrayRecord.Unreadable; }
+                records[install] = r;
+            }
+
+            return r;
+        }
+
+        string? launchInstall;
+        try { launchInstall = _readLaunchInstall(); }
+        catch { launchInstall = null; }
+
+        var plan = TrayHandoff.Plan(players, isTracked, minAge, now, RecordFor, launchInstall);
+        var described = records.Count == 0
+            ? "absent"
+            : string.Join("; ", records.Select(kv => $"{InstallName(kv.Key)} {Describe(kv.Value, players)}"));
+        return (plan, described);
+    }
+
+    /// <summary>The version folder an install runs from (<c>version-2c6f…</c>), never the user's path.</summary>
+    private static string InstallName(string exePath)
+    {
+        try
+        {
+            return Path.GetFileName(Path.GetDirectoryName(exePath)) is { Length: > 0 } folder ? folder : "install";
+        }
+        catch
+        {
+            return "install";
+        }
+    }
+
+    private static string Describe(TrayRecord record, IReadOnlyList<RobloxProcessInfo>? players)
+    {
+        if (record.Kind != TrayRecordKind.Named)
+        {
+            return record.Kind.ToString().ToLowerInvariant();
+        }
+
+        var text = $"names pid {record.Pid}";
+        if (players is not null && record.Pid > 0 && players.All(p => p.Pid != record.Pid))
+        {
+            text += " (not running)";
+        }
+        else if (record.WindowGone)
+        {
+            text += " (window gone)";
+        }
+
+        return text;
+    }
+
+    /// <summary>
+    /// A stale record on the next launch's install is logged once when it appears and once when it
+    /// clears; the sweeper plans every 30 s, so an unchanged state stays quiet.
+    /// </summary>
+    private void ReportStale(StaleTrayRecord? stale)
+    {
+        var key = stale is null ? null : $"{stale.Install}|{stale.RecordedPid}|{stale.WindowGone}|{string.Join(",", stale.Holders)}";
+        lock (_staleGate)
+        {
+            if (key == _lastStaleKey)
+            {
+                return;
+            }
+
+            var had = _lastStaleKey is not null;
+            _lastStaleKey = key;
+            if (stale is null)
+            {
+                if (had)
+                {
+                    _log.LogInformation("Roblox's tray record for the next launch is no longer stale (#309).");
+                }
+
+                return;
+            }
+        }
+
+        _log.LogWarning(
+            "Roblox's tray record for {Install} names pid {Pid}, {Why}. Every launch from that install will crash at start until its client(s) pid {Holders} close (#309).",
+            InstallName(stale.Install), stale.RecordedPid,
+            stale.WindowGone ? "whose tray window is gone" : "which is not running",
+            string.Join(", ", stale.Holders));
+    }
+
+    private int Execute(TrayHandoffPlan plan, string records, IReadOnlyList<RobloxProcessInfo> players, string label)
+    {
+        var now = DateTimeOffset.UtcNow;
+        ReportStale(plan.Stale);
         if (plan.Stop.Count > 0 || plan.Kept.Count > 0 || plan.HandoffPid is not null)
         {
             // What the decision was read from, so a log shows why a tray client was kept or ended (#309).
             _log.LogInformation(
                 "{Label}: Roblox tray record {Record}; {Players} Roblox client(s) running.",
-                label,
-                record.Kind == TrayRecordKind.Named ? $"names pid {record.Pid}" : record.Kind.ToString().ToLowerInvariant(),
-                players.Count);
+                label, records, players.Count);
         }
 
         if (plan.Kept.Count > 0)

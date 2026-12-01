@@ -3825,6 +3825,9 @@ RoRoRo спрашивает про обводку кнопок только дл
   <data name="RobloxLine_StaleHandoff" xml:space="preserve">
     <value>Roblox не смог запустить этот клиент. Закрой все окна Roblox и запусти снова.</value>
   </data>
+  <data name="RobloxLine_StaleHandoff_Named" xml:space="preserve">
+    <value>Roblox не смог запустить этот клиент. Закрой окна Roblox для {0} и запусти снова.</value>
+  </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Что изменилось</value>
   </data>

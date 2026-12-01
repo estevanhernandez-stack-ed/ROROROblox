@@ -2161,6 +2161,20 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 {
                     _pendingHandoffs.TryRemove(summary.Id, out _);
                 }
+
+                // The launch still goes ahead: the record is read, not trusted enough to refuse a launch.
+                // If Roblox's log then confirms the crash, the notice names these clients (#309).
+                if (plan.Stale is { } stale)
+                {
+                    _staleRecordHolders[summary.Id] = (stale.Holders, DateTimeOffset.UtcNow);
+                    _log.LogWarning(
+                        "Launch for {AccountId} runs from an install whose Roblox tray record is stale; it will likely crash at start until pid(s) {Holders} close (#309).",
+                        summary.Id, string.Join(", ", stale.Holders));
+                }
+                else
+                {
+                    _staleRecordHolders.TryRemove(summary.Id, out _);
+                }
             }
             catch (Exception ex)
             {
@@ -6090,6 +6104,48 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
     private bool _staleHandoff;
 
+    /// <summary>Who holds the stale record, by account name, when every holder is one of ours; else empty.</summary>
+    private string _staleHandoffNames = string.Empty;
+
+    /// <summary>The clients holding a stale record when this account's launch was planned (#309, update day).</summary>
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, (IReadOnlyList<int> Holders, DateTimeOffset At)> _staleRecordHolders = new();
+
+    /// <summary>Holders recorded longer ago than this describe an older launch.</summary>
+    private static readonly TimeSpan StaleHoldersLifetime = TimeSpan.FromMinutes(2);
+
+    internal string StaleHandoffNames => _staleHandoffNames;
+
+    /// <summary>
+    /// The account names of the clients holding the stale record, joined, when every holder is a client
+    /// RoRoRo tracks; empty otherwise (the line then says to close every Roblox window). Off the UI thread:
+    /// reads the snapshot and the tracker only.
+    /// </summary>
+    private string StaleHolderNames(Guid accountId)
+    {
+        if (!_staleRecordHolders.TryRemove(accountId, out var entry)
+            || DateTimeOffset.UtcNow - entry.At > StaleHoldersLifetime
+            || entry.Holders.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var byPid = _processTracker.Attached.ToDictionary(kv => kv.Value.Pid, kv => kv.Key);
+        var accounts = AccountsSnapshot;
+        var names = new List<string>(entry.Holders.Count);
+        foreach (var pid in entry.Holders)
+        {
+            if (!byPid.TryGetValue(pid, out var holderId)
+                || accounts.FirstOrDefault(a => a.Id == holderId) is not { } holder)
+            {
+                return string.Empty;
+            }
+
+            names.Add(holder.RenderName);
+        }
+
+        return string.Join(", ", names);
+    }
+
     /// <summary>
     /// Reads the crashed client's log. Test seam; production reads Roblox's log folder. Runs off the UI
     /// thread, and only for an exit that already looks like the start-up fast-fail.
@@ -6128,22 +6184,26 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 return;
             }
 
+            var names = StaleHolderNames(e.AccountId);
             _log.LogWarning(
-                "Roblox client pid {Pid} for account {AccountId} died at start on Roblox's stale tray handoff (SingleInstanceGuard, #309). Closing every Roblox client clears it.",
-                e.Pid, e.AccountId);
-            _ui.Invoke(() => SetStaleHandoff(true));
+                "Roblox client pid {Pid} for account {AccountId} died at start on Roblox's stale tray handoff (SingleInstanceGuard, #309). {Cure}",
+                e.Pid, e.AccountId,
+                names.Length > 0 ? "Closing the clients that hold the stale record clears it." : "Closing every Roblox client clears it.");
+            _ui.Invoke(() => SetStaleHandoff(true, names));
         });
     }
 
     /// <summary>UI thread.</summary>
-    private void SetStaleHandoff(bool showing)
+    private void SetStaleHandoff(bool showing, string names = "")
     {
-        if (_staleHandoff == showing)
+        names = showing ? names : string.Empty;
+        if (_staleHandoff == showing && _staleHandoffNames == names)
         {
             return;
         }
 
         _staleHandoff = showing;
+        _staleHandoffNames = names;
         RecomputeRobloxLine();
     }
 
@@ -6159,7 +6219,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             HoldBannerShowing: _robloxUpdating,
             HasMultipleAccounts: HasMultipleAccounts,
             Compact: _isCompact,
-            StaleHandoff: _staleHandoff)));
+            StaleHandoff: _staleHandoff,
+            StaleHandoffNames: _staleHandoffNames)));
     }
 
     // === The header's update button (2026-11-17) ===

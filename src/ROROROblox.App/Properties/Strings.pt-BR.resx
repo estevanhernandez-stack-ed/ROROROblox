@@ -3825,6 +3825,9 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
   <data name="RobloxLine_StaleHandoff" xml:space="preserve">
     <value>O Roblox não conseguiu iniciar esse cliente. Feche todas as janelas do Roblox e inicie de novo.</value>
   </data>
+  <data name="RobloxLine_StaleHandoff_Named" xml:space="preserve">
+    <value>O Roblox não conseguiu iniciar esse cliente. Feche as janelas do Roblox de {0} e inicie de novo.</value>
+  </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>O que mudou</value>
   </data>

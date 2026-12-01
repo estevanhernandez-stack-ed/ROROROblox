@@ -1560,3 +1560,24 @@ Mine, not Este's, and open to a veto: the first measurement of the new text pair
 **Consequences:** Reading Roblox's record relies on an internal layout measured on 0.748.0.7481526; it fails closed (a missed sweep costs memory, a wrong kill costs every launch). While a game runs, the recorded tray client stays alive until a launch consumes it. The launcher's short exit still stamps a brief closed state before the adoption re-attaches.
 
 **What would revisit it:** Roblox changing the record's layout or name (the plan then keeps every tray client), or a live run where the adopted tray client turns out to be the wrong account.
+
+### 2026-11-30 — #309 on update day: judge each Roblox install against its own record, and name the clients that hold a stale one
+
+**Context:** The night of the #309 fix, Roblox shipped 0.749 (installed 18:22) while two 0.748 games ran. The 0.748 tray client (pid 54928) ended between 18:24 and 18:27 without RoRoRo touching it (the RoRoRo log shows it only ever as kept). The 0.748 record stayed open, held by the two 0.748 games, and still named pid 54928. At 20:03:57 Roblox's installer pointed `roblox-player` back at 0.748 (`RobloxPlayerInstaller` log: "Launcher set to … version-2c6fd5e09aaf4cfa"), so the 20:05 launch ran 0.748, read the dead record and crashed at `SingleInstanceGuard.cpp(146)`. A read-only dump showed one record per install: 0.748 named 54928 with a dead window handle, and 0.749 named 70352 with a live one. `TrayHandoff.ReadRecord` treated two installs as unreadable and failed closed: no wrong kill, but no adoption either, so the 20:03 launch ran in 70352 with no row owning it. The notice could only say "close every Roblox window".
+
+**Decision:** Este: "yes build it for 1.42".
+- Clients are grouped by the install their command line names, and each group is judged against its own record. A client whose install cannot be read counts as a holder of every record.
+- The handoff and the stale check use the install the `roblox-player` handler names: `HKCU\Software\Classes` first, then HKCR. When the handler names no RobloxPlayerBeta (unread, or a strap owns it), the only running install is used.
+- A record that names a pid that is not running, or whose window handle (offset 0) is no longer a window, is stale. The plan lists that install's clients as its holders.
+- The launch still goes ahead.
+- The stopper logs each install's record by version folder, and warns once when a stale record appears and once when it clears.
+- When Roblox's log confirms the crash and every holder is a tracked client, the notice names those accounts ("Close the Roblox windows for {0}, then launch again."). Otherwise it keeps the old sentence.
+
+**Consequences:**
+- A tray client that is the only client of its install is now ended before a launch, even while another install's game runs. Tonight that would have been 70352: the launch would have started fresh and been tracked directly. That rests on the section being per exe path, which the two-record dump supports, but ending the last holder of one install while another install runs has not been seen live.
+- `RobloxLine_StaleHandoff_Named` is a new key in all six cultures; the translation verifier has not judged it yet.
+- The single-record `Plan` overload and `ReadRecord` stay for the existing tests and callers.
+
+**What would revisit it:**
+- A live update day where a launch from the newly installed version crashes after its lone tray client was ended.
+- Roblox moving the window handle out of offset 0, which would make every record read as stale: the plan only names holders and never refuses a launch, so the cost is a wrong sentence.
