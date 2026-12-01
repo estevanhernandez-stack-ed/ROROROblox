@@ -1287,5 +1287,6 @@
   "SettingsPage_RobloxFeeds": "Afficher l'état de Roblox et l'activité des jeux.",
   "SettingsPage_RobloxFeeds_Description": "Consulte la page d'état de Roblox et lit combien de personnes sont dans tes jeux enregistrés. La vérification de l'état passe par Status.io, un tiers qui héberge la page pour Roblox. Rien sur toi ni sur tes comptes n'est envoyé.",
   "Library_Pulse_Updated": "mis à jour {0}",
-  "RobloxLine_StaleHandoff": "Roblox n'a pas pu lancer ce client. Ferme toutes les fenêtres Roblox, puis relance-le."
+  "RobloxLine_StaleHandoff": "Roblox n'a pas pu lancer ce client. Ferme toutes les fenêtres Roblox, puis relance-le.",
+  "RobloxLine_StaleHandoff_Named": "Roblox n'a pas pu lancer ce client. Ferme les fenêtres Roblox de {0}, puis relance-le."
 }

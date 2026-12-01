@@ -3825,6 +3825,9 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   <data name="RobloxLine_StaleHandoff" xml:space="preserve">
     <value>Roblox konnte diesen Client nicht starten. Schließ alle Roblox-Fenster und starte dann erneut.</value>
   </data>
+  <data name="RobloxLine_StaleHandoff_Named" xml:space="preserve">
+    <value>Roblox konnte diesen Client nicht starten. Schließ die Roblox-Fenster von {0} und starte dann erneut.</value>
+  </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Was sich geändert hat</value>
   </data>

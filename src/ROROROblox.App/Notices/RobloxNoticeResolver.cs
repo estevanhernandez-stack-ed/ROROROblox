@@ -15,6 +15,7 @@ public enum RobloxNoticeTone { Warning, Info }
 /// <param name="DriftText">Always empty in the app until the drift banner is repaired; the order is defined and tested anyway.</param>
 /// <param name="HoldBannerShowing"><c>MainViewModel.RobloxUpdating</c>: the hold banner already says the update is being installed.</param>
 /// <param name="StaleHandoff">The last launch died at start on Roblox's stale tray handoff (#309); cleared by the next launch or when no client is left.</param>
+/// <param name="StaleHandoffNames">The accounts whose clients hold the stale record, joined; empty when RoRoRo cannot name every one.</param>
 internal sealed record RobloxLineInputs(
     string ContestedText,
     RobloxStatusReading Status,
@@ -24,7 +25,8 @@ internal sealed record RobloxLineInputs(
     bool HoldBannerShowing,
     bool HasMultipleAccounts,
     bool Compact,
-    bool StaleHandoff = false);
+    bool StaleHandoff = false,
+    string StaleHandoffNames = "");
 
 /// <param name="WithLink">The notice carries a link out: the status page for an outage, the release notes for a newer update.</param>
 internal sealed record RobloxNotice(RobloxNoticeKind Kind, string Text, RobloxNoticeTone Tone, bool WithLink);
@@ -49,7 +51,12 @@ internal static class RobloxNoticeResolver
         if (inputs.StaleHandoff)
         {
             // First: until every client is closed, no launch can work, so nothing below it matters as much.
-            notices.Add(new(RobloxNoticeKind.StaleHandoff, Loc.Get("RobloxLine_StaleHandoff"), RobloxNoticeTone.Warning, WithLink: false));
+            // Named when the record says exactly whose clients hold it (an update leaves the old install's
+            // clients holding a dead record); otherwise the only cure known is closing every client.
+            var text = inputs.StaleHandoffNames.Length > 0
+                ? Loc.Format("RobloxLine_StaleHandoff_Named", inputs.StaleHandoffNames)
+                : Loc.Get("RobloxLine_StaleHandoff");
+            notices.Add(new(RobloxNoticeKind.StaleHandoff, text, RobloxNoticeTone.Warning, WithLink: false));
         }
 
         if (inputs.ContestedText.Length > 0)

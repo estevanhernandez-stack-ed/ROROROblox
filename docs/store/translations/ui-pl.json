@@ -1287,5 +1287,6 @@
   "SettingsPage_RobloxFeeds": "Pokazuj status Roblox i aktywność w grach.",
   "SettingsPage_RobloxFeeds_Description": "Sprawdza stronę statusu Roblox i odczytuje, ile osób jest w twoich zapisanych grach. Sprawdzenie statusu trafia do Status.io, podmiotu trzeciego, który hostuje tę stronę dla Roblox. Nic o tobie ani o twoich kontach nie jest wysyłane.",
   "Library_Pulse_Updated": "zaktualizowano {0}",
-  "RobloxLine_StaleHandoff": "Roblox nie mógł uruchomić tego klienta. Zamknij wszystkie okna Roblox i uruchom go ponownie."
+  "RobloxLine_StaleHandoff": "Roblox nie mógł uruchomić tego klienta. Zamknij wszystkie okna Roblox i uruchom go ponownie.",
+  "RobloxLine_StaleHandoff_Named": "Roblox nie mógł uruchomić tego klienta. Zamknij okna Roblox kont {0} i uruchom go ponownie."
 }
