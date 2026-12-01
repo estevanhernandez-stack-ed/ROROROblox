@@ -72,11 +72,19 @@ open, so the two apply together.
   - Added lines matching `Registry\.|RegistryKey|CreateSubKey|SetValue\(`: 2, both `OpenSubKey` reads
     of the `roblox-player` handler (HKCU Classes, then HKCR). No write.
   - Shipped source: 24 files, +1,355 / -63.
-- **Listing verifier:** the local server ingested the delta (`listing-translations-1.42-delta.json`,
-  6 pairs, no cap violations) and judged 0 of 6: both shapes stopped by budget, one language
-  (de) stopped "complete" with nothing judged. Same failure as 1.41. Cloud run: see below once
-  done.
-- **Not run yet:** the full suite on this branch, the Store builds, any live check.
+- **Listing verifier.** The local server ingested the delta and judged 0 of 6 (budget, then
+  "complete" with nothing judged), the same failure as 1.41. The cloud server, fed the raw file at
+  `1113629`, judged the sheets' **1.41** text: the export and the console read What's new from each
+  `listing-copy-<lang>.md`, not from `whats-new-<version>.md`, and the sheets had not been synced (the
+  1.41 trap, `44e9769`). Synced in `25ca61d`. Cloud run on `25ca61d`, both shapes, 6 of 6 judged:
+  fr approve; de, ru, pt-br, pl, es revise, and every finding in all six is the same one: Rule 3 asks
+  for the tray item "Quit" in English. The app's tray menu is localized (`Tray_Quit`: Beenden,
+  Quitter, Выйти, Sair, Zakończ, Salir, read from the resx on 2026-12-01), and each block quotes its
+  own culture's label, so the finding is the rubric assuming an English UI, the class the owner has
+  overruled since v1.36. No other issue in any language. The paragraph is v1.41's, unchanged.
+- **Full suite on this branch:** 4,411 unit + 27 harness pass (Debug, 2026-12-01; the running dev
+  build holds `bin\Release`).
+- **Not run yet:** the Store builds, any live check.
 
 ## 8. Shipped
 
