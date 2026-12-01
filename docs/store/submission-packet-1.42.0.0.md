@@ -85,7 +85,20 @@ open, so the two apply together.
   overruled since v1.36. No other issue in any language. The paragraph is v1.41's, unchanged.
 - **Full suite on this branch:** 4,411 unit + 27 harness pass (Debug, 2026-12-01; the running dev
   build holds `bin\Release`).
-- **Not run yet:** the Store builds, any live check.
+- **Packages, built 2026-12-01** from `aae426e` plus the version stamp, with
+  `finalize-store-build.ps1 -Version 1.42.0.0` (x64, then `-Architecture arm64`) and
+  `build-msix.ps1 -Sideload`. Identity read back from each package's AppxManifest:
+  `626LabsLLC.RoRoRoBlox` 1.42.0.0, PublisherDisplayName 626Labs LLC.
+  - `dist/RORORO-Store-x64-1.42.0.0.msix`, 112,608,321 bytes,
+    SHA-256 `15d32593599708fe0690152ef9f867be5e61389ed3f2c18a582349373113e726`
+  - `dist/RORORO-Store-arm64-1.42.0.0.msix`, 106,113,073 bytes,
+    SHA-256 `a1ffd208ca97640570a9fc9ea2636e6f8f57234babeb744c10b67e6058ddf8b0`
+  - `dist/RORORO-Sideload-x64-1.42.0.0.msix`, 112,630,979 bytes,
+    SHA-256 `d5d401e3c2d918b2142afc6079f376671ca6f5c3f5e14d69d1d3d5e4ae394a8a`, signed by
+    `8232F92D70CE24B9EF2CCEB4B458F8C26D94AB87`, the same thumbprint as `dev-cert.pfx`. Attach v1.41's
+    `dev-cert.cer` (the repo-root one is the stray).
+  Plugin catalog drift check: clean (5 entries). Nothing submitted.
+- **Not run yet:** the live adoption check (open item 1). The tag waits on it.
 
 ## 8. Shipped
 
