@@ -5,10 +5,10 @@
 
 ## Open items for Este, before anything is submitted
 
-1. **Live pass of the tray handoff adoption.** Swap in the main build (`spike\main-build\`), close one
-   game window, launch an alt. Pass = a `Roblox - {name}` title and the log line "goes to Roblox tray
-   client pid … adopting". On a pass, edit the first new known issue in the release notes (the banner
-   there says how). On a fail, the release stops.
+1. ~~Live pass of the tray handoff adoption.~~ **Passed 2026-12-01 17:23 CST** on the `aae426e`
+   build: ELeonDog's relaunch "goes to Roblox tray client pid 90016; adopting", launcher pid 45980
+   exited after 5 s, "adopted Roblox tray client pid 90016, which now runs the game", presence InGame
+   at 17:23:57. The release notes' first new known issue now reads "seen adopted once, on one PC."
 2. ~~Approve the copy.~~ **Approved by Este 2026-12-01 14:54 CST** (`whats-new-1.42.0.0.md`, seven
    blocks, and the release notes' short list).
 3. ~~The update-day known issue.~~ **Confirmed 2026-12-01:** Este did not watch the notice on
@@ -98,7 +98,7 @@ open, so the two apply together.
     `8232F92D70CE24B9EF2CCEB4B458F8C26D94AB87`, the same thumbprint as `dev-cert.pfx`. Attach v1.41's
     `dev-cert.cer` (the repo-root one is the stray).
   Plugin catalog drift check: clean (5 entries). Nothing submitted.
-- **Not run yet:** the live adoption check (open item 1). The tag waits on it.
+- **Live adoption check:** passed 2026-12-01 17:23 CST (open item 1 has the log lines).
 
 ## 8. Shipped
 

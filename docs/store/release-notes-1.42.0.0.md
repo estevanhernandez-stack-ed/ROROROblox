@@ -103,9 +103,10 @@ minute. A dropped connection or a Roblox outage pauses nothing.
 
 ## Known issues going into the next update
 
-**A launch Roblox hands to its tray client hasn't been seen adopted on a real PC.** It was tested
-against the plan's rules and a read of real tray records. If a launch opens a game window titled just
-"Roblox" with no row owning it, an issue with the Diagnostics bundle helps a lot.
+**A launch Roblox hands to its tray client was seen adopted once, on one PC.** On 2026-12-01 a
+relaunch after a closed game went to the tray client Roblox's record named, and RoRoRo took that
+window as the account's within six seconds. One run is not every setup. If a launch opens a game
+window titled just "Roblox" with no row owning it, an issue with the Diagnostics bundle helps a lot.
 
 **A game Roblox handed off under 1.41 or earlier stays off your list until you close it.** Its window
 is titled just "Roblox", and RoRoRo finds running games by the account name in the title.
