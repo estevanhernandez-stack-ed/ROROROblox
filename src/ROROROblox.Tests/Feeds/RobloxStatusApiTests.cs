@@ -118,6 +118,48 @@ public class RobloxStatusApiTests
     }
 
     [Fact]
+    public async Task ARefusalsRetryAfterSeconds_ComeBackAsTheDelay()
+    {
+        var read = await Api(new StubHandler(_ =>
+        {
+            var r = Json("{}", HttpStatusCode.TooManyRequests);
+            r.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromSeconds(900));
+            return r;
+        })).ReadAsync();
+
+        Assert.Equal(FeedOutcome.Refused, read.Outcome);
+        Assert.Equal(TimeSpan.FromSeconds(900), read.RetryAfter);
+    }
+
+    [Fact]
+    public void ARetryAfterDate_IsTheWaitUntilThatDate_AndAPastOneIsNothing()
+    {
+        var now = new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero);
+        using var future = new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
+        future.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(now.AddMinutes(20));
+        using var past = new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
+        past.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(now.AddMinutes(-1));
+        using var none = new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
+
+        Assert.Equal(TimeSpan.FromMinutes(20), RobloxStatusApi.RetryAfterOf(future, now));
+        Assert.Null(RobloxStatusApi.RetryAfterOf(past, now));
+        Assert.Null(RobloxStatusApi.RetryAfterOf(none, now));
+    }
+
+    [Fact]
+    public async Task ASuccess_CarriesNoRetryAfter_EvenWhenTheHeaderIsSent()
+    {
+        var read = await Api(new StubHandler(_ =>
+        {
+            var r = Json("{}", HttpStatusCode.OK);
+            r.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromHours(1));
+            return r;
+        })).ReadAsync();
+
+        Assert.Null(read.RetryAfter);
+    }
+
+    [Fact]
     public async Task NoNetwork_IsNetwork()
     {
         var read = await Api(new ThrowingHandler(new HttpRequestException("name not resolved"))).ReadAsync();

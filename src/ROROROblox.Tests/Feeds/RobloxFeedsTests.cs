@@ -84,9 +84,10 @@ public class RobloxFeedsTests
 
     private sealed class Rig : IDisposable
     {
-        public Rig(FeedOptions? options = null)
+        /// <param name="random">The jitter source; 0 by default so the schedule is the bare intervals.</param>
+        public Rig(FeedOptions? options = null, Func<double>? random = null)
         {
-            Feeds = new RobloxFeeds(() => Probe, () => Api, Strap, Clock, Log, options);
+            Feeds = new RobloxFeeds(() => Probe, () => Api, Strap, Clock, Log, options, random ?? (() => 0));
         }
 
         public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 11, 26, 12, 0, 0, TimeSpan.Zero));
@@ -234,14 +235,14 @@ public class RobloxFeedsTests
     }
 
     [Fact]
-    public async Task Status_IsReadEveryTenMinutes_WhileVisible()
+    public async Task Status_IsReadEveryFifteenMinutes_WhileVisible()
     {
         using var rig = new Rig().Started();
         await rig.ShowAsync();
         await rig.RunAsync(TimeSpan.FromSeconds(30));
         Assert.Equal(1, rig.Api.Reads);
 
-        await rig.RunAsync(TimeSpan.FromMinutes(9).Add(TimeSpan.FromSeconds(30)));
+        await rig.RunAsync(TimeSpan.FromMinutes(14).Add(TimeSpan.FromSeconds(30)));
         Assert.Equal(1, rig.Api.Reads);
 
         await rig.RunAsync(TimeSpan.FromSeconds(30));
@@ -250,8 +251,8 @@ public class RobloxFeedsTests
 
     [Theory]
     [InlineData(FeedOutcome.Refused, 60)]
-    [InlineData(FeedOutcome.HttpError, 10)]
-    [InlineData(FeedOutcome.Timeout, 10)]
+    [InlineData(FeedOutcome.HttpError, 15)]
+    [InlineData(FeedOutcome.Timeout, 15)]
     public async Task Status_NextRead_WaitsForTheIntervalTheOutcomeEarned(FeedOutcome outcome, int minutes)
     {
         using var rig = new Rig().Started();
@@ -404,7 +405,7 @@ public class RobloxFeedsTests
     }
 
     [Fact]
-    public async Task AFailedStatusRead_KeepsTheReadingUntilItIsThirtyMinutesOld_ThenNone_EvenWhileHidden()
+    public async Task AFailedStatusRead_KeepsTheReadingUntilItIsFortyFiveMinutesOld_ThenNone_EvenWhileHidden()
     {
         using var rig = new Rig().Started();
         rig.Api.OnRead = () => Task.FromResult(Ok(Snap(gamesCode: 500)));
@@ -413,17 +414,17 @@ public class RobloxFeedsTests
         Assert.Equal(new RobloxStatusReading(RobloxStatusRow.Games, RobloxStatusLevel.Outage, 0), rig.Feeds.Status);
 
         rig.Api.OnRead = () => Task.FromResult(Failed(FeedOutcome.Timeout));
-        await rig.RunAsync(TimeSpan.FromMinutes(10)); // a failed read at +10:30
+        await rig.RunAsync(TimeSpan.FromMinutes(15)); // a failed read at +15:30
         Assert.Equal(2, rig.Api.Reads);
         Assert.Equal(RobloxStatusLevel.Outage, rig.Feeds.Status.Level);
 
         rig.Feeds.SetWindowVisible(false);
-        await rig.RunAsync(TimeSpan.FromMinutes(19)); // 29:30 after the good read
+        await rig.RunAsync(TimeSpan.FromMinutes(29)); // 44:30 after the good read
         Assert.Equal(2, rig.Api.Reads);
         Assert.Equal(RobloxStatusLevel.Outage, rig.Feeds.Status.Level);
 
         var before = rig.Changes;
-        await rig.RunAsync(TimeSpan.FromSeconds(60)); // 30:30, hidden the whole way
+        await rig.RunAsync(TimeSpan.FromSeconds(60)); // 45:30, hidden the whole way
 
         Assert.Equal(RobloxStatusReading.None, rig.Feeds.Status);
         Assert.Equal(before + 1, rig.Changes);
@@ -534,13 +535,60 @@ public class RobloxFeedsTests
     }
 
     [Fact]
+    public async Task Status_AJitterDraw_LengthensTheWait_ByThatShareOfFiveMinutes()
+    {
+        using var rig = new Rig(random: () => 0.5).Started();
+        await rig.ShowAsync();
+        await rig.RunAsync(TimeSpan.FromSeconds(30));
+        Assert.Equal(1, rig.Api.Reads);
+
+        await rig.RunAsync(TimeSpan.FromMinutes(17)); // 17:00 after the read: 15 + 2:30 not yet reached
+        Assert.Equal(1, rig.Api.Reads);
+
+        await rig.RunAsync(TimeSpan.FromSeconds(30)); // 17:30
+        Assert.Equal(2, rig.Api.Reads);
+    }
+
+    [Fact]
+    public async Task Status_RetryAfter_HoldsEveryRead_EarlyOnesToo_UntilItEnds()
+    {
+        using var rig = new Rig().Started();
+        rig.Api.OnRead = () => Task.FromResult(new RobloxStatusRead(FeedOutcome.HttpError, null, TimeSpan.FromMinutes(40)));
+        await rig.ShowAsync();
+        await rig.RunAsync(TimeSpan.FromSeconds(30));
+        Assert.Equal(1, rig.Api.Reads);
+
+        rig.Feeds.RequestEarlyStatusRead();
+        await rig.RunAsync(TimeSpan.FromMinutes(39).Add(TimeSpan.FromSeconds(30)));
+        Assert.Equal(1, rig.Api.Reads);
+
+        await rig.RunAsync(TimeSpan.FromSeconds(30)); // 40:00 after the refused read
+        Assert.Equal(2, rig.Api.Reads);
+    }
+
+    [Fact]
+    public async Task Status_AHugeRetryAfter_IsCutToSixHours()
+    {
+        using var rig = new Rig().Started();
+        rig.Api.OnRead = () => Task.FromResult(new RobloxStatusRead(FeedOutcome.Refused, null, TimeSpan.FromDays(30)));
+        await rig.ShowAsync();
+        await rig.RunAsync(TimeSpan.FromSeconds(30));
+
+        await rig.RunAsync(TimeSpan.FromHours(6).Subtract(TimeSpan.FromSeconds(30)));
+        Assert.Equal(1, rig.Api.Reads);
+
+        await rig.RunAsync(TimeSpan.FromSeconds(30));
+        Assert.Equal(2, rig.Api.Reads);
+    }
+
+    [Fact]
     public async Task AMissingWatchedRow_WarnsOncePerRun_WithTheRowsOwnName()
     {
         using var rig = new Rig().Started();
         rig.Api.OnRead = () => Task.FromResult(Ok(new RobloxStatusSnapshot([])));
         await rig.ShowAsync();
 
-        await rig.RunAsync(TimeSpan.FromMinutes(25)); // three reads
+        await rig.RunAsync(TimeSpan.FromMinutes(31)); // three reads: +0:30, +15:30, +30:30
 
         Assert.True(rig.Api.Reads >= 3);
         var warnings = rig.Log.Snapshot().Where(l => l.StartsWith("[Warning]", StringComparison.Ordinal)).ToList();

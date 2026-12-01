@@ -264,9 +264,36 @@ public sealed class StoreContextUpdateProbeTests
     [InlineData(3, true)]
     public async Task OneOrMoreUpdates_MeansWaiting(int count, bool expected)
     {
-        var probe = new StoreContextUpdateProbe(_ => Task.FromResult(count));
+        IReadOnlyList<string> offered = Enumerable.Range(0, count).Select(i => $"1.42.{i}.0").ToList();
+        var probe = new StoreContextUpdateProbe(_ => Task.FromResult(offered));
 
         Assert.Equal(expected, await probe.IsUpdateWaitingAsync(CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task AFoundUpdate_IsLoggedAtInformation_WithBothVersions()
+    {
+        var log = new CapturingLogger<StoreContextUpdateProbe>();
+        IReadOnlyList<string> offered = ["1.42.0.0"];
+        var probe = new StoreContextUpdateProbe(_ => Task.FromResult(offered), log, "1.41.0.0");
+
+        Assert.True(await probe.IsUpdateWaitingAsync(CancellationToken.None));
+
+        Assert.Equal(
+            ["[Information] Store update check: 1 update(s) waiting (1.42.0.0); this install is 1.41.0.0."],
+            log.Snapshot());
+    }
+
+    [Fact]
+    public async Task NoUpdate_IsLoggedAtDebug_WithTheRunningVersion()
+    {
+        var log = new CapturingLogger<StoreContextUpdateProbe>();
+        IReadOnlyList<string> none = [];
+        var probe = new StoreContextUpdateProbe(_ => Task.FromResult(none), log, "1.42.0.0");
+
+        Assert.False(await probe.IsUpdateWaitingAsync(CancellationToken.None));
+
+        Assert.Equal(["[Debug] Store update check: no update waiting; this install is 1.42.0.0."], log.Snapshot());
     }
 
     [Theory]

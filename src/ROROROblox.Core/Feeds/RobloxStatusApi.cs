@@ -43,6 +43,7 @@ public sealed class RobloxStatusApi : IRobloxStatusApi
     {
         FeedOutcome outcome;
         int? httpCode = null;
+        TimeSpan? retryAfter = null;
         RobloxStatusSnapshot? snapshot = null;
         try
         {
@@ -52,6 +53,10 @@ public sealed class RobloxStatusApi : IRobloxStatusApi
                 .GetAsync(StatusUrl, HttpCompletionOption.ResponseHeadersRead, cts.Token)
                 .ConfigureAwait(false);
             httpCode = (int)response.StatusCode;
+            if (!response.IsSuccessStatusCode)
+            {
+                retryAfter = RetryAfterOf(response, DateTimeOffset.UtcNow);
+            }
 
             if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
             {
@@ -77,8 +82,27 @@ public sealed class RobloxStatusApi : IRobloxStatusApi
             outcome = FeedOutcome.Network;
         }
 
-        _log.LogDebug("roblox-status read: {Outcome} (HTTP {Code})", outcome, httpCode?.ToString() ?? "none");
-        return new RobloxStatusRead(outcome, outcome == FeedOutcome.Ok ? snapshot : null);
+        _log.LogDebug("roblox-status read: {Outcome} (HTTP {Code}, Retry-After {RetryAfter})",
+            outcome, httpCode?.ToString() ?? "none", retryAfter is { } ra ? $"{(int)ra.TotalSeconds} s" : "none");
+        return new RobloxStatusRead(outcome, outcome == FeedOutcome.Ok ? snapshot : null, retryAfter);
+    }
+
+    /// <summary>The <c>Retry-After</c> header as a delay from <paramref name="now"/> (seconds or an HTTP date); null when absent or already past.</summary>
+    internal static TimeSpan? RetryAfterOf(HttpResponseMessage response, DateTimeOffset now)
+    {
+        var header = response.Headers.RetryAfter;
+        if (header?.Delta is { } delta)
+        {
+            return delta > TimeSpan.Zero ? delta : null;
+        }
+
+        if (header?.Date is { } date)
+        {
+            var wait = date - now;
+            return wait > TimeSpan.Zero ? wait : null;
+        }
+
+        return null;
     }
 
     /// <summary>Null when the body is not the expected shape. A cell is kept only with two 24-hex ids and a code.</summary>
