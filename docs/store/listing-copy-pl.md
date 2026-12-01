@@ -89,33 +89,31 @@ Znane problemy Roblox — problemy po stronie Roblox, co robić i która funkcja
 Dołącz ponownie, jeśli wypadnie — alt wyrzucony albo taki, który utknął poza grą, jest zamykany i sam dołącza ponownie, nigdy twoje główne konto
 ```
 
-## What's new in this version (v1.41.0.0, ≤1500 chars)
+## What's new in this version (v1.42.0.0, ≤1500 chars)
 
-> **Synced 2026-11-27** from `whats-new-1.41.0.0.md`, which held the 1.41 translations; the sheet still carried v1.40's block, and the console and the export read the sheet. Caught by the verifier.
+> **Synced 2026-12-01** from `whats-new-1.42.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.41.0.0
+v1.42.0.0
 
-Wiedz, co robi Roblox, zanim uruchomisz
+Uruchomienia, które nie padają po zamknięciu gry
 
-• Nowość: RoRoRo mówi, że na Roblox czeka aktualizacja, jeszcze
-  przed uruchomieniem. Następne uruchomienie ją zainstaluje, a
-  „Uruchom wiele” wstrzyma pozostałe konta do jej zakończenia.
-  Powiadomienie znika samo, gdy aktualizacja jest już
-  zainstalowana.
-• Nowość: gdy Roblox zgłasza problem ze swoją stroną, grami,
-  awatarami lub dołączaniem do gier, mówi o tym jedna linia z
-  odnośnikiem do strony statusu Roblox. Gdy wszystko gra,
-  nic się nie pokazuje.
-• Nowość: zapisane gry pokazują, ile osób gra teraz i kiedy
-  gra ostatnio się zmieniła.
-• Naprawiono: „Uruchom wiele” mogło pokazać „Roblox się
-  aktualizuje” i wstrzymać pozostałe konta, choć Roblox był już
-  aktualny.
-• Żeby odczytać stronę statusu Roblox, RoRoRo pyta Status.io,
-  podmiot trzeci, który ją hostuje, i nie wysyła nic o tobie.
-  Jeden przełącznik w Ustawieniach wyłącza linię statusu i
-  liczby graczy.
+• Naprawiono: po zamknięciu jednej gry nowe uruchomienia mogły
+  padać po około trzech sekundach, aż do zamknięcia wszystkich
+  okien Roblox. RoRoRo zostawia teraz w spokoju pomocnika,
+  którego Roblox trzyma w tle, i śledzi uruchomienie, które
+  Roblox mu przekazuje.
+• Naprawiono: gdy Roblox aktualizował się w trakcie twoich gier,
+  uruchomienie mogło otworzyć grę bez przypisanego konta. RoRoRo
+  sprawdza teraz każdą zainstalowaną wersję Roblox osobno.
+• Jeśli uruchomienie i tak padnie na starcie, mówi o tym linia u
+  góry okna i, gdy się da, wymienia konta, których okna trzeba
+  zamknąć.
+• Gdy Roblox odmawia kontu, RoRoRo przestaje pytać o nie Roblox
+  i sprawdza coraz rzadziej, maksymalnie raz na godzinę. Ponowne
+  zalogowanie konta kończy przerwę.
+• Strona statusu Roblox jest teraz odczytywana co 15–20 minut
+  zamiast co dziesięć.
 
 Zakończ RoRoRo przed aktualizacją ze Store: kliknij prawym
 przyciskiem ikonę w zasobniku i wybierz „Zakończ”. Aktualizacja,
