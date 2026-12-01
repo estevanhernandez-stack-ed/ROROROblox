@@ -98,15 +98,27 @@ public class MainViewModelWindowSeamTests
     }
 
     [Fact]
-    public void DpapiCorrupt_StartFresh_ClearsTheRosterAndSaysSo()
+    public async Task DpapiCorrupt_StartFresh_ClearsTheRosterAndSaysSo()
     {
         var (vm, _) = DiscordTestHarness.VmWithOneIdleAccount();
-        Assert.Single(vm.Accounts);
-        vm.DpapiCorruptPrompt = () => true;
+        var row = Assert.Single(vm.Accounts);
+        var store = (IAccountStore)typeof(MainViewModel)
+            .GetField("_accountStore", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .GetValue(vm)!;
+        // The real dialog has the store set the vault aside before it closes, so the store is empty
+        // when the prompt returns. Until 2026-12-01 this prompt left the account in the store, and the
+        // view model's re-read (StartFreshReload, which puts a readable vault back on screen) raced the
+        // assertion below: it failed on arm64 CI on 2026-11-29 and 12-01.
+        vm.DpapiCorruptPrompt = () =>
+        {
+            store.RemoveAsync(row.Id).GetAwaiter().GetResult();
+            return true;
+        };
         var quit = false;
         vm.QuitApplication = () => quit = true;
 
         vm.ShowDpapiCorruptModal();
+        await vm.StartFreshReload;
 
         Assert.Empty(vm.Accounts);
         Assert.False(quit);
