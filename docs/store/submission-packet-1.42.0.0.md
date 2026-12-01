@@ -9,9 +9,10 @@
    game window, launch an alt. Pass = a `Roblox - {name}` title and the log line "goes to Roblox tray
    client pid … adopting". On a pass, edit the first new known issue in the release notes (the banner
    there says how). On a fail, the release stops.
-2. **Approve the copy:** `whats-new-1.42.0.0.md` (seven blocks) and the release notes' short list.
-3. **The update-day known issue says "no run of the notice was recorded" on 2026-11-30.** If you
-   watched the update notice that night, say so and it gets rewritten.
+2. ~~Approve the copy.~~ **Approved by Este 2026-12-01 14:54 CST** (`whats-new-1.42.0.0.md`, seven
+   blocks, and the release notes' short list).
+3. ~~The update-day known issue.~~ **Confirmed 2026-12-01:** Este did not watch the notice on
+   2026-11-30, so "no run of the notice was recorded that day" stands as written.
 4. **The Store-write word** for `/store-api` (plan, apply, captions, verify), then your two Partner
    Center pages, then the word for commit.
 
