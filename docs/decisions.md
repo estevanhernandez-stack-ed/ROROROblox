@@ -1581,3 +1581,34 @@ Mine, not Este's, and open to a veto: the first measurement of the new text pair
 **What would revisit it:**
 - A live update day where a launch from the newly installed version crashes after its lone tray client was ended.
 - Roblox moving the window handle out of offset 0, which would make every record read as stale: the plan only names holders and never refuses a launch, so the cost is a wrong sentence.
+
+
+### 2026-12-01 — When Roblox refuses an account, presence and the facts lane stop asking for it
+
+**Context:**
+- On 2026-11-30 and 12-01, Roblox put ItsJustEstePapa and CECPapa into its challenge loop. On join, friends and heartbeat calls it answers 403 "Challenge required to authorize request", and the press-and-hold never passes. This is the same account flag as 2026-09-13.
+- Both flags started while the accounts sat idle: presence logged the first 403 at 04:36:28 on 11-30 and at 05:21:03 on 12-01.
+- RoRoRo kept asking anyway:
+  - Presence polls every account every 25 s with its cookie, about 3,456 calls per account per day and roughly 89% of RoRoRo's cookie traffic. Its snapshot skips only expired rows, so after three 403s flipped the row to Session limited it kept going: 1,149 refusals on one account in eight hours, and 415 in a row on the other.
+  - The facts lane (3 GETs every 10 min) never reads Session limited, and a facts 401 is by design not a reason to mark a row expired. So it asked a dead cookie (ItsjustesteAgain) every 10 minutes all day.
+- The polling is not proven to have caused the flags: the rate is unchanged since v1.36, and three other alts are fine at it. It is the part RoRoRo controls.
+
+**Decision:**
+- One `AccountBackoff` per app, registered once and passed to `PresenceService` and `AccountFactsService`.
+- What starts a pause: three 403s in a row from presence (the same bar that flips the row), a presence 401, or a 401 or 403 from the facts lane.
+- While an account is paused, both lanes skip it. Then one retry at 5, 10, 20 and 40 min, and every 60 min after that (the 1-hour cap was Este's call).
+- What clears it: the first answer, or a re-login (the cookie generation moves).
+- A launch, a launch end, or opening the account's panel still gets one check per account per minute, so a challenge passed in game clears the row in seconds.
+- A network failure or 5xx pauses nothing.
+- The facts timer skips a paused account, or its stalest-first pick would choose it every minute and starve the others.
+- One log line at Info when an account pauses and one when it clears; the retries log at Debug.
+
+**Consequences:**
+- A flagged account's presence over three hours goes from 432 calls to 8 (`AFlaggedAccount_ThreeHoursOf25SecondPolls_ReachRobloxEightTimes_NotFourHundredThirtyTwo`).
+- A row that was Session limited keeps its last state until a retry or the user's own check sees Roblox answer again, which can be up to an hour if nothing is launched.
+- Session limited and Session expired themselves are unchanged.
+- Each service falls back to a private instance when none is passed. `AccountBackoffWiringTests` reads the real graph to make sure both lanes get the shared one.
+
+**What would revisit it:**
+- Accounts still getting flagged at the same rate after this ships. The next lever is polling idle accounts less often, which Este held back for a separate, measured change.
+- A clan report of rows that stay limited too long after a challenge is passed.

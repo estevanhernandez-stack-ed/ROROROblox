@@ -90,6 +90,7 @@ public sealed class AccountFactsService : IDisposable
     private readonly int _interAccountDelayMs;
     private readonly bool _membershipEnabled;
     private readonly IGameIconCache? _icons;
+    private readonly AccountBackoff _backoff;
     private readonly Channel<WorkItem> _queue = Channel.CreateBounded<WorkItem>(new BoundedChannelOptions(QueueCapacity)
     {
         SingleReader = true,
@@ -132,8 +133,11 @@ public sealed class AccountFactsService : IDisposable
         TimeProvider? time = null,
         int interAccountDelayMs = BackfillPacing.InterAccountDelayMs,
         bool membershipEnabled = false,
-        IGameIconCache? icons = null)
+        IGameIconCache? icons = null,
+        AccountBackoff? backoff = null)
     {
+        // The app passes the instance presence also reads, so a refusal on either lane pauses both.
+        _backoff = backoff ?? new AccountBackoff(time);
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _api = api ?? throw new ArgumentNullException(nameof(api));
         _targets = targets ?? throw new ArgumentNullException(nameof(targets));
@@ -218,7 +222,8 @@ public sealed class AccountFactsService : IDisposable
         {
             return false;
         }
-        return TryQueue(accountId);
+        // An expand or a launch end is the user's own action: it may check a paused account once a minute.
+        return TryQueue(accountId, userInitiated: true);
     }
 
     /// <summary>
@@ -271,6 +276,12 @@ public sealed class AccountFactsService : IDisposable
         foreach (var t in targets)
         {
             if (t.SessionExpired)
+            {
+                continue;
+            }
+            // Roblox is refusing it: skip it, or the stalest-first pick would choose it every
+            // minute and starve the others (AccountBackoff, 2026-12-01).
+            if (IsPaused(t.Id))
             {
                 continue;
             }
@@ -333,7 +344,20 @@ public sealed class AccountFactsService : IDisposable
         return last is null ? null : _time.GetUtcNow() - last.Value;
     }
 
-    private bool TryQueue(Guid accountId)
+    private bool IsPaused(Guid accountId)
+    {
+        try
+        {
+            return _backoff.IsPaused(accountId, _store.GetCookieGeneration(accountId));
+        }
+        catch (Exception ex)
+        {
+            _log.LogDebug(ex, "Facts: reading the cookie generation for {AccountId} threw; treating it as not paused.", accountId);
+            return false;
+        }
+    }
+
+    private bool TryQueue(Guid accountId, bool userInitiated = false)
     {
         lock (_gate)
         {
@@ -341,7 +365,7 @@ public sealed class AccountFactsService : IDisposable
             {
                 return false;
             }
-            if (!_queue.Writer.TryWrite(WorkItem.ForAccount(accountId)))
+            if (!_queue.Writer.TryWrite(WorkItem.ForAccount(accountId, userInitiated)))
             {
                 _pending.Remove(accountId);
                 return false;
@@ -382,7 +406,7 @@ public sealed class AccountFactsService : IDisposable
                     await WaitBetweenAccountsAsync(ct).ConfigureAwait(false);
                     var requested = item.IsPlace
                         ? await ResolvePlaceAsync(item.PlaceId, ct).ConfigureAwait(false)
-                        : await RefreshAsync(id, ct).ConfigureAwait(false);
+                        : await RefreshAsync(id, item.UserInitiated, ct).ConfigureAwait(false);
                     if (requested)
                     {
                         _lastRefreshEndedUtc = _time.GetUtcNow();
@@ -450,12 +474,19 @@ public sealed class AccountFactsService : IDisposable
     }
 
     /// <summary>Returns true when at least one request was made (so the pacing clock should restart).</summary>
-    private async Task<bool> RefreshAsync(Guid id, CancellationToken ct)
+    private async Task<bool> RefreshAsync(Guid id, bool userInitiated, CancellationToken ct)
     {
         var target = FindTarget(id);
         if (target is null || target.SessionExpired)
         {
             return false; // removed or expired between the enqueue and now: no cookie to spend.
+        }
+
+        var generation = _store.GetCookieGeneration(id);
+        if (!_backoff.TryBegin(id, generation, userInitiated))
+        {
+            _log.LogDebug("Facts: account {AccountId} is paused (Roblox refused it); skipping.", id);
+            return false;
         }
 
         string cookie;
@@ -478,6 +509,14 @@ public sealed class AccountFactsService : IDisposable
         var previous = target.Facts;
 
         var outcome = await FetchAsync(cookie, target.RobloxUserId, previous, ct).ConfigureAwait(false);
+        if (outcome.Facts is not null)
+        {
+            _backoff.RecordSuccess(id);
+        }
+        else if (outcome.Error is "401" or "403")
+        {
+            _backoff.RecordRefusal(id, generation, outcome.Error == "401" ? 401 : 403, "the account facts check");
+        }
         var facts = outcome.Facts is { } fetched
             ? fetched with { FetchedAtUtc = now }
             : (previous ?? new AccountFacts(null, null, null, null, null)) with { LastError = outcome.Error };
@@ -624,10 +663,10 @@ public sealed class AccountFactsService : IDisposable
     }
 
     /// <summary>One queued message: an account to refresh, or a place for the icon cache to look up.</summary>
-    private readonly record struct WorkItem(Guid AccountId, long PlaceId)
+    private readonly record struct WorkItem(Guid AccountId, long PlaceId, bool UserInitiated = false)
     {
         public bool IsPlace => PlaceId > 0;
-        public static WorkItem ForAccount(Guid id) => new(id, 0);
+        public static WorkItem ForAccount(Guid id, bool userInitiated) => new(id, 0, userInitiated);
         public static WorkItem ForPlace(long placeId) => new(Guid.Empty, placeId);
     }
 

@@ -83,7 +83,8 @@ public sealed class PresenceService : IPresenceService, IDisposable
         Func<IReadOnlyList<PresenceTarget>> snapshotProvider,
         ILogger<PresenceService> log,
         TimeSpan? pollInterval = null,
-        TimeSpan? maxJitter = null)
+        TimeSpan? maxJitter = null,
+        AccountBackoff? backoff = null)
     {
         _api = api ?? throw new ArgumentNullException(nameof(api));
         _accountStore = accountStore ?? throw new ArgumentNullException(nameof(accountStore));
@@ -91,7 +92,13 @@ public sealed class PresenceService : IPresenceService, IDisposable
         _log = log ?? throw new ArgumentNullException(nameof(log));
         _pollInterval = pollInterval ?? DefaultPollInterval;
         _maxJitter = maxJitter ?? DefaultMaxJitter;
+        // The app passes the one instance the facts lane also reads, so a refusal on either lane
+        // pauses both. A construction site that passes none still gets a private backoff: no
+        // account is ever polled every 25 s while Roblox refuses it (2026-12-01).
+        _backoff = backoff ?? new AccountBackoff();
     }
+
+    private readonly AccountBackoff _backoff;
 
     public event EventHandler<AccountPresenceEventArgs>? AccountPresenceUpdated;
 
@@ -180,7 +187,8 @@ public sealed class PresenceService : IPresenceService, IDisposable
         var target = FindTarget(accountId);
         if (target is null) return;
 
-        await PollTargetAsync(target, CancellationToken.None).ConfigureAwait(false);
+        // A launch or launch end asked for this: it may check a paused account once a minute.
+        await PollTargetAsync(target, CancellationToken.None, userInitiated: true).ConfigureAwait(false);
     }
 
     private PresenceTarget? FindTarget(Guid accountId)
@@ -227,7 +235,7 @@ public sealed class PresenceService : IPresenceService, IDisposable
         return Task.Delay(delay, ct);
     }
 
-    private async Task PollTargetAsync(PresenceTarget target, CancellationToken ct)
+    private async Task PollTargetAsync(PresenceTarget target, CancellationToken ct, bool userInitiated = false)
     {
         // Cookie is used only in-memory for the HTTPS call and is NEVER logged (CLAUDE.md DPAPI
         // rule). Log only the account id + resolved presence type. Capture the cookie generation
@@ -239,6 +247,14 @@ public sealed class PresenceService : IPresenceService, IDisposable
         // self-healing false-negative (a fresh cookie that is itself instantly dead isn't flagged
         // until the next tick) — the safe direction.
         var polledCookieGeneration = _accountStore.GetCookieGeneration(target.AccountId);
+
+        // Roblox is refusing this account: hold last-known and raise nothing until its pause runs
+        // out (AccountBackoff). The row already reads Session limited or expired.
+        if (!_backoff.TryBegin(target.AccountId, polledCookieGeneration, userInitiated))
+        {
+            return;
+        }
+
         IReadOnlyList<UserPresence> presences;
         try
         {
@@ -247,6 +263,7 @@ public sealed class PresenceService : IPresenceService, IDisposable
         }
         catch (CookieExpiredException)
         {
+            _backoff.RecordRefusal(target.AccountId, polledCookieGeneration, 401, "presence");
             // 401 — the cookie the poll ran with is dead. Flip the row to "Session expired" and do
             // NOT raise a presence event for this account (spec §1 + "Error handling": 401 from
             // presence). Also resets the consecutive-limited counter (spec §4.5). The generation
@@ -263,6 +280,9 @@ public sealed class PresenceService : IPresenceService, IDisposable
             if (n >= LimitedFlipThreshold)
             {
                 AccountSessionLimited?.Invoke(this, target.AccountId);
+                // Three in a row is the same bar that flips the row: one stray 403 pauses nothing.
+                // The counter is not reset here, so each retry's 403 lengthens the pause.
+                _backoff.RecordRefusal(target.AccountId, polledCookieGeneration, 403, "presence");
             }
             return;
         }
@@ -282,6 +302,7 @@ public sealed class PresenceService : IPresenceService, IDisposable
 
         // Genuine success (non-empty) — Roblox is answering this cookie again; clear any limited streak.
         _consecutiveLimited[target.AccountId] = 0;
+        _backoff.RecordSuccess(target.AccountId);
 
         var presence = MatchPresence(presences, target.RobloxUserId);
         var presenceType = presence?.PresenceType ?? UserPresenceType.Offline;
