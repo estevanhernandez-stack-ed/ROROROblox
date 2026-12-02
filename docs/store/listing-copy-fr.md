@@ -90,34 +90,33 @@ Problèmes Roblox connus — les problèmes côté Roblox, que faire, et la fonc
 Rejoindre à nouveau s'il décroche — un alt expulsé ou coincé hors du jeu est fermé et rejoint à nouveau tout seul, jamais votre compte principal
 ```
 
-## What's new in this version (v1.41.0.0, ≤1500 chars)
+## What's new in this version (v1.42.0.0, ≤1500 chars)
 
-> **Synced 2026-11-27** from `whats-new-1.41.0.0.md`, which held the 1.41 translations; the sheet still carried v1.40's block, and the console and the export read the sheet. Caught by the verifier.
+> **Synced 2026-12-01** from `whats-new-1.42.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.41.0.0
+v1.42.0.0
 
-Sachez ce que fait Roblox avant de lancer
+Des lancements qui tiennent après la fermeture d'un jeu
 
-• Nouveau : RoRoRo vous prévient quand une mise à jour de Roblox
-  vous attend, avant le lancement. Le prochain lancement
-  l'installe, et « Lancer plusieurs » retient vos autres comptes
-  jusqu'à la fin. L'avis disparaît tout seul une fois la mise à
-  jour installée.
-• Nouveau : quand Roblox signale un problème sur son site, ses
-  jeux, ses avatars ou la connexion aux jeux, une ligne le dit
-  et renvoie vers la page d'état de Roblox. Quand tout va bien,
-  rien ne s'affiche.
-• Nouveau : vos jeux enregistrés indiquent combien de personnes
-  y jouent en ce moment et quand le jeu a changé pour la
-  dernière fois.
-• Corrigé : « Lancer plusieurs » pouvait afficher « Roblox se
-  met à jour » et retenir vos autres comptes alors que Roblox
-  était déjà à jour.
-• Pour lire la page d'état de Roblox, RoRoRo interroge
-  Status.io, un tiers qui l'héberge, sans rien envoyer à votre
-  sujet. Un réglage dans Paramètres désactive la ligne d'état et
-  les nombres de joueurs.
+• Corrigé : après la fermeture d'un jeu, les nouveaux lancements
+  pouvaient planter au bout de trois secondes environ, jusqu'à
+  ce que vous fermiez toutes les fenêtres Roblox. RoRoRo laisse
+  désormais tranquille l'assistant que Roblox garde en
+  arrière-plan et suit le lancement que Roblox lui confie.
+• Corrigé : quand Roblox se mettait à jour pendant vos parties,
+  un lancement pouvait ouvrir un jeu rattaché à aucun compte.
+  RoRoRo vérifie maintenant chaque version de Roblox installée
+  séparément.
+• Si un lancement plante quand même au démarrage, une ligne en
+  haut de la fenêtre le signale et, quand c'est possible, nomme
+  les comptes dont il faut fermer les fenêtres.
+• Quand Roblox refuse un compte, RoRoRo cesse d'interroger
+  Roblox à son sujet et revérifie de moins en moins souvent,
+  jusqu'à une fois par heure. Reconnecter le compte met fin à la
+  pause.
+• La page d'état de Roblox est maintenant lue toutes les 15 à 20
+  minutes au lieu de toutes les dix.
 
 Quittez RoRoRo avant de mettre à jour depuis le Store : clic
 droit sur l'icône de la zone de notification, puis « Quitter ».

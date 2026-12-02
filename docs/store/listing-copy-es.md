@@ -90,32 +90,33 @@ Problemas conocidos de Roblox — problemas del lado de Roblox, qué hacer y la 
 Volver a unirse si se desconecta: un alt expulsado o atascado fuera del juego se cierra y vuelve a unirse solo, nunca tu cuenta principal
 ```
 
-## What's new in this version (v1.41.0.0, ≤1500 chars)
+## What's new in this version (v1.42.0.0, ≤1500 chars)
 
-> **Synced 2026-11-27** from `whats-new-1.41.0.0.md`, which held the 1.41 translations; the sheet still carried v1.40's block, and the console and the export read the sheet. Caught by the verifier.
+> **Synced 2026-12-01** from `whats-new-1.42.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.41.0.0
+v1.42.0.0
 
-Entérate de qué hace Roblox antes de iniciar
+Inicios que aguantan después de cerrar un juego
 
-• Nuevo: RoRoRo te avisa cuando Roblox tiene una actualización
-  esperando, antes de iniciar. El próximo inicio la instalará, y
-  «Iniciar varias» retiene las demás cuentas hasta que termine.
-  El aviso desaparece solo cuando la actualización ya está.
-• Nuevo: cuando Roblox informa de un problema con su web, sus
-  juegos, los avatares o la entrada a juegos, una línea lo dice
-  y enlaza a la página de estado de Roblox. Si todo va bien, no
-  se muestra nada.
-• Nuevo: tus juegos guardados muestran cuánta gente está
-  jugando ahora y cuándo cambió el juego por última vez.
-• Corregido: «Iniciar varias» podía mostrar «Roblox se está
-  actualizando» y retener las demás cuentas aunque Roblox ya
-  estuviera al día.
-• Para leer la página de estado de Roblox, RoRoRo consulta a
-  Status.io, un tercero que la aloja, y no envía nada sobre ti.
-  Un interruptor en Configuración apaga la línea de estado y los
-  recuentos de jugadores.
+• Corregido: tras cerrar un juego, los nuevos inicios podían
+  fallar a los tres segundos más o menos, hasta que cerrabas
+  todas las ventanas de Roblox. Ahora RoRoRo deja en paz al
+  ayudante que Roblox mantiene en segundo plano y sigue el
+  inicio que Roblox le pasa.
+• Corregido: cuando Roblox se actualizaba con tus juegos
+  abiertos, un inicio podía abrir un juego sin cuenta asignada.
+  Ahora RoRoRo revisa cada versión instalada de Roblox por
+  separado.
+• Si un inicio aún falla al arrancar, una línea arriba de la
+  ventana lo dice y, cuando puede, nombra las cuentas cuyas
+  ventanas hay que cerrar.
+• Cuando Roblox rechaza una cuenta, RoRoRo deja de preguntarle
+  a Roblox por ella y vuelve a mirar cada vez menos, hasta una
+  vez por hora. Volver a iniciar sesión en la cuenta termina la
+  pausa.
+• La página de estado de Roblox ahora se lee cada 15 a 20
+  minutos en lugar de cada diez.
 
 Sal de RoRoRo antes de actualizar desde la Store: haz clic
 derecho en el icono de la bandeja y elige «Salir». Una

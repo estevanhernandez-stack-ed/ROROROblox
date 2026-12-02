@@ -90,32 +90,32 @@ Bekannte Roblox-Probleme — Probleme auf Roblox-Seite, was zu tun ist und welch
 Erneut beitreten, wenn es ausfällt — ein Alt, der gekickt wurde oder außerhalb des Spiels hängt, wird geschlossen und tritt von selbst erneut bei, nie dein Hauptkonto
 ```
 
-## What's new in this version (v1.41.0.0, ≤1500 chars)
+## What's new in this version (v1.42.0.0, ≤1500 chars)
 
-> **Synced 2026-11-27** from `whats-new-1.41.0.0.md`, which held the 1.41 translations; the sheet still carried v1.40's block, and the console and the export read the sheet. Caught by the verifier.
+> **Synced 2026-12-01** from `whats-new-1.42.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.41.0.0
+v1.42.0.0
 
-Wissen, was Roblox gerade macht, bevor du startest
+Starts bleiben stabil, wenn du ein Spiel schließt
 
-• Neu: RoRoRo sagt dir vor dem Start, wenn bei Roblox ein Update
-  bereitliegt. Der nächste Start installiert es, und „Mehrere
-  starten“ hält deine übrigen Konten zurück, bis es fertig ist.
-  Der Hinweis verschwindet von selbst, sobald das Update drin ist.
-• Neu: Meldet Roblox ein Problem mit seiner Website, Spielen,
-  Avataren oder dem Spielbeitritt, weist eine Zeile darauf hin und
-  verlinkt auf Roblox' Statusseite. Ist alles in Ordnung, zeigt
-  sich nichts.
-• Neu: Deine gespeicherten Spiele zeigen, wie viele gerade
-  spielen und wann sich das Spiel zuletzt geändert hat.
-• Behoben: „Mehrere starten“ konnte „Roblox wird aktualisiert“
-  anzeigen und deine übrigen Konten zurückhalten, obwohl Roblox
-  schon aktuell war.
-• Für die Statusseite fragt RoRoRo Status.io an, einen
-  Drittanbieter, der sie hostet, und sendet nichts über dich.
-  Ein Schalter in den Einstellungen schaltet die Statuszeile und
-  die Spielerzahlen ab.
+• Behoben: Nachdem du ein Spiel geschlossen hattest, konnten neue
+  Starts nach etwa drei Sekunden abstürzen, bis du jedes
+  Roblox-Fenster geschlossen hattest. RoRoRo lässt den Helfer,
+  den Roblox im Hintergrund behält, jetzt in Ruhe und folgt dem
+  Start, den Roblox an ihn übergibt.
+• Behoben: Wenn Roblox aktualisierte, während deine Spiele
+  liefen, konnte ein Start ein Spiel öffnen, das keinem Konto
+  gehörte. RoRoRo prüft jetzt jede installierte Roblox-Version
+  einzeln.
+• Stürzt ein Start trotzdem gleich ab, sagt das eine Zeile oben
+  im Fenster und nennt, wenn möglich, die Konten, deren Fenster
+  du schließen musst.
+• Verweigert Roblox ein Konto, fragt RoRoRo bei Roblox nicht mehr
+  danach und prüft immer seltener nach, höchstens einmal pro
+  Stunde. Meldest du das Konto neu an, endet die Pause.
+• Roblox' Statusseite wird jetzt alle 15 bis 20 Minuten gelesen
+  statt alle zehn.
 
 Beende RoRoRo, bevor du aus dem Store aktualisierst: Rechtsklick
 auf das Symbol im Infobereich, dann „Beenden“. Ein Update, das
