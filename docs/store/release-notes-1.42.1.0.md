@@ -14,8 +14,11 @@
 > - Translation verifier on the four new keys, six languages, both review shapes, at commit `944bb18`:
 >   22 of 24 approved, 2 sent back (pt-BR "segurado" in both held-launch lines, now "suspenso").
 >   Minor findings taken: fr "retenu" to "suspendu" and "sous un autre utilisateur"; pl badge word
->   "Zaloguj się ponownie". Minor finding left: fr tu/vous. The held-launch lines keep "tu" like the
->   other Roblox-line sentences, and the status line keeps "vous" like its neighbours.
+>   "Zaloguj się ponownie".
+> - Verifier run again at `910f8d4`, both review shapes: 24 of 24 approved, none sent back. Four minor
+>   findings left as they are: in fr and ru the two held-launch lines address the reader informally
+>   and the status line formally. Each matches its shipped neighbours (`RobloxLine_StaleHandoff` is
+>   informal in both languages, `Shell_Status_Limited` formal), so changing them would split a family.
 >
 > **Known issues were re-verified against this diff, not carried over unread.** Shipped files changed
 > since v1.42.0.0 (`git diff --name-only v1.42.0.0..21e2dd3 -- src ':!src/ROROROblox.Tests'
