@@ -90,33 +90,27 @@ Problemas conocidos de Roblox — problemas del lado de Roblox, qué hacer y la 
 Volver a unirse si se desconecta: un alt expulsado o atascado fuera del juego se cierra y vuelve a unirse solo, nunca tu cuenta principal
 ```
 
-## What's new in this version (v1.42.0.0, ≤1500 chars)
+## What's new in this version (v1.42.1.0, ≤1500 chars)
 
-> **Synced 2026-12-01** from `whats-new-1.42.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-03** from `whats-new-1.42.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.42.0.0
+v1.42.1.0
 
-Inicios que aguantan después de cerrar un juego
+Cada cuenta conserva su propio nombre
 
-• Corregido: tras cerrar un juego, los nuevos inicios podían
-  fallar a los tres segundos más o menos, hasta que cerrabas
-  todas las ventanas de Roblox. Ahora RoRoRo deja en paz al
-  ayudante que Roblox mantiene en segundo plano y sigue el
-  inicio que Roblox le pasa.
-• Corregido: cuando Roblox se actualizaba con tus juegos
-  abiertos, un inicio podía abrir un juego sin cuenta asignada.
-  Ahora RoRoRo revisa cada versión instalada de Roblox por
-  separado.
-• Si un inicio aún falla al arrancar, una línea arriba de la
-  ventana lo dice y, cuando puede, nombra las cuentas cuyas
-  ventanas hay que cerrar.
-• Cuando Roblox rechaza una cuenta, RoRoRo deja de preguntarle
-  a Roblox por ella y vuelve a mirar cada vez menos, hasta una
-  vez por hora. Volver a iniciar sesión en la cuenta termina la
-  pausa.
-• La página de estado de Roblox ahora se lee cada 15 a 20
-  minutos en lugar de cada diez.
+• Corregido: tras cerrar o detener el juego de una cuenta e
+  iniciar otra, Roblox podía ejecutar el nuevo inicio en el
+  ayudante que mantiene en segundo plano. Si Roblox te pedía
+  entonces demostrar que eres humano, la verificación mostraba
+  el nombre de la cuenta equivocada. Ahora RoRoRo detiene ese
+  inicio y te dice qué cuenta iniciar primero.
+• En la práctica: cuando el juego de una cuenta se cierra y las
+  demás siguen abiertas, inicia después esa misma cuenta o
+  cierra antes todas las ventanas de Roblox.
+• Una cuenta que Roblox rechaza una y otra vez ahora muestra
+  «Inicia sesión de nuevo», e iniciarla abre el inicio de sesión
+  en lugar de una entrada que solo puede fallar.
 
 Sal de RoRoRo antes de actualizar desde la Store: haz clic
 derecho en el icono de la bandeja y elige «Salir». Una

@@ -53,6 +53,20 @@
 
 ---
 
+# RoRoRo v1.42.1.0: Live on the Microsoft Store
+
+**Download:** [RORORO-win-Setup.exe](https://github.com/estevanhernandez-stack-ed/ROROROblox/releases/latest/download/RORORO-win-Setup.exe)
+
+## Short list, for the GitHub release and the Discord post
+
+```
+• Fixed: after you closed or stopped one account's game and launched a different account, Roblox could run the new launch in a helper it keeps in the background, and its "prove you're human" check then showed the wrong account's name. RoRoRo now holds that launch, and the line at the top of the window says which account to launch first.
+• What that means day to day: after one account's game closes while others keep running, launch that same account next, or close every Roblox window first.
+• Changed: an account Roblox keeps refusing now says "Sign in again", and Launch opens the sign-in instead of trying a join that can only fail.
+• Quit RoRoRo before updating from the Store: right-click the tray icon, then Quit.
+• Nothing else moved. Accounts, themes, plugins, history and every other setting carry over untouched.
+```
+
 ## Fixed
 
 **A launch could come up under another account's name.** In 1.42.0, if you closed or stopped one
@@ -149,3 +163,28 @@ Windows, on your PC, and goes nowhere.
 
 **Plugins:** the plugin contract did not change. A plugin's launch for a "Sign in again" account is
 answered with a failure that says to sign it in again.
+
+**Updating from the Store:** quit RoRoRo first (right-click the tray icon, then Quit). An update that
+lands while RoRoRo is running can fail to install. After the update, RoRoRo cannot name a background
+Roblox client left from before it restarted, so the first launch may be held until every Roblox
+window has been closed once.
+
+## Other channels
+
+Also on the [Microsoft Store](https://apps.microsoft.com/detail/9NMJCS390KWB). The Store build
+updates itself through the Store.
+
+A signed sideload MSIX ships with each release for anyone who prefers it. The dev certificate did not
+rotate this release, so nobody needs to re-import anything.
+
+**If you only ever installed from the Store,** your saved accounts and settings live inside the app's
+own package folder, and uninstalling RoRoRo removes them. If you've ever run the direct download on
+that PC, they live in `%LOCALAPPDATA%\ROROROblox` and survive an uninstall. The privacy policy
+explains how to tell which one you have.
+
+## Issues, ideas
+
+[Open an issue](https://github.com/estevanhernandez-stack-ed/ROROROblox/issues): bugs, requests,
+anything that reads wrong. [Privacy policy](https://github.com/estevanhernandez-stack-ed/ROROROblox/blob/main/docs/PRIVACY.md).
+
+**Full Changelog**: https://github.com/estevanhernandez-stack-ed/ROROROblox/compare/v1.42.0.0...v1.42.1.0

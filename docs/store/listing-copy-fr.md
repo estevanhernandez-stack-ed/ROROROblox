@@ -90,33 +90,28 @@ Problèmes Roblox connus — les problèmes côté Roblox, que faire, et la fonc
 Rejoindre à nouveau s'il décroche — un alt expulsé ou coincé hors du jeu est fermé et rejoint à nouveau tout seul, jamais votre compte principal
 ```
 
-## What's new in this version (v1.42.0.0, ≤1500 chars)
+## What's new in this version (v1.42.1.0, ≤1500 chars)
 
-> **Synced 2026-12-01** from `whats-new-1.42.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-03** from `whats-new-1.42.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.42.0.0
+v1.42.1.0
 
-Des lancements qui tiennent après la fermeture d'un jeu
+Chaque compte garde son propre nom
 
-• Corrigé : après la fermeture d'un jeu, les nouveaux lancements
-  pouvaient planter au bout de trois secondes environ, jusqu'à
-  ce que vous fermiez toutes les fenêtres Roblox. RoRoRo laisse
-  désormais tranquille l'assistant que Roblox garde en
-  arrière-plan et suit le lancement que Roblox lui confie.
-• Corrigé : quand Roblox se mettait à jour pendant vos parties,
-  un lancement pouvait ouvrir un jeu rattaché à aucun compte.
-  RoRoRo vérifie maintenant chaque version de Roblox installée
-  séparément.
-• Si un lancement plante quand même au démarrage, une ligne en
-  haut de la fenêtre le signale et, quand c'est possible, nomme
-  les comptes dont il faut fermer les fenêtres.
-• Quand Roblox refuse un compte, RoRoRo cesse d'interroger
-  Roblox à son sujet et revérifie de moins en moins souvent,
-  jusqu'à une fois par heure. Reconnecter le compte met fin à la
-  pause.
-• La page d'état de Roblox est maintenant lue toutes les 15 à 20
-  minutes au lieu de toutes les dix.
+• Corrigé : après avoir fermé ou arrêté le jeu d'un compte puis
+  lancé un autre compte, Roblox pouvait exécuter le nouveau
+  lancement dans l'assistant qu'il garde en arrière-plan. Si
+  Roblox vous demandait alors de prouver que vous êtes humain,
+  la vérification affichait le nom du mauvais compte. RoRoRo
+  suspend désormais ce lancement et vous indique quel compte
+  lancer d'abord.
+• En pratique : quand le jeu d'un compte se ferme alors que
+  d'autres tournent encore, lancez ensuite ce même compte, ou
+  fermez d'abord toutes les fenêtres Roblox.
+• Un compte que Roblox refuse sans cesse affiche maintenant
+  « Se reconnecter », et le lancer ouvre la connexion au lieu
+  d'une tentative vouée à l'échec.
 
 Quittez RoRoRo avant de mettre à jour depuis le Store : clic
 droit sur l'icône de la zone de notification, puis « Quitter ».
