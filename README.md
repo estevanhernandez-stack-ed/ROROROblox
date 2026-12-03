@@ -38,9 +38,23 @@ Building your own? Start at [`docs/plugins/AUTHOR_GUIDE.md`](docs/plugins/AUTHOR
 
 ---
 
-## What's new in v1.41
+## What's new in v1.42
 
-The Store edition and the direct download are both on **v1.41.0.0** (2026-11-29). The [Releases page](https://github.com/estevanhernandez-stack-ed/ROROROblox/releases) carries the notes for every version.
+The Store edition and the direct download are both on **v1.42.0.0** (2026-12-03). The [Releases page](https://github.com/estevanhernandez-stack-ed/ROROROblox/releases) carries the notes for every version.
+
+**Launches stay up after you close a game.** New launches could crash about three seconds in until you closed every Roblox window. RoRoRo was ending a helper Roblox keeps in the background; it now leaves that helper alone and follows the launch Roblox hands to it.
+
+**Roblox updating while you play** no longer leaves a launch without an account row owning it. RoRoRo checks each installed Roblox version on its own.
+
+**If a launch still crashes at start,** the line at the top of the window says so, and names the accounts whose windows to close when it can tell.
+
+**Easier on accounts Roblox is refusing.** RoRoRo stops asking Roblox about a refused account and checks back at growing gaps, up to once an hour. Signing it in again, launching it or opening its panel checks sooner. Roblox's status page is read every 15 to 20 minutes instead of every ten.
+
+---
+
+## In v1.41
+
+Shipped 2026-11-29.
 
 **RoRoRo tells you when Roblox has an update waiting,** before you launch. The next launch installs it, Launch multiple holds your other accounts until it is done, and the notice clears by itself.
 

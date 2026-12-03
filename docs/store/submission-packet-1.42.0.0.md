@@ -1,7 +1,7 @@
 # Submission packet — v1.42.0.0
 
-> **PREPARED 2026-12-01 on `docs/release-1.42`, NOT SUBMITTED.** Source commit `aae426e` (main after
-> #313, #314 and #315). Nothing is built, tagged or written to the Store yet.
+> **SHIPPED 2026-12-03, both channels** (section 8). Prepared 2026-12-01 on `docs/release-1.42` from
+> source commit `aae426e` (main after #313, #314 and #315).
 
 ## Open items for Este, before anything is submitted
 
@@ -102,4 +102,23 @@ open, so the two apply together.
 
 ## 8. Shipped
 
-Not yet.
+- **Store:** submission `1152921505702568375`, committed from the console at 20:37 CST 2026-12-01 (only the
+  ten releaseNotes changed; the owner did Packages and the certification letter). In Certification with both
+  1.42.0.0 packages about two minutes later. The owner reported it certified and publishing on the morning of
+  2026-12-03. The public catalog still served 1.41 at 06:19 CST and served 1.42.0.0 for x64 and arm64 at
+  06:25:40 CST (polled every 2 minutes), about 33.8 h from commit, the longest on record.
+- **Tag:** `v1.42.0.0` on `670b8d3`, the merge of #316. `release.yml` run 46795360523 green; `ci.yml` run
+  46794576342 green on `main` at the same commit.
+- **GitHub release:** published as Latest 2026-12-03 12:26:24 UTC, titled "RoRoRo v1.42.0.0 — Live on the
+  Microsoft Store", 13 assets, including `RORORO-Sideload-x64-1.42.0.0.msix` (112,630,979 bytes, SHA-256
+  `d5d401e3c2d918b2142afc6079f376671ca6f5c3f5e14d69d1d3d5e4ae394a8a`, signer
+  `8232F92D70CE24B9EF2CCEB4B458F8C26D94AB87`) and v1.41's `dev-cert.cer` (same thumbprint). The draft's body
+  was empty; the notes are the release notes below their `---`.
+- **#309 closed** with the release link.
+- **Hosted privacy:** hub PR 626Labs-LLC.github.io#334 applies #327 (1.41) and #329 (1.42) together; it waits
+  on the owner's merge, then the two deploy checks in its body.
+- **v1.40's Store update button, first live chance:** the owner's PC was still on Store 1.41.0.0 when 1.42 went
+  live. A relaunch of Store 1.41 at 06:28:23 CST, about 3 minutes after the catalog served 1.42, showed no
+  button: the check ran and logged no failure, so `GetAppAndOptionalStorePackageUpdatesAsync` answered zero
+  updates. Not yet split between the device's Store service lagging the catalog and the call answering nothing
+  for this package; later relaunches and the 6-hour re-check decide it.
