@@ -1,8 +1,9 @@
 # Submission packet — v1.42.1.0
 
-> **PREPARED 2026-12-03 on `docs/release-1.42.1`, NOT SHIPPED.** Source commit `21e2dd3` (main after
-> #318). A hotfix: one fix and one changed row state on top of v1.42.0.0, which went live the same
-> morning.
+> **PREPARED 2026-12-03 on `docs/release-1.42.1`, NOT SHIPPED.** Source: this branch, which is
+> `21e2dd3` (main after #318) plus five translated strings the UI verifier sent back (fr, pl and pt-BR
+> resx, `910f8d4`). The packages are built from the branch, not from `21e2dd3`. A hotfix: one fix and
+> one changed row state on top of v1.42.0.0, which went live the same morning.
 
 ## Open items for Este, before anything is submitted
 
@@ -57,7 +58,9 @@ handoffs still wait on hub PR 626Labs-LLC.github.io#334.
 
 ## 7. Verification
 
-- **Section 3 of the letter, measured on `21e2dd3` against `v1.42.0.0`, 2026-12-03:**
+- **Section 3 of the letter, measured on `21e2dd3` and again on the branch at `cf07f52` against
+  `v1.42.0.0`, 2026-12-03, with the same result both times** (the branch differs from `21e2dd3` in
+  five resx values and nothing else under `src`):
   - `git diff --stat v1.42.0.0..21e2dd3 -- src/ROROROblox.App/Package.appxmanifest`: empty.
   - `git diff --stat v1.42.0.0..21e2dd3 -- '*.proto' '*NativeMethods.txt'`: empty.
   - Added lines under `src/ROROROblox.App` and `src/ROROROblox.Core` (tests excluded) matching
@@ -74,8 +77,16 @@ handoffs still wait on hub PR 626Labs-LLC.github.io#334.
   - `git diff --stat v1.42.0.0..21e2dd3 -- docs/PRIVACY.md docs/index.md`: empty.
 - **UI translation verifier (the four new strings):** 24 of 24 approved at `910f8d4`, after fixes to
   pt-BR, fr and pl (`763e913` records the re-run).
-- **Listing verifier (What's new, six languages):** to run on the pushed commit that carries the
-  synced sheets; the result is recorded here.
+- **Listing verifier (What's new, six languages).** Cloud server, fed
+  `listing-translations-1.42.1-delta.json` at `cf07f52`, one language per call: 6 of 6 judged, no cap
+  violation. All six came back "revise", and every finding in all six is the same one: Rule 3 asks
+  for a quoted UI label in English. Ten findings, two labels: the new row word
+  (`Shell_Health_SignInAgain`: Se reconnecter, Neu anmelden, Войти заново, Entrar de novo, Zaloguj
+  się ponownie, Inicia sesión de nuevo) and the tray item (`Tray_Quit`: Quitter, Beenden, Выйти,
+  Sair, Zakończ, Salir). Each block quotes its own culture's label, read from the resx on this branch
+  on 2026-12-03, and the app's UI is localized, so the finding is the rubric assuming an English UI,
+  the class the owner has overruled since v1.36. No other issue in any language. A second pass sliced
+  by field skipped all six pairs as already judged, so this is one review shape, not two.
 - **Dev-build pass, real accounts, 2026-12-03 12:36 to 12:41 CST:** a launch by an account that did
   not own the background client was held, the line named the owner, and no ticket was requested; the
   owner's launch was adopted and joined as itself; the other account then opened in a fresh client.
@@ -84,9 +95,22 @@ handoffs still wait on hub PR 626Labs-LLC.github.io#334.
   value on RoRoRo's stamp line). Not shown: a wrong sign-in, or that the wrong name is why the check
   loops on a PC (`docs/decisions.md`, three 2026-12-03 entries).
 - **Plugin catalog drift check:** clean (5 entries).
-- **Full suite on this branch:** 4,441 unit + 27 harness pass (Debug, 2026-12-03 15:55 CST; the
+- **Full suite on this branch:** 4,441 unit + 27 harness pass (Debug, 2026-12-03 16:11 CST, on the version stamp; the
   running dev build holds `bin/Release`).
-- **Packages:** not built yet.
+- **Packages, built 2026-12-03** from `cf07f52` plus the version stamp, in a separate worktree (the
+  dev build was running from this tree's `bin/Release`), with
+  `finalize-store-build.ps1 -Version 1.42.1.0` (x64, then `-Architecture arm64`) and
+  `build-msix.ps1 -Sideload`. Identity read back from each package's AppxManifest:
+  `626LabsLLC.RoRoRoBlox` 1.42.1.0, PublisherDisplayName 626Labs LLC.
+  - `dist/RORORO-Store-x64-1.42.1.0.msix`, 112,615,912 bytes,
+    SHA-256 `6ef4faf976e80b63c6be8ca6cac89eb1e36d9a5efb347a65e9a566abbd165c0e`
+  - `dist/RORORO-Store-arm64-1.42.1.0.msix`, 106,125,546 bytes,
+    SHA-256 `5b5bf5ebcbe195a3114868baeb3557cb113e36b9cca906b336905a6a22b75d17`
+  - `dist/RORORO-Sideload-x64-1.42.1.0.msix`, 112,638,544 bytes,
+    SHA-256 `87b4a2f5ea93593f800d31eafb638761f06af7428dde35c314233a5e4018b439`, signed by
+    `8232F92D70CE24B9EF2CCEB4B458F8C26D94AB87`, the same thumbprint as `dev-cert.pfx`. Attach
+    v1.42.0.0's `dev-cert.cer` (the repo-root one is the stray).
+  Nothing submitted.
 
 ## 8. Shipped
 

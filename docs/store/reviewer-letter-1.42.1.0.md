@@ -6,10 +6,10 @@
 > **Additional Testing Information** page and holds the v1.42.0.0 letter: select everything and replace
 > it.
 >
-> **Section 3 was measured on `21e2dd3` against `v1.42.0.0` on 2026-12-03**
-> (`submission-packet-1.42.1.0.md` section 7 has the commands). Re-run them on the tagged commit; if
-> the tag is `21e2dd3` plus docs and the version stamp, only the manifest's Version attribute should
-> move.
+> **Section 3 was measured on `21e2dd3` and on this branch at `cf07f52` against `v1.42.0.0` on
+> 2026-12-03**, same result (`submission-packet-1.42.1.0.md` section 7 has the commands). The branch
+> adds five translated resx values to `21e2dd3`. Re-run the commands on the tagged commit; only the
+> manifest's Version attribute should move.
 >
 > **Why this letter names `OpenProcess`.** The grep the letter has always quoted counts it, and 1.42.1
 > adds one call and its declaration in `Core/Diagnostics/ProcessParent.cs`, with
