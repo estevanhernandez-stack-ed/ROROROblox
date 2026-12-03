@@ -231,6 +231,7 @@ powershell -ExecutionPolicy Bypass -File scripts/build-msix.ps1 -Sideload -CertP
 ## Documentation
 
 - **Privacy policy:** [`docs/PRIVACY.md`](docs/PRIVACY.md)
+- **Roblox keeps asking an account to prove it's human:** [`docs/support/roblox-human-check.md`](docs/support/roblox-human-check.md) — sign in again, then pass the check on your phone
 - **Architecture:** [`docs/architecture.md`](docs/architecture.md) · **Feature registry:** [`docs/features.md`](docs/features.md) · **Decisions:** [`docs/decisions.md`](docs/decisions.md) · **Release history:** [`docs/feature-ledger.md`](docs/feature-ledger.md)
 - **Canonical design spec (banner-corrected, never rewritten):** [`docs/superpowers/specs/2026-05-03-rororoblox-design.md`](docs/superpowers/specs/2026-05-03-rororoblox-design.md)
 - **Cycle process notes:** [`process-notes.md`](process-notes.md)

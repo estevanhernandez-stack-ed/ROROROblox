@@ -1803,6 +1803,9 @@
   <data name="Shell_Status_Limited" xml:space="preserve">
     <value>Ograniczone przez Roblox — przechwyć ponownie lub poczekaj</value>
   </data>
+  <data name="Shell_Status_SignInAgain" xml:space="preserve">
+    <value>Roblox odrzuca to konto — zaloguj się ponownie</value>
+  </data>
   <data name="Shell_Status_InGame" xml:space="preserve">
     <value>W grze</value>
   </data>
@@ -1931,6 +1934,9 @@
   </data>
   <data name="Shell_Health_Limited" xml:space="preserve">
     <value>Ograniczone przez Roblox</value>
+  </data>
+  <data name="Shell_Health_SignInAgain" xml:space="preserve">
+    <value>Zaloguj ponownie</value>
   </data>
   <data name="Shell_Health_FollowMarked" xml:space="preserve">
     <value>Dołącza przez znajomego</value>
@@ -3827,6 +3833,12 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
   </data>
   <data name="RobloxLine_StaleHandoff_Named" xml:space="preserve">
     <value>Roblox nie mógł uruchomić tego klienta. Zamknij okna Roblox dla {0} i uruchom go ponownie.</value>
+  </data>
+  <data name="RobloxLine_HandoffRefused" xml:space="preserve">
+    <value>To uruchomienie zostało wstrzymane: Roblox otworzyłby je jako inny użytkownik. Zamknij wszystkie okna Roblox i uruchom ponownie.</value>
+  </data>
+  <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
+    <value>To uruchomienie zostało wstrzymane: Roblox otworzyłby je jako {0}. Najpierw uruchom {0} albo zamknij wszystkie okna Roblox.</value>
   </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Co się zmieniło</value>

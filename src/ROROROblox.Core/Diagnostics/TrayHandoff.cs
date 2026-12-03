@@ -41,7 +41,15 @@ public sealed record StaleTrayRecord(string Install, int RecordedPid, bool Windo
 /// <param name="Kept">Idle tray clients deliberately left alive because ending them would poison Roblox's record.</param>
 /// <param name="HandoffPid">The tray client Roblox will hand the next launch to, when RoRoRo can tell for certain; else null.</param>
 /// <param name="Stale">The next launch's install has a stale record, when RoRoRo can tell which install that is; else null.</param>
-public sealed record TrayHandoffPlan(IReadOnlyList<int> Stop, IReadOnlyList<int> Kept, int? HandoffPid, StaleTrayRecord? Stale = null)
+/// <param name="HandoffParentPid">The process that started the handoff tray client (the game that left it), when readable; else null.</param>
+/// <param name="HandoffStartedAt">When the handoff tray client started, when readable; else null. With the parent pid it names the owner (<see cref="TrayOwner"/>).</param>
+public sealed record TrayHandoffPlan(
+    IReadOnlyList<int> Stop,
+    IReadOnlyList<int> Kept,
+    int? HandoffPid,
+    StaleTrayRecord? Stale = null,
+    int? HandoffParentPid = null,
+    DateTimeOffset? HandoffStartedAt = null)
 {
     public static TrayHandoffPlan Nothing { get; } = new([], [], null);
 }
@@ -174,6 +182,8 @@ public static class TrayHandoff
         var kept = new List<int>();
         var target = TargetInstall(byInstall.Keys, launchInstall);
         int? handoff = null;
+        int? handoffParent = null;
+        DateTimeOffset? handoffStarted = null;
         StaleTrayRecord? stale = null;
 
         foreach (var (install, group) in byInstall)
@@ -201,6 +211,8 @@ public static class TrayHandoff
                 {
                     // The handoff target ignores the age floor: a one-second-old tray client takes a launch too.
                     handoff = record.Pid;
+                    handoffParent = recorded.ParentPid;
+                    handoffStarted = recorded.StartedAt;
                 }
             }
 
@@ -232,7 +244,9 @@ public static class TrayHandoff
             }
         }
 
-        return new TrayHandoffPlan(stop, kept, handoff, stale);
+        return handoff is null
+            ? new TrayHandoffPlan(stop, kept, null, stale)
+            : new TrayHandoffPlan(stop, kept, handoff, stale, handoffParent, handoffStarted);
     }
 
     /// <summary>The executable path from a RobloxPlayerBeta command line (quoted or bare first token).</summary>

@@ -1803,6 +1803,9 @@
   <data name="Shell_Status_Limited" xml:space="preserve">
     <value>Von Roblox eingeschränkt — neu erfassen oder warten</value>
   </data>
+  <data name="Shell_Status_SignInAgain" xml:space="preserve">
+    <value>Roblox lehnt dieses Konto ab — neu anmelden</value>
+  </data>
   <data name="Shell_Status_InGame" xml:space="preserve">
     <value>In einem Spiel</value>
   </data>
@@ -1931,6 +1934,9 @@
   </data>
   <data name="Shell_Health_Limited" xml:space="preserve">
     <value>Von Roblox eingeschränkt</value>
+  </data>
+  <data name="Shell_Health_SignInAgain" xml:space="preserve">
+    <value>Neu anmelden</value>
   </data>
   <data name="Shell_Health_FollowMarked" xml:space="preserve">
     <value>Tritt per Folgen bei</value>
@@ -3827,6 +3833,12 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   </data>
   <data name="RobloxLine_StaleHandoff_Named" xml:space="preserve">
     <value>Roblox konnte diesen Client nicht starten. Schließ die Roblox-Fenster von {0} und starte dann erneut.</value>
+  </data>
+  <data name="RobloxLine_HandoffRefused" xml:space="preserve">
+    <value>Dieser Start wurde angehalten: Roblox hätte ihn als anderer Nutzer geöffnet. Schließ alle Roblox-Fenster und starte dann erneut.</value>
+  </data>
+  <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
+    <value>Dieser Start wurde angehalten: Roblox hätte ihn als {0} geöffnet. Starte zuerst {0} oder schließ alle Roblox-Fenster.</value>
   </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Was sich geändert hat</value>

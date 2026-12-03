@@ -811,6 +811,10 @@ public partial class App : Application
         _services.GetRequiredService<MainViewModel>().ShellPageOpener = OpenShellPage;
         _services.GetRequiredService<MainViewModel>().KnownIssuesNotice =
             _services.GetRequiredService<KnownIssues.KnownIssuesNoticeModel>();
+        // 1.42.1: the rows follow the shared backoff, so an account refused again after a wait says
+        // "sign in again" and a launch opens the sign-in.
+        _services.GetRequiredService<MainViewModel>().AccountBackoff =
+            _services.GetRequiredService<AccountBackoff>();
         // The header's update button. Its quit is the tray's Quit (RequestShutdown), so a staged
         // update installs on the same exit path every other quit takes; the corrupt-vault "quit to
         // restore a backup" shares this seam and now takes that path too.

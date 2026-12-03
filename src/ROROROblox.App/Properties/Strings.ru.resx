@@ -1803,6 +1803,9 @@
   <data name="Shell_Status_Limited" xml:space="preserve">
     <value>Ограничено Roblox — получите заново или подождите</value>
   </data>
+  <data name="Shell_Status_SignInAgain" xml:space="preserve">
+    <value>Roblox отклоняет этот аккаунт — войдите заново</value>
+  </data>
   <data name="Shell_Status_InGame" xml:space="preserve">
     <value>В игре</value>
   </data>
@@ -1931,6 +1934,9 @@
   </data>
   <data name="Shell_Health_Limited" xml:space="preserve">
     <value>Ограничено Roblox</value>
+  </data>
+  <data name="Shell_Health_SignInAgain" xml:space="preserve">
+    <value>Войти заново</value>
   </data>
   <data name="Shell_Health_FollowMarked" xml:space="preserve">
     <value>Присоединяется следом</value>
@@ -3827,6 +3833,12 @@ RoRoRo спрашивает про обводку кнопок только дл
   </data>
   <data name="RobloxLine_StaleHandoff_Named" xml:space="preserve">
     <value>Roblox не смог запустить этот клиент. Закрой окна Roblox для {0} и запусти снова.</value>
+  </data>
+  <data name="RobloxLine_HandoffRefused" xml:space="preserve">
+    <value>Этот запуск остановлен: Roblox открыл бы его как другой пользователь. Закрой все окна Roblox и запусти снова.</value>
+  </data>
+  <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
+    <value>Этот запуск остановлен: Roblox открыл бы его как {0}. Сначала запусти {0} или закрой все окна Roblox.</value>
   </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Что изменилось</value>

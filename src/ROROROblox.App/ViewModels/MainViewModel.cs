@@ -323,7 +323,10 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         };
 
         AddAccountCommand = new RelayCommand(AddAccountAsync, () => !IsBusy);
-        LaunchAccountCommand = new RelayCommand(p => LaunchAccountAsync(p as AccountSummary));
+        // A refused account's launch opens the sign-in: the join could only fail (1.42.1).
+        LaunchAccountCommand = new RelayCommand(p => p is AccountSummary { SessionRefused: true } refused
+            ? ReauthenticateAsync(refused)
+            : LaunchAccountAsync(p as AccountSummary));
         RemoveAccountCommand = new RelayCommand(p => RemoveAccountAsync(p as AccountSummary));
         // !IsBusy gate matches AddAccountCommand: the capture window is modeless, so without it
         // a second capture can start while one is open — each capture's user-data-dir sweep
@@ -1991,6 +1994,14 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             return 0;
         }
 
+        if (summary.SessionRefused)
+        {
+            // Roblox refused this account, RoRoRo waited, and it was refused again. A ticket request now
+            // is one more refusal against the account, and the row already says to sign in again.
+            _log.LogInformation("Launch for {AccountId} not sent: Roblox is refusing the account; it needs a fresh sign-in.", summary.Id);
+            return 0;
+        }
+
         if (!fromAutoRejoin)
         {
             // Somebody else is launching this row (the user, a batch, a plugin). Whatever comes of
@@ -2007,7 +2018,11 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(HasCompactRows));
         // #309: the notice describes the last launch. A new attempt clears it; if Roblox's handoff is
         // still stale, this launch dies the same way within seconds and sets it again.
-        _ui.Invoke(() => SetStaleHandoff(false));
+        _ui.Invoke(() =>
+        {
+            SetStaleHandoff(false);
+            SetHandoffRefused(false);
+        });
         _log.LogInformation("Launching account {AccountId} ({DisplayName}) target={Target}",
             summary.Id, summary.DisplayName, overrideTarget?.GetType().Name ?? "from-row");
         try
@@ -2152,9 +2167,28 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 var plan = await Task.Run(() => _instanceStopper.ClearIdleTrayClientsForLaunch(trackedPids.Contains));
                 if (plan.HandoffPid is { } handoffPid)
                 {
+                    // 1.42.1: the tray client keeps the sign-in of the game that left it, and a launch
+                    // handed to it runs as that account (seen 2026-12-03, TrayOwner). Only its owner may
+                    // use it. Anyone else is held here, before a ticket is asked for: ending the tray
+                    // client instead would make every later launch crash (#309).
+                    var owner = TrayOwner.Resolve(plan.HandoffParentPid, plan.HandoffStartedAt, _clientExits);
+                    if (!TrayOwner.MayAdopt(summary.Id, owner))
+                    {
+                        _pendingHandoffs.TryRemove(summary.Id, out _);
+                        var ownerName = owner is { } ownerId
+                            ? AccountsSnapshot.FirstOrDefault(a => a.Id == ownerId)?.RenderName ?? string.Empty
+                            : string.Empty;
+                        _log.LogWarning(
+                            "Launch for {AccountId} held: Roblox would hand it to tray client pid {Pid}, which is signed in as {Owner} (parent pid {Parent}). Launching it would run the game as that account.",
+                            summary.Id, handoffPid, owner?.ToString() ?? "an account RoRoRo cannot name", plan.HandoffParentPid);
+                        summary.StatusText = string.Empty;
+                        _ui.Invoke(() => SetHandoffRefused(true, ownerName));
+                        return 0;
+                    }
+
                     _pendingHandoffs[summary.Id] = (handoffPid, DateTimeOffset.UtcNow);
                     _log.LogInformation(
-                        "Launch for {AccountId} goes to Roblox tray client pid {Pid}; adopting it when the launcher hands off (#309).",
+                        "Launch for {AccountId} goes to Roblox tray client pid {Pid}, left by this account's own game; adopting it when the launcher hands off (#309).",
                         summary.Id, handoffPid);
                 }
                 else
@@ -2198,6 +2232,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                     summary.StampLaunched(DateTimeOffset.UtcNow);
                     summary.SessionExpired = false;
                     summary.SessionNeedsVerification = false; // a launch that starts proves the challenge is behind us
+                    summary.SessionRefused = false;           // and that Roblox takes this sign-in again
                     summary.StatusText = string.Empty;
                     summary.LastClosedAtUtc = null;
                     // Task 8: remembered so a later Recycle relaunches into the SAME target
@@ -3775,6 +3810,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             DiscordPresence?.Refresh();
         });
 
+        RecordClientExit(e);
         CheckForStaleHandoff(e);
         CheckForTrayHandoff(e);
 
@@ -3830,6 +3866,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             if (summary is null) return;
             // A presence poll landing means Roblox is answering this cookie again — clear Limited.
             summary.SessionLimited = false;
+            summary.SessionRefused = false;
             summary.SessionNeedsVerification = false; // same reasoning: Roblox is answering this cookie again
             summary.PresenceUpdatedAtUtc = e.OccurredAtUtc;
 
@@ -5003,6 +5040,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
             _log.LogInformation("Re-authenticated account {AccountId}", summary.Id);
             summary.SessionExpired = false;
+            summary.SessionRefused = false; // a new sign-in; the refusals were against the old one
             summary.StatusText = Loc.Get("Shell_Status_Reauthenticated");
         }
         finally
@@ -6095,6 +6133,110 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    // === 1.42.1: a tray client belongs to the account whose game left it ===
+    //
+    // Every tracked client's exit is remembered so a tray client's parent pid can be matched to an
+    // account (TrayOwner). A launch Roblox would hand to another account's tray client is held, and the
+    // Roblox line says whose it is.
+
+    private const int ClientExitsKept = 128;
+
+    private readonly System.Collections.Concurrent.ConcurrentQueue<ClientExit> _clientExits = new();
+
+    /// <summary>Any thread (the tracker raises exits on the pool).</summary>
+    private void RecordClientExit(RobloxProcessEventArgs e)
+    {
+        if (e.Pid <= 0)
+        {
+            return;
+        }
+
+        _clientExits.Enqueue(new ClientExit(e.Pid, e.AccountId, e.OccurredAtUtc));
+        while (_clientExits.Count > ClientExitsKept && _clientExits.TryDequeue(out _))
+        {
+        }
+    }
+
+    private bool _handoffRefused;
+    private string _handoffRefusedOwner = string.Empty;
+
+    internal bool HandoffRefusedShowing => _handoffRefused;
+
+    internal string HandoffRefusedOwner => _handoffRefusedOwner;
+
+    /// <summary>UI thread.</summary>
+    private void SetHandoffRefused(bool showing, string owner = "")
+    {
+        owner = showing ? owner : string.Empty;
+        if (_handoffRefused == showing && _handoffRefusedOwner == owner)
+        {
+            return;
+        }
+
+        _handoffRefused = showing;
+        _handoffRefusedOwner = owner;
+        RecomputeRobloxLine();
+    }
+
+    // === 1.42.1: refused again after a wait means sign in again ===
+
+    private AccountBackoff? _accountBackoff;
+
+    /// <summary>
+    /// Set once by the App at startup, like <see cref="KnownIssuesNotice"/>; null in tests that do not
+    /// exercise it. The backoff raises Refused on any thread, so the row change goes through <c>_ui</c>.
+    /// </summary>
+    internal AccountBackoff? AccountBackoff
+    {
+        get => _accountBackoff;
+        set
+        {
+            if (ReferenceEquals(_accountBackoff, value))
+            {
+                return;
+            }
+
+            if (_accountBackoff is not null)
+            {
+                _accountBackoff.Refused -= OnAccountRefused;
+            }
+
+            _accountBackoff = value;
+            if (_accountBackoff is not null)
+            {
+                _accountBackoff.Refused += OnAccountRefused;
+            }
+        }
+    }
+
+    private void OnAccountRefused(Guid accountId, int refusals)
+    {
+        if (refusals < Core.AccountBackoff.RefusedAfterWaiting)
+        {
+            return;
+        }
+
+        _ui.Invoke(() => ApplySessionRefused(accountId));
+    }
+
+    /// <summary>UI-thread body (internal for tests, the same seam shape as <see cref="ApplySessionLimited"/>).</summary>
+    internal void ApplySessionRefused(Guid accountId)
+    {
+        var summary = Accounts.FirstOrDefault(a => a.Id == accountId);
+        if (summary is null || summary.SessionExpired)
+        {
+            return;
+        }
+
+        if (!summary.SessionLimited)
+        {
+            ApplySessionLimited(accountId); // refused is Limited with the cure known: same colour, same gates
+        }
+
+        summary.SessionRefused = true;
+        RelayCommand.RaiseCanExecuteChanged();
+    }
+
     // === #309: Roblox's stale tray handoff ===
     //
     // A client that dies about three seconds after start with 0xC0000409, and whose own log names
@@ -6220,7 +6362,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             HasMultipleAccounts: HasMultipleAccounts,
             Compact: _isCompact,
             StaleHandoff: _staleHandoff,
-            StaleHandoffNames: _staleHandoffNames)));
+            StaleHandoffNames: _staleHandoffNames,
+            HandoffRefused: _handoffRefused,
+            HandoffRefusedOwner: _handoffRefusedOwner)));
     }
 
     // === The header's update button (2026-11-17) ===
