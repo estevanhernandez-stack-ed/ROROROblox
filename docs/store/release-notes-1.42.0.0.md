@@ -1,6 +1,8 @@
 # RoRoRo v1.42.0.0: release notes
 
-> **PREPARED 2026-12-01 on `docs/release-1.42`, NOT SHIPPED.** Drafted from
+> **SHIPPED 2026-12-03, both channels.** Tag `v1.42.0.0` on `670b8d3`. The public catalog
+> (`displaycatalog`) served 1.42.0.0 for x64 and arm64 by 06:25:40 CST; the GitHub release was published
+> as Latest at 06:26 CST. This was drafted 2026-12-01 on `docs/release-1.42` from
 > `git log v1.41.0.0..aae426e` (9 commits), `docs/decisions.md` (the three entries dated 2026-11-30
 > and 2026-12-01) and the shipped strings. Everything below the `---` is the GitHub release's notes.
 > Per the cut-release SOP the GitHub release is published only after the Store serves 1.42, titled
