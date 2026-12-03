@@ -1291,6 +1291,6 @@
   "RobloxLine_StaleHandoff_Named": "Roblox nie mógł uruchomić tego klienta. Zamknij okna Roblox dla {0} i uruchom go ponownie.",
   "RobloxLine_HandoffRefused": "To uruchomienie zostało wstrzymane: Roblox otworzyłby je jako inny użytkownik. Zamknij wszystkie okna Roblox i uruchom ponownie.",
   "RobloxLine_HandoffRefused_Named": "To uruchomienie zostało wstrzymane: Roblox otworzyłby je jako {0}. Najpierw uruchom {0} albo zamknij wszystkie okna Roblox.",
-  "Shell_Health_SignInAgain": "Zaloguj ponownie",
+  "Shell_Health_SignInAgain": "Zaloguj się ponownie",
   "Shell_Status_SignInAgain": "Roblox odrzuca to konto — zaloguj się ponownie"
 }

@@ -6,14 +6,34 @@
 > release is published only after the Store serves 1.42.1.
 >
 > **Owed before the tag:**
-> - the translation verifier on the four new keys, six languages (`RobloxLine_HandoffRefused`,
->   `RobloxLine_HandoffRefused_Named`, `Shell_Health_SignInAgain`, `Shell_Status_SignInAgain`);
 > - one live pass on the owner's PC: close one account's game while others run, launch a different
->   account and see the held-launch line; then launch the first account and see it adopted;
-> - `ci.yml` green on `main`.
+>   account and see the held-launch line; then launch the first account and see it adopted.
 >
-> **Known issues carried from 1.42.0:** not yet re-verified against this diff. Do that when the
-> release is prepared, from the files this branch changes.
+> **Done 2026-12-03:**
+> - `ci.yml` green on `main` at `21e2dd3` (run 47160531051: guards, x64, arm64).
+> - Translation verifier on the four new keys, six languages, both review shapes, at commit `944bb18`:
+>   22 of 24 approved, 2 sent back (pt-BR "segurado" in both held-launch lines, now "suspenso").
+>   Minor findings taken: fr "retenu" to "suspendu" and "sous un autre utilisateur"; pl badge word
+>   "Zaloguj się ponownie". Minor finding left: fr tu/vous. The held-launch lines keep "tu" like the
+>   other Roblox-line sentences, and the status line keeps "vous" like its neighbours.
+>
+> **Known issues were re-verified against this diff, not carried over unread.** Shipped files changed
+> since v1.42.0.0 (`git diff --name-only v1.42.0.0..21e2dd3 -- src ':!src/ROROROblox.Tests'
+> ':!src/ROROROblox.PluginTestHarness'`, 18 files): `TrayOwner.cs` and `ProcessParent.cs` (new),
+> `TrayHandoff.cs`, `RobloxProcessInfo.cs`, `RobloxRunningProbe.cs`, `AccountBackoff.cs`,
+> `AccountSummary.cs`, `MainViewModel.cs`, `RobloxNoticeResolver.cs`,
+> `MainViewModelLaunchInvokerAdapter.cs`, `App.xaml.cs` (wiring) and the seven `Strings*.resx`.
+>
+> - **Rewritten:** the tray adoption item (now owner-only, and seen six times on one PC); "no launch
+>   is refused" in the tray-note item (a launch can now be held, and an unreadable note leaves the
+>   wrong-user launch possible); the refused-account pause (a "Sign in again" row cannot launch); the
+>   named stale notice (raised on a real crash 2026-12-03); the health badges (Limited was raised on
+>   two real accounts 2026-12-03).
+> - **Dropped:** none.
+> - **Carried as written:** every other v1.42 item. `TrayHandoff.cs` changed only to carry the tray
+>   client's parent and start time; the plan it makes is the same, so the update-day item stands.
+> - **New:** the held launch not seen live, a tray client RoRoRo cannot name (an outside game, or one
+>   left before RoRoRo restarted), the relaunch-first limit, and the open question of cause.
 
 ---
 
@@ -47,8 +67,58 @@ Full page: `docs/support/roblox-human-check.md`.
 
 ## Known issues
 
-- The held launch has been tested against a replay of the 2026-12-03 sequence, not yet seen live.
-- A background Roblox client left by a game you started outside RoRoRo holds every launch until you
-  close every Roblox window. RoRoRo cannot tell whose sign-in it carries.
-- Whether opening as the wrong account is what made Roblox flag accounts is not established. One
-  account's first refusal came eight seconds after it happened.
+Everything in the [v1.42.0.0 list](https://github.com/estevanhernandez-stack-ed/ROROROblox/releases/tag/v1.42.0.0)
+still stands, except the items below.
+
+**New in 1.42.1**
+
+**After one account's game closes while others run, only that account can launch next.** Launching it
+uses Roblox's background client up. Closing every Roblox window also clears it. Any other launch is
+held, and the line at the top of the window says so.
+
+**The held launch has not been seen live.** It was tested against a replay of the 2026-12-03 sequence.
+
+**A background Roblox client RoRoRo cannot name holds every launch until you close every Roblox
+window.** That happens when the game that left it was started outside RoRoRo, and when RoRoRo was
+restarted after the game closed: RoRoRo remembers whose game left a client only while it stays open.
+
+**If RoRoRo cannot read Roblox's tray note, it cannot see a handoff coming.** In that case a launch
+could still open as another user. It has not happened: the note has been readable on every Roblox
+version tried. A Roblox change to the note's layout would cause it.
+
+**Whether opening as the wrong account is what made Roblox flag accounts is not established.** One
+account's first refusal came eight seconds after it happened. That is one case.
+
+**"Sign in again" has not been seen on a real account,** and a row that says it cannot launch until
+you sign it in again or Roblox answers one of RoRoRo's checks.
+
+**Changed from the 1.42.0 list**
+
+**A launch Roblox hands to its tray client is adopted only for the account whose game left that
+client.** Adoption itself was seen six times on one PC between 2026-12-01 and 2026-12-03.
+
+**RoRoRo reads Roblox's tray note from a layout measured on two Roblox versions.** If Roblox changes
+it, RoRoRo keeps every idle tray client until we catch up, and see "cannot read" above.
+
+**When Roblox stops refusing an account, RoRoRo can take up to an hour to notice on its own.** Signing
+it in again or opening its panel checks within a minute. Launching checks too, unless the row already
+says "Sign in again".
+
+**The notice that names accounts was raised on a real crash on 2026-12-03.** RoRoRo's log shows the
+named form. Nobody recorded seeing it on screen.
+
+**"Limited by Roblox" was raised on two real accounts on 2026-12-03.** Session expired and Needs
+verification still have not been seen on a real account.
+
+## Compatibility
+
+**No migration.** Your accounts, notes, history and settings carry over.
+
+**Network:** no new host and no new request. A held launch and a "Sign in again" row each send less:
+no ticket is asked for.
+
+RoRoRo now also reads, for each running Roblox client, which process started it. It is read from
+Windows, on your PC, and goes nowhere.
+
+**Plugins:** the plugin contract did not change. A plugin's launch for a "Sign in again" account is
+answered with a failure that says to sign it in again.

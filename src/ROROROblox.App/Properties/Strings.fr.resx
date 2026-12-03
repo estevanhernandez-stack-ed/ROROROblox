@@ -3835,10 +3835,10 @@ Les alertes arriveront sur ce serveur — sur votre téléphone aussi, tant que 
     <value>Roblox n'a pas pu lancer ce client. Ferme les fenêtres Roblox de {0}, puis relance-le.</value>
   </data>
   <data name="RobloxLine_HandoffRefused" xml:space="preserve">
-    <value>Ce lancement a été retenu : Roblox l'aurait ouvert en tant qu'un autre utilisateur. Ferme toutes les fenêtres Roblox, puis relance-le.</value>
+    <value>Ce lancement a été suspendu : Roblox l'aurait ouvert sous un autre utilisateur. Ferme toutes les fenêtres Roblox, puis relance-le.</value>
   </data>
   <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
-    <value>Ce lancement a été retenu : Roblox l'aurait ouvert en tant que {0}. Lance d'abord {0}, ou ferme toutes les fenêtres Roblox.</value>
+    <value>Ce lancement a été suspendu : Roblox l'aurait ouvert en tant que {0}. Lance d'abord {0}, ou ferme toutes les fenêtres Roblox.</value>
   </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Ce qui a changé</value>
