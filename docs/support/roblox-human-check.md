@@ -34,8 +34,8 @@ check loops. We only know the phone gets through.
 - **Sign out of roblox.com in your browser** if it is signed in as one of the accounts you run in
   RoRoRo. A browser session for the same account has been part of this loop before.
 - **Update RoRoRo to 1.42.1 or newer.** In 1.42.0, a launch made right after another account's game
-  closed could open as that other account. Roblox may read that as suspicious. 1.42.1 holds such a
-  launch and tells you which account to launch first.
+  closed could come up under that other account's name, so the check on the PC named the wrong
+  account. 1.42.1 holds such a launch and tells you which account to launch first.
 
 ## What RoRoRo will not do
 
@@ -44,5 +44,7 @@ RoRoRo never presses, holds, clicks or types into Roblox for you. The human chec
 ## What we don't know
 
 - Why Roblox flags an account in the first place. It has happened to accounts that were sitting idle.
+- Why the phone check sometimes fails too. Later on 2026-12-03 it ended in a page-not-found error for
+  one account, and that account stayed locked out.
 - How long a flag lasts if you do nothing. Waiting several hours did not clear the two accounts we
   watched; signing in again and passing the check did.
