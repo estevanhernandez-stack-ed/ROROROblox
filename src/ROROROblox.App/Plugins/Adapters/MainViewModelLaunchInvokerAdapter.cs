@@ -41,6 +41,9 @@ internal sealed class MainViewModelLaunchInvokerAdapter : IPluginLaunchInvoker
     private readonly MainViewModel _vm;
     private readonly ILogger<MainViewModelLaunchInvokerAdapter>? _log;
 
+    /// <summary>Roblox refused the account again after a wait: a join can only fail until it is signed in again (1.42.1).</summary>
+    private const string SignInAgainMessage = "Roblox is refusing this account; sign it in again in RoRoRo first.";
+
     public MainViewModelLaunchInvokerAdapter(MainViewModel vm, ILogger<MainViewModelLaunchInvokerAdapter>? log = null)
     {
         _vm = vm ?? throw new ArgumentNullException(nameof(vm));
@@ -67,6 +70,10 @@ internal sealed class MainViewModelLaunchInvokerAdapter : IPluginLaunchInvoker
         if (summary.SessionExpired)
         {
             return Task.FromResult<(bool, string?, int, string?)>((false, "Account session is expired; re-add the account first.", 0, null));
+        }
+        if (summary.SessionRefused)
+        {
+            return Task.FromResult<(bool, string?, int, string?)>((false, SignInAgainMessage, 0, null));
         }
         if (summary.IsLaunching)
         {
@@ -150,6 +157,7 @@ internal sealed class MainViewModelLaunchInvokerAdapter : IPluginLaunchInvoker
         var summary = _vm.AccountsSnapshot.FirstOrDefault(a => a.Id == id);
         if (summary is null) return (false, $"No saved account with id {id}.", 0, null);
         if (summary.SessionExpired) return (false, "Account session is expired; re-add the account first.", 0, null);
+        if (summary.SessionRefused) return (false, SignInAgainMessage, 0, null);
         if (summary.IsLaunching) return (false, "Account is already launching.", 0, null);
         if (summary.IsRunning) return (false, "Account is already running.", 0, null);
 

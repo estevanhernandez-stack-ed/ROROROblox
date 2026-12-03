@@ -177,12 +177,22 @@ public class TrayHandoffTests
 
     private static readonly TimeSpan Limit = TimeSpan.FromSeconds(10);
 
+    /// <summary>The pid of the game whose close left the tray client behind.</summary>
+    private const int OwnerGamePid = 51064;
+
+    /// <summary>The account's game closes now, which is what leaves a tray client signed in as it.</summary>
+    private static void GameCloses(MainViewModelTests.FakeRobloxProcessTracker tracker, AccountSummary account, int pid = OwnerGamePid) =>
+        tracker.RaiseExited(new RobloxProcessEventArgs(account.Id, pid) { ExitCode = 0, Uptime = TimeSpan.FromMinutes(58) });
+
     private static (MainViewModel Vm, MainViewModelTests.FakeRobloxProcessTracker Tracker, List<(Guid, int)> Adopted, string Path, IAccountStore Store)
-        BuildWithHandoff(int? handoffPid)
+        BuildWithHandoff(int? handoffPid, int? parentPid = OwnerGamePid)
     {
         var stopper = new MainViewModelTests.FakeRobloxInstanceStopper
         {
-            HandoffPlan = handoffPid is { } p ? new TrayHandoffPlan([], [p], p) : TrayHandoffPlan.Nothing,
+            // The tray client is a child of the game that left it, started as that game closed (1.42.1).
+            HandoffPlan = handoffPid is { } p
+                ? new TrayHandoffPlan([], [p], p, null, parentPid, DateTimeOffset.UtcNow)
+                : TrayHandoffPlan.Nothing,
         };
         var (vm, store, tracker, path) = MainViewModelTests.Build(
             new MainViewModelTests.RecordingSuccessLauncher(), instanceStopper: stopper, uiDispatcher: new InlineUi());
@@ -202,6 +212,7 @@ public class TrayHandoffTests
             vm.Accounts.Add(alt);
             var checks = 0;
             vm.TrayClientWindowState = pid => ++checks >= 3; // no window, no window, then the game
+            GameCloses(tracker, alt);
 
             await vm.LaunchAccountForPluginAsync(alt, new LaunchTarget.Place(5)).WaitAsync(Limit);
             Assert.True(vm.HasPendingHandoff(alt.Id));
@@ -226,6 +237,7 @@ public class TrayHandoffTests
             vm.Accounts.Add(alt);
             vm.TrayClientWindowState = _ => true;
             vm.StaleHandoffLogCheck = _ => false;
+            GameCloses(tracker, alt);
 
             await vm.LaunchAccountForPluginAsync(alt, new LaunchTarget.Place(5)).WaitAsync(Limit);
             tracker.RaiseAttached(new RobloxProcessEventArgs(alt.Id, 9001));
@@ -246,6 +258,7 @@ public class TrayHandoffTests
             var alt = new AccountSummary(await store.AddAsync("Alt", "", "c")) { RobloxUserId = 2 };
             vm.Accounts.Add(alt);
             vm.TrayClientWindowState = _ => null;
+            GameCloses(tracker, alt);
 
             await vm.LaunchAccountForPluginAsync(alt, new LaunchTarget.Place(5)).WaitAsync(Limit);
             tracker.RaiseAttached(new RobloxProcessEventArgs(alt.Id, 9001));
@@ -253,6 +266,105 @@ public class TrayHandoffTests
             await vm.TrayHandoffTask!.WaitAsync(Limit);
 
             Assert.Empty(adopted);
+        }
+        finally { Cleanup(path); }
+    }
+
+    // --- 1.42.1: a tray client belongs to the account whose game left it ---
+
+    [Fact]
+    public async Task ATrayLeftByAnotherAccount_HoldsTheLaunch_AndNamesItsOwner()
+    {
+        // 2026-12-03: PapasbbBri's game closed and left a tray client; ItsJustEstePapa's launch was handed
+        // to it and ran as PapasbbBri in a window titled ItsJustEstePapa.
+        var stopper = new MainViewModelTests.FakeRobloxInstanceStopper
+        {
+            HandoffPlan = new TrayHandoffPlan([], [3336], 3336, null, OwnerGamePid, DateTimeOffset.UtcNow),
+        };
+        var launcher = new MainViewModelTests.RecordingSuccessLauncher();
+        var (vm, store, tracker, path) = MainViewModelTests.Build(launcher, instanceStopper: stopper, uiDispatcher: new InlineUi());
+        try
+        {
+            var owner = new AccountSummary(await store.AddAsync("PapasFake", "", "c1")) { RobloxUserId = 1 };
+            var other = new AccountSummary(await store.AddAsync("EstePapaFake", "", "c2")) { RobloxUserId = 2 };
+            vm.Accounts.Add(owner);
+            vm.Accounts.Add(other);
+            GameCloses(tracker, owner);
+
+            await vm.LaunchAccountForPluginAsync(other, new LaunchTarget.Place(5)).WaitAsync(Limit);
+
+            Assert.Empty(launcher.Launches);                 // no ticket asked for, no client started
+            Assert.False(vm.HasPendingHandoff(other.Id));
+            Assert.False(other.IsLaunching);
+            Assert.True(vm.HandoffRefusedShowing);
+            Assert.Equal(owner.RenderName, vm.HandoffRefusedOwner);
+        }
+        finally { Cleanup(path); }
+    }
+
+    [Fact]
+    public async Task TheOwnersNextLaunch_UsesTheTrayClient_AndClearsTheNotice()
+    {
+        var stopper = new MainViewModelTests.FakeRobloxInstanceStopper
+        {
+            HandoffPlan = new TrayHandoffPlan([], [3336], 3336, null, OwnerGamePid, DateTimeOffset.UtcNow),
+        };
+        var launcher = new MainViewModelTests.RecordingSuccessLauncher();
+        var (vm, store, tracker, path) = MainViewModelTests.Build(launcher, instanceStopper: stopper, uiDispatcher: new InlineUi());
+        try
+        {
+            var owner = new AccountSummary(await store.AddAsync("PapasFake", "", "c1")) { RobloxUserId = 1 };
+            var other = new AccountSummary(await store.AddAsync("EstePapaFake", "", "c2")) { RobloxUserId = 2 };
+            vm.Accounts.Add(owner);
+            vm.Accounts.Add(other);
+            GameCloses(tracker, owner);
+            await vm.LaunchAccountForPluginAsync(other, new LaunchTarget.Place(5)).WaitAsync(Limit);
+            Assert.True(vm.HandoffRefusedShowing);
+
+            await vm.LaunchAccountForPluginAsync(owner, new LaunchTarget.Place(5)).WaitAsync(Limit);
+
+            Assert.Single(launcher.Launches);
+            Assert.True(vm.HasPendingHandoff(owner.Id));
+            Assert.False(vm.HandoffRefusedShowing);
+        }
+        finally { Cleanup(path); }
+    }
+
+    [Fact]
+    public async Task ATrayWhoseOwnerIsUnknown_HoldsTheLaunch_WithNoName()
+    {
+        // No tracked game exit matches the tray client's parent: a hand-started Roblox left it, or RoRoRo
+        // started after it did. Unknown is never adopted.
+        var (vm, tracker, adopted, path, store) = BuildWithHandoff(3336);
+        try
+        {
+            var alt = new AccountSummary(await store.AddAsync("Alt", "", "c")) { RobloxUserId = 2 };
+            vm.Accounts.Add(alt);
+
+            await vm.LaunchAccountForPluginAsync(alt, new LaunchTarget.Place(5)).WaitAsync(Limit);
+
+            Assert.False(vm.HasPendingHandoff(alt.Id));
+            Assert.True(vm.HandoffRefusedShowing);
+            Assert.Equal(string.Empty, vm.HandoffRefusedOwner);
+            Assert.Empty(adopted);
+        }
+        finally { Cleanup(path); }
+    }
+
+    [Fact]
+    public async Task AnUnreadableParent_HoldsTheLaunch()
+    {
+        var (vm, tracker, adopted, path, store) = BuildWithHandoff(3336, parentPid: null);
+        try
+        {
+            var alt = new AccountSummary(await store.AddAsync("Alt", "", "c")) { RobloxUserId = 2 };
+            vm.Accounts.Add(alt);
+            GameCloses(tracker, alt);
+
+            await vm.LaunchAccountForPluginAsync(alt, new LaunchTarget.Place(5)).WaitAsync(Limit);
+
+            Assert.False(vm.HasPendingHandoff(alt.Id));
+            Assert.True(vm.HandoffRefusedShowing);
         }
         finally { Cleanup(path); }
     }

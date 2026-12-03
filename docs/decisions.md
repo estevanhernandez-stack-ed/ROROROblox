@@ -1612,3 +1612,52 @@ Mine, not Este's, and open to a veto: the first measurement of the new text pair
 **What would revisit it:**
 - Accounts still getting flagged at the same rate after this ships. The next lever is polling idle accounts less often, which Este held back for a separate, measured change.
 - A clan report of rows that stay limited too long after a challenge is passed.
+
+### 2026-12-03 — A tray client is used only by the account whose game left it (1.42.1)
+
+**Context:**
+- 1.42.0 stopped ending the tray client Roblox's record names (#309) and adopted the launch Roblox hands to it. It assumed the tray client takes on whoever launches.
+- It does not. At 08:43:30 PapasbbBri's game closed and left tray client 3336. At 08:49:03 ItsJustEstePapa's launch was handed to it. The window was titled ItsJustEstePapa and showed PapasbbBri's press-and-hold check.
+- Roblox's own log for that tray client shows the launch's ticket redeemed (`authentication-ticket/redeem`, the same 18-byte answer a fresh launch gets) and then `rbxuid=6069470372`, PapasbbBri. A fresh launch of ItsJustEstePapa at 10:04 came back with `rbxuid=5455395770`, its own.
+- Six adoptions are in the logs from 12-01 to 12-03 (the first five on the dev build that carried the 1.42 code). By timing, three or four went to a tray client another account left.
+- On 12-02 ItsJustEstePapa's first refusal (presence 403) came at 21:06:05, eight seconds after such an adoption at 21:05:57. One case. The hop is not shown to cause the flag.
+
+**Decision:**
+- The tray client's owner is the account whose game left it. `TrayOwner.Resolve` reads the tray client's parent pid and matches it to a tracked client exit between 30 s before and 5 s after the tray client's start (measured gaps: 0.5 s and 1.6 s). The time match makes a recycled pid harmless.
+- Only the owner's launch is adopted. Any other launch, and any launch when the owner cannot be named (unreadable parent, unreadable start time, no matching exit), is held before a ticket is asked for.
+- The Roblox line says the launch was held and, when it can, as whom Roblox would have opened it: launch that one first, or close every Roblox window.
+- The tray client is still never ended while another client runs. That is #309.
+
+**Consequences:**
+- A launch can no longer run as another account through this path.
+- After one account's game closes while others run, only that account can launch next. Launching it uses the tray client up; closing every Roblox window also clears it. This is a real limit on switching which accounts are running.
+- A tray client left by a game RoRoRo did not track holds every launch until every Roblox window closes.
+- The notice may not say "account" or "RoRoRo" (the Roblox line's word fence), so it says "as {name}" and "as a different user".
+
+**What would revisit it:**
+- A way to make a tray client drop its sign-in, or to end it without leaving the record stale.
+- A Roblox change to the tray handoff (the record layout and the handoff itself are measured on 0.748 and 0.749).
+- Clan reports that the held launch gets in the way more than expected.
+
+### 2026-12-03 — Refused again after a wait reads "Sign in again", and a launch opens the sign-in (1.42.1)
+
+**Context:**
+- On 12-03 two accounts were refused by Roblox (403 on presence and on the facts lane) from before 06:30. Neither ever started a client. Waiting cleared neither in hours.
+- The row said "Limited by Roblox — re-capture or wait" and Launch stayed enabled, so each click asked Roblox for a ticket that could only be refused.
+- Every account came back the same way: a fresh sign-in in RoRoRo, then the press-and-hold check passed in the Roblox mobile app. On the PC client the check looped.
+
+**Decision:**
+- `AccountBackoff` raises `Refused` with the count of refusals in a row on one sign-in. The second can only arrive after the first 5-minute pause, so a count of 2 means a refused retry.
+- At 2 the row sets `SessionRefused`: the badge reads "Sign in again" and the status line "Roblox is refusing this account — sign in again". It stays the Limited state for colour, gates and the badge action.
+- Clicking Launch on that row opens the sign-in. Every other launch path (launch-all, plugins, Squad, auto-rejoin, Recycle) sends nothing and logs why.
+- A fresh sign-in, a presence answer or a launch that starts clears it.
+- The way back is written for users in `docs/support/roblox-human-check.md`.
+
+**Consequences:**
+- One refusal still reads "Limited by Roblox — re-capture or wait" and still launches: Roblox may answer the ticket.
+- A wrongly refused row cannot launch until it is signed in again or Roblox answers a check (the backoff retries, and a panel open checks once a minute).
+- "Both lanes refused" was the first wording of this rule. It is not what the code tests: the shared backoff pauses the second lane as soon as the first is refused, so the second lane's own refusal can take an hour to arrive.
+
+**What would revisit it:**
+- An account that reads "Sign in again" and then recovers without one.
+- Roblox giving the refusal a readable reason.

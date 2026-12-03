@@ -34,6 +34,26 @@ public sealed class AccountBackoff
     private readonly ConcurrentDictionary<Guid, Entry> _entries = new();
     private readonly object _gate = new();
 
+    /// <summary>
+    /// How many refusals in a row, on one sign-in, mean waiting did not help (1.42.1). The second one
+    /// can only arrive after the first pause ran out, so it is a refused retry. Seen 2026-12-03: two
+    /// accounts stayed refused for hours and came back only after a fresh sign-in.
+    /// </summary>
+    public const int RefusedAfterWaiting = 2;
+
+    /// <summary>
+    /// Raised after every recorded refusal with the account and its count of refusals in a row on the
+    /// current sign-in. Any thread; a subscriber that throws is swallowed. The row reads it to say
+    /// "sign in again" once the count reaches <see cref="RefusedAfterWaiting"/>.
+    /// </summary>
+    public event Action<Guid, int>? Refused;
+
+    private void RaiseRefused(Guid accountId, int refusals)
+    {
+        try { Refused?.Invoke(accountId, refusals); }
+        catch (Exception ex) { _log.LogDebug(ex, "An AccountBackoff.Refused subscriber threw."); }
+    }
+
     public AccountBackoff(TimeProvider? time = null, ILogger<AccountBackoff>? log = null)
     {
         _time = time ?? TimeProvider.System;
@@ -94,15 +114,18 @@ public sealed class AccountBackoff
     {
         TimeSpan pause;
         bool first;
+        int refusalCount;
         lock (_gate)
         {
             var now = _time.GetUtcNow();
             var e = Current(accountId, cookieGeneration);
             var refusals = (e?.Refusals ?? 0) + 1;
+            refusalCount = refusals;
             pause = PauseFor(refusals);
             first = e is null;
             _entries[accountId] = new Entry(cookieGeneration, refusals, now + pause, e?.LastUserCheckUtc);
         }
+        RaiseRefused(accountId, refusalCount);
         if (first)
         {
             _log.LogInformation(

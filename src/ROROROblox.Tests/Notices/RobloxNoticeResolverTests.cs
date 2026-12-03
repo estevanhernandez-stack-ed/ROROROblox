@@ -280,15 +280,16 @@ public sealed class RobloxNoticeResolverTests : IDisposable
     }
 
     [Fact]
-    public void TheNineteenSentencesCarryNoneOfTheForbiddenWords()
+    public void TheTwentyOneSentencesCarryNoneOfTheForbiddenWords()
     {
         var values = RobloxLineValues();
 
-        // Nineteen keys (the stale handoff joined on 2026-11-30, #309, and its named form the same night),
-        // two of them plural families (one/other/few/many) in the catalog.
+        // Twenty-one keys (the stale handoff joined on 2026-11-30, #309, and its named form the same night;
+        // the held launch and its named form on 2026-12-03, 1.42.1), two of them plural families
+        // (one/other/few/many) in the catalog.
         var bases = values.Keys.Select(k => Regex.Replace(k, "_(one|other|few|many)$", "")).Distinct().ToList();
-        Assert.Equal(19, bases.Count);
-        Assert.Equal(25, values.Count);
+        Assert.Equal(21, bases.Count);
+        Assert.Equal(27, values.Count);
 
         foreach (var (key, value) in values)
         {

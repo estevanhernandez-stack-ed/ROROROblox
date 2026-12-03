@@ -1288,5 +1288,9 @@
   "SettingsPage_RobloxFeeds_Description": "Проверяет страницу статуса Roblox и считывает, сколько людей в твоих сохранённых играх. Проверка статуса идёт на Status.io — сторонний сервис, который размещает эту страницу для Roblox. Ничего о тебе или твоих аккаунтах не отправляется.",
   "Library_Pulse_Updated": "обновлено {0}",
   "RobloxLine_StaleHandoff": "Roblox не смог запустить этот клиент. Закрой все окна Roblox и запусти снова.",
-  "RobloxLine_StaleHandoff_Named": "Roblox не смог запустить этот клиент. Закрой окна Roblox для {0} и запусти снова."
+  "RobloxLine_StaleHandoff_Named": "Roblox не смог запустить этот клиент. Закрой окна Roblox для {0} и запусти снова.",
+  "RobloxLine_HandoffRefused": "Этот запуск остановлен: Roblox открыл бы его как другой пользователь. Закрой все окна Roblox и запусти снова.",
+  "RobloxLine_HandoffRefused_Named": "Этот запуск остановлен: Roblox открыл бы его как {0}. Сначала запусти {0} или закрой все окна Roblox.",
+  "Shell_Health_SignInAgain": "Войти заново",
+  "Shell_Status_SignInAgain": "Roblox отклоняет этот аккаунт — войдите заново"
 }

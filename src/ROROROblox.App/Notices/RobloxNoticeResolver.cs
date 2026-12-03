@@ -5,7 +5,7 @@ using ROROROblox.Core.Feeds;
 namespace ROROROblox.App.Notices;
 
 /// <summary>Declaration order is the precedence: the first notice that is true is drawn, the rest wait behind "more".</summary>
-internal enum RobloxNoticeKind { StaleHandoff, Contested, Outage, KnownIssue, Drift, Update }
+internal enum RobloxNoticeKind { StaleHandoff, HandoffRefused, Contested, Outage, KnownIssue, Drift, Update }
 
 /// <summary>A stale handoff, contested, outage and drift are warnings; a known issue and an update are plain statements (ruled A1, 2026-11-26).</summary>
 public enum RobloxNoticeTone { Warning, Info }
@@ -16,6 +16,8 @@ public enum RobloxNoticeTone { Warning, Info }
 /// <param name="HoldBannerShowing"><c>MainViewModel.RobloxUpdating</c>: the hold banner already says the update is being installed.</param>
 /// <param name="StaleHandoff">The last launch died at start on Roblox's stale tray handoff (#309); cleared by the next launch or when no client is left.</param>
 /// <param name="StaleHandoffNames">The accounts whose clients hold the stale record, joined; empty when RoRoRo cannot name every one.</param>
+/// <param name="HandoffRefused">RoRoRo held the last launch because Roblox would have run it in a tray client signed in as another account (1.42.1); cleared by the next launch.</param>
+/// <param name="HandoffRefusedOwner">The account that tray client is signed in as; empty when RoRoRo cannot tell.</param>
 internal sealed record RobloxLineInputs(
     string ContestedText,
     RobloxStatusReading Status,
@@ -26,7 +28,9 @@ internal sealed record RobloxLineInputs(
     bool HasMultipleAccounts,
     bool Compact,
     bool StaleHandoff = false,
-    string StaleHandoffNames = "");
+    string StaleHandoffNames = "",
+    bool HandoffRefused = false,
+    string HandoffRefusedOwner = "");
 
 /// <param name="WithLink">The notice carries a link out: the status page for an outage, the release notes for a newer update.</param>
 internal sealed record RobloxNotice(RobloxNoticeKind Kind, string Text, RobloxNoticeTone Tone, bool WithLink);
@@ -46,7 +50,7 @@ internal static class RobloxNoticeResolver
     {
         ArgumentNullException.ThrowIfNull(inputs);
 
-        var notices = new List<RobloxNotice>(6);
+        var notices = new List<RobloxNotice>(7);
 
         if (inputs.StaleHandoff)
         {
@@ -57,6 +61,16 @@ internal static class RobloxNoticeResolver
                 ? Loc.Format("RobloxLine_StaleHandoff_Named", inputs.StaleHandoffNames)
                 : Loc.Get("RobloxLine_StaleHandoff");
             notices.Add(new(RobloxNoticeKind.StaleHandoff, text, RobloxNoticeTone.Warning, WithLink: false));
+        }
+
+        if (inputs.HandoffRefused)
+        {
+            // RoRoRo did not launch. Named when the tray client's owner is known: launching that account
+            // uses the tray client up, which is the cure that keeps every other window open.
+            var text = inputs.HandoffRefusedOwner.Length > 0
+                ? Loc.Format("RobloxLine_HandoffRefused_Named", inputs.HandoffRefusedOwner)
+                : Loc.Get("RobloxLine_HandoffRefused");
+            notices.Add(new(RobloxNoticeKind.HandoffRefused, text, RobloxNoticeTone.Warning, WithLink: false));
         }
 
         if (inputs.ContestedText.Length > 0)

@@ -1803,6 +1803,9 @@
   <data name="Shell_Status_Limited" xml:space="preserve">
     <value>Limité par Roblox — recapturez ou patientez</value>
   </data>
+  <data name="Shell_Status_SignInAgain" xml:space="preserve">
+    <value>Roblox refuse ce compte — reconnectez-vous</value>
+  </data>
   <data name="Shell_Status_InGame" xml:space="preserve">
     <value>Dans un jeu</value>
   </data>
@@ -1931,6 +1934,9 @@
   </data>
   <data name="Shell_Health_Limited" xml:space="preserve">
     <value>Limité par Roblox</value>
+  </data>
+  <data name="Shell_Health_SignInAgain" xml:space="preserve">
+    <value>Se reconnecter</value>
   </data>
   <data name="Shell_Health_FollowMarked" xml:space="preserve">
     <value>Rejoint en suivant</value>
@@ -3827,6 +3833,12 @@ Les alertes arriveront sur ce serveur — sur votre téléphone aussi, tant que 
   </data>
   <data name="RobloxLine_StaleHandoff_Named" xml:space="preserve">
     <value>Roblox n'a pas pu lancer ce client. Ferme les fenêtres Roblox de {0}, puis relance-le.</value>
+  </data>
+  <data name="RobloxLine_HandoffRefused" xml:space="preserve">
+    <value>Ce lancement a été retenu : Roblox l'aurait ouvert en tant qu'un autre utilisateur. Ferme toutes les fenêtres Roblox, puis relance-le.</value>
+  </data>
+  <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
+    <value>Ce lancement a été retenu : Roblox l'aurait ouvert en tant que {0}. Lance d'abord {0}, ou ferme toutes les fenêtres Roblox.</value>
   </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Ce qui a changé</value>

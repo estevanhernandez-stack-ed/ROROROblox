@@ -1288,5 +1288,9 @@
   "SettingsPage_RobloxFeeds_Description": "Consulta la página de estado de Roblox y lee cuánta gente hay en tus juegos guardados. La consulta del estado va a Status.io, un tercero que aloja la página para Roblox. No se envía nada sobre ti ni sobre tus cuentas.",
   "Library_Pulse_Updated": "actualizado {0}",
   "RobloxLine_StaleHandoff": "Roblox no pudo iniciar ese cliente. Cierra todas las ventanas de Roblox y vuelve a iniciarlo.",
-  "RobloxLine_StaleHandoff_Named": "Roblox no pudo iniciar ese cliente. Cierra las ventanas de Roblox de {0} y vuelve a iniciarlo."
+  "RobloxLine_StaleHandoff_Named": "Roblox no pudo iniciar ese cliente. Cierra las ventanas de Roblox de {0} y vuelve a iniciarlo.",
+  "RobloxLine_HandoffRefused": "Ese inicio se detuvo: Roblox lo habría abierto como otro usuario. Cierra todas las ventanas de Roblox y vuelve a iniciarlo.",
+  "RobloxLine_HandoffRefused_Named": "Ese inicio se detuvo: Roblox lo habría abierto como {0}. Inicia {0} primero o cierra todas las ventanas de Roblox.",
+  "Shell_Health_SignInAgain": "Inicia sesión de nuevo",
+  "Shell_Status_SignInAgain": "Roblox rechaza esta cuenta: inicia sesión de nuevo"
 }

@@ -1288,5 +1288,9 @@
   "SettingsPage_RobloxFeeds_Description": "Prüft die Statusseite von Roblox und liest, wie viele Leute in deinen gespeicherten Spielen sind. Die Statusprüfung geht an Status.io, einen Drittanbieter, der die Seite für Roblox hostet. Es werden keine Informationen über dich oder deine Konten gesendet.",
   "Library_Pulse_Updated": "aktualisiert {0}",
   "RobloxLine_StaleHandoff": "Roblox konnte diesen Client nicht starten. Schließ alle Roblox-Fenster und starte dann erneut.",
-  "RobloxLine_StaleHandoff_Named": "Roblox konnte diesen Client nicht starten. Schließ die Roblox-Fenster von {0} und starte dann erneut."
+  "RobloxLine_StaleHandoff_Named": "Roblox konnte diesen Client nicht starten. Schließ die Roblox-Fenster von {0} und starte dann erneut.",
+  "RobloxLine_HandoffRefused": "Dieser Start wurde angehalten: Roblox hätte ihn als anderer Nutzer geöffnet. Schließ alle Roblox-Fenster und starte dann erneut.",
+  "RobloxLine_HandoffRefused_Named": "Dieser Start wurde angehalten: Roblox hätte ihn als {0} geöffnet. Starte zuerst {0} oder schließ alle Roblox-Fenster.",
+  "Shell_Health_SignInAgain": "Neu anmelden",
+  "Shell_Status_SignInAgain": "Roblox lehnt dieses Konto ab — neu anmelden"
 }

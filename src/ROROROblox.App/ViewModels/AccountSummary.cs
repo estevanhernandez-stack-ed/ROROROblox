@@ -18,6 +18,7 @@ public sealed class AccountSummary : INotifyPropertyChanged
     private bool _sessionExpired;
     private bool _sessionLimited;
     private bool _sessionNeedsVerification;
+    private bool _sessionRefused;
     private bool _isLaunching;
     private string _statusText = string.Empty;
     private FavoriteGame? _selectedGame;
@@ -501,27 +502,54 @@ public sealed class AccountSummary : INotifyPropertyChanged
     }
 
     /// <summary>
+    /// True when Roblox refused this account, RoRoRo waited, and Roblox refused it again on the same
+    /// sign-in (1.42.1; set from <c>AccountBackoff.Refused</c>). Waiting has been tried, so the row says
+    /// "sign in again" and a launch opens the sign-in instead of sending a join that can only fail.
+    /// It is the Limited state with different words: same colour, same badge action. Cleared by a
+    /// fresh sign-in, a presence answer, or a launch that starts.
+    /// </summary>
+    public bool SessionRefused
+    {
+        get => _sessionRefused;
+        set
+        {
+            if (SetField(ref _sessionRefused, value))
+            {
+                OnPropertyChanged(nameof(StatusDot));
+                OnPropertyChanged(nameof(SecondaryStatusText));
+                RaiseHealthChanged();
+            }
+        }
+    }
+
+    /// <summary>
     /// What the row says about this account's fitness to launch. First match wins: Expired, then
-    /// NeedsVerification, then Limited, then FollowMarked, else Ok. Spec §1.1.
+    /// NeedsVerification, then Limited (which a refused account also is), then FollowMarked, else Ok.
+    /// Spec §1.1.
     /// </summary>
     internal AccountHealth Health =>
         _sessionExpired ? AccountHealth.Expired
         : _sessionNeedsVerification ? AccountHealth.NeedsVerification
-        : _sessionLimited ? AccountHealth.Limited
+        : _sessionLimited || _sessionRefused ? AccountHealth.Limited
         : _joinViaFriend ? AccountHealth.FollowMarked
         : AccountHealth.Ok;
 
     /// <summary>The colour/command key the row template switches on: expired, verify, limited, follow, ok.</summary>
     public string HealthKind => AccountHealthInfo.Kind(Health);
 
-    public string HealthWord => AccountHealthInfo.Word(Health);
+    /// <summary>The state's word. A refused account is Limited with its own word: the cure is known.</summary>
+    public string HealthWord => Health == AccountHealth.Limited && _sessionRefused
+        ? Loc.Get("Shell_Health_SignInAgain")
+        : AccountHealthInfo.Word(Health);
     public string HealthGlyph => AccountHealthInfo.Glyph(Health);
 
     /// <summary>"{glyph} {word}", the health badge's face.</summary>
     public string HealthBadgeText => $"{HealthGlyph} {HealthWord}";
 
     /// <summary>"{word}, {action}": what a screen reader says for the health badge.</summary>
-    public string HealthBadgeName => AccountHealthInfo.BadgeName(Health);
+    public string HealthBadgeName => Health == AccountHealth.Limited && _sessionRefused
+        ? Loc.Format("Shell_Health_BadgeName", HealthWord, AccountHealthInfo.Action(Health))
+        : AccountHealthInfo.BadgeName(Health);
 
     /// <summary>
     /// The health badge shows for the three states that stop a launch. Follow-marked has its own
@@ -1139,6 +1167,11 @@ public sealed class AccountSummary : INotifyPropertyChanged
             }
             // 1b. Limited by Roblox (403). Beats stale presence — this is the fix for the frozen
             //     "In game" dot masking a failed launch.
+            if (_sessionRefused)
+            {
+                // Refused again after a wait: waiting is no longer advice worth giving (1.42.1).
+                return Loc.Get("Shell_Status_SignInAgain");
+            }
             if (_sessionLimited)
             {
                 return Loc.Get("Shell_Status_Limited");

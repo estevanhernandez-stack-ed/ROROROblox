@@ -1803,6 +1803,9 @@
   <data name="Shell_Status_Limited" xml:space="preserve">
     <value>Limitado pelo Roblox — recapture ou aguarde</value>
   </data>
+  <data name="Shell_Status_SignInAgain" xml:space="preserve">
+    <value>O Roblox está recusando esta conta — entre de novo</value>
+  </data>
   <data name="Shell_Status_InGame" xml:space="preserve">
     <value>Em um jogo</value>
   </data>
@@ -1931,6 +1934,9 @@
   </data>
   <data name="Shell_Health_Limited" xml:space="preserve">
     <value>Limitado pelo Roblox</value>
+  </data>
+  <data name="Shell_Health_SignInAgain" xml:space="preserve">
+    <value>Entrar de novo</value>
   </data>
   <data name="Shell_Health_FollowMarked" xml:space="preserve">
     <value>Entra seguindo</value>
@@ -3827,6 +3833,12 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
   </data>
   <data name="RobloxLine_StaleHandoff_Named" xml:space="preserve">
     <value>O Roblox não conseguiu iniciar esse cliente. Feche as janelas do Roblox de {0} e inicie de novo.</value>
+  </data>
+  <data name="RobloxLine_HandoffRefused" xml:space="preserve">
+    <value>Esse início foi segurado: o Roblox teria aberto como outro usuário. Feche todas as janelas do Roblox e inicie de novo.</value>
+  </data>
+  <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
+    <value>Esse início foi segurado: o Roblox teria aberto como {0}. Inicie {0} primeiro ou feche todas as janelas do Roblox.</value>
   </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>O que mudou</value>
