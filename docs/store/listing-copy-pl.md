@@ -89,31 +89,27 @@ Znane problemy Roblox — problemy po stronie Roblox, co robić i która funkcja
 Dołącz ponownie, jeśli wypadnie — alt wyrzucony albo taki, który utknął poza grą, jest zamykany i sam dołącza ponownie, nigdy twoje główne konto
 ```
 
-## What's new in this version (v1.42.0.0, ≤1500 chars)
+## What's new in this version (v1.42.1.0, ≤1500 chars)
 
-> **Synced 2026-12-01** from `whats-new-1.42.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-03** from `whats-new-1.42.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.42.0.0
+v1.42.1.0
 
-Uruchomienia, które nie padają po zamknięciu gry
+Każde konto zachowuje swoją nazwę
 
-• Naprawiono: po zamknięciu jednej gry nowe uruchomienia mogły
-  padać po około trzech sekundach, aż do zamknięcia wszystkich
-  okien Roblox. RoRoRo zostawia teraz w spokoju pomocnika,
-  którego Roblox trzyma w tle, i śledzi uruchomienie, które
-  Roblox mu przekazuje.
-• Naprawiono: gdy Roblox aktualizował się w trakcie twoich gier,
-  uruchomienie mogło otworzyć grę bez przypisanego konta. RoRoRo
-  sprawdza teraz każdą zainstalowaną wersję Roblox osobno.
-• Jeśli uruchomienie i tak padnie na starcie, mówi o tym linia u
-  góry okna i, gdy się da, wymienia konta, których okna trzeba
-  zamknąć.
-• Gdy Roblox odmawia kontu, RoRoRo przestaje pytać o nie Roblox
-  i sprawdza coraz rzadziej, maksymalnie raz na godzinę. Ponowne
-  zalogowanie konta kończy przerwę.
-• Strona statusu Roblox jest teraz odczytywana co 15–20 minut
-  zamiast co dziesięć.
+• Naprawiono: po zamknięciu lub zatrzymaniu gry jednego konta i
+  uruchomieniu innego Roblox mógł wykonać nowe uruchomienie w
+  pomocniku, którego trzyma w tle. Jeśli Roblox prosił wtedy o
+  potwierdzenie, że jesteś człowiekiem, weryfikacja pokazywała
+  nazwę niewłaściwego konta. RoRoRo wstrzymuje teraz takie
+  uruchomienie i mówi, które konto uruchomić najpierw.
+• W praktyce: gdy gra jednego konta się zamknie, a inne dalej
+  działają, uruchom następnie to samo konto albo najpierw
+  zamknij wszystkie okna Roblox.
+• Konto, któremu Roblox wciąż odmawia, pokazuje teraz „Zaloguj
+  się ponownie”, a jego uruchomienie otwiera logowanie zamiast
+  dołączania, które może się tylko nie udać.
 
 Zakończ RoRoRo przed aktualizacją ze Store: kliknij prawym
 przyciskiem ikonę w zasobniku i wybierz „Zakończ”. Aktualizacja,

@@ -11,8 +11,8 @@
     "pl",
     "es"
   ],
-  "sourceCommit": "10d62ca",
-  "generatedUtc": "2026-11-27T12:45:01+00:00",
+  "sourceCommit": "944bb18",
+  "generatedUtc": "2026-12-03T17:28:05+00:00",
   "sourceOfTruth": "src/ROROROblox.App/Properties/Strings.resx (en) + docs/store/translations/ui-<culture>.json — corrections are edits to the ui-<culture>.json, then re-run gen-culture-resx.py and this script",
   "fields": [
     {
@@ -7180,6 +7180,18 @@
       }
     },
     {
+      "field": "Shell_Status_SignInAgain",
+      "en": "Roblox is refusing this account — sign in again",
+      "translations": {
+        "fr": "Roblox refuse ce compte — reconnectez-vous",
+        "de": "Roblox lehnt dieses Konto ab — neu anmelden",
+        "ru": "Roblox отклоняет этот аккаунт — войдите заново",
+        "pt-br": "O Roblox está recusando esta conta — entre de novo",
+        "pl": "Roblox odrzuca to konto — zaloguj się ponownie",
+        "es": "Roblox rechaza esta cuenta: inicia sesión de nuevo"
+      }
+    },
+    {
       "field": "Shell_Status_InGame",
       "en": "In a game",
       "translations": {
@@ -7693,6 +7705,18 @@
         "pt-br": "Limitado pelo Roblox",
         "pl": "Ograniczone przez Roblox",
         "es": "Limitado por Roblox"
+      }
+    },
+    {
+      "field": "Shell_Health_SignInAgain",
+      "en": "Sign in again",
+      "translations": {
+        "fr": "Se reconnecter",
+        "de": "Neu anmelden",
+        "ru": "Войти заново",
+        "pt-br": "Entrar de novo",
+        "pl": "Zaloguj się ponownie",
+        "es": "Inicia sesión de nuevo"
       }
     },
     {
@@ -15193,6 +15217,54 @@
         "pt-br": "Há uma atualização do Roblox. O próximo início vai instalá-la.",
         "pl": "Roblox ma aktualizację. Następne uruchomienie ją zainstaluje.",
         "es": "Roblox tiene una actualización. El próximo inicio la instalará."
+      }
+    },
+    {
+      "field": "RobloxLine_StaleHandoff",
+      "en": "Roblox couldn't start that client. Close every Roblox window, then launch again.",
+      "translations": {
+        "fr": "Roblox n'a pas pu lancer ce client. Ferme toutes les fenêtres Roblox, puis relance-le.",
+        "de": "Roblox konnte diesen Client nicht starten. Schließ alle Roblox-Fenster und starte dann erneut.",
+        "ru": "Roblox не смог запустить этот клиент. Закрой все окна Roblox и запусти снова.",
+        "pt-br": "O Roblox não conseguiu iniciar esse cliente. Feche todas as janelas do Roblox e inicie de novo.",
+        "pl": "Roblox nie mógł uruchomić tego klienta. Zamknij wszystkie okna Roblox i uruchom go ponownie.",
+        "es": "Roblox no pudo iniciar ese cliente. Cierra todas las ventanas de Roblox y vuelve a iniciarlo."
+      }
+    },
+    {
+      "field": "RobloxLine_StaleHandoff_Named",
+      "en": "Roblox couldn't start that client. Close the Roblox windows for {0}, then launch again.",
+      "translations": {
+        "fr": "Roblox n'a pas pu lancer ce client. Ferme les fenêtres Roblox de {0}, puis relance-le.",
+        "de": "Roblox konnte diesen Client nicht starten. Schließ die Roblox-Fenster von {0} und starte dann erneut.",
+        "ru": "Roblox не смог запустить этот клиент. Закрой окна Roblox для {0} и запусти снова.",
+        "pt-br": "O Roblox não conseguiu iniciar esse cliente. Feche as janelas do Roblox de {0} e inicie de novo.",
+        "pl": "Roblox nie mógł uruchomić tego klienta. Zamknij okna Roblox dla {0} i uruchom go ponownie.",
+        "es": "Roblox no pudo iniciar ese cliente. Cierra las ventanas de Roblox de {0} y vuelve a iniciarlo."
+      }
+    },
+    {
+      "field": "RobloxLine_HandoffRefused",
+      "en": "That launch was held: Roblox would have opened it as a different user. Close every Roblox window, then launch again.",
+      "translations": {
+        "fr": "Ce lancement a été suspendu : Roblox l'aurait ouvert sous un autre utilisateur. Ferme toutes les fenêtres Roblox, puis relance-le.",
+        "de": "Dieser Start wurde angehalten: Roblox hätte ihn als anderer Nutzer geöffnet. Schließ alle Roblox-Fenster und starte dann erneut.",
+        "ru": "Этот запуск остановлен: Roblox открыл бы его как другой пользователь. Закрой все окна Roblox и запусти снова.",
+        "pt-br": "Esse início foi suspenso: o Roblox teria aberto como outro usuário. Feche todas as janelas do Roblox e inicie de novo.",
+        "pl": "To uruchomienie zostało wstrzymane: Roblox otworzyłby je jako inny użytkownik. Zamknij wszystkie okna Roblox i uruchom ponownie.",
+        "es": "Ese inicio se detuvo: Roblox lo habría abierto como otro usuario. Cierra todas las ventanas de Roblox y vuelve a iniciarlo."
+      }
+    },
+    {
+      "field": "RobloxLine_HandoffRefused_Named",
+      "en": "That launch was held: Roblox would have opened it as {0}. Launch {0} first, or close every Roblox window.",
+      "translations": {
+        "fr": "Ce lancement a été suspendu : Roblox l'aurait ouvert en tant que {0}. Lance d'abord {0}, ou ferme toutes les fenêtres Roblox.",
+        "de": "Dieser Start wurde angehalten: Roblox hätte ihn als {0} geöffnet. Starte zuerst {0} oder schließ alle Roblox-Fenster.",
+        "ru": "Этот запуск остановлен: Roblox открыл бы его как {0}. Сначала запусти {0} или закрой все окна Roblox.",
+        "pt-br": "Esse início foi suspenso: o Roblox teria aberto como {0}. Inicie {0} primeiro ou feche todas as janelas do Roblox.",
+        "pl": "To uruchomienie zostało wstrzymane: Roblox otworzyłby je jako {0}. Najpierw uruchom {0} albo zamknij wszystkie okna Roblox.",
+        "es": "Ese inicio se detuvo: Roblox lo habría abierto como {0}. Inicia {0} primero o cierra todas las ventanas de Roblox."
       }
     },
     {

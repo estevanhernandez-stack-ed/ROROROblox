@@ -90,32 +90,28 @@ Bekannte Roblox-Probleme — Probleme auf Roblox-Seite, was zu tun ist und welch
 Erneut beitreten, wenn es ausfällt — ein Alt, der gekickt wurde oder außerhalb des Spiels hängt, wird geschlossen und tritt von selbst erneut bei, nie dein Hauptkonto
 ```
 
-## What's new in this version (v1.42.0.0, ≤1500 chars)
+## What's new in this version (v1.42.1.0, ≤1500 chars)
 
-> **Synced 2026-12-01** from `whats-new-1.42.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-03** from `whats-new-1.42.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.42.0.0
+v1.42.1.0
 
-Starts bleiben stabil, wenn du ein Spiel schließt
+Jedes Konto behält seinen eigenen Namen
 
-• Behoben: Nachdem du ein Spiel geschlossen hattest, konnten neue
-  Starts nach etwa drei Sekunden abstürzen, bis du jedes
-  Roblox-Fenster geschlossen hattest. RoRoRo lässt den Helfer,
-  den Roblox im Hintergrund behält, jetzt in Ruhe und folgt dem
-  Start, den Roblox an ihn übergibt.
-• Behoben: Wenn Roblox aktualisierte, während deine Spiele
-  liefen, konnte ein Start ein Spiel öffnen, das keinem Konto
-  gehörte. RoRoRo prüft jetzt jede installierte Roblox-Version
-  einzeln.
-• Stürzt ein Start trotzdem gleich ab, sagt das eine Zeile oben
-  im Fenster und nennt, wenn möglich, die Konten, deren Fenster
-  du schließen musst.
-• Verweigert Roblox ein Konto, fragt RoRoRo bei Roblox nicht mehr
-  danach und prüft immer seltener nach, höchstens einmal pro
-  Stunde. Meldest du das Konto neu an, endet die Pause.
-• Roblox' Statusseite wird jetzt alle 15 bis 20 Minuten gelesen
-  statt alle zehn.
+• Behoben: Nachdem du das Spiel eines Kontos geschlossen oder
+  gestoppt und ein anderes Konto gestartet hattest, konnte
+  Roblox den neuen Start im Helfer ausführen, den es im
+  Hintergrund behält. Verlangte Roblox dann den Nachweis, dass
+  du ein Mensch bist, stand dort der Name des falschen Kontos.
+  RoRoRo hält diesen Start jetzt an und sagt dir, welches Konto
+  du zuerst starten musst.
+• Das heißt: Schließt sich das Spiel eines Kontos, während
+  andere weiterlaufen, starte als Nächstes dasselbe Konto oder
+  schließ zuerst alle Roblox-Fenster.
+• Ein Konto, das Roblox immer wieder verweigert, zeigt jetzt
+  „Neu anmelden“, und ein Start öffnet die Anmeldung statt eines
+  Beitritts, der nur scheitern kann.
 
 Beende RoRoRo, bevor du aus dem Store aktualisierst: Rechtsklick
 auf das Symbol im Infobereich, dann „Beenden“. Ein Update, das

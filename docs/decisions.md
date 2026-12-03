@@ -1661,3 +1661,136 @@ Mine, not Este's, and open to a veto: the first measurement of the new text pair
 **What would revisit it:**
 - An account that reads "Sign in again" and then recovers without one.
 - Roblox giving the refusal a readable reason.
+
+### 2026-12-03 — Correction: the log line cited for the wrong-account launch is not evidence of sign-in
+
+**Context:**
+- The entry above ("A tray client is used only by the account whose game left it") says Roblox's own log proves the 08:49 launch ran as PapasbbBri, from `rbxuid=6069470372` written after the ticket redeem.
+- The live pass of the held launch (12:36 to 12:41, dev build) gave ten client logs to compare. Each has a join line, `userid:N`, and an `rbxuid=` value written after the redeem (`cookie Engine => Native set RBXEventTrackerV2`).
+- The join line named the launching account in 10 of 10. The `rbxuid=` value named it in 2 and a different account in 8. Example: the client launched for CElCPapa at 07:44:28 joined as 5400534998 (CElCPapa) and wrote `rbxuid=1647274201` (estehernandez).
+- So `rbxuid=` is a tracker cookie, not the signed-in user. It proves nothing about the 08:49 launch.
+- The 08:49 client never joined a game (it stopped at the check), so its log had no join line. Roblox has since pruned that log.
+
+**What still stands:**
+- The owner saw PapasbbBri's name on the press-and-hold check inside the window titled ItsJustEstePapa.
+- That launch had been handed to the tray client PapasbbBri's game left (RoRoRo's log, 08:49:03).
+
+**What points the other way, not conclusively:**
+- 2026-12-01 19:18:31: ItsJustEstePapa's launch was adopted by the tray client ELeonDog's game left (pid 76984; ELeonDog's game exited 17:43:23). Roblox reported ItsJustEstePapa `OnlineWebsite` at 19:19:22, 51 s later; its last reading before that was `Offline`. A sign-in somewhere else at that minute would also explain it.
+- 2026-12-03 08:51:29: Roblox reported ItsJustEstePapa `InGame` after the 08:49 adoption. The account was also being used on a phone that morning, so this shows nothing.
+
+**Two explanations fit the sighting:**
+- The client was signed in as the other account. This is what the hotfix was written against.
+- The client was signed in as the launching account and the check screen showed a stale stored name. This is the cross-branding the AppStorage defender was built for in v1.4.2; a client already running may not read the per-launch stamp. Not shown.
+
+**Decision:**
+- The owner rule stays. A launch handed to another account's tray client went wrong under either explanation, and holding it sends nothing to Roblox.
+- The record no longer says the wrong-account sign-in is proven. `CLAUDE.md`, `docs/features.md` and the 1.42.1 release notes are corrected in the same commit.
+- The held-launch sentence ("Roblox would have opened it as {0}") and the release note headline still say it. They wait on the test below.
+
+**The test that settles it:**
+- On Store 1.42.0, which adopts for any account: stop account A, launch account B, read the join line in the adopted client's log.
+- `userid:` of B: no wrong-account sign-in. The wording changes, and the relaunch-first cost may be avoidable.
+- `userid:` of A: the wrong-account sign-in is proven, by the right line.
+
+**Also learned in the live pass:**
+- RoRoRo's own Stop is a clean close and leaves a tray client (two stops, two tray clients; exit code 0, "ClosedItself"). So "stop one account, start another" is the held case.
+- With several tray clients waiting, Roblox's record names the newest. A launch ends the others before it decides to hold.
+- A restarted RoRoRo re-attaches running clients by window title, and their later exits count for the owner check.
+
+### 2026-12-03 — Settling test, two runs: an adopted launch joined as the account launched; a challenged one showed the earlier account's name
+
+**Context:**
+- The correction above left one question open: does a launch handed to another account's tray client sign in as that other account?
+- The owner approved the test, A = ELeonDog (7220114937), B = ItsjustesteAgain (7201794546).
+
+**What was run (Store 1.42.0.0, 14:53 to 14:57):**
+- The dev build was closed and the Store build started (pid 65512). It re-attached the seven running games.
+- Stop B: its game (pid 63736) closed itself (exit logged 14:54:08) and left tray client 64128, started 14:54:05.
+- Stop A: its game (pid 52368) closed itself (exit logged 14:54:20) and left tray client 65872, started 14:54:18.
+- 14:54:39 Launch B. RoRoRo ended 64128, kept 65872 (Roblox's record named it) and logged "goes to Roblox tray client pid 65872". Adopted 14:54:45.
+
+**Result of run 1: the adopted client joined as B.**
+- Roblox's log for pid 65872 (`0.749.0.7491426_20261203T205421Z_Player_F0619_last.log`): ticket redeemed 14:54:42.267, `Joining game '7d5948d6-230b-4dc3-b034-c2775f77a8eb' place 8737899170` at 14:54:42.918, `userid:7201794546`.
+- Roblox's presence for B: `Offline` at 14:54:07, `InGame` at 14:54:58. B had no other client.
+- A was then launched again (14:56:04, fresh client pid 58668) and joined the same server as `userid:7220114937`.
+
+**What `rbxuid=` is, now measured:**
+- In the adopted client it named A when the client started, still named A just after the redeem (14:54:42.156), and named B only at 14:54:43.709, after the join.
+- A's fresh client started with B's value and still wrote B's value after it joined as A.
+- So it is one value shared by every client on the PC, and it trails the sign-in. A client that never joins keeps naming an earlier account. That is what the 08:49 log showed, and it is why the value matched in 2 of 10 clients.
+
+**The nine adoptions in RoRoRo's logs (12-01 to 12-03), re-read:**
+- Four were the owner's own launch or fit either reading.
+- 12-01 19:18:31, ItsJustEstePapa into the client ELeonDog's game left: `OnlineWebsite` at +51 s, closed at +61 s without a game.
+- 12-02 21:05:57, ItsJustEstePapa into the client CECPapa's game left: presence refused (403) from +8 s. Its first refusal.
+- 12-03 08:49:09, ItsJustEstePapa into the client PapasbbBri's game left: the sighting. Never joined.
+- 12-03 10:09:29, PapasbbBri into the client that launch left: joined as PapasbbBri.
+- 12-03 14:54:45, the test: joined as B.
+- Every case that went wrong was ItsJustEstePapa, the account Roblox was already refusing.
+
+**Run 2, 15:03 to 15:05 (A = CECPapa 4539347773, B = ItsJustEste 5455397450): Roblox challenged the launch.**
+- Same steps on the same build. B's game left tray client 44208; A's game (pid 31564) left 3484. B's launch ended 44208 and was adopted by 3484 at 15:04:30.
+- Roblox's log for 3484 (`0.749.0.7491426_20261203T210411Z_Player_21CCE_last.log`): ticket redeemed 15:04:27.721, `join-game` answered 403 `challengedByGcs` at 15:04:28.222, the check displayed at 15:04:41. No join line.
+- On screen, captured: the window RoRoRo titled "Roblox - ItsJustEste" shows "CECPapa: 13+" above "Hold the button to confirm you're human".
+- That is the 08:49 sighting, reproduced.
+- Who that client is signed in as: not shown. Its log names neither user id. Roblox's public presence reports both accounts `Offline` while the check is up (two accounts in a game, asked in the same request, read `InGame`).
+
+**Does a handoff bring the check? Not on today's logs:**
+- Client logs still in Roblox's folder from today: 9 fresh launches, 1 challenged at launch; 5 adopted launches, 1 challenged at launch. Roblox prunes the folder, so this is what survived.
+- Both launch-time challenges were ItsJustEste: 10:20:47 in a fresh client, 15:04 in the adopted one. In this sample the check follows the account.
+- ItsJustEstePapa's fresh client was challenged at 12:31, mid-session, on the rejoin after the idle reset.
+
+**What the two runs show:**
+- Unchallenged, an adopted launch signs in as the account whose ticket it carries (run 1, two independent lines).
+- Challenged, the check comes up under the earlier account's name (run 2 and 08:49). Someone reading it would go and unlock the wrong account.
+- Not shown: who a challenged client is signed in as. Passing the check and reading the join line would show it.
+- Not shown: that a handoff causes the check, or the flagging. Still one case for the flagging.
+
+**Decision:**
+- The record is corrected (`CLAUDE.md`, `docs/features.md`, the 1.42.1 release notes). No code changed.
+- The hold merged in PR #318 is known to prevent a check that names the wrong account. It is not known to prevent a wrong sign-in. It costs every user the stop-one-start-another flow.
+- After run 1 the recommendation was to take the hold out. That was made on one run and is withdrawn.
+- What 1.42.1 ships is the owner's ruling. The two live options: keep the hold and reword it to what is known, or replace it with a line on an adopted launch that says which account Roblox is checking. The second needs the challenged case settled first.
+
+**What would reopen it:** a join line that names the tray client's earlier account.
+
+### 2026-12-03 — The name on the check is the identity the handed-off client already held; the hold stays
+
+**Context:**
+- After the two settling runs the owner kept using Store 1.42.0 and saw the names cross again: "it's still trying to cross-sign in as well. We have to fix this."
+- 15:31:46 PapasbbBri's game was dropped by Roblox (a run of 403s, then a refused `join-game`) and left a tray client.
+- 15:32:35 CECPapa was launched and handed to it. 15:33:53 ItsJustEstePapa was launched and handed to the client that launch left. Both were refused at the join and shown the check.
+
+**What RoRoRo's own log shows:**
+- Every launch logs `appStorage.json identity stamped: <launching account> (was <previous identity>)`. The `was` value is what Roblox's clients had stored before the stamp.
+- 15:04:24, ItsJustEste launched: `was CECPapa`. The check came up under "CECPapa: 13+" (captured).
+- 15:33:53, ItsJustEstePapa launched: `was ItsJustEstePapa`. The check came up under "ItsJustEstePapa: 13+" (captured).
+- 08:49, ItsJustEstePapa launched: the check showed PapasbbBri (seen, not captured; no stamp line read).
+- After each stamp the defender logged drift back to the `was` name. The already-running client keeps writing the identity it holds.
+
+**The mechanism:**
+- Roblox draws the name on its check from the stored identity a client loaded when it started (`Username`, `DisplayName`, `UserId` in `appStorage.json`). This was measured for v1.4.2.
+- `AppStorageDefender` stamps the file at every launch, so a client that starts after the stamp reads the right name.
+- A launch handed to a tray client lands in a client that started before the stamp. It keeps the earlier name. The stamp cannot reach it.
+- That is the v1.4.2 cross-branding bug, back through the #309 handoff. The #309 entry named this as what would revisit it.
+
+**What is and is not shown:**
+- Shown: the wrong name on the check, and where the name comes from.
+- Shown: unchallenged, a handed-off launch joins as the account launched (run 1).
+- Not shown: who a challenged client is signed in as, and whether the wrong name is why the PC check loops.
+- Not shown: that a handoff causes the check or the flagging.
+
+**Decision:**
+- The hold merged in PR #318 stays, and ships as 1.42.1. Only the account whose game left a tray client may reuse it, so a fresh client always starts after its own stamp and a reused one already holds the right name.
+- Its reason is restated everywhere: it prevents a check drawn under another account's name. The earlier reason (a wrong sign-in) is not shown and is no longer claimed.
+- My recommendation after run 1 to remove the hold was wrong. It rested on one unchallenged run and ignored the case the hold exists for.
+- The held-launch sentence ("Roblox would have opened it as {0}") is kept as verified in six languages. It describes what the user would see. The release notes say exactly what is measured.
+
+**Cost, unchanged:** after one account's game closes while others run, only that account can launch next, or every Roblox window has to close.
+
+**For 1.43, not built:**
+- RoRoRo's Stop closes a game gracefully, which is what leaves a tray client. Ending a client the record does not name would leave none, and "stop one, start another" would get a fresh client. Needs a live check that it does not poison the record.
+- The stamp line's `was` value is a second way to predict the name a handed-off launch would get.
+
+**What would reopen it:** a join line that names the tray client's earlier account, or a handed-off launch by the owner that comes up under another name.

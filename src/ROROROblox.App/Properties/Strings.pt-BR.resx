@@ -3835,10 +3835,10 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
     <value>O Roblox não conseguiu iniciar esse cliente. Feche as janelas do Roblox de {0} e inicie de novo.</value>
   </data>
   <data name="RobloxLine_HandoffRefused" xml:space="preserve">
-    <value>Esse início foi segurado: o Roblox teria aberto como outro usuário. Feche todas as janelas do Roblox e inicie de novo.</value>
+    <value>Esse início foi suspenso: o Roblox teria aberto como outro usuário. Feche todas as janelas do Roblox e inicie de novo.</value>
   </data>
   <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
-    <value>Esse início foi segurado: o Roblox teria aberto como {0}. Inicie {0} primeiro ou feche todas as janelas do Roblox.</value>
+    <value>Esse início foi suspenso: o Roblox teria aberto como {0}. Inicie {0} primeiro ou feche todas as janelas do Roblox.</value>
   </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>O que mudou</value>

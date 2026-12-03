@@ -1289,8 +1289,8 @@
   "Library_Pulse_Updated": "atualizado {0}",
   "RobloxLine_StaleHandoff": "O Roblox não conseguiu iniciar esse cliente. Feche todas as janelas do Roblox e inicie de novo.",
   "RobloxLine_StaleHandoff_Named": "O Roblox não conseguiu iniciar esse cliente. Feche as janelas do Roblox de {0} e inicie de novo.",
-  "RobloxLine_HandoffRefused": "Esse início foi segurado: o Roblox teria aberto como outro usuário. Feche todas as janelas do Roblox e inicie de novo.",
-  "RobloxLine_HandoffRefused_Named": "Esse início foi segurado: o Roblox teria aberto como {0}. Inicie {0} primeiro ou feche todas as janelas do Roblox.",
+  "RobloxLine_HandoffRefused": "Esse início foi suspenso: o Roblox teria aberto como outro usuário. Feche todas as janelas do Roblox e inicie de novo.",
+  "RobloxLine_HandoffRefused_Named": "Esse início foi suspenso: o Roblox teria aberto como {0}. Inicie {0} primeiro ou feche todas as janelas do Roblox.",
   "Shell_Health_SignInAgain": "Entrar de novo",
   "Shell_Status_SignInAgain": "O Roblox está recusando esta conta — entre de novo"
 }
