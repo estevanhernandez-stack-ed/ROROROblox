@@ -1794,3 +1794,83 @@ Mine, not Este's, and open to a veto: the first measurement of the new text pair
 - The stamp line's `was` value is a second way to predict the name a handed-off launch would get.
 
 **What would reopen it:** a join line that names the tray client's earlier account, or a handed-off launch by the owner that comes up under another name.
+
+### 2026-12-03 — Roblox's tray client restarts itself on a timer, and 1.42.1 holds every launch after it
+
+**Context:**
+- 21:10, Store 1.42.0 swapped for a 1.42.1 build: a Follow from PapasbbBri was held with no account named ("Roblox would have opened it as a different user").
+- No game had closed. Four games were running and the tray client was one nobody's game had left.
+
+**What Roblox's own log shows:**
+- `[FLog::Systray] appRestartTimer Fired`, then `Successfully launched new process in systray mode`. The tray client starts its own replacement and exits.
+- Two firings read: one 180.12 s after the tray client started, one 14400.05 s after. What sets the interval is not established.
+
+**Why 1.42.1 holds:**
+- The replacement's parent is the old tray client, not a game. `TrayOwner.Resolve` matches the parent pid to a tracked game exit, finds none, and names nobody.
+- An owner that cannot be named is held, by the 1.42.1 rule. So after a timer restart every launch is held until every Roblox window closes.
+
+**Decision:**
+- 1.42.1 ships as it is. The hold is correct on what it knows; the cost is larger than the 1.42.1 entry said ("only that account can launch next" becomes "no account can").
+- It goes into the 1.42.1 known issues, and is the reason for 1.42.2 (next two entries).
+
+**What would reopen it:** a way to read which name a timer-restarted tray client loaded. The stamp line's `was` value and the stored file at the restart moment are the two candidates; neither is measured.
+
+### 2026-12-03 — A tray client can be replaced without #309: start a fresh one, wait for Roblox's record to name it
+
+**Context:**
+- #309: ending the tray client Roblox's record names, while other clients run, makes every later launch die in about 3 s. That is why 1.42.1 holds instead of ending it.
+- The timer restart above is Roblox replacing its own tray client with other clients running, and launches survive it. The question was whether RoRoRo can do the same.
+
+**Measured live, with four or five games running (owner's word for each run):**
+- 21:09:47, by hand: `RobloxPlayerBeta.exe --launch-to-tray` from the same install. 21:09:52 Roblox's record (`Local\<exe path>.shm`) named the new pid, with a live window. 5 s.
+- 21:33:19, from the launch path (spike build), PapasbbBri: fresh pid 61520 started with the stored name PapasbbBri; the record named it at 21:33:23 (3.7 s); the old one, 55848, was then ended as a tray client the record does not name; the launcher handed off at 21:33:28 and the fresh client was adopted. The join line reads `userid:6069470372`, which is PapasbbBri. No check came up in the PC client. Presence read InGame.
+- 21:49:39, CECPapa: fresh 59368, old 60204, record in 3.7 s, adopted 21:49:48.
+- Three launches after the first swap each started a client. None showed the #309 crash.
+
+**What is and is not shown:**
+- Shown: the record moves to a fresh tray client within seconds, the old one can then be ended, and later launches still start.
+- Shown, once: a swapped launch joined as the account launched.
+- Not shown: the name on a human check after a swap. None was displayed on a swapped launch. CECPapa's join was refused by Roblox (403 on `play-with-user`, the check page loaded and never drew); ItsJustEstePapa's two launches in the same ten minutes took the other two paths (fresh client, own tray client) and got the same refusal, so the refusal is not tied to the swap.
+- Not shown: two launches at once, the packaged build, a Roblox update day.
+
+**Decision:** build it properly (next entry). The spike is thrown away.
+
+**What would reopen it:** a launch after a swap that dies in seconds with `SingleInstanceGuard` in Roblox's log, or a check on a swapped launch drawn under another account's name.
+
+### 2026-12-03 — 1.42.2: replace the tray client instead of holding the launch
+
+**Decision:**
+- The owner path is unchanged. The account whose game left a tray client still launches into it.
+- For anyone else, and for a tray client with no nameable owner, the launch no longer stops at the hold. `TraySwapper` starts a fresh tray client after this launch's identity stamp, waits up to 20 s for Roblox's record to name it with a live window, and the ordinary pre-launch clear then ends the old one and must report the fresh one as the handoff target. The launch goes into the fresh client and is adopted as before.
+- Any doubt falls back to the 1.42.1 hold: the install path unreadable, the stored name not the launching account's after 2 s, the fresh client not starting, the record not taken, the clear naming something else, no user id on the account (so no stamp), or a throw.
+- `TraySwapper` only starts and waits. Ending a process stays with `TrayHandoff`'s rule (a tray client the record does not name).
+- One handoff at a time. A launch waits up to 60 s for the handoff before it (`_handoffGate`); the gate is given back when the handoff is adopted, when the launcher did not hand off, when the launch never started, or after the pending-handoff lifetime. A launch that gave up waiting still never takes a tray client another launch is on its way into (`_handoffsInFlight`); it is held.
+
+**Why not the alternatives:**
+- Always swap, owner included: more process starts for a case with no observed wrong name. Left for later if a wrong name is ever seen on the owner path.
+- End the recorded tray client: #309.
+- Keep the hold and add a "close everything" button: does not remove the cost, and the timer restart makes the cost routine.
+
+**Cost:** a non-owner launch takes about 4 s longer. A second launch behind a handoff waits for it.
+
+**Tests:** `TraySwapperTests` (10), `TraySwapLaunchTests` (15), `TraySwapWiringTests` (the real graph registers `ITraySwapper` and the view model's ctor takes it). Each guard was watched red first; the stored-name guard was also broken on purpose and seen to fail.
+
+**Owed before a release:** a live run of this build (a non-owner launch, two launches back to back, a swap that fails and falls back), on the owner's word; the same on the packaged build.
+
+**What would reopen it:** either line under the entry above.
+
+### 2026-12-03 — The test suite wrote fixture names into Roblox's real stored-identity file
+
+**Found while writing the 1.42.2 tests:**
+- A launch through `MainViewModel` builds an `AppStorageDefender` on its default path. In the test host that default was Roblox's real `appStorage.json`.
+- So every launch test stamped its fixture account's name into the file the real clients read. RoRoRo's real log has the trace: `identity stamped: … (was Alt)` eight times on 2026-11-26 and 2026-11-30, `(was AltFollower)` twice on 2026-11-28 and 2026-11-30. Those are fixture names; no saved account has them.
+
+**Decision:**
+- `AppStorageDefender.PathOverride`, set by a module initializer in the test assembly (`AppStorageTestIsolation`) to a temp file, before any test runs. `DefaultPath` is the override when set, else the real path.
+- `MainViewModel.AppStoragePath` so a launch test can point at its own copy and assert on it.
+- `AppStorageIsolationTests` (3): the test host does not point at the real file; the real path is still the real path; a launch stamps the view model's own path.
+- The red for the view-model test was only run after the override was green, because running it red would itself have written to the real file.
+
+**What is not established:** whether a suite run changed any reading on 2026-12-03. The `was` values cited in that day's entries are real account names (CECPapa, ItsJustEstePapa), not fixture names, which is against it; the timing of suite runs against those launches was not checked.
+
+**Owed:** an audit for any other test write under Roblox's own folders.
