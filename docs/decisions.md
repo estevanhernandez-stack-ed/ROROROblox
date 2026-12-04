@@ -1873,4 +1873,4 @@ Mine, not Este's, and open to a veto: the first measurement of the new text pair
 
 **What is not established:** whether a suite run changed any reading on 2026-12-03. The `was` values cited in that day's entries are real account names (CECPapa, ItsJustEstePapa), not fixture names, which is against it; the timing of suite runs against those launches was not checked.
 
-**Owed:** an audit for any other test write under Roblox's own folders.
+**Audit of the other writers, same day:** the fence's list of Roblox-folder sites (`AppDataRootFenceTests.RobloxFolderSites`) has three that write. `AppStorageDefender` is the one fixed here. `ClientAppSettingsWriter` and `GlobalBasicSettingsWriter` reach their real default paths only through the constructors that take no root, which only `App.ConfigureServices` uses; every test builds them on a temp root or passes a fake, and the tests that resolve the real graph never call a write. Every `RobloxInstanceStopper` in the tests has a fake probe. Nothing else found.
