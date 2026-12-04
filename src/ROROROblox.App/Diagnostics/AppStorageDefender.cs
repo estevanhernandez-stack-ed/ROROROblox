@@ -35,6 +35,42 @@ internal sealed class AppStorageDefender : IAsyncDisposable
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "Roblox", "LocalStorage", "appStorage.json");
 
+    /// <summary>Roblox's stored-identity file on this machine: the production path.</summary>
+    internal static string RealPath => DefaultAppStoragePath;
+
+    /// <summary>
+    /// Replaces <see cref="RealPath"/> for the whole process. Only the test host sets it (a module
+    /// initializer), so no test can write a fixture name into the real file. Null in production.
+    /// </summary>
+    internal static string? PathOverride { get; set; }
+
+    /// <summary>The path a defender uses when it is given none.</summary>
+    internal static string DefaultPath => PathOverride ?? RealPath;
+
+    /// <summary>
+    /// The name in Roblox's stored identity right now, or null when the file is missing or unreadable.
+    /// A Roblox client reads this as it starts (1.42.2 reads it before starting a fresh tray client).
+    /// </summary>
+    internal static string? ReadUsername(string path)
+    {
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            try
+            {
+                using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                using var sr = new StreamReader(fs);
+                return JsonNode.Parse(sr.ReadToEnd())?["Username"]?.ToString();
+            }
+            catch (FileNotFoundException) { return null; }
+            catch (DirectoryNotFoundException) { return null; }
+            catch (IOException) { Thread.Sleep(50); }
+            catch (JsonException) { Thread.Sleep(50); }
+            catch (UnauthorizedAccessException) { return null; }
+        }
+
+        return null;
+    }
+
     // Instance rather than static: the tick frequency now comes from the injected TimeProvider,
     // and FakeTimeProvider's frequency is not Stopwatch.Frequency. A static computed off the real
     // Stopwatch would silently mis-scale every suppression window under a fake clock.
@@ -93,7 +129,7 @@ internal sealed class AppStorageDefender : IAsyncDisposable
         _log = log;
         _maxCap = maxCap;
         _postAttachGrace = postAttachGrace;
-        _appStoragePath = appStoragePath ?? DefaultAppStoragePath;
+        _appStoragePath = appStoragePath ?? DefaultPath;
         _cts = CancellationTokenSource.CreateLinkedTokenSource(externalCt);
 
         // Take over as the sole active defender; signal the previous one to
