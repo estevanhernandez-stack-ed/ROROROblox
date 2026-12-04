@@ -179,6 +179,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// launch's defender when a newer launch dispatches.
     /// </summary>
     private readonly Dictionary<Guid, AppStorageDefender> _defendersByAccountId = new();
+
+    /// <summary>Roblox's stored-identity file. Settable so a test can point a launch at its own copy.</summary>
+    internal string AppStoragePath { get; set; } = AppStorageDefender.DefaultPath;
     private readonly object _defendersLock = new();
     private readonly DispatcherTimer _ticker;
     private readonly UptimeMarkTracker _uptimeMarks = new();
@@ -229,9 +232,11 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         AccountFactsService? factsService = null,
         AccountUserIdBackfillService? userIdBackfill = null,
         LibraryCatalog? libraryCatalog = null,
-        IGameIconCache? gameIcons = null)
+        IGameIconCache? gameIcons = null,
+        ITraySwapper? traySwapper = null)
     {
         (_factsService, _libraryCatalog, _gameIcons) = (factsService, libraryCatalog, gameIcons);
+        TraySwapper = traySwapper;
         _cookieCapture = cookieCapture;
         _api = api;
         _accountStore = accountStore;
@@ -2023,6 +2028,10 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             SetStaleHandoff(false);
             SetHandoffRefused(false);
         });
+        // 1.42.2: set when this launch is on its way into a tray client; a launch that then never
+        // starts must give the handoff gate back (EndHandoff in the finally below).
+        var handoffArmed = false;
+        var launchStarted = false;
         _log.LogInformation("Launching account {AccountId} ({DisplayName}) target={Target}",
             summary.Id, summary.DisplayName, overrideTarget?.GetType().Name ?? "from-row");
         try
@@ -2100,7 +2109,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                     summary.DisplayName, summary.DisplayName, userId,
                     _log,
                     maxCap: TimeSpan.FromSeconds(120),
-                    postAttachGrace: TimeSpan.FromSeconds(10));
+                    postAttachGrace: TimeSpan.FromSeconds(10),
+                    appStoragePath: AppStoragePath);
                 var accountId = summary.Id;
                 lock (_defendersLock)
                 {
@@ -2161,34 +2171,74 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             // because this is the one site every launch path crosses (UI, plugin, Squad, auto-rejoin,
             // Recycle). Pids are snapshotted on the UI thread; the scan and kill run on the pool.
             // Never blocks the launch.
+            // One handoff at a time (1.42.2). A launch that Roblox hands to a tray client is not settled
+            // until that client shows the game, and a second launch in that window would be handed to the
+            // same client (live 2026-10-26: one game, one lost launch) or would swap it away mid-load.
+            // So a launch waits here for the one before it. The wait is bounded and the gate always
+            // comes back (EndHandoff, or the lease's own lifetime).
+            var gateHeld = await _handoffGate.WaitAsync(HandoffGateWait);
+            var gateHandedOver = false;
             try
             {
                 var trackedPids = _processTracker.Attached.Values.Select(p => p.Pid).ToHashSet();
                 var plan = await Task.Run(() => _instanceStopper.ClearIdleTrayClientsForLaunch(trackedPids.Contains));
                 if (plan.HandoffPid is { } handoffPid)
                 {
-                    // 1.42.1: the tray client keeps the sign-in of the game that left it, and a launch
-                    // handed to it runs as that account (seen 2026-12-03, TrayOwner). Only its owner may
-                    // use it. Anyone else is held here, before a ticket is asked for: ending the tray
-                    // client instead would make every later launch crash (#309).
+                    // 1.42.1: a tray client shows the name it read from Roblox's stored identity when it
+                    // started, so only the account whose game left it may use it (TrayOwner). 1.42.2: for
+                    // anyone else the tray client is replaced with one that starts after this launch's
+                    // stamp (TraySwapper), and the launch goes into that. Ending the old one outright
+                    // would make every later launch crash (#309); the swap moves Roblox's record first.
+                    // On any doubt the launch is held, before a ticket is asked for, as in 1.42.1.
                     var owner = TrayOwner.Resolve(plan.HandoffParentPid, plan.HandoffStartedAt, _clientExits);
+                    var swapped = false;
                     if (!TrayOwner.MayAdopt(summary.Id, owner))
                     {
-                        _pendingHandoffs.TryRemove(summary.Id, out _);
-                        var ownerName = owner is { } ownerId
-                            ? AccountsSnapshot.FirstOrDefault(a => a.Id == ownerId)?.RenderName ?? string.Empty
-                            : string.Empty;
-                        _log.LogWarning(
-                            "Launch for {AccountId} held: Roblox would hand it to tray client pid {Pid}, which is signed in as {Owner} (parent pid {Parent}). Launching it would run the game as that account.",
-                            summary.Id, handoffPid, owner?.ToString() ?? "an account RoRoRo cannot name", plan.HandoffParentPid);
-                        summary.StatusText = string.Empty;
-                        _ui.Invoke(() => SetHandoffRefused(true, ownerName));
-                        return 0;
+                        // Another launch already on its way into this tray client keeps it.
+                        var inUseBy = HandoffInFlightFor(handoffPid, summary.Id);
+                        var freshPid = inUseBy is null
+                            ? await TrySwapTrayClientAsync(summary, handoffPid, trackedPids.Contains)
+                            : null;
+                        if (freshPid is not { } fresh)
+                        {
+                            _pendingHandoffs.TryRemove(summary.Id, out _);
+                            var namedOwner = inUseBy ?? owner;
+                            var ownerName = namedOwner is { } ownerId
+                                ? AccountsSnapshot.FirstOrDefault(a => a.Id == ownerId)?.RenderName ?? string.Empty
+                                : string.Empty;
+                            _log.LogWarning(
+                                "Launch for {AccountId} held: Roblox would hand it to tray client pid {Pid}, which carries the name of {Owner} (parent pid {Parent}), and it could not be replaced.",
+                                summary.Id, handoffPid, namedOwner?.ToString() ?? "an account RoRoRo cannot name", plan.HandoffParentPid);
+                            summary.StatusText = string.Empty;
+                            _ui.Invoke(() => SetHandoffRefused(true, ownerName));
+                            return 0;
+                        }
+
+                        handoffPid = fresh;
+                        swapped = true;
                     }
 
-                    _pendingHandoffs[summary.Id] = (handoffPid, DateTimeOffset.UtcNow);
+                    var armedAt = DateTimeOffset.UtcNow;
+                    _pendingHandoffs[summary.Id] = (handoffPid, armedAt);
+                    _handoffsInFlight[summary.Id] = (handoffPid, armedAt);
+                    handoffArmed = true;
+                    if (gateHeld)
+                    {
+                        var lease = new HandoffLease(_handoffGate);
+                        if (_handoffLeases.TryRemove(summary.Id, out var earlierLease))
+                        {
+                            earlierLease.Release();
+                        }
+
+                        _handoffLeases[summary.Id] = lease;
+                        gateHandedOver = true;
+                        _ = Task.Delay(PendingHandoffLifetime).ContinueWith(_ => lease.Release(), TaskScheduler.Default);
+                    }
+
                     _log.LogInformation(
-                        "Launch for {AccountId} goes to Roblox tray client pid {Pid}, left by this account's own game; adopting it when the launcher hands off (#309).",
+                        swapped
+                            ? "Launch for {AccountId} goes to Roblox tray client pid {Pid}, started fresh for this launch; adopting it when the launcher hands off (#309)."
+                            : "Launch for {AccountId} goes to Roblox tray client pid {Pid}, left by this account's own game; adopting it when the launcher hands off (#309).",
                         summary.Id, handoffPid);
                 }
                 else
@@ -2214,8 +2264,16 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             {
                 _log.LogDebug(ex, "Idle tray client clear failed before launch; launching anyway.");
             }
+            finally
+            {
+                if (gateHeld && !gateHandedOver)
+                {
+                    _handoffGate.Release();
+                }
+            }
 
             var result = await _launcher.LaunchAsync(cookie, target, fpsCap: summary.FpsCap, browserTrackerId: summary.BrowserTrackerId);
+            launchStarted = result is LaunchResult.Started;
             switch (result)
             {
                 case LaunchResult.Started started:
@@ -2312,6 +2370,11 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         }
         finally
         {
+            if (handoffArmed && !launchStarted)
+            {
+                EndHandoff(summary.Id);
+            }
+
             summary.IsLaunching = false;
             OnPropertyChanged(nameof(CompactRows));
             OnPropertyChanged(nameof(HasCompactRows));
@@ -6088,6 +6151,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         if (DateTimeOffset.UtcNow - pending.At > PendingHandoffLifetime
             || !TrayHandoff.IsHandoffExit(e.ExitCode, e.Uptime))
         {
+            EndHandoff(e.AccountId); // the launcher did not hand off: nothing is on its way to a tray client
             return;
         }
 
@@ -6131,6 +6195,10 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         {
             _log.LogDebug(ex, "Tray handoff adoption for {AccountId} threw; leaving the client as it is.", accountId);
         }
+        finally
+        {
+            EndHandoff(accountId);
+        }
     }
 
     // === 1.42.1: a tray client belongs to the account whose game left it ===
@@ -6154,6 +6222,117 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         _clientExits.Enqueue(new ClientExit(e.Pid, e.AccountId, e.OccurredAtUtc));
         while (_clientExits.Count > ClientExitsKept && _clientExits.TryDequeue(out _))
         {
+        }
+    }
+
+    // === 1.42.2: replace the tray client instead of holding the launch ===
+
+    /// <summary>
+    /// Replaces a tray client the launching account may not use. Set from the constructor in the app;
+    /// null in tests that do not exercise it, which keeps the 1.42.1 hold.
+    /// </summary>
+    internal ITraySwapper? TraySwapper { get; set; }
+
+    /// <summary>How long a launch waits for another launch's handoff before going on without it.</summary>
+    internal TimeSpan HandoffGateWait { get; set; } = TimeSpan.FromSeconds(60);
+
+    /// <summary>One launch at a time may be on its way into a tray client.</summary>
+    private readonly SemaphoreSlim _handoffGate = new(1, 1);
+
+    /// <summary>The gate, held on behalf of one launch's handoff. Releasing twice is harmless.</summary>
+    private sealed class HandoffLease(SemaphoreSlim gate)
+    {
+        private int _released;
+
+        public void Release()
+        {
+            if (Interlocked.Exchange(ref _released, 1) == 0)
+            {
+                gate.Release();
+            }
+        }
+    }
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, HandoffLease> _handoffLeases = new();
+
+    /// <summary>
+    /// Launches on their way into a tray client, by account: armed when the launch is pointed at the
+    /// tray client, cleared by <see cref="EndHandoff"/>. Unlike <see cref="_pendingHandoffs"/> it lasts
+    /// through the adoption, so a second launch cannot take the tray client a game is loading in.
+    /// </summary>
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, (int Pid, DateTimeOffset At)> _handoffsInFlight = new();
+
+    /// <summary>The handoff for this account is over, whichever way it went. Any thread; safe to call twice.</summary>
+    private void EndHandoff(Guid accountId)
+    {
+        _handoffsInFlight.TryRemove(accountId, out _);
+        if (_handoffLeases.TryRemove(accountId, out var lease))
+        {
+            lease.Release();
+        }
+    }
+
+    /// <summary>The other account whose launch is on its way into <paramref name="trayPid"/>, if any.</summary>
+    private Guid? HandoffInFlightFor(int trayPid, Guid launching)
+    {
+        var now = DateTimeOffset.UtcNow;
+        foreach (var (accountId, handoff) in _handoffsInFlight)
+        {
+            if (accountId != launching && handoff.Pid == trayPid && now - handoff.At <= PendingHandoffLifetime)
+            {
+                return accountId;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Replaces the tray client Roblox would hand this launch to with one that starts now, after the
+    /// launch's identity stamp. Returns the fresh client's pid once the pre-launch clear agrees it is
+    /// the handoff target; null on any doubt, and the caller holds the launch.
+    /// </summary>
+    private async Task<int?> TrySwapTrayClientAsync(AccountSummary summary, int oldTrayPid, Func<int, bool> isTracked)
+    {
+        // No user id means no stamp was written for this launch, so there is no name to start under.
+        if (TraySwapper is not { } swapper || summary.RobloxUserId is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            var identityPath = AppStoragePath;
+            var result = await swapper.SwapAsync(
+                oldTrayPid, summary.DisplayName, () => AppStorageDefender.ReadUsername(identityPath));
+            if (result.Outcome != TraySwapOutcome.Swapped || result.FreshPid is not { } fresh)
+            {
+                _log.LogWarning(
+                    "Tray swap for {AccountId} did not complete ({Outcome}); tray client pid {Old} stays, fresh pid {Fresh}.",
+                    summary.Id, result.Outcome, oldTrayPid, result.FreshPid?.ToString() ?? "none");
+                return null;
+            }
+
+            // Roblox's record names the fresh client now, so the ordinary clear ends the old one (a tray
+            // client the record does not name) and must report the fresh one as the handoff target.
+            var after = await Task.Run(() => _instanceStopper.ClearIdleTrayClientsForLaunch(isTracked));
+            if (after.HandoffPid != fresh)
+            {
+                _log.LogWarning(
+                    "Tray swap for {AccountId}: after the swap the handoff target is {Target}, not fresh pid {Fresh}; holding.",
+                    summary.Id, after.HandoffPid?.ToString() ?? "none", fresh);
+                return null;
+            }
+
+            _log.LogInformation(
+                "Tray swap for {AccountId}: Roblox's record names fresh tray client pid {Fresh}, started after this launch's stamp; pid {Old} is no longer the target.",
+                summary.Id, fresh, oldTrayPid);
+            return fresh;
+        }
+        catch (Exception ex)
+        {
+            _log.LogWarning(ex, "Tray swap for {AccountId} threw; holding the launch.", summary.Id);
+            return null;
         }
     }
 

@@ -1406,6 +1406,10 @@ public partial class App : Application
         // services in Core; consumed by App.OnStartup before mutex.Acquire.
         services.AddSingleton<IRobloxRunningProbe, RobloxRunningProbe>();
         services.AddSingleton<IRobloxInstanceStopper, RobloxInstanceStopper>();
+        // 1.42.2: replaces a tray client the launching account may not use, instead of holding the
+        // launch. MainViewModel takes it from its constructor; without it every such launch is held
+        // (TraySwapWiringTests reads this registration from the real graph).
+        services.AddSingleton<ITraySwapper>(_ => new TraySwapper());
         services.AddSingleton<IShellOpener, ShellOpener>();
         services.AddSingleton<StartupGate>();
 
