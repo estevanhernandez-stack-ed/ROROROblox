@@ -83,7 +83,15 @@ handoffs still wait on hub PR 626Labs-LLC.github.io#334.
     `AppStorageDefender.ReadUsername` (`FileMode.Open`, `FileAccess.Read`).
   - Shipped source: 4 files, +401 / -19 (`TraySwapper.cs` new, `MainViewModel.cs`,
     `AppStorageDefender.cs`, `App.xaml.cs`).
-- **Listing verifier (What's new, six languages):** see the entry added below once it has run.
+- **Listing verifier (What's new, six languages).** Cloud server, fed
+  `listing-translations-1.42.2-delta.json` at `f5a9b05`, one language per call, 2026-12-05: 6 of 6
+  judged, no cap violation. All six came back "revise" with one finding each, and it is the same
+  finding in all six: Rule 3 asks for the tray item's label in English (`Tray_Quit`: Quitter,
+  Beenden, Выйти, Sair, Zakończ, Salir). Each block quotes its own culture's shipped label, the
+  app's UI is localized, and the sentence is v1.42.1's unchanged, so this is the rubric assuming
+  an English UI, the class the owner has overruled since v1.36. **No finding in any of the three
+  new bullets, in any language.** A second pass sliced by field was not run: for one field it
+  judges the same six pairs.
 - **Real use, dev build of `fix/tray-swap`, owner's PC, read from RoRoRo's log on 2026-12-05:** six
   launches got a fresh tray client between 2026-12-03 23:10 and 2026-12-05 09:18, across five
   accounts. All six: Roblox's record named the fresh client 3.7 to 4.2 s after the launch line, and
