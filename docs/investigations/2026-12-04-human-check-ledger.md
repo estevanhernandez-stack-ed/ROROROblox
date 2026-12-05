@@ -22,6 +22,7 @@ the oldest from the night before), so the PC half has to be read the same day or
 | 12-04 14:08 | PapasbbBri | mid-session, on the game's teleport (in game since 09:26) | 0 | 5 min, then Roblox disconnected; client left up until 16:23 | not yet recorded | |
 | 12-04 15:58 | ItsJustEstePapa | at launch, into a swapped tray client, 4 hours after it was cleared on the phone | 1 | 25 min, then refused again | not yet recorded | |
 | 12-04 16:31 | ItsJustEste (matched from the log: the one launch refused in the half hour before the owner's note) | at launch into a private server, brand-new client, 5 hours after it was cleared on the phone | 1 | check drawn at 16:32:09 and left; client still up at 16:56 | hold alone, passed first try | 25 minutes |
+| 12-05 10:00 | CECPapa | at launch (a Follow), brand-new client, 16 s after the owner signed the account in again in RoRoRo's sign-in window | 1 | check drawn at 10:00:12 and left 37 min; the client closed at 10:38:04 without joining | not yet recorded | |
 
 ## How the phone check looks when it will pass, and when it will not (owner, 12-04 16:56)
 
@@ -287,6 +288,36 @@ days earlier and have the most. So if the benched pair comes back clean and the 
 not, rest is one reading and "the accounts Roblox flagged later and less let go sooner" is another,
 and this test cannot tell them apart. A benched pair that comes back still challenged reads the
 same as before: 48 hours without a join does not clear it.
+
+## A sign-in 16 seconds old was refused (read 2026-12-05 10:50)
+
+The owner's note at 10:43: "cec relocked after a rejoin". Read the same hour from RoRoRo's log and
+from the Roblox client's own log for that process.
+
+| When (CST) | What the logs show |
+|---|---|
+| 09:58:09 | RoRoRo's sign-in window opens. |
+| 09:59:37 | Sign-in succeeds for CECPapa. RoRoRo adds it as a new row (a new row id; the id the account had on 12-04 is not in today's log). |
+| 09:59:53 | Launch, target Follow. Stamp line: `identity stamped: CECPapa (was ItsJustEstePapa)`. |
+| 09:59:54 | The launcher pid is the client pid: a brand-new Roblox process. No handoff to a tray client, no swap, no hold. |
+| 09:59:59 | Roblox answers the join (`gamejoin.roblox.com/v1/play-with-user`) with 403, an 82-byte body. |
+| 10:00:11 to 10:00:12 | The check page loads and is drawn (`challengePageLoaded` to `challengeDisplayed`). |
+| 10:37:57 | The same 403 is reported again (same request number, same timing), then the client returns to its home screen. |
+| 10:38:04 | The client exits, code 0, 38 minutes after it started. No join line anywhere in its log. |
+
+What this row can carry:
+
+- **The refusal came on a sign-in 16 seconds old.** That is the youngest saved sign-in on record at
+  a refusal. It counts against "an old saved sign-in is what Roblox refuses", and it is one row.
+- **It was not the tray client.** The process was new and started after the stamp, so it read
+  CECPapa's name. The 1.42.1 and 1.42.2 changes are about a launch handed to a client that started
+  earlier; this launch was not handed to anything.
+- **It was the first join attempt of that client, six seconds in.** Nothing had run in the session
+  before Roblox refused it.
+
+Not in the logs: which name the check showed, whether the check was answered or the window was
+closed at 10:37, and whether the account had been cleared on the phone before 09:58. The phone half
+of this row is open.
 
 ## What the rows say so far
 
