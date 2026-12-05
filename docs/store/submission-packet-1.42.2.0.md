@@ -7,7 +7,8 @@
 
 ## Open items for Este, before anything is submitted
 
-1. **Approve the copy.** `whats-new-1.42.2.0.md` (seven blocks) and the release notes' short list.
+1. ~~Approve the copy.~~ **Approved 2026-12-05, 10:13 CST** ("all reads well").
+   `whats-new-1.42.2.0.md` (seven blocks) and the release notes' short list.
    The first bullet is "Changed", not "Fixed": the hold was 1.42.1's fix and did what it said. The
    third bullet says the hold is still there when the fresh helper cannot be set up.
 2. **Merge PR #321**, then this branch's PR. The tag goes on main.
