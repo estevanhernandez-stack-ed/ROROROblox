@@ -22,7 +22,7 @@ the oldest from the night before), so the PC half has to be read the same day or
 | 12-04 14:08 | PapasbbBri | mid-session, on the game's teleport (in game since 09:26) | 0 | 5 min, then Roblox disconnected; client left up until 16:23 | not yet recorded | |
 | 12-04 15:58 | ItsJustEstePapa | at launch, into a swapped tray client, 4 hours after it was cleared on the phone | 1 | 25 min, then refused again | not yet recorded | |
 | 12-04 16:31 | ItsJustEste (matched from the log: the one launch refused in the half hour before the owner's note) | at launch into a private server, brand-new client, 5 hours after it was cleared on the phone | 1 | check drawn at 16:32:09 and left; client still up at 16:56 | hold alone, passed first try | 25 minutes |
-| 12-05 10:00 | CECPapa | at launch (a Follow), brand-new client, 16 s after the owner signed the account in again in RoRoRo's sign-in window | 1 | check drawn at 10:00:12 and left 37 min; the client closed at 10:38:04 without joining | not yet recorded | |
+| 12-05 10:00 | CECPapa | at launch (a Follow), brand-new client, 16 s after the owner signed the account in again in RoRoRo's sign-in window | 1 | check drawn at 10:00:12 and left 37 min; the client closed at 10:38:04 without joining | hold alone, passed (owner, 11:03) | same morning, by 11:03 |
 
 ## How the phone check looks when it will pass, and when it will not (owner, 12-04 16:56)
 
@@ -315,9 +315,11 @@ What this row can carry:
 - **It was the first join attempt of that client, six seconds in.** Nothing had run in the session
   before Roblox refused it.
 
-Not in the logs: which name the check showed, whether the check was answered or the window was
-closed at 10:37, and whether the account had been cleared on the phone before 09:58. The phone half
-of this row is open.
+The phone half (owner, 11:03): the phone offered the check, and the press and hold alone passed.
+
+Not in the logs, and not yet said: which name the check showed on the PC, whether the check was
+answered there or the window was closed at 10:37, and whether the account had been cleared on the
+phone before 09:58.
 
 ## What the rows say so far
 
