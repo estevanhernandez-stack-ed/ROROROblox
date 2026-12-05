@@ -1,9 +1,9 @@
 # Submission packet — v1.42.2.0
 
-> **PREPARED 2026-12-05 on `docs/release-1.42.2`, NOT SHIPPED. Nothing is submitted, stamped, tagged
-> or built.** Source: PR #321 (`fix/tray-swap` at `4a97b66`, CI green on run 47534955636) plus this
-> branch's docs. One change on top of v1.42.1.0, which went live on both channels the same morning: a
-> launch that 1.42.1 held is given a fresh Roblox tray client instead.
+> **MERGED, STAMPED AND BUILT 2026-12-05. NOT SUBMITTED.** Source: main at `929341e`, which is the
+> merge of #324 (these docs) on top of `50c9b9c`, the merge of #321 (`fix/tray-swap`), plus the
+> version stamp in this commit. One change on top of v1.42.1.0, which went live on both channels the
+> same morning: a launch that 1.42.1 held is given a fresh Roblox tray client instead.
 
 ## Open items for Este, before anything is submitted
 
@@ -11,9 +11,10 @@
    `whats-new-1.42.2.0.md` (seven blocks) and the release notes' short list.
    The first bullet is "Changed", not "Fixed": the hold was 1.42.1's fix and did what it said. The
    third bullet says the hold is still there when the fresh helper cannot be set up.
-2. **Merge PR #321**, then this branch's PR. The tag goes on main.
-3. **The ship word**, for the version stamp, the tag and the builds (as "ship" covered them for
-   1.42.1).
+2. ~~Merge PR #321, then this branch's PR.~~ **Merged 2026-12-05, about 10:20 CST,** in that order
+   on the owner's word ("merge 321 then 324, then we ship"): `50c9b9c`, then `929341e`.
+3. ~~The ship word.~~ **Given in the same sentence.** It is read as it was for 1.42.1: the version
+   stamp, the tag and the builds. It is not read as the Store-write word.
 4. **The Store-write word**, for the console's apply and captions, and later the commit.
 
 Owed live, and not blocking by the owner's earlier ruling for 1.41 (update day) or by tests (the
@@ -25,8 +26,8 @@ development build" item with what happened.
 ## 1. Version
 
 `1.42.2.0`. A patch bump: one behaviour change in the launch path, no new text, no new setting.
-Fourth component 0. `finalize-store-build.ps1 -Version 1.42.2.0` stamps the csproj and the manifest;
-both still read 1.42.1.0 on this branch.
+Fourth component 0. `finalize-store-build.ps1 -Version 1.42.2.0` stamped the csproj and the manifest
+on 2026-12-05; the manifest's only change is the Version attribute.
 
 ## 2. Listing
 
@@ -103,10 +104,11 @@ handoffs still wait on hub PR 626Labs-LLC.github.io#334.
   10); each guard was watched red first (`docs/decisions.md`, 2026-12-03).
 - **One human check on a swapped launch,** 2026-12-04 15:58. The name it showed was not recorded
   (`docs/investigations/2026-12-04-human-check-ledger.md`).
-- **Plugin catalog drift check:** not re-run; no plugin shipped since 1.42.1 went out this morning.
-  Re-run it at the stamp.
-- **Full suite:** 4,470 unit + 27 harness pass on this branch (Debug, 2026-12-05 10:04 CST; the
-  running dev build holds `bin/Release`), and CI is green on PR #321 (x64, arm64, guards).
+- **Plugin catalog drift check:** clean (5 entries), run 2026-12-05 10:23 CST.
+- **Full suite:** 4,470 unit + 27 harness pass on the docs branch (Debug, 2026-12-05 10:04 CST; the
+  running dev build holds `bin/Release`), and CI was green on PR #321 and PR #324 (x64, arm64,
+  guards).
+- **Full suite on the stamped tree:** 4,470 unit + 27 harness pass (Debug, 2026-12-05 10:30 CST; 15 + 1 skipped by design). No `LibraryPulseRenderTests` failure on this run.
 - **An intermittent failure in the suite, not from this branch, cause not established.** Three full
   runs the same morning (09:29, 09:34, 09:46 CST) each failed one or two tests in
   `LibraryPulseRenderTests`, different ones each time, all among the six that show a real window:
@@ -118,7 +120,20 @@ handoffs still wait on hub PR 626Labs-LLC.github.io#334.
   is typed in. In the probed run the machine's foreground window was another program. Whether
   keystrokes on the PC can reach that box is the lead, and it is not shown. The third failure was
   at 09:48:11, a minute in which the owner was typing in the editor the run was started from.
-- **Packages:** not built. They are built from the tagged commit after #321 merges.
+- **Packages, built 2026-12-05 10:22 to 10:25 CST** from main at `929341e` plus the version stamp, in
+  a separate worktree (the dev build was running from the main tree's `bin/Release`), with
+  `finalize-store-build.ps1 -Version 1.42.2.0` (x64, then `-Architecture arm64`) and
+  `build-msix.ps1 -Sideload`. Identity read back from each package's AppxManifest:
+  `626LabsLLC.RoRoRoBlox` 1.42.2.0, PublisherDisplayName 626Labs LLC, architecture as named.
+  - `dist/RORORO-Store-x64-1.42.2.0.msix`, 112,627,524 bytes,
+    SHA-256 `8ec640d9adc07c9db15cea930e196375b9c9a48755d743d68244952e9300cf8f`
+  - `dist/RORORO-Store-arm64-1.42.2.0.msix`, 106,142,087 bytes,
+    SHA-256 `e2f6c9655635a53476a8fa25bbf86567c933a0a7ae67bef41b562c7144390e1f`
+  - `dist/RORORO-Sideload-x64-1.42.2.0.msix`, 112,650,136 bytes,
+    SHA-256 `8756842d6d21c520d9ef05209dd5ddaaae107c8e974050215b4a2656daa64194`, signed by
+    `8232F92D70CE24B9EF2CCEB4B458F8C26D94AB87`, the same thumbprint as `dev-cert.pfx`. Attach
+    v1.42.1.0's `dev-cert.cer` (the repo-root one is the stray).
+  Both Store packages are unsigned, as Partner Center expects. Nothing submitted.
 
 ## 8. Shipped
 
