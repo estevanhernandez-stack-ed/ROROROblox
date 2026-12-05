@@ -7,6 +7,10 @@
 > release's notes. The tray restart item under "New in 1.42.1" was added on 2026-12-05, on the owner's
 > word, before publishing; it is not in the Store's What's new.
 >
+> **Edited 2026-12-05, after publishing:** the steps under "If Roblox keeps asking an account to prove
+> it's human" were replaced with the order from the rewritten support page (PR #323), in the published
+> release and here.
+>
 > **Rewritten 2026-12-03 15:50 to the measured mechanism.** The first draft said a launch "could
 > open as the wrong account". That was not shown and is no longer claimed. What is measured: a launch
 > Roblox hands to a background client that was already running comes up under the name that client
@@ -90,17 +94,21 @@ again and Launch opens the sign-in.
 
 ## If Roblox keeps asking an account to prove it's human
 
-This is what got eight accounts back on one PC:
+This is what got our accounts back, measured on eight accounts on one PC:
 
-1. Sign the account in again in RoRoRo (Re-authenticate on its row).
+1. Stop launching that account. Trying again on the PC gets you nothing.
 2. Open the Roblox app on your phone as that account, join any game, and pass the Press and hold
-   check there. On the PC the same check loops.
-3. Launch the account from RoRoRo.
+   check there.
+3. If the phone asks again too, wait and try the phone later. For us that meant the next morning.
+4. Then launch the account from RoRoRo.
 
-It does not always work. Later the same day the phone check for one account ended in a
-page-not-found error, and that account stayed locked out.
+Sign the account in again only if its row says **Sign in again**. An account that got back in can
+be asked again later.
 
-Full page: `docs/support/roblox-human-check.md`.
+Step by step: [When Roblox keeps asking an account to prove it's human](https://estevanhernandez-stack-ed.github.io/ROROROblox/support/roblox-human-check/).
+
+*Updated 2026-12-05. These notes first said to sign in again as step one; two more days of
+measurements changed the order.*
 
 ## Known issues
 
