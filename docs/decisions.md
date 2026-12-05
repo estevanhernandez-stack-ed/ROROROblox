@@ -1941,3 +1941,27 @@ Mine, not Este's, and open to a veto: the first measurement of the new text pair
 - Review the refused row's "Sign in again" wording: signing in again clears RoRoRo's refused mark, and nothing measured says it clears the check.
 
 **What would reopen it:** a 403 on the facts check for a healthy account, a setting that does split the groups on the three accounts not read, or a benched account that comes back clean while the in-use pair is still challenged.
+
+### 2026-12-05 — 1.42.2 release materials: what the copy claims, and a correction to how 1.42.1's reviewer steps read
+
+**Context:**
+- 1.42.1 went live on both channels on 2026-12-05. 1.42.2 is the tray swap alone (PR #321, the 2026-12-03 design entry above).
+- Shipped source against `v1.42.1.0`: four files (`TraySwapper.cs` new, `MainViewModel.cs`, `AppStorageDefender.cs`, `App.xaml.cs`). No string, manifest, proto or NativeMethods change.
+
+**What the copy says, and from what:**
+- "About four seconds longer." RoRoRo's log, owner's PC, a dev build of `fix/tray-swap`: six launches got a fresh tray client between 2026-12-03 23:10 and 2026-12-05 09:18, across five accounts. Roblox's record named the fresh client 3.7 to 4.2 s after the launch line, and the launch was adopted 9.4 to 10.3 s after it. An ordinary handoff in the same log is adopted 5.5 to 6.1 s after the launch line.
+- All six went through. One owner-path adoption, no held launch and no failed swap in that span. None was staged.
+- The first What's new bullet is "Changed", not "Fixed". The hold was 1.42.1's fix and did what it said; the timer restart is the one thing 1.42.1 got wrong in use, and that bullet is "Fixed".
+- Said as not seen live: two launches racing for one tray client, a swap that fails, the packaged build, a Roblox update day.
+
+**Correction, found while writing the reviewer's steps:**
+- The v1.42.1.0 letter told the reviewer to sign in two accounts, stop both, and launch the first to see the hold. That would not have shown it. `TrayHandoff.PlanCore` reports a handoff target only while some other Roblox client is running (`othersRemain`); with two accounts both stopped, only idle tray clients are left, the pre-launch clear ends them all, and the next launch starts fresh.
+- The 2026-12-03 live pass those steps were written from had other games running.
+- The v1.42.1.0 letter is left as it shipped. The v1.42.2.0 letter uses three accounts (stop two, leave one running) and says "it opens", because which stopped account's tray client the record names was measured once.
+
+**Decision:**
+- Release docs on `docs/release-1.42.2`, stacked on `fix/tray-swap`, so #321 stays the code change.
+- The version stamp, the tag and the builds wait for the merge and the owner's word, as in 1.42.1.
+- One non-owner launch on the Store build after certification, before the GitHub release is published; the release notes' "measured on a development build" item is rewritten with the result.
+
+**What would reopen it:** a reviewer question about the 1.42.1 steps, or a swapped launch on the packaged build that is held or dies.

@@ -90,28 +90,27 @@ Bekannte Roblox-Probleme — Probleme auf Roblox-Seite, was zu tun ist und welch
 Erneut beitreten, wenn es ausfällt — ein Alt, der gekickt wurde oder außerhalb des Spiels hängt, wird geschlossen und tritt von selbst erneut bei, nie dein Hauptkonto
 ```
 
-## What's new in this version (v1.42.1.0, ≤1500 chars)
+## What's new in this version (v1.42.2.0, ≤1500 chars)
 
-> **Synced 2026-12-03** from `whats-new-1.42.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-05** from `whats-new-1.42.2.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.42.1.0
+v1.42.2.0
 
-Jedes Konto behält seinen eigenen Namen
+Jedes Konto kann als Nächstes starten
 
-• Behoben: Nachdem du das Spiel eines Kontos geschlossen oder
-  gestoppt und ein anderes Konto gestartet hattest, konnte
-  Roblox den neuen Start im Helfer ausführen, den es im
-  Hintergrund behält. Verlangte Roblox dann den Nachweis, dass
-  du ein Mensch bist, stand dort der Name des falschen Kontos.
-  RoRoRo hält diesen Start jetzt an und sagt dir, welches Konto
-  du zuerst starten musst.
-• Das heißt: Schließt sich das Spiel eines Kontos, während
-  andere weiterlaufen, starte als Nächstes dasselbe Konto oder
-  schließ zuerst alle Roblox-Fenster.
-• Ein Konto, das Roblox immer wieder verweigert, zeigt jetzt
-  „Neu anmelden“, und ein Start öffnet die Anmeldung statt eines
-  Beitritts, der nur scheitern kann.
+• Geändert: 1.42.1 hielt einen Start an, wenn der Helfer, den
+  Roblox im Hintergrund behält, den Namen eines anderen Kontos
+  trug, und du musstest zuerst jenes Konto starten oder alle
+  Roblox-Fenster schließen. RoRoRo startet jetzt einen neuen
+  Helfer für das Konto, das du gewählt hast, und der Start
+  läuft durch. Das dauert etwa vier Sekunden länger.
+• Behoben: Roblox startet seinen Helfer von Zeit zu Zeit von
+  selbst neu. Danach hielt 1.42.1 jeden Start an, bis du alle
+  Roblox-Fenster geschlossen hattest. Diese Starts laufen jetzt
+  durch.
+• Kann RoRoRo den neuen Helfer nicht einrichten, hält es den
+  Start weiterhin an und sagt das oben im Fenster.
 
 Beende RoRoRo, bevor du aus dem Store aktualisierst: Rechtsklick
 auf das Symbol im Infobereich, dann „Beenden“. Ein Update, das

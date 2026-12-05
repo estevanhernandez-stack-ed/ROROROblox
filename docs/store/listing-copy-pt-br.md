@@ -90,27 +90,27 @@ Problemas conhecidos do Roblox — problemas do lado do Roblox, o que fazer e o 
 Entrar de novo se cair — um alt expulso ou preso fora do jogo é fechado e entra de novo sozinho, nunca a sua conta principal
 ```
 
-## What's new in this version (v1.42.1.0, ≤1500 chars)
+## What's new in this version (v1.42.2.0, ≤1500 chars)
 
-> **Synced 2026-12-03** from `whats-new-1.42.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-05** from `whats-new-1.42.2.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.42.1.0
+v1.42.2.0
 
-Cada conta mantém o próprio nome
+Qualquer conta pode ser iniciada em seguida
 
-• Corrigido: depois de fechar ou parar o jogo de uma conta e
-  iniciar outra conta, o Roblox podia rodar o novo início no
-  ajudante que ele mantém em segundo plano. Se o Roblox então
-  pedisse para provar que você é humano, a verificação mostrava
-  o nome da conta errada. Agora o RoRoRo suspende esse início e
-  diz qual conta iniciar primeiro.
-• Na prática: quando o jogo de uma conta fecha e as outras
-  continuam abertas, inicie essa mesma conta em seguida ou
-  feche antes todas as janelas do Roblox.
-• Uma conta que o Roblox recusa repetidamente agora mostra
-  “Entrar de novo”, e iniciá-la abre o login em vez de uma
-  entrada que só pode falhar.
+• Alterado: a 1.42.1 suspendia um início quando o ajudante que
+  o Roblox mantém em segundo plano trazia o nome de outra
+  conta, e você precisava iniciar aquela conta primeiro ou
+  fechar todas as janelas do Roblox. Agora o RoRoRo abre um
+  ajudante novo para a conta que você escolheu, e o início
+  segue em frente. Leva cerca de quatro segundos a mais.
+• Corrigido: de tempos em tempos o Roblox reinicia o ajudante
+  sozinho. Depois disso, a 1.42.1 suspendia todo início até
+  você fechar todas as janelas do Roblox. Agora esses inícios
+  seguem em frente.
+• Se o RoRoRo não conseguir preparar o ajudante novo, ele ainda
+  suspende o início e avisa no topo da janela.
 
 Saia do RoRoRo antes de atualizar pela Store: clique com o
 botão direito no ícone da bandeja e escolha “Sair”. Uma
