@@ -1,6 +1,6 @@
 # Notes for certification — reviewer letter (v1.42.2.0)
 
-> **PREPARED 2026-12-05 on `docs/release-1.42.2`, NOT SHIPPED.** The paste-ready text is
+> **PREPARED 2026-12-05, NOT SUBMITTED.** The paste-ready text is
 > `reviewer-letter-1.42.2.0.paste.txt`, from the greeting to `support@626labs.dev`; the text below
 > the `---` is built from it by script and is the same bytes. **Partner Center only:**
 > `submit_write.py` never sends `notesForCertification`. The box is on the product-level
@@ -8,9 +8,9 @@
 > it.
 >
 > **Section 3 was measured on `4a97b66` (`fix/tray-swap`, PR #321) against `v1.42.1.0` on
-> 2026-12-05** (`submission-packet-1.42.2.0.md` section 7 has the commands). This branch adds only
-> docs and the export script's version line to `4a97b66`. Re-run the commands on the tagged commit;
-> only the manifest's Version attribute and the csproj `<Version>` should move.
+> 2026-12-05** (`submission-packet-1.42.2.0.md` section 7 has the commands), **and again on the
+> stamped tree the same day:** the same four shipped source files, and the manifest and csproj differ
+> from the tag by the version alone.
 >
 > **Why this letter names `Process.Start`.** It is the one thing a reviewer reading the diff would
 > stop on: the app starts a process it did not start before. The letter says which executable, with
