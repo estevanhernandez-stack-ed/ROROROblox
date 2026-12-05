@@ -1,17 +1,19 @@
 # Submission packet — v1.42.1.0
 
-> **PREPARED 2026-12-03 on `docs/release-1.42.1`, NOT SHIPPED.** Source: this branch, which is
+> **SHIPPED 2026-12-05, both channels** (section 8). Prepared 2026-12-03 on `docs/release-1.42.1`.
+> Source: this branch, which is
 > `21e2dd3` (main after #318) plus five translated strings the UI verifier sent back (fr, pl and pt-BR
 > resx, `910f8d4`). The packages are built from the branch, not from `21e2dd3`. A hotfix: one fix and
 > one changed row state on top of v1.42.0.0, which went live the same morning.
 
 ## Open items for Este, before anything is submitted
 
-1. **Approve the copy:** `whats-new-1.42.1.0.md` (seven blocks) and the release notes' short list.
+1. ~~Approve the copy.~~ **Approved 2026-12-03, about 18:30 CST.** `whats-new-1.42.1.0.md` (seven
+   blocks) and the release notes' short list.
    The first bullet says the check "showed the wrong account's name". It does not say a launch signed
    in as another account, because that was never shown.
-2. **The Store-write word** for `/store-api` (plan, apply, captions, verify), then your two Partner
-   Center pages (packages, certification letter), then the word for commit.
+2. ~~The Store-write word.~~ **Given 2026-12-03:** written from the console about 18:30 CST, the
+   owner's two Partner Center pages after that, committed on his word about 19:10 CST.
 
 Already covered by "ship" on 2026-12-03: merging #319, the version stamp, the tag and the builds.
 
@@ -114,4 +116,26 @@ handoffs still wait on hub PR 626Labs-LLC.github.io#334.
 
 ## 8. Shipped
 
-Not shipped.
+- **Store:** submission `1152921505702589859`. Written from the console about 18:30 CST 2026-12-03
+  (apply, captions and verify green; only the ten releaseNotes changed), the owner did Packages and
+  the certification letter, and it was committed on his word about 19:10 CST after a green verify.
+  Read as certified at 15:57 CST 2026-12-04 (status `Release`, `targetPublishMode` `Manual`), under
+  21 h from commit; the moment it certified was not read. Publishing was manual. The public catalog
+  served 1.42.1.0 for x64 and arm64 at the 02:46:34 CST poll on 2026-12-05 (one poll every five
+  minutes), about 31.6 h from commit, at least 10.8 h of it certified and waiting on the publish step.
+- **Tag:** `v1.42.1.0` on `1f9e807`, the merge of #319. `release.yml` run 47217265564 green;
+  `ci.yml` run 47216120356 green on `main` at the same commit.
+- **GitHub release:** published as Latest 2026-12-05 12:57:49 UTC (06:57 CST), titled "RoRoRo
+  v1.42.1.0 — Live on the Microsoft Store", 13 assets, including `RORORO-Sideload-x64-1.42.1.0.msix`
+  (112,638,544 bytes, SHA-256 `87b4a2f5ea93593f800d31eafb638761f06af7428dde35c314233a5e4018b439`,
+  signer `8232F92D70CE24B9EF2CCEB4B458F8C26D94AB87`) and v1.42.0.0's `dev-cert.cer` (same thumbprint).
+  The draft's body was empty; the notes are the release notes below their `---`. It followed the
+  catalog by 4 h 11 min: the release was staged as a draft at about 02:55 CST and published on the
+  owner's word.
+- **Added to the GitHub notes after the Store copy was locked:** the known issue that Roblox's tray
+  client restarts itself on a timer, after which a launch is held with no account named. Found the
+  evening of 2026-12-03, after the commit to certification, so the Store's What's new does not carry it.
+- **What follows:** PR #321 (`fix/tray-swap`, 1.42.2) replaces the hold with a fresh tray client. The
+  notes' steps for an account Roblox keeps checking are the 2026-12-03 version (sign in again first);
+  the page rewritten from the 2026-12-04 measurements (stop launching, pass the check on the phone,
+  wait if the phone refuses) is on `docs/human-check-help`, not merged at ship.

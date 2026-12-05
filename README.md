@@ -40,7 +40,9 @@ Building your own? Start at [`docs/plugins/AUTHOR_GUIDE.md`](docs/plugins/AUTHOR
 
 ## What's new in v1.42
 
-The Store edition and the direct download are both on **v1.42.0.0** (2026-12-03). The [Releases page](https://github.com/estevanhernandez-stack-ed/ROROROblox/releases) carries the notes for every version.
+The Store edition and the direct download are both on **v1.42.1.0** (2026-12-05). The [Releases page](https://github.com/estevanhernandez-stack-ed/ROROROblox/releases) carries the notes for every version.
+
+**In 1.42.1: Roblox's human check no longer comes up under another account's name.** After you closed or stopped one account's game and launched a different account, Roblox could run the new launch in a helper it keeps in the background, and its "prove you're human" check then showed the wrong account's name. RoRoRo now holds that launch, and the line at the top of the window says which account to launch first. An account Roblox keeps refusing now says "Sign in again", and Launch opens the sign-in.
 
 **Launches stay up after you close a game.** New launches could crash about three seconds in until you closed every Roblox window. RoRoRo was ending a helper Roblox keeps in the background; it now leaves that helper alone and follows the launch Roblox hands to it.
 

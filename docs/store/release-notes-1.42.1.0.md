@@ -1,9 +1,11 @@
 # RoRoRo v1.42.1.0: release notes
 
-> **PREPARED 2026-12-03 on `fix/1.42.1-hotfix`, NOT SHIPPED.** A hotfix on v1.42.0.0 for two things
-> seen live the morning 1.42 published. Nothing is tagged, built for the Store or written to the Store
-> yet. Everything below the `---` is the GitHub release's notes. Per the cut-release SOP the GitHub
-> release is published only after the Store serves 1.42.1.
+> **SHIPPED 2026-12-05, both channels.** Tag `v1.42.1.0` on `1f9e807`. The public catalog
+> (`displaycatalog`) served 1.42.1.0 for x64 and arm64 at the 02:46:34 CST poll; the GitHub release was
+> published as Latest at 06:57 CST. A hotfix on v1.42.0.0 for two things seen live the morning 1.42
+> published, prepared 2026-12-03 on `fix/1.42.1-hotfix`. Everything below the `---` is the GitHub
+> release's notes. The tray restart item under "New in 1.42.1" was added on 2026-12-05, on the owner's
+> word, before publishing; it is not in the Store's What's new.
 >
 > **Rewritten 2026-12-03 15:50 to the measured mechanism.** The first draft said a launch "could
 > open as the wrong account". That was not shown and is no longer claimed. What is measured: a launch
@@ -118,6 +120,9 @@ stopped last had to be launched first: launching the other was held once, then w
 **A background Roblox client RoRoRo cannot name holds every launch until you close every Roblox
 window.** That happens when the game that left it was started outside RoRoRo, and when RoRoRo was
 restarted after the game closed: RoRoRo remembers whose game left a client only while it stays open.
+
+**Roblox restarts its background client on its own from time to time.** After it does, a launch can
+be held with no account named until every Roblox window is closed. The next update removes the wait.
 
 **If RoRoRo cannot read Roblox's tray note, it cannot see a handoff coming.** In that case a launch
 could still come up under another account's name. It has not happened: the note has been readable on every Roblox
