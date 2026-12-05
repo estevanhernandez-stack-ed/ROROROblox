@@ -90,28 +90,28 @@ Problèmes Roblox connus — les problèmes côté Roblox, que faire, et la fonc
 Rejoindre à nouveau s'il décroche — un alt expulsé ou coincé hors du jeu est fermé et rejoint à nouveau tout seul, jamais votre compte principal
 ```
 
-## What's new in this version (v1.42.1.0, ≤1500 chars)
+## What's new in this version (v1.42.2.0, ≤1500 chars)
 
-> **Synced 2026-12-03** from `whats-new-1.42.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-05** from `whats-new-1.42.2.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.42.1.0
+v1.42.2.0
 
-Chaque compte garde son propre nom
+N'importe quel compte peut être lancé ensuite
 
-• Corrigé : après avoir fermé ou arrêté le jeu d'un compte puis
-  lancé un autre compte, Roblox pouvait exécuter le nouveau
-  lancement dans l'assistant qu'il garde en arrière-plan. Si
-  Roblox vous demandait alors de prouver que vous êtes humain,
-  la vérification affichait le nom du mauvais compte. RoRoRo
-  suspend désormais ce lancement et vous indique quel compte
-  lancer d'abord.
-• En pratique : quand le jeu d'un compte se ferme alors que
-  d'autres tournent encore, lancez ensuite ce même compte, ou
-  fermez d'abord toutes les fenêtres Roblox.
-• Un compte que Roblox refuse sans cesse affiche maintenant
-  « Se reconnecter », et le lancer ouvre la connexion au lieu
-  d'une tentative vouée à l'échec.
+• Modifié : la 1.42.1 suspendait un lancement quand l'assistant
+  que Roblox garde en arrière-plan portait le nom d'un autre
+  compte, et vous deviez d'abord lancer ce compte ou fermer
+  toutes les fenêtres Roblox. RoRoRo démarre désormais un
+  nouvel assistant pour le compte choisi, et le lancement
+  aboutit. Cela prend environ quatre secondes de plus.
+• Corrigé : Roblox redémarre son assistant de lui-même de temps
+  en temps. Après cela, la 1.42.1 suspendait chaque lancement
+  jusqu'à la fermeture de toutes les fenêtres Roblox. Ces
+  lancements aboutissent maintenant.
+• Si RoRoRo ne peut pas mettre en place le nouvel assistant, il
+  suspend toujours le lancement et l'indique en haut de la
+  fenêtre.
 
 Quittez RoRoRo avant de mettre à jour depuis le Store : clic
 droit sur l'icône de la zone de notification, puis « Quitter ».

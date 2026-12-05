@@ -89,27 +89,27 @@ Znane problemy Roblox — problemy po stronie Roblox, co robić i która funkcja
 Dołącz ponownie, jeśli wypadnie — alt wyrzucony albo taki, który utknął poza grą, jest zamykany i sam dołącza ponownie, nigdy twoje główne konto
 ```
 
-## What's new in this version (v1.42.1.0, ≤1500 chars)
+## What's new in this version (v1.42.2.0, ≤1500 chars)
 
-> **Synced 2026-12-03** from `whats-new-1.42.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-05** from `whats-new-1.42.2.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.42.1.0
+v1.42.2.0
 
-Każde konto zachowuje swoją nazwę
+Każde konto można uruchomić jako następne
 
-• Naprawiono: po zamknięciu lub zatrzymaniu gry jednego konta i
-  uruchomieniu innego Roblox mógł wykonać nowe uruchomienie w
-  pomocniku, którego trzyma w tle. Jeśli Roblox prosił wtedy o
-  potwierdzenie, że jesteś człowiekiem, weryfikacja pokazywała
-  nazwę niewłaściwego konta. RoRoRo wstrzymuje teraz takie
-  uruchomienie i mówi, które konto uruchomić najpierw.
-• W praktyce: gdy gra jednego konta się zamknie, a inne dalej
-  działają, uruchom następnie to samo konto albo najpierw
-  zamknij wszystkie okna Roblox.
-• Konto, któremu Roblox wciąż odmawia, pokazuje teraz „Zaloguj
-  się ponownie”, a jego uruchomienie otwiera logowanie zamiast
-  dołączania, które może się tylko nie udać.
+• Zmieniono: wersja 1.42.1 wstrzymywała uruchomienie, gdy
+  pomocnik, którego Roblox trzyma w tle, nosił nazwę innego
+  konta, i trzeba było najpierw uruchomić tamto konto albo
+  zamknąć wszystkie okna Roblox. RoRoRo uruchamia teraz nowego
+  pomocnika dla wybranego konta i uruchomienie dochodzi do
+  skutku. Trwa to około czterech sekund dłużej.
+• Naprawiono: Roblox co jakiś czas sam uruchamia swojego
+  pomocnika ponownie. Potem wersja 1.42.1 wstrzymywała każde
+  uruchomienie aż do zamknięcia wszystkich okien Roblox. Teraz
+  te uruchomienia dochodzą do skutku.
+• Jeśli RoRoRo nie może przygotować nowego pomocnika, nadal
+  wstrzymuje uruchomienie i informuje o tym u góry okna.
 
 Zakończ RoRoRo przed aktualizacją ze Store: kliknij prawym
 przyciskiem ikonę w zasobniku i wybierz „Zakończ”. Aktualizacja,
