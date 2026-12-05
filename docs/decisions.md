@@ -1874,3 +1874,70 @@ Mine, not Este's, and open to a veto: the first measurement of the new text pair
 **What is not established:** whether a suite run changed any reading on 2026-12-03. The `was` values cited in that day's entries are real account names (CECPapa, ItsJustEstePapa), not fixture names, which is against it; the timing of suite runs against those launches was not checked.
 
 **Audit of the other writers, same day:** the fence's list of Roblox-folder sites (`AppDataRootFenceTests.RobloxFolderSites`) has three that write. `AppStorageDefender` is the one fixed here. `ClientAppSettingsWriter` and `GlobalBasicSettingsWriter` reach their real default paths only through the constructors that take no root, which only `App.ConfigureServices` uses; every test builds them on a temp root or passes a fake, and the tests that resolve the real graph never call a write. Every `RobloxInstanceStopper` in the tests has a fake probe. Nothing else found.
+
+### 2026-12-04 — Two days of refused joins: what was measured, the way out, and where it is written for users
+
+**Context:**
+- 2026-12-03 evening to 2026-12-04 midday, eight accounts on one PC, RoRoRo on the PR #321 build from 22:55 on 12-03.
+- The owner asked that everything learned about avoiding and clearing these locks be recorded, and offered as help to people who are stuck.
+
+**What Roblox did, by account:**
+- Challenged at some point: PapasbbBri, CECPapa, ItsJustEstePapa, ItsJustEste. Never challenged: estehernandez, CElCPapa, ItsjustesteAgain, ELeonDog.
+- 12-03 21:44 to 23:10: ItsJustEstePapa, CECPapa and ItsJustEste were each refused at the join (403), shown the check, and refused again 1 to 11 s later. The three launches covered a fresh client, the account's own tray client, and a swapped tray client.
+- The owner's phone would not pass the check for those three that evening: the hold spun and asked again. PapasbbBri passed on the phone after a "suspicious activity" step, which is a live picture of the person.
+- 12-04 07:45 to 08:08: the three passed the phone check on the first try (join a game, hold). 8 to 10 hours after the last refusal. Nothing changed on RoRoRo's side.
+- 12-04 08:46 to 09:47, from a clean start after a reboot: seven launches into fresh clients joined, each join line naming the launching account's own user id. PapasbbBri was refused at 09:11 in a brand-new client with no tray client anywhere (403 on `join-private-game`, check up for 63 s, refused again); the owner cleared it on the phone and it was in at 09:26 through its own tray client.
+- 12-04 11:08 and 11:09: ItsJustEste and ItsJustEstePapa, in game since 09:45 and 09:44, were challenged inside the running client. The client's own `join-game` request (the game moving the player to another server) got a 403 and the check was displayed. Nobody answered. The game kept asking to teleport (`TeleportInitFailedEvent`, nine times each, "the previous teleport is in processing"). Roblox disconnected both at 11:30 (disconnect reason 278), 21 and 22 minutes after the check came up. RoRoRo launched nothing in that window; presence read Offline from 11:30.
+- ELeonDog's client made the same kind of move at 11:40 and it went through, with its own user id on both join lines.
+
+**What this shows:**
+- The challenge is between Roblox and the account. It came up on every launch path, on a first launch after a reboot, and inside a session RoRoRo was not touching.
+- A launch into a refused account is refused again within about a minute. Five of five.
+- Passing the check in the Roblox mobile app clears the account for the PC. When the phone check loops too, it passed after a wait of 8 to 10 hours.
+- An account that was cleared can be challenged again the same day.
+
+**What is not shown:**
+- Why Roblox picks those four accounts.
+- That accounts collide. The owner raised it for the 11:08 pair. Every join line read names the launching account's own user id, and the pair were challenged 88 s apart while doing the same move in the same game. A refused request does not log which account it carried, so this is not ruled out.
+- Whether repeated launches lengthen a flag, the shortest wait that works, and whether passing the check on the phone rescues a session already showing it on the PC.
+
+**Decision:**
+- `docs/support/roblox-human-check.md` is rewritten around this: stop launching, phone, wait if the phone refuses, then launch. It adds the mid-session case and says plainly what is not known.
+- A `known-issues.json` entry (`human-check-loop-2026-12`, with a notice) carries the short version into the app and links to that page. It reaches users through the compat workflow, with no binary release.
+- No code change for the lock itself. RoRoRo cannot stop Roblox challenging a join the game makes, and it does not press the check (the macro wall).
+
+**For 1.43, not built: tell the user a check is waiting.**
+- The 11:08 checks sat unanswered for 21 minutes and cost both sessions. Roblox's client log has the line when the check is drawn (`challengeDisplayed`), and RoRoRo already reads that log for the stale tray handoff.
+- Proposal: watch each tracked client's log for it; mark the row ("Roblox is asking this account to prove it's human") and send the phone alert. Observe only.
+- Needs first: whether the line is reliable enough across Roblox versions to alert on, and a known-answer check that it does not fire on other pages.
+
+**What would reopen it:** a join line that names another account's user id, or a challenged launch that passes on the PC.
+
+### 2026-12-05 — The refused accounts: what separates them, what does not, and a rest test
+
+**Context:**
+- A day and a half more of reading after the entry above: five accounts' Roblox settings, eight days of RoRoRo's log, the Roblox client logs across Pet Sim's timed reloads, and the auto-rejoin code. Detail and tables: `docs/investigations/2026-12-04-human-check-ledger.md`.
+
+**What was measured:**
+- **No Roblox account setting separates the two groups.** Phone, email, ID check, two-step verification, third-party apps and the devices list were read on three refused and two healthy accounts. Every attribute either differs inside the refused group or appears on a healthy account.
+- **A refused background read marks exactly the refused accounts.** In eight log days the account facts check came back 403 139 times across 7,732 reads, every one on the four refused accounts, none on the healthy four. The first 403 led each account's first human check by hours (about 6 h and 16 h on the two that could be timed). On 12-04 there was no 403 at all and all four were still challenged on joins, so a clean background read does not mean joins are clean.
+- **The refused accounts run on newer saved sign-ins, as a result.** Re-authenticate is offered only on an expired or refused row, and the 403s came first. One healthy account rode out 30 hours of 401s without being signed in again and came back on the same sign-in.
+- **A Pet Sim reload reuses the sign-in and asks for a fresh join on each hop,** from the client's own session, with RoRoRo not in the path. Reloads that line up across accounts do not pick who is refused: in three mixed batches on 12-04 the refused account got the check and the healthy one beside it passed.
+- **Auto-rejoin never acted on this PC.** By design it would relaunch an account sitting at the check up to three times an hour, then turn itself off.
+- **The "Roblox Unknown App" entry in an account's devices list is RoRoRo's saved sign-in** (`RORORO/<version>`), shown without the Trusted badge on refused and healthy accounts alike.
+
+**Corrections to earlier readings in this investigation:**
+- "The phone pass clears the account for the PC" (entry above) is too strong. On 12-04 a phone pass bought one PC join and the check came back at the next server move. The support page now says the phone gets the account back in and it may be asked again.
+- Sign-in recency was briefly read as a possible cause. The order of events rules that reading out as stated: the refusals came before the re-sign-ins.
+
+**Decision:**
+- **The support page takes four additions,** approved by the owner on 12-05: the owner's phone tells (marked as seen, not a rule), a tip to turn off "Rejoin if it drops out" for an account being checked, a line that it is not an account setting, and the softened phone sentence.
+- **A rest test runs before any 1.43 spec.** PapasbbBri and ItsJustEste get no join of any kind until 12-06 17:00 at the earliest; ItsJustEstePapa and CECPapa stay in normal use. The arms are not matched (the benched pair was flagged later and less), which the ledger states as a limit. Protocol and the readings written in advance are in the ledger.
+- **The per-account settings table stays out of the repository.** Which of a person's accounts has a phone or two-step verification is not for a public repo. The ledger carries the comparison and its conclusion.
+
+**For 1.43, not built:**
+- Read the check from the tracked client's log (`challengeDisplayed`) and feed that one signal to the row mark and phone alert, an immediate auto-rejoin pause for that account, and a hold on further launches of it. The gate that exists since 12-01 watches only RoRoRo's background reads, which were clean while joins were being challenged.
+- A Rest state for an account, if the rest test supports it.
+- Review the refused row's "Sign in again" wording: signing in again clears RoRoRo's refused mark, and nothing measured says it clears the check.
+
+**What would reopen it:** a 403 on the facts check for a healthy account, a setting that does split the groups on the three accounts not read, or a benched account that comes back clean while the in-use pair is still challenged.
