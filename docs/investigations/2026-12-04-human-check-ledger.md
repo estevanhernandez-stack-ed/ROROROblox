@@ -22,9 +22,9 @@ the oldest from the night before), so the PC half has to be read the same day or
 | 12-04 14:08 | PapasbbBri | mid-session, on the game's teleport (in game since 09:26) | 0 | 5 min, then Roblox disconnected; client left up until 16:23 | not yet recorded | |
 | 12-04 15:58 | ItsJustEstePapa | at launch, into a swapped tray client, 4 hours after it was cleared on the phone | 1 | 25 min, then refused again | not yet recorded | |
 | 12-04 16:31 | ItsJustEste (matched from the log: the one launch refused in the half hour before the owner's note) | at launch into a private server, brand-new client, 5 hours after it was cleared on the phone | 1 | check drawn at 16:32:09 and left; client still up at 16:56 | hold alone, passed first try | 25 minutes |
-| 12-05 09:18 | ItsJustEstePapa | at launch (a Follow), into a swapped tray client started after the stamp | 1 | check drawn at 09:18:28; 24 s later the refusal was reported again; client closed at 09:19:04 | not yet recorded | joined at 09:51:46, after a fresh sign-in at 09:48:27; whether the phone was used in between is not recorded |
+| 12-05 09:18 | ItsJustEstePapa | at launch (a Follow), into a swapped tray client started after the stamp | 1 | check drawn at 09:18:28; 24 s later the refusal was reported again; client closed at 09:19:04 | cleared on the phone (owner, 14:51); what it asked is not recorded | on the phone, before the 09:48:27 sign-in; joined at 09:51:46 |
 | 12-05 10:00 | CECPapa | at launch (a Follow), brand-new client, 16 s after the owner signed the account in again in RoRoRo's sign-in window | 1 | check drawn at 10:00:12 and left 37 min; the client closed at 10:38:04 without joining | hold alone, passed (owner, 11:03) | same morning, by 11:03 |
-| 12-05 13:05 | ItsJustEstePapa | mid-session, on the game's teleport (in game since 09:51, 19 joins accepted, sign-in 3 h 17 min old) | 0 | check drawn at 13:05:57 and left 37 min; the game kept running in the old server; client closed at 13:42:46 | not yet recorded | |
+| 12-05 13:05 | ItsJustEstePapa | mid-session, on the game's teleport (in game since 09:51, 19 joins accepted, sign-in 3 h 17 min old) | 0 | check drawn at 13:05:57 and left 37 min; the game kept running in the old server; client closed at 13:42:46 | hold alone, passed (owner, 15:00) | about two hours, by 15:00 |
 
 ## How the phone check looks when it will pass, and when it will not (owner, 12-04 16:56)
 
@@ -345,15 +345,21 @@ What these rows can carry, with the CECPapa row from the same morning:
 
 - **Roblox does not decide at sign-in.** One sign-in, one client, one PC: 19 joins accepted over
   2 h 16 min, then a refusal. Whatever flips, it flipped while the account sat in a server.
-- **A fresh sign-in neither clears nor triggers it by itself.** CECPapa's was refused 16 seconds
-  after the sign-in. This one was accepted for 3 h 17 min after the sign-in. Two rows.
+- **A fresh sign-in does not trigger it, and these rows cannot say it clears it.** CECPapa's was
+  refused 16 seconds after the sign-in. This one was accepted for 3 h 17 min after the sign-in, but
+  the owner had cleared the 09:18 check on the phone first (owner, 14:51), so the acceptance has two
+  candidate causes and the phone is the one with a record of working. Two rows.
 - **The fresh tray client does not separate them.** Refused through one at 09:18, accepted through
   one at 09:51, and CECPapa was refused at 10:00 with no tray client involved at all.
 - **The 58-minute gap is not explained.** Teleports ran about every 15 minutes until 12:07, then
   none until the refused one at 13:05. Nothing in either log says why the game stopped moving the
   account, or whether the gap matters.
 
-Not in the logs, and not yet said: the phone half of both rows, which name each check showed, and
+The owner, 14:51: the 09:18 check was cleared on the phone before the 09:48 sign-in. The owner,
+15:00: the 13:05 one cleared on the phone with the press and hold alone. After the launch that met the 09:18
+refusal, no other launch was made into either refusal before the phone.
+
+Not in the logs, and not yet said: what the phone asked at 09:18, which name each check showed, and
 whether either check was answered on the PC before its window closed.
 
 ## What the rows say so far
