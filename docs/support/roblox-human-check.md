@@ -1,41 +1,84 @@
 # When Roblox keeps asking an account to prove it's human
 
-Roblox sometimes flags an account and asks for a human check before it will let that account join a
-game. On a PC the check can loop: you press and hold, it spins, and it asks again. This page is the
-way out that worked.
+Roblox sometimes flags an account and puts a human check, **Press and hold**, in front of joining a
+game. On a PC that check often does not pass: you hold, it spins, and it asks again or closes. This
+page is what got our accounts back, measured on eight accounts on one PC on 2026-12-03 and 2026-12-04.
 
-## How it looks in RoRoRo
+## The short version
 
-- The account's row says **Limited by Roblox**, **Sign in again** or **Needs verification**.
-- A launch opens Roblox and shows a **Press and hold** check that never passes, or the launch does
-  nothing at all.
-- Other accounts on the same PC launch fine.
+1. **Stop launching that account.** Trying again on the PC gets you nothing.
+2. **Pass the check on your phone.** Roblox app, same account, join any game, press and hold.
+3. **If the phone asks again too, wait and try the phone later.** For us that meant the next morning.
+4. **Then launch from RoRoRo.**
+
+## How it looks
+
+**At launch.** Roblox opens, shows **Press and hold**, and within seconds asks again or closes. The
+account's row in RoRoRo may say **Limited by Roblox**, **Sign in again** or **Needs verification**.
+
+**In the middle of a session.** The check comes up inside a game that was already running. This
+happens when the game moves you to another server, which Pet Simulator 99 does on a timer. If nobody
+answers, Roblox disconnects that client about 20 minutes later.
+
+**Either way,** your other accounts on the same PC keep working.
 
 ## What to do
 
-Do these for one account at a time.
+One account at a time.
 
-1. **Sign the account in again in RoRoRo.** Click **Re-authenticate** on the row (or click the badge).
-   Roblox may ask you to prove you're human while you sign in. Finish it.
-2. **Pass the check on your phone.** Open the Roblox app on a phone, signed in as the same account,
-   and join any game. Roblox shows **Press and hold** there too. Hold it until it passes.
-3. **Launch the account from RoRoRo.**
+1. **Leave it alone on the PC.** Every launch we made into a refused account was refused again, 2 to
+   63 seconds after the check appeared. It made no difference how the client was started.
+2. **If the row says Sign in again,** click **Re-authenticate** on the row and finish signing in. If
+   it does not say that, skip this step.
+3. **Open the Roblox app on a phone,** signed in as that account, and join any game. **Press and
+   hold** comes up there too. Hold until it passes.
+   - Roblox sometimes asks for more first: a "suspicious activity" step, which has you take a live
+     picture of yourself.
+     Finish it, then the hold works.
+4. **If the phone check spins and asks again, stop.** Come back later. Three accounts whose phone
+   check looped in the evening passed on the first try the next morning, 8 to 10 hours later.
+5. **Launch the account from RoRoRo.**
 
-The check belongs to the account, on Roblox's side. Passing it on the phone clears it for the PC.
+The check belongs to the account, on Roblox's side. Passing it on the phone gets the account back in
+on the PC. It may be asked again later.
 
-## Why the phone
+**Telling a phone check that will pass from one that won't.** Something we've seen, not a rule:
 
-The check on the PC client looped for every account we tried. The same check passed on the Roblox
-mobile app the first time, for all eight accounts on one PC (2026-12-03). We don't know why the PC
-check loops. We only know the phone gets through.
+- **Likely to pass:** the check comes up almost as soon as the game opens, and a spinner shows at
+  once in the middle of the Press and hold button.
+- **Likely not to:** the app looks like it is going into the game first and the check comes up late,
+  and no spinner shows in the button after a proper hold. Stop there and try later.
 
-## Also worth doing
+## So you don't chase the wrong fix
 
+- **It is the account, not your PC and not the way it was launched.** One account was refused on the
+  very first launch after a restart, in a brand-new Roblox client. It passed the check on the phone
+  and was in the game 15 minutes later, with nothing changed on the PC.
+- **The same accounts get picked again.** Of our eight, four were challenged again and again over two
+  days. The other four were never challenged once.
+- **An account that got through can be challenged again later.** Two accounts joined fine, played for
+  about 85 minutes, and were challenged when the game moved them to another server.
+- **It is not an account setting.** We compared phone, email, ID check and two-step verification on
+  accounts Roblox kept checking and accounts it never checked. Nothing separated them.
+
+## What you can do to keep out of it
+
+We do not know how to stop Roblox flagging an account. These are the parts in your hands.
+
+- **Update RoRoRo to 1.42.1 or newer.** In 1.42.0, a launch made right after another account's game
+  closed could show the check under that other account's name. 1.42.1 holds such a launch instead.
+- **Do not launch into a refusal over and over.** It did not help once, and we cannot tell whether it
+  makes the flag last longer.
+- **Turn off "Rejoin if it drops out" for an account that is being checked.** With it on, RoRoRo
+  relaunches that account up to three times an hour before it gives up. It is in the menu you get by
+  right-clicking the account's row.
 - **Sign out of roblox.com in your browser** if it is signed in as one of the accounts you run in
   RoRoRo. A browser session for the same account has been part of this loop before.
-- **Update RoRoRo to 1.42.1 or newer.** In 1.42.0, a launch made right after another account's game
-  closed could come up under that other account's name, so the check on the PC named the wrong
-  account. 1.42.1 holds such a launch and tells you which account to launch first.
+- **Check on long sessions.** A check that comes up mid-session sits there unanswered until Roblox
+  disconnects the client. Once that happens the account's row in RoRoRo no longer shows it in a game.
+
+RoRoRo does its part quietly: when Roblox refuses an account, RoRoRo stops its own background checks
+on that account for a while instead of asking every few seconds (since 1.42).
 
 ## What RoRoRo will not do
 
@@ -44,7 +87,9 @@ RoRoRo never presses, holds, clicks or types into Roblox for you. The human chec
 ## What we don't know
 
 - Why Roblox flags an account in the first place. It has happened to accounts that were sitting idle.
-- Why the phone check sometimes fails too. Later on 2026-12-03 it ended in a page-not-found error for
-  one account, and that account stayed locked out.
-- How long a flag lasts if you do nothing. Waiting several hours did not clear the two accounts we
-  watched; signing in again and passing the check did.
+- Why the check on the PC loops.
+- The shortest wait that works when the phone refuses too. Ours was overnight. Earlier the same day,
+  one phone check ended in a page-not-found error, and waiting a few hours without passing any check
+  did not clear two accounts.
+- Whether passing the check on the phone rescues a session that is already showing it on the PC.
+- Whether running several accounts from one PC is part of why Roblox picks some of them.
