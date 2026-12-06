@@ -94,9 +94,15 @@
                                        FontSize="{DynamicResource DisplayFontSize}" FontWeight="Bold"
                                        Foreground="{DynamicResource MagentaBrush}"
                                        Margin="0,2,0,0" />
+                            <!-- Wraps: the line carries two facts ("best: 12 days · longest
+                                 session 169h 35m") and, with no wrap, was cut by the tile in all
+                                 nine languages at the shell's minimum width, and in seven at its
+                                 default (2026-12-06). The three tiles share a UniformGrid row, so
+                                 they grow together. HistoryStreakCaptionFitTests measures it. -->
                             <TextBlock x:Name="StreakCaption"
                                        FontSize="{DynamicResource MetaFontSize}"
-                                       Foreground="{DynamicResource MutedTextBrush}" />
+                                       Foreground="{DynamicResource MutedTextBrush}"
+                                       TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
                 </UniformGrid>

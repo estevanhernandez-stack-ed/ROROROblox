@@ -2011,3 +2011,32 @@ Mine, not Este's, and open to a veto: the first measurement of the new text pair
 **Not known:** whether Partner Center treats a new language's screenshots as a change to the running product page experiment (variant B, to 2027-02-20). Microsoft's page speaks of changing the original listing's logo or screenshots. The owner ruled to make them; the submission is a later step on his word.
 
 **What would reopen it:** a native reader's answers, the experiment page refusing or flagging the new-language set, or a nine-language line reaching the Store before the release that makes it true.
+
+### 2026-12-06 — A follow launch is a flag on its history row, and the streak tile's sub line wraps
+
+**Context:** Both were found on the live Turkish History capture taken for the wave 2 listing frames the same day. Every older follow row read "Following a friend" in English, and the day-streak tile's sub line was cut mid-number ("169h 35m"). The listing frame was replaced by a harness render; these are the two defects under it. The owner's word: "Should we go ahead and fix the two product fixes?"
+
+**Decision:**
+
+- **`LaunchSession` gains `IsFollow` (optional, default false, written to `session-history.json` as `isFollow`).** A follow launch now writes no game name and sets the flag. Since v1.36 it wrote `Loc.Get("Shell_History_FollowingAFriend")` into `GameName`: UI text on disk, fixed in the language of the day it was written.
+- **`App/History/SessionGameLabel` words the row at display time.** A follow row with no name reads the label in the current language; a follow row that learned its game from presence reads the game; everything else is unchanged. The History page uses it for the row's detail line and for the name a screen reader hears.
+- **Rows already on disk are recognised by their stored text**, matched exactly against the label in each of the nine shipped catalogs. No migration and no rewrite of the file. `git log -G` on the key shows two commits, the one that added it and the wave 2 commit: no translation of it has ever been reworded, so the nine current strings are every value that was ever written.
+- **The streak tile's sub line wraps** (`TextWrapping="Wrap"`). The three tiles share a `UniformGrid` row and grow together. Trimming was rejected: the line carries two facts, and an ellipsis hides the second.
+
+**Measured:** with a 169-hour session and a best streak above the current one, the sub line needed 189 to 245 DIP in the nine languages. The tile's inner width is 160 DIP at the narrowest page the shell allows (window 800 wide, less its margins and the rail: measured in the test) and about 200 at the default window size (920; worked out from the same margins, not measured). So before the fix it was cut in all nine languages at the minimum, and at the default in seven: English (197) and Indonesian (189) fit. The live Turkish capture that showed the cut was a default-size window, and Turkish needs 202. Wrapped, it is two lines in every language at the minimum width.
+
+**Side effect, wanted:** the stats store no longer receives the label as a game's name. `StatsRecordingSessionHistoryStore.UpdateGameAsync` passes `gameName ?? row.GameName`, so a follow row whose presence gave a place without a name used to record "Following a friend" as that place's last known name. New rows pass null there. Places already recorded that way are left as they are.
+
+**Costs accepted:**
+- A real game named exactly "Following a friend", or one of its eight translations, is shown translated.
+- A translation of the key that is reworded later needs its old wording added to `SessionGameLabel`, or rows written under the old wording show that old text.
+- A build older than the flag drops it when it rewrites the file, so such a row reads "(unknown game)" from then on. Only a downgrade does that.
+- The account panel's "last played" and its Recent entries still read `GameName` directly. They consider only rows with a place or a private server, so a legacy follow row that learned a place but no name can still show the stored label there. Left alone. A new row in the same state has no name, and those readers already fall back to the game's cached name.
+
+**Found on the way:**
+- The render harness lays content out at its desired size, measured unconstrained, after it raises `Loaded`. A fit test on a page built from `OnLoaded` therefore sees every container exactly as wide as its text. `HistoryStreakCaptionFitTests` first ran green-shaped for that reason (nine tiles within a pixel of their captions) and now lays the page out at the shell's page width before it measures.
+- The History page's code-built text (rows, stats captions) is not re-worded by a live language switch until the page reloads. Not changed here.
+
+**Tests:** `SessionGameLabelTests` (seven), `HistoryFollowRowRenderTests` (the page in Turkish over an old row, a new row and an ordinary game), `HistoryStreakCaptionFitTests` (nine languages at the minimum page width, measured against the tile, with a floor that at least one language needs the second line), two store tests, and the launch test now asserts the flag and a null name. The eight tests that describe changed behaviour were run against the unfixed code first and failed. The two guards that an ordinary name is left alone passed there, as they should, and the two store tests cannot run without the field.
+
+**What would reopen it:** a reworded translation of the follow label, a fourth fact added to the streak line (three lines in a tile is where this layout stops working), or a reader of `GameName` that shows a legacy label somewhere the History page does not.
