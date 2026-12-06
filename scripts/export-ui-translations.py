@@ -27,7 +27,7 @@ TRANS_DIR = ROOT / "docs" / "store" / "translations"
 OUT = ROOT / "docs" / "store" / "ui-translations.json"
 
 # (culture file suffix, tool language code) — the tool expects lowercase, pt-br.
-LANGUAGES = [("fr", "fr"), ("de", "de"), ("ru", "ru"), ("pt-BR", "pt-br"), ("pl", "pl"), ("es", "es")]
+LANGUAGES = [("fr", "fr"), ("de", "de"), ("ru", "ru"), ("pt-BR", "pt-br"), ("pl", "pl"), ("es", "es"), ("tr", "tr"), ("id", "id")]
 
 
 def neutral_en() -> dict[str, str]:

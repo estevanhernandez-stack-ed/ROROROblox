@@ -55,7 +55,7 @@ param(
     [switch]$NoThemeSwitch,
     [switch]$DumpUia,
     [switch]$Watch,
-    # Capture the UI in this culture (fr, de, ru, pt-BR, pl, es) instead of whatever is saved.
+    # Capture the UI in this culture (fr, de, ru, pt-BR, pl, es, tr, id) instead of whatever is saved.
     #
     # Owns a RESTART, which is not optional: a saved language is applied by UiCulture at startup
     # (Program.Main), so writing the setting under a running app changes nothing this run. The

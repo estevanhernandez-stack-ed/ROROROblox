@@ -7,12 +7,14 @@
 
 ## Short description (≤200 chars)
 
+> **Refreshed 2026-12-06 (localization wave 2: Turkish and Indonesian).** Three edits, same in all seven sheets: the short description says 9 languages, the language bullet in the long description names Turkish and Indonesian, and the language feature entry names all nine inside 200 characters (it drops "screens and messages alike" to fit). **These lines are true only from the release that ships Turkish and Indonesian; do not write this sheet to the Store before it.**
+
 > **Rewritten 2026-11-05 (v1.36.0.0): launcher first.** Translated from the English sheet's
 > ab48e6b snippet: what one account gets leads, alts come second (v1.36 spec §7.7). "7" counts
 > English; the old "6" counted only the translations. 191/200 chars.
 
 ```
-Ein Ort, um Roblox unter Windows zu starten: deine Spiele, FPS-Limits, Alarme aufs Handy, Themes, in 7 Sprachen. Alts, wenn du willst: mehrere gespeicherte Konten nebeneinander, je ein Klick.
+Ein Ort, um Roblox unter Windows zu starten: deine Spiele, FPS-Limits, Alarme aufs Handy, Themes, in 9 Sprachen. Alts, wenn du willst: mehrere gespeicherte Konten nebeneinander, je ein Klick.
 ```
 
 ## Long description
@@ -50,7 +52,7 @@ Was du bekommst:
 • Plugin-System. Optionale Plugins laufen als getrennte Prozesse und haben keine Berechtigungen, bis du sie einzeln und namentlich erteilst.
 • Auto-Update über Velopack. Eine entfernte Konfiguration verfolgt die bekannte Roblox-Version und den Mutex-Namen, damit eine Umbenennung auf Roblox-Seite dich nicht lange ausbremst.
 • Barrierefreiheit, gemessen. Jedes Steuerelement meldet seinen Namen an Hilfstechnologien, und der Kontrast wird in jedem Theme an gerenderten Pixeln geprüft.
-• Spricht deine Sprache. Die gesamte App — jedes Menü, jede Einstellung, jeder Tooltip und jedes Fenster sowie die Meldungen, die RoRoRo während der Nutzung schreibt — ist auf Französisch, Deutsch, Russisch, Portugiesisch (Brasilien), Polnisch und Spanisch übersetzt, je nach Windows-Sprache oder deiner Wahl in den Einstellungen. Der Wechsel wirkt sofort, und die Auswahl bietet nur vollständig übersetzte Sprachen an, damit du nie auf einem halb englischen Bildschirm landest.
+• Spricht deine Sprache. Die gesamte App — jedes Menü, jede Einstellung, jeder Tooltip und jedes Fenster sowie die Meldungen, die RoRoRo während der Nutzung schreibt — ist auf Französisch, Deutsch, Russisch, Portugiesisch (Brasilien), Polnisch, Spanisch, Türkisch und Indonesisch übersetzt, je nach Windows-Sprache oder deiner Wahl in den Einstellungen. Der Wechsel wirkt sofort, und die Auswahl bietet nur vollständig übersetzte Sprachen an, damit du nie auf einem halb englischen Bildschirm landest.
 
 Datenschutz und Sicherheit:
 Dein Roblox-Passwort sieht RoRoRo nie. Die Anmeldung passiert vollständig auf Robloxs eigener Seite, eingebettet in einen Microsoft-Edge-WebView2-Rahmen — dasselbe HTML, dieselbe HTTPS-Verbindung wie in deinem Browser. RoRoRo erfasst nur das Sitzungscookie, das Roblox nach erfolgreicher Anmeldung setzt, und verschlüsselt es vor dem Schreiben auf die Festplatte. Kontodaten (Robux, Plus, Freunde online) werden mit der eigenen Sitzung des jeweiligen Kontos von Roblox gelesen und nur im selben verschlüsselten Tresor gespeichert. Keine Telemetrie. Keine Analyse. Nichts über dich verlässt deine Maschine außer den Roblox-Aufrufen, die RoRoRo für dich macht — denselben, die Roblox.com aus deinem Browser macht — und, nur wenn du sie selbst einrichtest, Alarmen an deinen eigenen Discord-Webhook oder den gewählten Push-Dienst (Pushover oder ntfy). RoRoRo lädt außerdem seine eigenen signierten Dateien aus seinen GitHub-Releases herunter — Updates, die Roblox-Kompatibilitätseinstellungen und die Liste bekannter Roblox-Probleme — und sendet dafür nichts über dich. Bei einer Store-Installation fragt RoRoRo außerdem über Windows den Microsoft Store, ob ein Update bereitsteht, und sendet dabei nichts Eigenes. RoRoRo prüft außerdem die öffentliche Statusseite von Roblox, die ein Drittanbieter (Status.io) für Roblox hostet, sendet dafür nichts über dich und hat in den Einstellungen einen Schalter, um das abzuschalten.
@@ -85,7 +87,7 @@ Start mit Windows, wenn du willst — ein Schalter, und Windows' eigene Autostar
 Discord Join startet RoRoRo auch geschlossen — und fragt immer, bevor irgendetwas startet
 Handy-Alarme über Pushover oder ntfy, dazu Desktop und Discord-Kanäle in jeder Kombination, je Alarm — ein Alt fliegt raus und dein Handy vibriert
 Lebenszeichen — alle zwei Stunden ein „Alles gut“, solange deine Konten laufen, also heißt Stille: etwas stimmt nicht
-In sechs Sprachen — die ganze App, Bildschirme wie Meldungen: Französisch, Deutsch, Russisch, Portugiesisch (Brasilien), Polnisch, Spanisch. Sofortiger Wechsel, gemäß Windows oder deiner Wahl
+In neun Sprachen — die ganze App: Englisch, Französisch, Deutsch, Russisch, Portugiesisch (Brasilien), Polnisch, Spanisch, Türkisch, Indonesisch. Sofortiger Wechsel, gemäß Windows oder deiner Wahl
 Bekannte Roblox-Probleme — Probleme auf Roblox-Seite, was zu tun ist und welche RoRoRo-Funktion hilft, aktuell gehalten ohne App-Update
 Erneut beitreten, wenn es ausfällt — ein Alt, der gekickt wurde oder außerhalb des Spiels hängt, wird geschlossen und tritt von selbst erneut bei, nie dein Hauptkonto
 ```

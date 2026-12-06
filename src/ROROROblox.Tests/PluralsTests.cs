@@ -17,6 +17,7 @@ public class PluralsTests
     [InlineData("en")]
     [InlineData("de")]
     [InlineData("es")]
+    [InlineData("tr")]
     public void TwoFormLanguages_OneForExactlyOne(string lang)
     {
         Assert.Equal("one", Cat(lang, 1));
@@ -82,5 +83,16 @@ public class PluralsTests
         Assert.Equal(new[] { "one", "other" }, Plurals.Required["en"]);
         Assert.Equal(new[] { "one", "few", "many" }, Plurals.Required["ru"]);
         Assert.Equal(new[] { "one", "few", "many" }, Plurals.Required["pl"]);
+        Assert.Equal(new[] { "one", "other" }, Plurals.Required["tr"]);
+        Assert.Equal(new[] { "other" }, Plurals.Required["id"]);
+    }
+
+    [Fact]
+    public void Indonesian_HasOneCategory_ForEveryCount()
+    {
+        // CLDR: Indonesian has no plural inflection, so 1 reads the same form as 0, 2 and 100.
+        // Falling into the English default would pick the _one key for exactly one.
+        foreach (var n in new long[] { 0, 1, 2, 11, 21, 100, 1000 })
+            Assert.Equal("other", Cat("id", n));
     }
 }

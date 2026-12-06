@@ -42,7 +42,7 @@ namespace ROROROblox.Tests.Rendering;
 [Collection("MutatesUiCulture")]
 public class LabelWrapMeasurementTests
 {
-    private static readonly string[] Cultures = ["en", "de", "es", "fr", "pl", "pt-BR", "ru"];
+    private static readonly string[] Cultures = ["en", "de", "es", "fr", "pl", "pt-BR", "ru", "tr", "id"];
 
     private const int MaxLines = 2;
 

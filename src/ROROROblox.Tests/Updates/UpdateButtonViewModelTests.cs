@@ -177,7 +177,7 @@ public sealed class UpdateButtonViewModelTests : IDisposable
             Assert.Equal("Update available", Loc.Get("MainWindow_UpdateAvailable"));
             Assert.Equal("Quit to update", Loc.Get("MainWindow_UpdateQuitToUpdate"));
 
-            foreach (var culture in new[] { "de", "es", "fr", "pl", "pt-BR", "ru" })
+            foreach (var culture in new[] { "de", "es", "fr", "pl", "pt-BR", "ru", "tr", "id" })
             {
                 TranslationSource.Instance.CurrentCulture = new System.Globalization.CultureInfo(culture);
                 foreach (var key in keys)

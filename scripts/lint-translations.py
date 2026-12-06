@@ -28,7 +28,7 @@ RESX = ROOT / "src" / "ROROROblox.App" / "Properties" / "Strings.resx"
 TRANS_DIR = ROOT / "docs" / "store" / "translations"
 
 # Culture file suffixes that ship (ui-<suffix>.json). Kept in step with UiCulture.Candidates.
-CULTURES = ["fr", "de", "ru", "pt-BR", "pl", "es"]
+CULTURES = ["fr", "de", "ru", "pt-BR", "pl", "es", "tr", "id"]
 
 # Must stay English wherever the English value contains them (case-sensitive: only the branded
 # capitalised forms — descriptive "multi-instance lock" is free). Mirrors gen-culture-resx.py.
@@ -55,6 +55,8 @@ LOAD_BEARING_TERMS = {
         "pt-BR": ("publicamente", "em público"),
         "ru": ("публично",),
         "pl": ("publicznie", "publiczn"),
+        "tr": ("herkese açık",),
+        "id": ("publik", "umum"),
     },
 }
 
@@ -159,7 +161,8 @@ def parity_candidates(en: dict[str, str], catalogs: dict[str, dict[str, str]]) -
 def _selftest() -> None:
     """Prove the parity net fires on a dropped keyword and stays quiet on a clean set."""
     en = {"K": "Keep it safe and don't post the file publicly."}
-    clean = {c: {"K": f"... {('publiquement' if c=='fr' else 'öffentlich' if c=='de' else 'públicamente' if c=='es' else 'publicamente' if c=='pt-BR' else 'публично' if c=='ru' else 'publicznie')} ..."} for c in CULTURES}
+    # Each language's first accepted form, read from the table so a new culture needs one edit.
+    clean = {c: {"K": f"... {LOAD_BEARING_TERMS['publicly'][c][0]} ..."} for c in CULTURES}
     dropped = {c: {"K": "..."} for c in CULTURES}  # every language dropped the equivalent
     assert not any("[keyword]" in x for x in parity_candidates(en, clean)), "clean set must not flag keyword"
     flagged = [x for x in parity_candidates(en, dropped) if "[keyword]" in x]

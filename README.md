@@ -139,7 +139,7 @@ Run Windows Update first either way: a Windows 10 that's behind can't start mode
 - **Known Roblox issues**, kept current without an app update: what is broken on Roblox's side, what to do, and the RoRoRo feature that helps.
 - **Session history and stats**, local only.
 - **Four built-in themes** plus a build-your-own editor, and streamer mode that disguises names and avatars.
-- **Seven languages**: English, French, German, Russian, Portuguese (Brazil), Polish and Spanish. The whole app, switching instantly.
+- **Nine languages**: English, French, German, Russian, Portuguese (Brazil), Polish, Spanish, Turkish and Indonesian. The whole app, switching instantly.
 - **A DPAPI-encrypted account vault** tied to your Windows user, with passphrase-protected export when you want to move it.
 - **A plugin system** with per-capability consent and out-of-process isolation.
 - **A signed compat feed.** A signed `roblox-compat.json` on the latest release carries the current singleton name, so a Roblox-side rename is a config push, not a rebuild.

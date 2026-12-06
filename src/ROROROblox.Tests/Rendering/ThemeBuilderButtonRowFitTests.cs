@@ -18,7 +18,7 @@ namespace ROROROblox.Tests.Rendering;
 [Collection("MutatesUiCulture")]
 public class ThemeBuilderButtonRowFitTests
 {
-    private static readonly string[] Cultures = ["en", "de", "es", "fr", "pl", "pt-BR", "ru"];
+    private static readonly string[] Cultures = ["en", "de", "es", "fr", "pl", "pt-BR", "ru", "tr", "id"];
 
     private readonly Xunit.Abstractions.ITestOutputHelper _output;
 

@@ -21,8 +21,9 @@ namespace ROROROblox.App.Localization;
 /// </summary>
 internal static class UiCulture
 {
-    /// <summary>English, plus the wave-1 languages (matching the Store listing set). Order is the
-    /// picker order; English first.</summary>
+    /// <summary>English, the wave-1 languages (matching the Store listing set), then wave 2
+    /// (Turkish and Indonesian, 2026-12-06: the two fastest-growing markets between the September
+    /// and December install exports). Order is the picker order; English first.</summary>
     public static readonly IReadOnlyList<CultureOption> Candidates =
     [
         new("", "English"),
@@ -32,6 +33,8 @@ internal static class UiCulture
         new("pt-BR", "Português (Brasil)"),
         new("pl", "Polski"),
         new("es", "Español"),
+        new("tr", "Türkçe"),
+        new("id", "Bahasa Indonesia"),
     ];
 
     private static readonly ResourceManager Probe =

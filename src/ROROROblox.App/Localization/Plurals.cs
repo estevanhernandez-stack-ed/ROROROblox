@@ -5,8 +5,9 @@ namespace ROROROblox.App.Localization;
 /// <summary>
 /// CLDR cardinal plural-category selection for the shipped languages (localization Phase D,
 /// docs/store/localization-plan.md). The decision: a plural string is a FAMILY of resx keys, one
-/// per category the language needs — <c>Key_one</c>/<c>Key_other</c> for en/fr/de/es/pt,
-/// <c>Key_one</c>/<c>Key_few</c>/<c>Key_many</c> for ru/pl — and this picks the category. That
+/// per category the language needs — <c>Key_one</c>/<c>Key_other</c> for en/fr/de/es/pt/tr,
+/// <c>Key_one</c>/<c>Key_few</c>/<c>Key_many</c> for ru/pl, <c>Key_other</c> alone for id — and
+/// this picks the category. That
 /// keeps every plural form a plain translatable string (the agents + verifier handle them like any
 /// other) instead of embedding ICU MessageFormat syntax translators would have to work around, and
 /// no new dependency.
@@ -27,6 +28,8 @@ internal static class Plurals
         ["pt"] = ["one", "other"],
         ["ru"] = ["one", "few", "many"],
         ["pl"] = ["one", "few", "many"],
+        ["tr"] = ["one", "other"],
+        ["id"] = ["other"],
     };
 
     /// <summary>The CLDR cardinal category ("one" | "few" | "many" | "other") for this count in
@@ -45,7 +48,8 @@ internal static class Plurals
                   : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? "few"
                   : "many",
             "fr" or "pt" => n is 0 or 1 ? "one" : "other",
-            _ => n == 1 ? "one" : "other", // en, de, es, and the neutral fallback
+            "id" => "other", // Indonesian has no plural inflection: CLDR gives it the one category
+            _ => n == 1 ? "one" : "other", // en, de, es, tr, and the neutral fallback
         };
     }
 }

@@ -38,11 +38,12 @@ public class UiCultureTests
     [Fact]
     public void ShippedLanguages_AreTheFullWaveOneSet()
     {
-        // Ratchet — moves in the same commit catalogs land. Wave 1 (2026-09-07): all six. If any
+        // Ratchet — moves in the same commit catalogs land. Wave 1 (2026-09-07): six. Wave 2
+        // (2026-12-06): Turkish and Indonesian, eight in all. If any
         // satellite silently stops building (a publish setting strips it, a resx breaks), its
         // language drops out of Available() and this fails loudly.
         var shipped = UiCulture.Available().Select(c => c.CultureName).ToHashSet();
-        foreach (var lang in new[] { "pt-BR", "fr", "de", "ru", "pl", "es" })
+        foreach (var lang in new[] { "pt-BR", "fr", "de", "ru", "pl", "es", "tr", "id" })
             Assert.Contains(lang, shipped);
     }
 
@@ -53,6 +54,8 @@ public class UiCultureTests
     [InlineData("ru")]
     [InlineData("pl")]
     [InlineData("es")]
+    [InlineData("tr")]
+    [InlineData("id")]
     public void EachShippedCatalog_ResolvesTranslatedText_NotAnEnglishFallback(string culture)
     {
         // The strongest end-to-end proof, per language: the satellite loads and returns genuinely
@@ -72,7 +75,7 @@ public class UiCultureTests
     {
         var names = UiCulture.Candidates.Select(c => c.CultureName).ToList();
         Assert.Equal("", names[0]); // English first
-        foreach (var wave1 in new[] { "fr", "de", "ru", "pt-BR", "pl", "es" })
+        foreach (var wave1 in new[] { "fr", "de", "ru", "pt-BR", "pl", "es", "tr", "id" })
             Assert.Contains(wave1, names);
     }
 

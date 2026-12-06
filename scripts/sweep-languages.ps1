@@ -19,7 +19,8 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 
 $NATIVE = @{ 'en'='English'; 'fr'='Français'; 'de'='Deutsch'; 'ru'='Русский'
-             'pt-BR'='Português (Brasil)'; 'pl'='Polski'; 'es'='Español' }
+             'pt-BR'='Português (Brasil)'; 'pl'='Polski'; 'es'='Español'
+             'tr'='Türkçe'; 'id'='Bahasa Indonesia' }
 $SURFACES = @('01','05','08','07','06','09','10')
 $engine = Join-Path $PSScriptRoot 'capture-ui.ps1'
 

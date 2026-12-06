@@ -1965,3 +1965,49 @@ Mine, not Este's, and open to a veto: the first measurement of the new text pair
 - One non-owner launch on the Store build after certification, before the GitHub release is published; the release notes' "measured on a development build" item is rewritten with the result.
 
 **What would reopen it:** a reviewer question about the 1.42.1 steps, or a swapped launch on the packaged build that is held or dies.
+
+### 2026-12-06 — Localization wave 2: Turkish and Indonesian
+
+**Context:**
+- Partner Center's installs-by-country export read 2,155 installs in 100 countries on 2026-09-21 and 10,186 in 142 on 2026-12-06. Indonesia went 19 to 193 (10.2x) and Turkey 12 to 119 (9.9x): the two fastest-growing markets of any size, both on an English-only UI. The wave-1 languages lead the share gains (Russia +3.0 points, Brazil +1.7, Poland +1.2), which is a correlation and not a measured cause.
+- The owner picked Turkish and Indonesian as the next two on 2026-12-06. September's notes had Vietnamese and Traditional Chinese as the next signals; they are passed over for now, not ruled out.
+
+**Decision:**
+- Two new catalogs, `ui-tr.json` and `ui-id.json`, 1,294 keys each, and their generated satellites. Both languages are in `UiCulture.Candidates` and in the manifest, which stays honest because each satellite ships.
+- Register is informal (sen, kamu), matching the shipped du and tú. Product nouns stay English, as in wave 1.
+- Indonesian gets its own plural rule: `Plurals.Category` returns `other` for every count (CLDR), instead of falling into the English one/other default. Turkish is one/other.
+- Translated by two translators per language on halves of the catalog from one glossary, then one adversarial reviewer per language reading the whole catalog. The reviewers changed 172 Turkish and 162 Indonesian strings; 29 and 27 of those were wrong meanings (an Indonesian "main account cleared" that read as "main account deleted", a Turkish "dashboard" that was the word for the Windows clipboard).
+- The render-fit tests now run in nine languages. Turkish fit as translated. Indonesian needed three shortenings: the Library's Last played header, the empty-state hint, and Launch As on the row, which is "Luncurkan" (the three strings that name the button were changed with it).
+
+**What was not done, and why:**
+- The translation verifier did not review these strings. The local verifier ingested the slice and judged nothing, and a three-string Spanish control also judged nothing, so the cause is the verifier's state and not the language; it was not found. The cloud verifier reads a pushed URL. Run it on a slice once the branch is pushed.
+- No native speaker has read either catalog. The reviewers left open: Discord's and Roblox's own menu names in each language, Turkish "Hesapla başlat" for Launch As ("hesapla" also means "calculate"), and several Welcome-tour sentence fragments that should be read on screen.
+- Store listing copy is not translated. A new listing language needs screenshots, and listing images are frozen until the variant B experiment ends on 2027-02-20. The English short description says "7 languages" and the features list says six; both change when this ships.
+- `MarketingFrameTests` and the capture scripts still name seven languages. They produce listing images.
+
+**Found on the way:**
+- Turkish and Indonesian abbreviate March as "Mar", and Indonesian abbreviates November as "Nov": the same letters as English. The existing "not in English" date assertions cannot prove anything for them, so the new month-and-year test probes December ("Ara", "Des").
+- `lint-translations.py --selftest` hardcoded one clean word per language and would have failed for any new culture. It now reads the first accepted form from the load-bearing-terms table.
+- `LanguageNotice_Body` says "Settings › Appearance" in English and the six wave-1 languages, and the nav item has been "Language and Appearance" since it was renamed. Turkish and Indonesian name the real label. The other seven are left as they are.
+- Dotted-I audit of App and Core: no bare `ToUpper()` or `ToLower()`. Two sites uppercase avatar initials with the current culture on purpose. Nothing changed.
+
+**What would reopen it:** a native reader's corrections (edit `ui-<culture>.json`, regenerate), no share movement in Turkey or Indonesia two release cycles after it ships, or a label that clips on screen that the fit tests did not render.
+
+### 2026-12-06 — Wave 2 verified at app scale; Turkish and Indonesian become listing languages
+
+**Context:** The wave 2 entry above shipped to the branch with no verifier pass and the listing untouched. The owner's word the same day: verifier first, then a list for native speakers, then the listing and its screenshots ("Let's do it all").
+
+**Decision:**
+
+- **The cloud translation verifier judged both catalogs whole**: 2,588 pairs at `034cf3d`. Turkish 1,266 approved, 28 flagged. Indonesian 1,261 approved, 33 flagged. Four fixes taken: the Turkish trademark line names endorsed, supported and sponsored; Turkish "Auto-rejoin pauses for an account" had lost "for an account"; Indonesian "Launch multiple finished" was an imperative calque; the Indonesian squad fallback line had lost "fallback".
+- **57 flags overruled, each for a stated reason.** 47 are the verifier's rule 3 (UI names stay English), which does not hold for a localized app: a script confirmed every quoted label equals the shipped label in the same catalog. The rest are Welcome-tour fragments judged outside their composed sentence, two Indonesian labels shortened for fit (`MainWindow_LaunchAs`, `MainWindow_AddGamesFromToolsGames`; German drops the same verb), and "Ikut batch", which says what the dot does. Every overruled judgment call is on the native-speaker lists.
+- **Native-speaker lists**: `docs/store/translations/native-check-tr.md` and `native-check-id.md`, written for a player, not a developer. Nineteen and twenty-two numbered items.
+- **Turkish and Indonesian become Store listing languages with the release that ships them.** `listing-copy-tr.md` and `listing-copy-id.md` are drafted from the English sheet. The seven existing sheets say nine languages; a banner in each says those lines are true only from that release.
+- **The language feature entry drops "screens and messages alike" in every language** so nine names fit in 200 characters.
+- **Screenshots: six of ten per language now.** Frames 01 to 04 are harness renders; 05 and 10 carry over from English. Frames 06 to 09 are live captures and are owed (`docs/store/screenshots/README.md`). `MarketingFrameTests` gained `RORORO_MARKETING_CULTURES` so adding a language does not rewrite the frames other listings ship.
+
+**How the verifier runs at this size:** ingest the raw GitHub URL of `docs/store/ui-translations.json` at a pushed commit, then call the review one language at a time until it reports done. Each call stops on a budget and skips what is judged (four rounds for Turkish, three for Indonesian). The first call returned a gateway 502 and had still judged 382 pairs; read the status before treating a failed call as a failed run.
+
+**Not known:** whether Partner Center treats a new language's screenshots as a change to the running product page experiment (variant B, to 2027-02-20). Microsoft's page speaks of changing the original listing's logo or screenshots. The owner ruled to make them; the submission is a later step on his word.
+
+**What would reopen it:** a native reader's answers, the experiment page refusing or flagging the new-language set, or a nine-language line reaching the Store before the release that makes it true.

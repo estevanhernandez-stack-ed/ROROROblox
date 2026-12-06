@@ -113,7 +113,7 @@ function Invoke-OneLanguage {
     Get-ChildItem $out -Filter 'run-*.json' -ErrorAction SilentlyContinue | Remove-Item -Force
 }
 
-$cultures = if ($AllLanguages) { @('en','fr','de','ru','pt-BR','pl','es') }
+$cultures = if ($AllLanguages) { @('en','fr','de','ru','pt-BR','pl','es','tr','id') }
             elseif ($Language)  { @($Language) }
             else { throw "specify -Language <culture> or -AllLanguages" }
 
