@@ -2206,7 +2206,7 @@
     <value>Meluncurkan {0} ({1} dari {2})...</value>
   </data>
   <data name="Shell_Launch_VerbMultiple" xml:space="preserve">
-    <value>Luncurkan banyak selesai</value>
+    <value>Peluncuran beberapa akun selesai</value>
   </data>
   <data name="Shell_Msg_WaitingForLanding" xml:space="preserve">
     <value>Menunggu {0} masuk agar yang lain bisa bergabung ke server itu...</value>
@@ -2230,7 +2230,7 @@
     <value>Tidak ada anggota squad yang masuk tepat waktu — akun bertanda bergabung langsung.</value>
   </data>
   <data name="Shell_Msg_JoiningServerFallbackProgress" xml:space="preserve">
-    <value>Bergabung ke server (langsung): {0} ({1} dari {2})...</value>
+    <value>Bergabung ke server (jalur cadangan langsung): {0} ({1} dari {2})...</value>
   </data>
   <data name="Shell_Launch_VerbSquad" xml:space="preserve">
     <value>Squad Launch selesai</value>

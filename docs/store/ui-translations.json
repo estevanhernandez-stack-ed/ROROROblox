@@ -13,8 +13,8 @@
     "tr",
     "id"
   ],
-  "sourceCommit": "574292f",
-  "generatedUtc": "2026-12-06T19:08:26+00:00",
+  "sourceCommit": "034cf3d",
+  "generatedUtc": "2026-12-06T21:59:12+00:00",
   "sourceOfTruth": "src/ROROROblox.App/Properties/Strings.resx (en) + docs/store/translations/ui-<culture>.json — corrections are edits to the ui-<culture>.json, then re-run gen-culture-resx.py and this script",
   "fields": [
     {
@@ -111,7 +111,7 @@
         "pt-br": "\"Roblox\" é uma marca registrada da Roblox Corporation. RoRoRo não é afiliada, endossada nem patrocinada pela Roblox Corporation.",
         "pl": "„Roblox” jest znakiem towarowym Roblox Corporation. RoRoRo nie jest powiązane z, wspierane ani sponsorowane przez Roblox Corporation.",
         "es": "\"Roblox\" es una marca comercial de Roblox Corporation. RoRoRo no está afiliado a Roblox Corporation, ni cuenta con su respaldo o patrocinio.",
-        "tr": "\"Roblox\", Roblox Corporation'ın ticari markasıdır. RoRoRo, Roblox Corporation ile bağlantılı değildir; onun tarafından onaylanmamış veya desteklenmemiştir.",
+        "tr": "\"Roblox\", Roblox Corporation'ın ticari markasıdır. RoRoRo, Roblox Corporation ile bağlantılı değildir; onun tarafından onaylanmamış, desteklenmemiş veya sponsor olunmamıştır.",
         "id": "\"Roblox\" adalah merek dagang Roblox Corporation. RoRoRo tidak berafiliasi dengan, didukung oleh, atau disponsori oleh Roblox Corporation."
       }
     },
@@ -4171,7 +4171,7 @@
         "pt-br": "A reentrada automática é pausada para uma conta",
         "pl": "Automatyczne ponowne dołączanie konta wstrzymane",
         "es": "El reingreso automático se pausa para una cuenta",
-        "tr": "Otomatik yeniden katılma duraklar",
+        "tr": "Bir hesap için otomatik yeniden katılma duraklar",
         "id": "Gabung ulang otomatis dijeda untuk sebuah akun"
       }
     },
@@ -10262,7 +10262,7 @@
         "pl": "Zakończono uruchamianie wielu",
         "es": "Inicio múltiple finalizado",
         "tr": "Çoklu başlatma tamamlandı",
-        "id": "Luncurkan banyak selesai"
+        "id": "Peluncuran beberapa akun selesai"
       }
     },
     {
@@ -10374,7 +10374,7 @@
         "pl": "Dołączanie do serwera (bezpośrednie zapasowe): {0} ({1} z {2})...",
         "es": "Uniéndose al servidor (alternativa directa): {0} ({1} de {2})...",
         "tr": "Sunucuya katılıyor (doğrudan yedek yol): {0} ({1}/{2})...",
-        "id": "Bergabung ke server (langsung): {0} ({1} dari {2})..."
+        "id": "Bergabung ke server (jalur cadangan langsung): {0} ({1} dari {2})..."
       }
     },
     {

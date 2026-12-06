@@ -2,7 +2,16 @@
 
 ```
 en/  fr/  de/  ru/  pt-BR/  pl/  es/      10 files each
+tr/  id/                                   6 files each, 4 owed (see below)
 ```
+
+**Turkish and Indonesian (added 2026-12-06, localization wave 2) hold six of the ten.** `01` to `04` are
+harness renders in the language (`RORORO_MARKETING_FRAMES=1 RORORO_MARKETING_CULTURES=tr,id`), `05` and
+`10` are the English carry-overs. `06-history`, `07-themes`, `08-theme-builder` and `09-plugins` are live
+captures and need a running RoRoRo built from a commit that has both languages, in streamer mode:
+`pwsh -Command "& './scripts/sweep-languages.ps1' -Cultures @('tr','id')"`. They were not captured on
+2026-12-06 because the only RoRoRo running was an older build in use with live clients, and one RoRoRo
+runs at a time. The six are a valid upload set on their own; the listing captions cover all ten.
 
 Every folder is a complete upload set of ten, in carousel order. Since v1.36 (2026-11-03) the set is
 built from two sources, and two frames carry over from English with an **`-en`** suffix.
@@ -35,7 +44,7 @@ Requires the app running, **streamer mode ON** (the capture refuses otherwise â€
 account names must never reach a shipped asset), and for `01`, live Roblox clients.
 
 ```powershell
-pwsh -Command "& './scripts/sweep-languages.ps1' -Cultures @('en','fr','de','ru','pt-BR','pl','es')"
+pwsh -Command "& './scripts/sweep-languages.ps1' -Cultures @('en','fr','de','ru','pt-BR','pl','es','tr','id')"
 ```
 
 Switches language through the app's own picker rather than restarting. A restart would

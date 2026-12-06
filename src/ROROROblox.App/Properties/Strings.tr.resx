@@ -31,7 +31,7 @@
     <value>Windows için çoklu başlatıcı.</value>
   </data>
   <data name="AboutPage_RobloxIsATrademarkOf" xml:space="preserve">
-    <value>"Roblox", Roblox Corporation'ın ticari markasıdır. RoRoRo, Roblox Corporation ile bağlantılı değildir; onun tarafından onaylanmamış veya desteklenmemiştir.</value>
+    <value>"Roblox", Roblox Corporation'ın ticari markasıdır. RoRoRo, Roblox Corporation ile bağlantılı değildir; onun tarafından onaylanmamış, desteklenmemiş veya sponsor olunmamıştır.</value>
   </data>
   <data name="AboutPage_Rororo" xml:space="preserve">
     <value>RoRoRo</value>
@@ -901,7 +901,7 @@
     <value>Tüm sahte adları ve avatarları yeniden seç.</value>
   </data>
   <data name="SettingsPage_AutoRejoinPausesForAnAccount" xml:space="preserve">
-    <value>Otomatik yeniden katılma duraklar</value>
+    <value>Bir hesap için otomatik yeniden katılma duraklar</value>
   </data>
   <data name="SettingsPage_AWholeNumberFrom256" xml:space="preserve">
     <value>256 ile 65536 arasında bir tam sayı. RoRoRo'nun seçmesi için boş bırak.</value>

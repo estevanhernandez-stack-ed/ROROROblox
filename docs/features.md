@@ -118,7 +118,7 @@ Rows added 2026-11-05 against `release/v1.36.0.0`; every path below was opened. 
 | Listing sheet parity fence (#232) | The six translated Store sheets keep the English sheet's shape (blocks and bullets); What's new is excluded. | `Tests/ListingSheetParityFenceTests.cs`, `docs/store/listing-copy*.md` | test | active |
 | Label wrap and rail tests | `LabelWrapMeasurementTests` renders the real row (each fact and health state), the open panel, the Library and the tour in nine languages: NoWrap text must not clip, wrapping text must fit in two lines. `ShellRailLabelTests` fences the nav rail wrapping long labels and the About paragraphs losing XAML indentation. | `Tests/Rendering/LabelWrapMeasurementTests.cs`, `Tests/Rendering/ShellRailLabelTests.cs` | test | active |
 | UI-culture isolation fence | A test class that sets the process-wide UI culture must be in the `MutatesUiCulture` collection. | `Tests/MutatesUiCultureFenceTests.cs`, `Tests/MutatesUiCultureCollection.cs` | test | active |
-| Marketing frames | Renders the real `MainWindow` and `GamesPage` over fake accounts into the Store carousel and trailer frames in seven languages (streamer mode masks the new facts, so the live app cannot be captured). Opt-in. | `Tests/Rendering/MarketingFrameTests.cs` | test; `RORORO_MARKETING_FRAMES=1` | active |
+| Marketing frames | Renders the real `MainWindow` and `GamesPage` over fake accounts into the Store carousel and trailer frames in nine languages (streamer mode masks the new facts, so the live app cannot be captured). Opt-in. | `Tests/Rendering/MarketingFrameTests.cs` | test; `RORORO_MARKETING_FRAMES=1` | active |
 
 ## Roblox at a glance (v1.41)
 

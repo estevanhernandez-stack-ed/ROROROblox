@@ -17,7 +17,7 @@ namespace ROROROblox.Tests.Rendering;
 /// live app masks the new account facts). The REAL <c>MainWindow</c> and <c>GamesPage</c> are built over fake data:
 /// every account, game, server, number and avatar here is made up or a public game name. Nothing is fetched.
 /// <para>
-/// Per culture (en, de, es, fr, pl, pt-BR, ru) under the brand theme at 96 DPI, five frames: <c>accounts-panel</c>,
+/// Per culture (en, de, es, fr, pl, pt-BR, ru, tr, id) under the brand theme at 96 DPI, five frames: <c>accounts-panel</c>,
 /// <c>accounts-running</c>, <c>accounts-health</c>, <c>library-grid</c>, <c>library-list</c>. Each writes the raw window PNG
 /// (<c>docs/videos/v136-shots/&lt;lang&gt;/</c>, what the trailer renderer reads) and the 1920x1080 store composite
 /// (<c>docs/store/screenshots-v136/&lt;lang&gt;/</c>), the composite doing exactly what <c>New-StoreFrame</c> in
@@ -31,7 +31,31 @@ namespace ROROROblox.Tests.Rendering;
 [Collection("MutatesUiCulture")]
 public class MarketingFrameTests
 {
-    private static readonly string[] Cultures = ["en", "de", "es", "fr", "pl", "pt-BR", "ru"];
+    private static readonly string[] Cultures = ["en", "de", "es", "fr", "pl", "pt-BR", "ru", "tr", "id"];
+
+    /// <summary>
+    /// The cultures this run writes. All of them by default; <c>RORORO_MARKETING_CULTURES=tr,id</c> narrows it, so adding
+    /// a language does not rewrite the frames the other listings already ship (added 2026-12-06 with Turkish and
+    /// Indonesian). A name that is not in <see cref="Cultures"/> throws, so a typo cannot pass as an empty run.
+    /// </summary>
+    private static string[] SelectedCultures()
+    {
+        var only = Environment.GetEnvironmentVariable("RORORO_MARKETING_CULTURES");
+        if (string.IsNullOrWhiteSpace(only))
+        {
+            return Cultures;
+        }
+
+        var wanted = only.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var unknown = wanted.Where(w => !Cultures.Contains(w, StringComparer.OrdinalIgnoreCase)).ToArray();
+        if (unknown.Length > 0 || wanted.Length == 0)
+        {
+            throw new InvalidOperationException(
+                $"RORORO_MARKETING_CULTURES names no known culture or an unknown one ({string.Join(", ", unknown)}). Known: {string.Join(", ", Cultures)}.");
+        }
+
+        return Cultures.Where(c => wanted.Contains(c, StringComparer.OrdinalIgnoreCase)).ToArray();
+    }
 
     /// <summary>
     /// The window the accounts frames are laid out at. The declared startup size (900x600) shows two rows and nothing
@@ -127,9 +151,10 @@ public class MarketingFrameTests
         var brand = Brand();
         var previous = TranslationSource.Instance.CurrentCulture;
         var written = 0;
+        var cultures = SelectedCultures();
         try
         {
-            foreach (var culture in Cultures)
+            foreach (var culture in cultures)
             {
                 TranslationSource.Instance.CurrentCulture = new CultureInfo(culture);
                 foreach (var frame in Frames)
@@ -167,7 +192,7 @@ public class MarketingFrameTests
             TranslationSource.Instance.CurrentCulture = previous;
         }
 
-        Assert.Equal(Cultures.Length * Frames.Length * 2, written);
+        Assert.Equal(cultures.Length * Frames.Length * 2, written);
     }
 
     // ---- rendering --------------------------------------------------------------------------------------------
