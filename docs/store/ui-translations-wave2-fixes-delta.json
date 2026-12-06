@@ -1,0 +1,48 @@
+{
+  "product": "RoRoRo",
+  "storeId": "9NMJCS390KWB",
+  "dataset": "app-ui-strings-wave2-fixes-delta",
+  "sourceLanguage": "en",
+  "languages": [
+    "tr",
+    "id"
+  ],
+  "sourceCommit": "50ad50d",
+  "generatedUtc": "2026-12-06T21:59:12+00:00",
+  "sourceOfTruth": "src/ROROROblox.App/Properties/Strings.resx (en) + docs/store/translations/ui-<culture>.json — corrections are edits to the ui-<culture>.json, then re-run gen-culture-resx.py and this script",
+  "note": "The four strings changed after the first full verifier pass (034cf3d), tr and id only.",
+  "fields": [
+    {
+      "field": "AboutPage_RobloxIsATrademarkOf",
+      "en": "\"Roblox\" is a trademark of Roblox Corporation. RoRoRo is not affiliated with, endorsed by, or sponsored by Roblox Corporation.",
+      "translations": {
+        "tr": "\"Roblox\", Roblox Corporation'ın ticari markasıdır. RoRoRo, Roblox Corporation ile bağlantılı değildir; onun tarafından onaylanmamış, desteklenmemiş veya sponsor olunmamıştır.",
+        "id": "\"Roblox\" adalah merek dagang Roblox Corporation. RoRoRo tidak berafiliasi dengan, didukung oleh, atau disponsori oleh Roblox Corporation."
+      }
+    },
+    {
+      "field": "SettingsPage_AutoRejoinPausesForAnAccount",
+      "en": "Auto-rejoin pauses for an account",
+      "translations": {
+        "tr": "Bir hesap için otomatik yeniden katılma duraklar",
+        "id": "Gabung ulang otomatis dijeda untuk sebuah akun"
+      }
+    },
+    {
+      "field": "Shell_Launch_VerbMultiple",
+      "en": "Launch multiple finished",
+      "translations": {
+        "tr": "Çoklu başlatma tamamlandı",
+        "id": "Peluncuran beberapa akun selesai"
+      }
+    },
+    {
+      "field": "Shell_Msg_JoiningServerFallbackProgress",
+      "en": "Joining server (direct fallback): {0} ({1} of {2})...",
+      "translations": {
+        "tr": "Sunucuya katılıyor (doğrudan yedek yol): {0} ({1}/{2})...",
+        "id": "Bergabung ke server (jalur cadangan langsung): {0} ({1} dari {2})..."
+      }
+    }
+  ]
+}
