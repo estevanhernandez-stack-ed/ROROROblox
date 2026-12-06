@@ -1,5 +1,10 @@
 # Localization plan — listing languages first, UI localization by phases
 
+> **WAVE 2, 2026-12-06: Turkish and Indonesian.** The app UI goes from six translated languages to
+> eight (`ui-tr.json`, `ui-id.json`, 1,294 keys each). Picked from the install growth between the
+> September and December exports, not from the wave-2 candidates listed below. Listing copy in the
+> two languages is not written yet. Record: `docs/decisions.md`, 2026-12-06.
+>
 > Este's cross-app ruling, 2026-09-05 (same decision as 626-mod-launcher; his measurements of
 > this repo, same day). Referenced from `release-playbook.md`. This file is the plan of record;
 > the phases land as their own cycles.

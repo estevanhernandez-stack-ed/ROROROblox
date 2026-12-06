@@ -34,16 +34,19 @@ public class DisplayDateTests
     [InlineData("pl")]
     [InlineData("pt-BR")]
     [InlineData("ru")]
+    [InlineData("tr")]
+    [InlineData("id")]
     public void EveryShippedLanguage_FormatsDayFirstAndNotInEnglish(string name)
     {
         var culture = CultureInfo.GetCultureInfo(name);
         var shortDate = DisplayDate.ShortMonthDay(Nov3At1545, culture);
 
-        // All six write the day before the month, which the English "MMM d" literal never did.
+        // All eight write the day before the month, which the English "MMM d" literal never did.
+        // (Indonesian abbreviates November as "Nov" too, so its proof here is the order: "3 Nov".)
         Assert.StartsWith("3", shortDate);
         Assert.DoesNotContain("Nov ", shortDate);
         Assert.NotEqual("Nov 3", shortDate);
-        // 24-hour clocks: no AM/PM marker in any of the six.
+        // 24-hour clocks: no AM/PM marker in any of the eight.
         Assert.DoesNotContain("PM", DisplayDate.TimeOfDay(Nov3At1545, culture), StringComparison.OrdinalIgnoreCase);
         Assert.StartsWith("15", DisplayDate.TimeOfDay(Nov3At1545, culture));
     }
@@ -88,6 +91,21 @@ public class DisplayDateTests
 
         Assert.Contains("2023", text);
         Assert.DoesNotContain("Mar ", text);
+    }
+
+    // Wave 2 (2026-12-06). Turkish and Indonesian both abbreviate March as "Mar", the same three
+    // letters English uses, so March proves nothing for them. December does: "Ara" and "Des".
+    [Theory]
+    [InlineData("tr", "Ara")]
+    [InlineData("id", "Des")]
+    public void MonthYear_TurkishAndIndonesian_CarryTheYear_AndNameTheMonthInTheLanguage(string name, string month)
+    {
+        var when = new DateTimeOffset(new DateTime(2023, 12, 9, 12, 0, 0, DateTimeKind.Local));
+        var text = DisplayDate.MonthYear(when, CultureInfo.GetCultureInfo(name));
+
+        Assert.Contains("2023", text);
+        Assert.Contains(month, text);
+        Assert.DoesNotContain("Dec", text);
     }
 
     [Fact]
@@ -144,6 +162,8 @@ public class DisplayDateTests
     [InlineData("pl")]
     [InlineData("pt-BR")]
     [InlineData("ru")]
+    [InlineData("tr")]
+    [InlineData("id")]
     public void ShortcutDescriptions_FollowTheUiLanguage_AndKeyTextDoesNot(string name)
     {
         var original = TranslationSource.Instance.CurrentCulture;

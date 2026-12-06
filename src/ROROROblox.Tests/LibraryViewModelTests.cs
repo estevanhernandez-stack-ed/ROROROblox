@@ -474,6 +474,8 @@ public class LibraryViewModelTests : IDisposable
     [InlineData("pt-BR", "Biblioteca", "Biblioteca")]
     // 2026-11-10: the hint was shortened to fit the row ("В Библиотеке"), so the case it uses changed.
     [InlineData("ru", "Библиотека", "Библиотеке")]
+    [InlineData("tr", "Kitaplık", "Kitaplık")]
+    [InlineData("id", "Pustaka", "Pustaka")]
     public void TheRailTitleToolbarAndHeading_ReadLibrary_AndTheHintNamesIt(string culture, string word, string hintForm)
     {
         TranslationSource.Instance.CurrentCulture = new CultureInfo(culture);

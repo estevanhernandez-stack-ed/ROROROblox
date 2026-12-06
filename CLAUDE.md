@@ -10,7 +10,7 @@ Maps live next door: [docs/architecture.md](docs/architecture.md) (modules, star
 
 ```powershell
 dotnet build ROROROblox.slnx -c Release                              # 0 errors; ~43 warnings are known noise
-dotnet test  ROROROblox.slnx -c Release --no-build                   # 4,296 unit + 27 harness pass (2026-11-27); 1 harness [Skip] by design, and the 15 opt-in capture tests skip unless their env var is set
+dotnet test  ROROROblox.slnx -c Release --no-build                   # 4,484 unit + 27 harness pass (2026-12-06); 1 harness [Skip] by design, and the 15 opt-in capture tests skip unless their env var is set
 dotnet test  src/ROROROblox.Tests/ -c Release --no-build             # unit only
 dotnet test  src/ROROROblox.PluginTestHarness/ -c Release --no-build # named-pipe gRPC integration only
 dotnet run --project src/ROROROblox.App                              # not re-verified this pass: the single-instance guard surfaces an existing window
@@ -56,7 +56,7 @@ powershell -ExecutionPolicy Bypass -File .claude/hooks/install.ps1   # once per 
 - **A GitHub pre-release reaches nobody** (`GithubSource(prerelease:false)`).
 - **Don't rewrite the canonical spec on drift; banner-correct it at the top.** Canonical: `docs/superpowers/specs/2026-05-03-rororoblox-design.md` (its body is wrong about the mutex; its banners are right). Later cycle specs sit beside it, dated.
 - **Findings register** (`docs/superpowers/research/2026-08-04-rororo-settings-ui-audit-findings.md`): a PR that closes a row flips it in the same PR; verify against the tree, never a changelog; re-record counts with direction; the "Rulings by the user" section overrides rows (the two emoji stay; "Multi-Instance" keeps its name).
-- **The six `Strings.<culture>.resx` files are generated.** Source of truth is `docs/store/translations/ui-<culture>.json`; add every new key there (English in `Strings.resx` by hand) and run `python scripts/gen-culture-resx.py <culture>` for de, es, fr, pl, pt-BR and ru. `CultureKeyParityFenceTests` compares resx to resx only, so a hand-edited culture resx passes the fence and loses its keys on the next regeneration (it happened 2026-10-19). Before a tag, run the translation verifier on the new keys: `python scripts/export-ui-translations.py`, slice `docs/store/ui-translations.json` to the delta, ingest it, review per language.
+- **The eight `Strings.<culture>.resx` files are generated.** Source of truth is `docs/store/translations/ui-<culture>.json`; add every new key there (English in `Strings.resx` by hand) and run `python scripts/gen-culture-resx.py <culture>` for de, es, fr, id, pl, pt-BR, ru and tr (Turkish and Indonesian joined on 2026-12-06). `CultureKeyParityFenceTests` compares resx to resx only, so a hand-edited culture resx passes the fence and loses its keys on the next regeneration (it happened 2026-10-19). Before a tag, run the translation verifier on the new keys: `python scripts/export-ui-translations.py`, slice `docs/store/ui-translations.json` to the delta, ingest it, review per language.
 - **Store assets go through the `626labs-design` skill;** `build-msix.ps1` refuses placeholder logos. The Store-signed cert and the sideload cert are never the same key.
 - **No end-to-end automation against real roblox.com.** Manual smoke on a clean VM.
 - `MultiBloxy.exe` and `PROVENANCE.txt` are immutable reference files.

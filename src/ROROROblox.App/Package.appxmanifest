@@ -39,6 +39,8 @@
         <Resource Language="ru" />
         <Resource Language="pl" />
         <Resource Language="es" />
+        <Resource Language="tr" />
+        <Resource Language="id" />
     </Resources>
     <Applications>
         <Application Id="ROROROblox" Executable="ROROROblox.App.exe" EntryPoint="Windows.FullTrustApplication">

@@ -419,7 +419,7 @@ public class LibraryPulseRenderTests(ITestOutputHelper output)
         var over = new List<string>();
         try
         {
-            foreach (var culture in new[] { "en", "de", "es", "fr", "pl", "pt-BR", "ru" })
+            foreach (var culture in new[] { "en", "de", "es", "fr", "pl", "pt-BR", "ru", "tr", "id" })
             {
                 TranslationSource.Instance.CurrentCulture = new CultureInfo(culture);
                 foreach (var withPulse in new[] { false, true })

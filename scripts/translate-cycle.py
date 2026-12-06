@@ -38,7 +38,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
 DATASET = ROOT / "docs" / "store" / "ui-translations.json"
-CULTURES = ["fr", "de", "ru", "pt-BR", "pl", "es"]
+CULTURES = ["fr", "de", "ru", "pt-BR", "pl", "es", "tr", "id"]
 ALL_STAGES = ["lint", "generate", "dataset", "verify"]
 DEFAULT_STAGES = ["lint", "generate", "dataset"]
 

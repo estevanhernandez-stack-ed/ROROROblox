@@ -23,7 +23,7 @@ namespace ROROROblox.Tests.Rendering;
 [Collection("MutatesUiCulture")]
 public class ShellRailLabelTests
 {
-    private static readonly string[] Cultures = ["en", "de", "es", "fr", "pl", "pt-BR", "ru"];
+    private static readonly string[] Cultures = ["en", "de", "es", "fr", "pl", "pt-BR", "ru", "tr", "id"];
 
     [WindowRenderFact]
     public void EveryRailLabel_FitsTheRail_InAtMostTwoLines_InEveryLanguage()

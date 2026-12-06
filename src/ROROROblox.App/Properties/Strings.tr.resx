@@ -1,0 +1,3912 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AboutPage_A626LabsProduct" xml:space="preserve">
+    <value>Bir 626 Labs ürünü</value>
+  </data>
+  <data name="AboutPage_CookiesAreEncryptedWithWindows" xml:space="preserve">
+    <value>Çerezler, kullanıcı başına Windows DPAPI ile şifrelenir. Bu bilgisayardan asla çıkmaz. accounts.dat dosyasının başka bir PC'ye taşınan kopyasının şifresi çözülemez.</value>
+  </data>
+  <data name="AboutPage_InsideTheToolsWindowCtrl" xml:space="preserve">
+    <value>Araçlar penceresinde Ctrl+1 ile Ctrl+7 arası tuşlar da doğrudan bir sayfaya geçer.</value>
+  </data>
+  <data name="AboutPage_KeyboardShortcuts" xml:space="preserve">
+    <value>Klavye kısayolları</value>
+  </data>
+  <data name="AboutPage_Links" xml:space="preserve">
+    <value>Bağlantılar</value>
+  </data>
+  <data name="AboutPage_MultiLauncherForWindows" xml:space="preserve">
+    <value>Windows için çoklu başlatıcı.</value>
+  </data>
+  <data name="AboutPage_RobloxIsATrademarkOf" xml:space="preserve">
+    <value>"Roblox", Roblox Corporation'ın ticari markasıdır. RoRoRo, Roblox Corporation ile bağlantılı değildir; onun tarafından onaylanmamış veya desteklenmemiştir.</value>
+  </data>
+  <data name="AboutPage_Rororo" xml:space="preserve">
+    <value>RoRoRo</value>
+  </data>
+  <data name="AboutPage_RunMultipleRobloxClientsSide" xml:space="preserve">
+    <value>Birden fazla Roblox istemcisini yan yana çalıştır, her biri farklı bir kayıtlı hesapla giriş yapmış olsun. Sonraki istemciler çekişmesin diye Roblox'un singleton mutex'ini tutar; hesap başına başlatmalarda Roblox'un belgelenmiş kimlik doğrulama bileti akışını kullanır. Sıfırdan yazıldı; fork değil.</value>
+  </data>
+  <data name="AboutPage_Version" xml:space="preserve">
+    <value>Sürüm</value>
+  </data>
+  <data name="CaptionColorPickerWindow_Apply" xml:space="preserve">
+    <value>Uygula</value>
+  </data>
+  <data name="CaptionColorPickerWindow_ClickASwatchToApply" xml:space="preserve">
+    <value>Uygulamak için bir renge tıkla. Roblox penceresi ~1,5 sn içinde güncellenir.</value>
+  </data>
+  <data name="CaptionColorPickerWindow_Close" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="CaptionColorPickerWindow_CustomHex" xml:space="preserve">
+    <value>Özel hex:</value>
+  </data>
+  <data name="CaptionColorPickerWindow_CustomHexColour" xml:space="preserve">
+    <value>Özel hex rengi</value>
+  </data>
+  <data name="CaptionColorPickerWindow_PickATitleBarColor" xml:space="preserve">
+    <value>Başlık çubuğu rengi seç</value>
+  </data>
+  <data name="CaptionColorPickerWindow_ResetToAuto" xml:space="preserve">
+    <value>Otomatiğe sıfırla</value>
+  </data>
+  <data name="ConsentSheet_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="ConsentSheet_GrantThisCapability" xml:space="preserve">
+    <value>Bu yetkiyi ver</value>
+  </data>
+  <data name="ConsentSheet_Install" xml:space="preserve">
+    <value>Yükle</value>
+  </data>
+  <data name="ConsentSheet_InstallPlugin" xml:space="preserve">
+    <value>Eklenti yükle</value>
+  </data>
+  <data name="ConsentSheet_ThisPluginAsksFor" xml:space="preserve">
+    <value>BU EKLENTİ ŞUNLARI İSTİYOR</value>
+  </data>
+  <data name="ConsentSheet_ThisPluginStartsAsSoon" xml:space="preserve">
+    <value>Bu eklenti yüklenir yüklenmez başlar. RoRoRo ile birlikte de açılıp açılmayacağını Eklentiler sayfasındaki Otomatik başlat anahtarıyla belirle.</value>
+  </data>
+  <data name="CookieCaptureWindow_AddAccount" xml:space="preserve">
+    <value>Hesap ekle</value>
+  </data>
+  <data name="CookieCaptureWindow_AddARobloxAccount" xml:space="preserve">
+    <value>Roblox hesabı ekle</value>
+  </data>
+  <data name="CookieCaptureWindow_FirstOpenCanTakeA" xml:space="preserve">
+    <value>Yeni bir WebView2 kurulumunda ilk açılış birkaç saniye sürebilir.</value>
+  </data>
+  <data name="CookieCaptureWindow_IfThePageIsBlank" xml:space="preserve">
+    <value>Sayfa boşsa F5 ile yeniden yükle.</value>
+  </data>
+  <data name="CookieCaptureWindow_LoadingRobloxCom" xml:space="preserve">
+    <value>roblox.com yükleniyor...</value>
+  </data>
+  <data name="CookieCaptureWindow_OverHttpsInsideThisEmbedded" xml:space="preserve">
+    <value>adresine gider; HTTPS üzerinden, bu gömülü tarayıcının içinde. RoRoRo onu hiç görmez.</value>
+  </data>
+  <data name="CookieCaptureWindow_RobloxHasnTAcceptedThis" xml:space="preserve">
+    <value>Roblox bu oturumu henüz kabul etmedi. Doğrulama adımlarını tamamla. Tamamen giriş yaptıktan sonra bu mesaj duruyorsa bu pencereyi kapat ve yeniden dene.</value>
+  </data>
+  <data name="CookieCaptureWindow_TheEmbeddedBrowserSometimesLoads" xml:space="preserve">
+    <value>Gömülü tarayıcı ilk açılışta bazen yavaş yüklenir. Roblox iki adımlı doğrulama isterse bu normal. Doğrulamayı burada yap, kayıtlı girişin çalışmaya devam eder.</value>
+  </data>
+  <data name="CookieCaptureWindow_WeCaptureOnlyTheSession" xml:space="preserve">
+    <value>Yalnızca Roblox'un başarılı bir girişten sonra ayarladığı oturum çerezini alırız, sonra onu kullanıcına bağlı Windows DPAPI ile diskte şifreleriz.</value>
+  </data>
+  <data name="CookieCaptureWindow_YourPasswordGoesOnlyTo" xml:space="preserve">
+    <value>Parolan yalnızca</value>
+  </data>
+  <data name="DiagnosticsPage_BundleTheLatestLogFiles" xml:space="preserve">
+    <value>En son günlük dosyalarını ve bu anlık görüntüyü bir Discord raporuna ekleyebileceğin bir zip'e paketle. Çerezler asla günlüğe yazılmaz; pakette gizli bilgi yoktur.</value>
+  </data>
+  <data name="DiagnosticsPage_Diagnostics" xml:space="preserve">
+    <value>Tanılama</value>
+  </data>
+  <data name="DiagnosticsPage_OpenDataFolder" xml:space="preserve">
+    <value>Veri klasörünü aç</value>
+  </data>
+  <data name="DiagnosticsPage_OpenLogFolder" xml:space="preserve">
+    <value>Günlük klasörünü aç</value>
+  </data>
+  <data name="DiagnosticsPage_SaveSupportBundleZip" xml:space="preserve">
+    <value>Destek paketini kaydet (.zip)</value>
+  </data>
+  <data name="DiagnosticsPage_SaveTheBundleWhenFiling" xml:space="preserve">
+    <value>Hata bildirirken paketi kaydet. Günlük dosyaları gizli bilgileri maskeler.</value>
+  </data>
+  <data name="DpapiCorruptWindow_Quit" xml:space="preserve">
+    <value>Çıkış</value>
+  </data>
+  <data name="DpapiCorruptWindow_SavedAccountsCanTBe" xml:space="preserve">
+    <value>Kayıtlı hesapların kilidi açılamıyor</value>
+  </data>
+  <data name="DpapiCorruptWindow_StartFresh" xml:space="preserve">
+    <value>Sıfırdan başla</value>
+  </data>
+  <data name="DpapiCorruptWindow_ThisUsuallyMeansWindowsWas" xml:space="preserve">
+    <value>Bu genelde Windows'un şifreleme anahtarını korumayan bir yedekten geri yüklendiği ya da kayıtlı hesaplar dosyasının başka bir bilgisayardan kopyalandığı anlamına gelir. Hesap listeni sıfırdan başlatmamız gerekiyor. Roblox hesapların sağlam, sadece yeniden giriş yapman gerekecek.</value>
+  </data>
+  <data name="DpapiCorruptWindow_YourSavedAccountsCanT" xml:space="preserve">
+    <value>Kayıtlı hesaplarının kilidi bu PC'de açılamıyor</value>
+  </data>
+  <data name="EdgeRemediationWindow_KeepMyThemeAsI" xml:space="preserve">
+    <value>Temamı yazdığım gibi bırak</value>
+  </data>
+  <data name="EdgeRemediationWindow_SeparatorsCardEdgesAndRow" xml:space="preserve">
+    <value>Ayırıcılar, kart kenarları ve satır çizgileri iki durumda da olduğu gibi kalır, her metin kutusu ve açılır menü de öyle. Bu yalnızca düğme çerçevesiyle ilgili.</value>
+  </data>
+  <data name="EdgeRemediationWindow_ThemeContrast" xml:space="preserve">
+    <value>Tema kontrastı</value>
+  </data>
+  <data name="EdgeRemediationWindow_UseTheReadableEdge" xml:space="preserve">
+    <value>Okunaklı kenarı kullan</value>
+  </data>
+  <data name="EdgeRemediationWindow_WeChangedOneColourIn" xml:space="preserve">
+    <value>Temandaki bir rengi değiştirdik</value>
+  </data>
+  <data name="EdgeRemediationWindow_WithTheFix" xml:space="preserve">
+    <value>Düzeltmeyle</value>
+  </data>
+  <data name="EdgeRemediationWindow_YourTheme" xml:space="preserve">
+    <value>Senin teman</value>
+  </data>
+  <data name="ExportAccountsWindow_Accounts" xml:space="preserve">
+    <value>Hesaplar</value>
+  </data>
+  <data name="ExportAccountsWindow_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="ExportAccountsWindow_ConfirmPassphrase" xml:space="preserve">
+    <value>Parolayı onayla</value>
+  </data>
+  <data name="ExportAccountsWindow_Export" xml:space="preserve">
+    <value>Dışa aktar…</value>
+  </data>
+  <data name="ExportAccountsWindow_ExportAccounts" xml:space="preserve">
+    <value>Hesapları dışa aktar</value>
+  </data>
+  <data name="ExportAccountsWindow_IncludeThisAccountInThe" xml:space="preserve">
+    <value>Bu hesabı dışa aktarmaya ekle</value>
+  </data>
+  <data name="ExportAccountsWindow_NoRobloxIdYetLaunch" xml:space="preserve">
+    <value>Henüz Roblox ID'si yok. Dışa aktarılabilmesi için bu hesabı bir kez başlat.</value>
+  </data>
+  <data name="ExportAccountsWindow_PassphraseAtLeast12Characters" xml:space="preserve">
+    <value>Parola (en az 12 karakter)</value>
+  </data>
+  <data name="ExportAccountsWindow_PassphraseAtLeast12Characters_2" xml:space="preserve">
+    <value>Parola, en az 12 karakter</value>
+  </data>
+  <data name="ExportAccountsWindow_PickAccountsAndSetA" xml:space="preserve">
+    <value>Hesapları seç ve bir parola belirle. Kaydedilen dosya şifrelidir, açan herkesin parolaya ihtiyacı olur. Parolayı kaybedersen kurtarma yolu yok.</value>
+  </data>
+  <data name="FriendFollowWindow_Close" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="FriendFollowWindow_PickAFriendToFollow" xml:space="preserve">
+    <value>Sunucusuna takip etmek için bir arkadaş seç. İzin kontrolünü Roblox yapar. Arkadaşının gizlilik ayarları ve sunucu izin listesi uygunsa hem herkese açık HEM özel sunucularda çalışır.</value>
+  </data>
+  <data name="FriendFollowWindow_Refresh" xml:space="preserve">
+    <value>Yenile</value>
+  </data>
+  <data name="GamesPage_Add" xml:space="preserve">
+    <value>+ Ekle</value>
+  </data>
+  <data name="GamesPage_AddByUrl" xml:space="preserve">
+    <value>+ URL ile ekle</value>
+  </data>
+  <data name="GamesPage_ClearDefault" xml:space="preserve">
+    <value>Varsayılanı kaldır</value>
+  </data>
+  <data name="GamesPage_Games" xml:space="preserve">
+    <value>Kitaplık</value>
+  </data>
+  <data name="GamesPage_GiveThisGameACustom" xml:space="preserve">
+    <value>Bu oyuna yalnızca RoRoRo'da görünen özel bir ad ver. Roblox tarafındaki ad değişmez.</value>
+  </data>
+  <data name="GamesPage_GiveThisServerACustom" xml:space="preserve">
+    <value>Bu sunucuya yalnızca RoRoRo'da görünen özel bir ad ver.</value>
+  </data>
+  <data name="GamesPage_NoSavedGamesYet" xml:space="preserve">
+    <value>Henüz kayıtlı oyun yok.</value>
+  </data>
+  <data name="GamesPage_NoSavedPrivateServers" xml:space="preserve">
+    <value>Kayıtlı özel sunucu yok.</value>
+  </data>
+  <data name="GamesPage_OrPasteARobloxCom" xml:space="preserve">
+    <value>Ya da bir roblox.com/games/&lt;id&gt;/&lt;name&gt; URL'si veya oyun ID'si yapıştır</value>
+  </data>
+  <data name="GamesPage_PasteAPrivateServerLink" xml:space="preserve">
+    <value>Squad Launch'a bir özel sunucu bağlantısı yapıştır ve başlat. Burada otomatik kaydedilir.</value>
+  </data>
+  <data name="GamesPage_PreSelectThisServerWhen" xml:space="preserve">
+    <value>Tüm hesapları bir özel sunucuda başlatırken bu sunucuyu önceden seç.</value>
+  </data>
+  <data name="GamesPage_Remove" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="GamesPage_Rename" xml:space="preserve">
+    <value>Yeniden adlandır…</value>
+  </data>
+  <data name="GamesPage_Rename_2" xml:space="preserve">
+    <value>Yeniden adlandır</value>
+  </data>
+  <data name="GamesPage_ResetName" xml:space="preserve">
+    <value>Adı sıfırla</value>
+  </data>
+  <data name="GamesPage_RobloxGameUrlOrPlace" xml:space="preserve">
+    <value>Roblox oyun URL'si veya oyun ID'si</value>
+  </data>
+  <data name="GamesPage_SavedGames" xml:space="preserve">
+    <value>Kayıtlı oyunlar</value>
+  </data>
+  <data name="GamesPage_SavedPrivateServers" xml:space="preserve">
+    <value>Kayıtlı özel sunucular</value>
+  </data>
+  <data name="GamesPage_Search" xml:space="preserve">
+    <value>Ara</value>
+  </data>
+  <data name="GamesPage_SearchAboveOrPasteA" xml:space="preserve">
+    <value>İlk oyununu eklemek için yukarıdan ara ya da bir Roblox oyun URL'si yapıştır.</value>
+  </data>
+  <data name="GamesPage_SearchRobloxGamesByName" xml:space="preserve">
+    <value>Roblox oyunlarını ada göre ara</value>
+  </data>
+  <data name="GamesPage_SearchRobloxGamesByName_2" xml:space="preserve">
+    <value>Roblox oyunlarını ada göre ara. Aramak için Enter.</value>
+  </data>
+  <data name="GamesPage_SetDefault" xml:space="preserve">
+    <value>Varsayılan yap</value>
+  </data>
+  <data name="GamesPage_StopPreSelectingThisServer" xml:space="preserve">
+    <value>Bu sunucuyu önceden seçmeyi bırak. Her seferinde yine birini seçersin.</value>
+  </data>
+  <data name="GamesPage_StopUsingThisAsThe" xml:space="preserve">
+    <value>Bunu varsayılan olarak kullanmayı bırak. Varsayılan bir oyun belirleyene kadar Hesapla başlat, Roblox ana sayfasını açar.</value>
+  </data>
+  <data name="ImportAccountsWindow_BackupFilePath" xml:space="preserve">
+    <value>Yedek dosyasının yolu</value>
+  </data>
+  <data name="ImportAccountsWindow_Browse" xml:space="preserve">
+    <value>Gözat…</value>
+  </data>
+  <data name="ImportAccountsWindow_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="ImportAccountsWindow_File" xml:space="preserve">
+    <value>Dosya</value>
+  </data>
+  <data name="ImportAccountsWindow_Import" xml:space="preserve">
+    <value>İçe aktar</value>
+  </data>
+  <data name="ImportAccountsWindow_ImportAccounts" xml:space="preserve">
+    <value>Hesapları içe aktar</value>
+  </data>
+  <data name="ImportAccountsWindow_Passphrase" xml:space="preserve">
+    <value>Parola</value>
+  </data>
+  <data name="ImportAccountsWindow_PickARororoAccountsFile" xml:space="preserve">
+    <value>Bir .rororo-accounts dosyası seç ve parolasını gir. Bu PC'de zaten olan hesaplar olduğu gibi kalır, yalnızca yeni olanlar eklenir.</value>
+  </data>
+  <data name="JoinByLinkWindow_AddThisGameOrPrivate" xml:space="preserve">
+    <value>Bu oyunu veya özel sunucuyu kayıtlı oyunlarına ekle, bir dahaki sefere yeniden yazmadan görünsün.</value>
+  </data>
+  <data name="JoinByLinkWindow_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="JoinByLinkWindow_JoinByLink" xml:space="preserve">
+    <value>Bağlantıyla katıl</value>
+  </data>
+  <data name="JoinByLinkWindow_Launch" xml:space="preserve">
+    <value>Başlat</value>
+  </data>
+  <data name="JoinByLinkWindow_PasteARobloxGameUrl" xml:space="preserve">
+    <value>Bir Roblox oyun URL'si ya da özel sunucu paylaşım bağlantısı yapıştır. Hangisi olduğunu biz buluruz.</value>
+  </data>
+  <data name="JoinByLinkWindow_RobloxGameOrPrivateServer" xml:space="preserve">
+    <value>Roblox oyun veya özel sunucu bağlantısı</value>
+  </data>
+  <data name="JoinByLinkWindow_SaveToMyGames" xml:space="preserve">
+    <value>Oyunlarıma kaydet</value>
+  </data>
+  <data name="JoinRequestWindow_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="JoinRequestWindow_PrivateServer" xml:space="preserve">
+    <value>Özel sunucu</value>
+  </data>
+  <data name="JoinRequestWindow_RobloxChecksAccessServerSide" xml:space="preserve">
+    <value>ERİŞİMİ ROBLOX SUNUCUSU DENETLER</value>
+  </data>
+  <data name="JoinRequestWindow_ThisIsAPrivateServer" xml:space="preserve">
+    <value>Bu bir özel sunucu</value>
+  </data>
+  <data name="JoinRequestWindow_TryAnyway" xml:space="preserve">
+    <value>Yine de dene</value>
+  </data>
+  <data name="LaunchHeadroomWindow_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="LaunchHeadroomWindow_LaunchAnyway" xml:space="preserve">
+    <value>Yine de başlat</value>
+  </data>
+  <data name="LaunchHeadroomWindow_NotMuchMemoryLeft" xml:space="preserve">
+    <value>Bellek azaldı</value>
+  </data>
+  <data name="LeftoverProcessesWindow_CleanUpContinue" xml:space="preserve">
+    <value>Temizle + devam et</value>
+  </data>
+  <data name="LeftoverProcessesWindow_ClearStrays" xml:space="preserve">
+    <value>Artıkları temizle</value>
+  </data>
+  <data name="LeftoverProcessesWindow_Continue" xml:space="preserve">
+    <value>Devam et</value>
+  </data>
+  <data name="LeftoverProcessesWindow_LeftoverRobloxProcesses" xml:space="preserve">
+    <value>Artakalan Roblox işlemleri</value>
+  </data>
+  <data name="MainWindow_120Fps" xml:space="preserve">
+    <value>120 FPS</value>
+  </data>
+  <data name="MainWindow_144Fps" xml:space="preserve">
+    <value>144 FPS</value>
+  </data>
+  <data name="MainWindow_165Fps" xml:space="preserve">
+    <value>165 FPS</value>
+  </data>
+  <data name="MainWindow_75Fps" xml:space="preserve">
+    <value>75 FPS</value>
+  </data>
+  <data name="MainWindow_100Fps" xml:space="preserve">
+    <value>100 FPS</value>
+  </data>
+  <data name="MainWindow_180Fps" xml:space="preserve">
+    <value>180 FPS</value>
+  </data>
+  <data name="MainWindow_20Fps" xml:space="preserve">
+    <value>20 FPS</value>
+  </data>
+  <data name="MainWindow_240Fps" xml:space="preserve">
+    <value>240 FPS</value>
+  </data>
+  <data name="MainWindow_30Fps" xml:space="preserve">
+    <value>30 FPS</value>
+  </data>
+  <data name="MainWindow_45Fps" xml:space="preserve">
+    <value>45 FPS</value>
+  </data>
+  <data name="MainWindow_60Fps" xml:space="preserve">
+    <value>60 FPS</value>
+  </data>
+  <data name="MainWindow_90Fps" xml:space="preserve">
+    <value>90 FPS</value>
+  </data>
+  <data name="MainWindow_About" xml:space="preserve">
+    <value>Hakkında</value>
+  </data>
+  <data name="MainWindow_Accounts" xml:space="preserve">
+    <value>Hesaplar</value>
+  </data>
+  <data name="MainWindow_AddAccount" xml:space="preserve">
+    <value>+ Hesap ekle</value>
+  </data>
+  <data name="MainWindow_AddALabelPs99Rcu" xml:space="preserve">
+    <value>Bir etiket ekle (PS99, RCU…).</value>
+  </data>
+  <data name="MainWindow_AddATagToThis" xml:space="preserve">
+    <value>Bu hesaba etiket ekle</value>
+  </data>
+  <data name="MainWindow_AddGamesFromToolsGames" xml:space="preserve">
+    <value>Kitaplık'ta ekle</value>
+  </data>
+  <data name="MainWindow_AddTag" xml:space="preserve">
+    <value>etiket ekle</value>
+  </data>
+  <data name="MainWindow_AddYourFirstAccount" xml:space="preserve">
+    <value>+ İlk hesabını ekle</value>
+  </data>
+  <data name="MainWindow_AssignThisAccountAFresh" xml:space="preserve">
+    <value>Bu hesaba yayıncı modu için yeni bir sahte ad ve avatar ata.</value>
+  </data>
+  <data name="MainWindow_BloxstrapIsSetAsYour" xml:space="preserve">
+    <value>Bloxstrap Roblox başlatıcın olarak ayarlı. Hesap başına FPS ayarını geçersiz kılar. FPS'i Bloxstrap'ten eşleşecek şekilde ayarla.</value>
+  </data>
+  <data name="MainWindow_ClickAChipToLaunch" xml:space="preserve">
+    <value>Bu hesabı başka bir hesabın şu anki Roblox sunucusunda başlatmak için o hesabın düğmesine tıkla.</value>
+  </data>
+  <data name="MainWindow_ClickAddAccountToLog" xml:space="preserve">
+    <value>İlk Roblox hesabınla giriş yapmak için + Hesap ekle'ye tıkla.</value>
+  </data>
+  <data name="MainWindow_CloseAndRelaunchThisClient" xml:space="preserve">
+    <value>Bu istemciyi kapat ve yeniden başlat. Şu an bulunduğu sunucuya geri döner ve Roblox'un sızdırdığı belleği geri almanın tek garantili yoludur.</value>
+  </data>
+  <data name="MainWindow_CloseRobloxForMe" xml:space="preserve">
+    <value>Roblox'u benim için kapat</value>
+  </data>
+  <data name="MainWindow_CloseTheRobloxWindowFor" xml:space="preserve">
+    <value>Bu hesabın Roblox penceresini kapat.</value>
+  </data>
+  <data name="MainWindow_DefaultGamePickWhichGame" xml:space="preserve">
+    <value>Varsayılan oyun: yeni başlatmaların hangi oyunu kullanacağını seç</value>
+  </data>
+  <data name="MainWindow_Diagnostics" xml:space="preserve">
+    <value>Tanılama</value>
+  </data>
+  <data name="MainWindow_Dismiss" xml:space="preserve">
+    <value>Gizle</value>
+  </data>
+  <data name="MainWindow_DismissTheBloxstrapWarning" xml:space="preserve">
+    <value>Bloxstrap uyarısını gizle</value>
+  </data>
+  <data name="MainWindow_DismissTheFrameRateCap" xml:space="preserve">
+    <value>Kare hızı sınırı uyarısını gizle</value>
+  </data>
+  <data name="MainWindow_DragToReorderThisAccount" xml:space="preserve">
+    <value>Bu hesabı yeniden sıralamak için sürükle.</value>
+  </data>
+  <data name="MainWindow_Expand" xml:space="preserve">
+    <value>Genişlet</value>
+  </data>
+  <data name="MainWindow_ExpandAndClickTheOn" xml:space="preserve">
+    <value>Genişlet ve bir satırdaki ☆ simgesine tıklayarak ana hesabı belirle.</value>
+  </data>
+  <data name="MainWindow_FilterAccounts" xml:space="preserve">
+    <value>Hesapları filtrele</value>
+  </data>
+  <data name="MainWindow_FilterAccountsByTagOr" xml:space="preserve">
+    <value>Hesapları etikete veya ada göre filtrele…</value>
+  </data>
+  <data name="MainWindow_Follow" xml:space="preserve">
+    <value>Takip et:</value>
+  </data>
+  <data name="MainWindow_Follow_2" xml:space="preserve">
+    <value>Takip et</value>
+  </data>
+  <data name="MainWindow_ForceCloseEveryRunningRoblox" xml:space="preserve">
+    <value>Çalışan tüm Roblox istemcilerini zorla kapat. Önce sorar.</value>
+  </data>
+  <data name="MainWindow_Fps" xml:space="preserve">
+    <value>— FPS</value>
+  </data>
+  <data name="MainWindow_FpsCapAppliedAtLaunch" xml:space="preserve">
+    <value>Başlatırken uygulanan FPS sınırı</value>
+  </data>
+  <data name="MainWindow_FpsCapAppliedAtLaunch_2" xml:space="preserve">
+    <value>Başlatırken uygulanan FPS sınırı (DFIntTaskSchedulerTargetFps + GlobalBasicSettings FramerateCap)</value>
+  </data>
+  <data name="MainWindow_Friends" xml:space="preserve">
+    <value>Arkadaşlar</value>
+  </data>
+  <data name="MainWindow_GameOrPrivateServerTo" xml:space="preserve">
+    <value>Bu hesabın başlatılacağı oyun veya özel sunucu</value>
+  </data>
+  <data name="MainWindow_GameOrSavedPrivateServer" xml:space="preserve">
+    <value>Bu hesabın başlatılacağı oyun ya da kayıtlı özel sunucu. Tek seferlik bağlantı için '(Paste a link...)' seç.</value>
+  </data>
+  <data name="MainWindow_Games" xml:space="preserve">
+    <value>Kitaplık</value>
+  </data>
+  <data name="MainWindow_History" xml:space="preserve">
+    <value>Geçmiş</value>
+  </data>
+  <data name="MainWindow_HistoryDiagnosticsPluginsLogFolder" xml:space="preserve">
+    <value>Geçmiş, Tanılama, Eklentiler, Bilinen Roblox sorunları, günlük klasörü, Hepsini durdur, tur, Hakkında.</value>
+  </data>
+  <data name="MainWindow_HoldingYourOtherAccountsUntil" xml:space="preserve">
+    <value>Güncelleme bitene kadar diğer hesapların bekletiliyor. Bu yalnızca Roblox'a yeni bir istemci gerektiğinde olur.</value>
+  </data>
+  <data name="MainWindow_InBatches" xml:space="preserve">
+    <value>Toplu</value>
+  </data>
+  <data name="MainWindow_IncludeThisAccountInLaunch" xml:space="preserve">
+    <value>Bu hesabı Çoklu başlat ve Squad Launch'a dahil et</value>
+  </data>
+  <data name="MainWindow_IncludeThisAccountInLaunch_2" xml:space="preserve">
+    <value>Bu hesabı Çoklu başlat / Squad Launch toplu başlatmalarına dahil et. Atlamak için tıkla.</value>
+  </data>
+  <data name="MainWindow_InstallAndManageRororoPlugins" xml:space="preserve">
+    <value>RoRoRo eklentilerini yükle ve yönet.</value>
+  </data>
+  <data name="MainWindow_IntoTheirServer" xml:space="preserve">
+    <value>ve sunucusuna gir</value>
+  </data>
+  <data name="MainWindow_JoinViaFriendChallengeProne" xml:space="preserve">
+    <value>Arkadaş üzerinden katıl (doğrulamaya takılan hesap)</value>
+  </data>
+  <data name="MainWindow_JoinViaFriendChallengeProne_2" xml:space="preserve">
+    <value>✓ Arkadaş üzerinden katıl (doğrulamaya takılan hesap)</value>
+  </data>
+  <data name="MainWindow_LaunchAs" xml:space="preserve">
+    <value>Hesapla başlat</value>
+  </data>
+  <data name="MainWindow_LaunchEverySelectedAccountInto" xml:space="preserve">
+    <value>Seçili her hesabı kendi satırındaki oyunda, yaklaşık 5 saniye arayla tek tek başlat. Bu aralık her pencerenin doğru hesaba düşmesini sağlar. Seçimi kaldırmak için her hesabın durumunun yanındaki noktayı kullan. (Ctrl+L)</value>
+  </data>
+  <data name="MainWindow_LaunchMultiple" xml:space="preserve">
+    <value>Çoklu başlat</value>
+  </data>
+  <data name="MainWindow_LaunchYourMainAccountInto" xml:space="preserve">
+    <value>Ana hesabını kendi satırındaki oyunda başlat.</value>
+  </data>
+  <data name="MainWindow_LogInToARoblox" xml:space="preserve">
+    <value>Bir Roblox hesabına giriş yap ve burada kaydet. (Ctrl+N)</value>
+  </data>
+  <data name="MainWindow_ManageGames" xml:space="preserve">
+    <value>Kitaplığı yönet…</value>
+  </data>
+  <data name="MainWindow_MuteDiscordAlerts" xml:space="preserve">
+    <value>Uyarıları sessize al</value>
+  </data>
+  <data name="MainWindow_MutedNoDiscordAlerts" xml:space="preserve">
+    <value>✓ Sessizde, hiçbir yerde uyarı yok</value>
+  </data>
+  <data name="MainWindow_NoAccountsSaved" xml:space="preserve">
+    <value>Kayıtlı hesap yok.</value>
+  </data>
+  <data name="MainWindow_NoMainAccountPicked" xml:space="preserve">
+    <value>Ana hesap seçilmedi.</value>
+  </data>
+  <data name="MainWindow_NoRobloxRunning" xml:space="preserve">
+    <value>Çalışan Roblox yok.</value>
+  </data>
+  <data name="MainWindow_NoSavedAccountsYet" xml:space="preserve">
+    <value>Henüz kayıtlı hesap yok.</value>
+  </data>
+  <data name="MainWindow_NoSavedGamesYetAdd" xml:space="preserve">
+    <value>Henüz kayıtlı oyun yok. Bir oyun ekle</value>
+  </data>
+  <data name="MainWindow_OpenLogFolder" xml:space="preserve">
+    <value>Günlük klasörünü aç</value>
+  </data>
+  <data name="MainWindow_OpenTheFolderHoldingRororo" xml:space="preserve">
+    <value>RoRoRo'nun günlük dosyalarını içeren klasörü aç.</value>
+  </data>
+  <data name="MainWindow_PickARobloxWindowTitle" xml:space="preserve">
+    <value>Bu hesap için Roblox penceresinin başlık çubuğu rengini seç.</value>
+  </data>
+  <data name="MainWindow_Plugins" xml:space="preserve">
+    <value>Eklentiler</value>
+  </data>
+  <data name="MainWindow_RecentSessionsPerAccountWhat" xml:space="preserve">
+    <value>Hesap başına son oturumlar: hangi oyun/sunucu, ne zaman, ne kadar süre.</value>
+  </data>
+  <data name="MainWindow_Recycle" xml:space="preserve">
+    <value>Recycle</value>
+  </data>
+  <data name="MainWindow_RecycleCloseAndRelaunchThis" xml:space="preserve">
+    <value>Recycle: bu istemciyi kapat ve şu an bulunduğu sunucuya geri döndürerek yeniden başlat, sızan belleği geri al.</value>
+  </data>
+  <data name="MainWindow_RejoinIfItDropsOut" xml:space="preserve">
+    <value>Düşerse yeniden katıl</value>
+  </data>
+  <data name="MainWindow_RejoinIfItDropsOut_2" xml:space="preserve">
+    <value>Düşerse yeniden katıl (açık)</value>
+  </data>
+  <data name="MainWindow_RejoinIfItDropsOutTip" xml:space="preserve">
+    <value>Bu hesabın istemcisi açık ama 3 dakikadır oyun dışındaysa RoRoRo onu kapatır ve yeniden katılır. Ana hesabın için asla kullanılmaz.</value>
+  </data>
+  <data name="MainWindow_Remove" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="MainWindow_RemoveThisTag" xml:space="preserve">
+    <value>Bu etiketi kaldır</value>
+  </data>
+  <data name="MainWindow_RemoveThisTag_2" xml:space="preserve">
+    <value>Bu etiketi kaldır.</value>
+  </data>
+  <data name="MainWindow_Rename" xml:space="preserve">
+    <value>Yeniden adlandır…</value>
+  </data>
+  <data name="MainWindow_ReplayTheFirstRunTour" xml:space="preserve">
+    <value>Hesap satırını tanıtan ilk açılış turunu yeniden oynat.</value>
+  </data>
+  <data name="MainWindow_RerollIdentity" xml:space="preserve">
+    <value>Kimliği yenile</value>
+  </data>
+  <data name="MainWindow_RerollIdentity_2" xml:space="preserve">
+    <value>🎲 Kimliği yenile</value>
+  </data>
+  <data name="MainWindow_ResetName" xml:space="preserve">
+    <value>Adı sıfırla</value>
+  </data>
+  <data name="MainWindow_Retry" xml:space="preserve">
+    <value>Yeniden dene</value>
+  </data>
+  <data name="MainWindow_RobloxFlaggedThisAccountRe" xml:space="preserve">
+    <value>Roblox bu hesabı işaretledi. Yeniden giriş yap ya da durumun düzelmesini bekle.</value>
+  </data>
+  <data name="MainWindow_RobloxIsUpdating" xml:space="preserve">
+    <value>Roblox güncelleniyor</value>
+  </data>
+  <data name="MainWindow_Rororo" xml:space="preserve">
+    <value>RoRoRo</value>
+  </data>
+  <data name="MainWindow_SavedGamesAndPrivateServers" xml:space="preserve">
+    <value>Başlatma seçici için kayıtlı oyunlar ve özel sunucular. (Ctrl+G)</value>
+  </data>
+  <data name="MainWindow_SeeThisAccountSFriends" xml:space="preserve">
+    <value>Bu hesabın arkadaşlarını gör ve birini sunucusuna kadar takip et (herkese açık + özel için çalışır).</value>
+  </data>
+  <data name="MainWindow_SendEverySelectedAccountInto" xml:space="preserve">
+    <value>Seçili her hesabı AYNI sunucuya gönder: bir özel sunucu bağlantısı ya da tek bir herkese açık sunucuyu paylaşmak için düz bir oyun bağlantısı. Bunun yanındaki Çoklu başlat ise her hesabı kendi oyununa gönderir. Seçimi kaldırmak için her hesabın durumunun yanındaki noktayı kullan. (Ctrl+J)</value>
+  </data>
+  <data name="MainWindow_SetAsDefault" xml:space="preserve">
+    <value>Varsayılan yap</value>
+  </data>
+  <data name="MainWindow_SetAsMainAccount" xml:space="preserve">
+    <value>Ana hesap yap</value>
+  </data>
+  <data name="MainWindow_SetAsMainAccountDrives" xml:space="preserve">
+    <value>Ana hesap yap. Kompakt modun eylem düğmesini ve sistem tepsisi çift tıklama hedefini belirler.</value>
+  </data>
+  <data name="MainWindow_Settings" xml:space="preserve">
+    <value>Ayarlar</value>
+  </data>
+  <data name="MainWindow_ShowOnlyAccountsWhoseTag" xml:space="preserve">
+    <value>Yalnızca etiketi veya adı bu metni içeren hesapları göster. Filtrelerken sürükleyerek sıralama durur. Yeniden sıralamak için kutuyu temizle.</value>
+  </data>
+  <data name="MainWindow_ShrinkToASmallOps" xml:space="preserve">
+    <value>Yalnızca çalışan hesapları gösteren küçük bir görünüme geç. Genişletmek için yeniden tıkla.</value>
+  </data>
+  <data name="MainWindow_Skipped" xml:space="preserve">
+    <value>Atlanır</value>
+  </data>
+  <data name="MainWindow_SquadLaunch" xml:space="preserve">
+    <value>Squad Launch</value>
+  </data>
+  <data name="MainWindow_SquadLaunchesRouteThisAccount" xml:space="preserve">
+    <value>Squad Launch bu hesabı, zaten içeride olan bir ekip üyesini takip ederek sunucuya yönlendirir. Roblox'un doğrulama istekleri doğrudan katılmalara takılır, takip etmelere takılmaz. Ekibinle arkadaş olman gerekir.</value>
+  </data>
+  <data name="MainWindow_Start" xml:space="preserve">
+    <value>▶ Başlat</value>
+  </data>
+  <data name="MainWindow_StartupAccountsAlertsDiscordAnd" xml:space="preserve">
+    <value>Başlangıç, hesaplar, uyarılar, Discord ve tema. (Ctrl+,)</value>
+  </data>
+  <data name="MainWindow_Stop" xml:space="preserve">
+    <value>Durdur</value>
+  </data>
+  <data name="MainWindow_StopAllRobloxInstances" xml:space="preserve">
+    <value>Tüm Roblox istemcilerini durdur</value>
+  </data>
+  <data name="MainWindow_StopDiscordAlertsForThis" xml:space="preserve">
+    <value>Bu hesap için masaüstü dahil her uyarıyı durdur. Yönlendirme uyarı türüne göre, sessize alma ise hesaba göre yapılır.</value>
+  </data>
+  <data name="MainWindow_SystemHealthRobloxWebview2Versions" xml:space="preserve">
+    <value>Sistem durumu, Roblox + WebView2 sürümleri, günlük konumu.</value>
+  </data>
+  <data name="MainWindow_ThisIsYourMainAccount" xml:space="preserve">
+    <value>Bu senin ana hesabın. Kaldırmak için tıkla.</value>
+  </data>
+  <data name="MainWindow_Tools" xml:space="preserve">
+    <value>Araçlar  ▾</value>
+  </data>
+  <data name="MainWindow_Tools_2" xml:space="preserve">
+    <value>Araçlar</value>
+  </data>
+  <data name="MainWindow_TypeALabelPs99Rcu" xml:space="preserve">
+    <value>Bir etiket yaz (PS99, RCU…) ve Enter'a bas. İptal için Esc.</value>
+  </data>
+  <data name="MainWindow_UnlimitedFps" xml:space="preserve">
+    <value>Sınırsız FPS</value>
+  </data>
+  <data name="MainWindow_VersionLinksLicense" xml:space="preserve">
+    <value>Sürüm, bağlantılar, lisans.</value>
+  </data>
+  <data name="MainWindow_WelcomeTour" xml:space="preserve">
+    <value>Karşılama turu</value>
+  </data>
+  <data name="MainWindow_WhetherThisAccountJoinsLaunch" xml:space="preserve">
+    <value>Bu hesabın Çoklu başlat / Squad Launch toplu başlatmalarına katılıp katılmayacağı. Değiştirmek için noktaya tıkla.</value>
+  </data>
+  <data name="MainWindow_XMinimizesToTrayQuit" xml:space="preserve">
+    <value>X, tepsiye küçültür. Tamamen kapatmak için tepsi menüsünden Çıkış'ı seç.</value>
+  </data>
+  <data name="PageHeader_Rororo" xml:space="preserve">
+    <value>RoRoRo</value>
+  </data>
+  <data name="PluginsPage_Autostart" xml:space="preserve">
+    <value>Otomatik başlat</value>
+  </data>
+  <data name="PluginsPage_EachPluginRunsInIts" xml:space="preserve">
+    <value>Her eklenti kendi işleminde çalışır ve yalnızca izin verdiğin şeyleri görür.</value>
+  </data>
+  <data name="PluginsPage_Install" xml:space="preserve">
+    <value>Yükle</value>
+  </data>
+  <data name="PluginsPage_InstallFromUrl" xml:space="preserve">
+    <value>URL'DEN YÜKLE</value>
+  </data>
+  <data name="PluginsPage_Launch" xml:space="preserve">
+    <value>Başlat</value>
+  </data>
+  <data name="PluginsPage_NoPluginsInstalled" xml:space="preserve">
+    <value>Yüklü eklenti yok.</value>
+  </data>
+  <data name="PluginsPage_PasteAReleaseUrlAbove" xml:space="preserve">
+    <value>Eklemek için yukarıya bir sürüm URL'si yapıştır.</value>
+  </data>
+  <data name="PluginsPage_PasteTheBaseUrlOf" xml:space="preserve">
+    <value>Bir eklenti sürümünün temel URL'sini yapıştır (manifest.json, manifest.sha256 ve plugin.zip dosyalarını içeren klasör).</value>
+  </data>
+  <data name="PluginsPage_PluginManifestUrl" xml:space="preserve">
+    <value>Eklenti manifest URL'si</value>
+  </data>
+  <data name="PluginsPage_Plugins" xml:space="preserve">
+    <value>Eklentiler</value>
+  </data>
+  <data name="PluginsPage_Remove" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="PluginsPage_Restart" xml:space="preserve">
+    <value>Yeniden başlat</value>
+  </data>
+  <data name="PluginsPage_Update" xml:space="preserve">
+    <value>Güncelle</value>
+  </data>
+  <data name="RenameWindow_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="RenameWindow_NewName" xml:space="preserve">
+    <value>Yeni ad</value>
+  </data>
+  <data name="RenameWindow_Rename" xml:space="preserve">
+    <value>Yeniden adlandır</value>
+  </data>
+  <data name="RenameWindow_Save" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
+  <data name="RobloxAlreadyRunningWindow_AlreadyHaveAnotherCopyOf" xml:space="preserve">
+    <value>Kilidi tutan başka bir RoRoRo kopyan ya da uyumlu bir araç mı var? Yine de başlat. Multi-Instance çalışmaya devam eder ve RoRoRo kilidi tutmadığı sürece bir uyarı gösterir.</value>
+  </data>
+  <data name="RobloxAlreadyRunningWindow_ChooseQuitRobloxThenHit" xml:space="preserve">
+    <value>Quit Roblox'u (Roblox'tan çık) seç, sonra Yeniden dene'ye bas</value>
+  </data>
+  <data name="RobloxAlreadyRunningWindow_ClickTheNearTheClock" xml:space="preserve">
+    <value>Saatin yanındaki ^ simgesine tıkla (sağ altta)</value>
+  </data>
+  <data name="RobloxAlreadyRunningWindow_CloseRobloxForMe" xml:space="preserve">
+    <value>Roblox'u benim için kapat</value>
+  </data>
+  <data name="RobloxAlreadyRunningWindow_QuitRororo" xml:space="preserve">
+    <value>RoRoRo'dan çık</value>
+  </data>
+  <data name="RobloxAlreadyRunningWindow_Retry" xml:space="preserve">
+    <value>Yeniden dene</value>
+  </data>
+  <data name="RobloxAlreadyRunningWindow_RightClickTheRobloxIcon" xml:space="preserve">
+    <value>Roblox simgesine sağ tıkla</value>
+  </data>
+  <data name="RobloxAlreadyRunningWindow_RobloxCanStartItselfWith" xml:space="preserve">
+    <value>Roblox, Windows ile birlikte kendiliğinden başlayabilir. Bunu Roblox'un tepsi ayarlarından kapatabilirsin ama şart değil. RoRoRo onu her durumda burada yakalar.</value>
+  </data>
+  <data name="RobloxAlreadyRunningWindow_RobloxIsAlreadyRunning" xml:space="preserve">
+    <value>Roblox zaten çalışıyor</value>
+  </data>
+  <data name="RobloxAlreadyRunningWindow_RororoNeedsTheMultiInstance" xml:space="preserve">
+    <value>RoRoRo'nun Multi-Instance kilidine ihtiyacı var ama Roblox onu tutuyor. Hiç penceresi olmadan, sistem tepsisinde gizli çalışıyor olabilir.</value>
+  </data>
+  <data name="RobloxAlreadyRunningWindow_StartAnyway" xml:space="preserve">
+    <value>Yine de başlat</value>
+  </data>
+  <data name="RobloxNotInstalledWindow_DownloadRoblox" xml:space="preserve">
+    <value>Roblox'u indir</value>
+  </data>
+  <data name="RobloxNotInstalledWindow_IfYouUseBloxstrapMake" xml:space="preserve">
+    <value>Bloxstrap kullanıyorsan, ayarlarında varsayılan Roblox başlatıcısı olarak seçili olduğundan emin ol. Bloxstrap bizim başlatmalarımızı da yönetmeli.</value>
+  </data>
+  <data name="RobloxNotInstalledWindow_OpenBloxstrapSetup" xml:space="preserve">
+    <value>Bloxstrap kurulumunu aç</value>
+  </data>
+  <data name="RobloxNotInstalledWindow_RobloxDoesnTAppearTo" xml:space="preserve">
+    <value>Roblox yüklü görünmüyor</value>
+  </data>
+  <data name="RobloxNotInstalledWindow_RobloxNeeded" xml:space="preserve">
+    <value>Roblox gerekli</value>
+  </data>
+  <data name="RobloxNotInstalledWindow_RororoLaunchesRobloxViaThe" xml:space="preserve">
+    <value>RoRoRo, Roblox'u standart roblox-player: işleyicisiyle başlatır. Bu PC'de o işleyiciyi bulamıyoruz, bu genelde Roblox'un henüz yüklü olmadığı anlamına gelir.</value>
+  </data>
+  <data name="RobloxNotInstalledWindow_StoreEditionFound" xml:space="preserve">
+    <value>Roblox'un Microsoft Store sürümü sende yüklü. RoRoRo roblox.com'daki sürüme ihtiyaç duyar, ikisi birlikte yüklü kalabilir.</value>
+  </data>
+  <data name="SessionHistoryPage_ClearHistory" xml:space="preserve">
+    <value>Geçmişi temizle</value>
+  </data>
+  <data name="SessionHistoryPage_DayStreak" xml:space="preserve">
+    <value>GÜN SERİSİ</value>
+  </data>
+  <data name="SessionHistoryPage_History" xml:space="preserve">
+    <value>Geçmiş</value>
+  </data>
+  <data name="SessionHistoryPage_PeakAltsAtOnce" xml:space="preserve">
+    <value>AYNI ANDA EN ÇOK HESAP</value>
+  </data>
+  <data name="SessionHistoryPage_SinceHistoryBegan" xml:space="preserve">
+    <value>ilk kayıttan beri</value>
+  </data>
+  <data name="SessionHistoryPage_TotalUptime" xml:space="preserve">
+    <value>TOPLAM SÜRE</value>
+  </data>
+  <data name="SettingsPage_10Minutes" xml:space="preserve">
+    <value>10 dakika</value>
+  </data>
+  <data name="SettingsPage_12Minutes" xml:space="preserve">
+    <value>12 dakika</value>
+  </data>
+  <data name="SettingsPage_15Minutes" xml:space="preserve">
+    <value>15 dakika</value>
+  </data>
+  <data name="SettingsPage_18Minutes" xml:space="preserve">
+    <value>18 dakika</value>
+  </data>
+  <data name="SettingsPage_1GetTheFreeNtfy" xml:space="preserve">
+    <value>1. Telefonunun uygulama mağazasından ücretsiz ntfy uygulamasını indir, hesap gerekmez.  2. Uygulamada tam olarak aşağıdaki konuya abone ol.  3. Test düğmesine bas. Konu bir sırdır: onu bilen herkes uyarılarını okuyabilir ve sahtesini gönderebilir, bu yüzden RoRoRo onu uzun ve rastgele yapar. iPhone'da bildirimlerin ulaşması garanti değil; orada güvenilir seçenek Pushover.</value>
+  </data>
+  <data name="SettingsPage_Accounts" xml:space="preserve">
+    <value>Hesaplar</value>
+  </data>
+  <data name="SettingsPage_AddAccountsFromAnEncrypted" xml:space="preserve">
+    <value>Şifreli bir .rororo-accounts dosyasından hesap ekle.</value>
+  </data>
+  <data name="SettingsPage_Alerts" xml:space="preserve">
+    <value>Uyarılar</value>
+  </data>
+  <data name="SettingsPage_AlertsMemory" xml:space="preserve">
+    <value>Uyarılar ve bellek</value>
+  </data>
+  <data name="SettingsPage_AlwaysShowRecycleOnRunning" xml:space="preserve">
+    <value>Çalışan hesaplarda Recycle'ı her zaman göster.</value>
+  </data>
+  <data name="SettingsPage_AMetricCrossesAThreshold" xml:space="preserve">
+    <value>Bir metrik eşiği aşar</value>
+  </data>
+  <data name="SettingsPage_AnAccountDropsOut" xml:space="preserve">
+    <value>Bir hesap düşer</value>
+  </data>
+  <data name="SettingsPage_AnAccountEatsMemory" xml:space="preserve">
+    <value>Bir hesap bellek yer</value>
+  </data>
+  <data name="SettingsPage_AnAccountGetsRecycled" xml:space="preserve">
+    <value>Bir hesapta Recycle çalışır</value>
+  </data>
+  <data name="SettingsPage_Appearance" xml:space="preserve">
+    <value>Dil ve Görünüm</value>
+  </data>
+  <data name="SettingsPage_ApplicationToken" xml:space="preserve">
+    <value>Uygulama token'ı</value>
+  </data>
+  <data name="SettingsPage_AServerOnlyYouRead" xml:space="preserve">
+    <value>Yalnızca senin okuduğun bir sunucu. Bu PC'de şifreli kaydedilir ve uyarılarını göndermek dışında asla dışarı çıkmaz.</value>
+  </data>
+  <data name="SettingsPage_ASharedRoomAnythingRouted" xml:space="preserve">
+    <value>Ortak bir oda. Buraya yönlendirilen her şeyi o kanaldaki herkes okur, şimdi ve sonra. Yani her şeyi değil, klanın görmesi gerekeni gönder.</value>
+  </data>
+  <data name="SettingsPage_AssignEveryFakeNameAnd" xml:space="preserve">
+    <value>Tüm sahte adları ve avatarları yeniden seç.</value>
+  </data>
+  <data name="SettingsPage_AutoRejoinPausesForAnAccount" xml:space="preserve">
+    <value>Otomatik yeniden katılma duraklar</value>
+  </data>
+  <data name="SettingsPage_AWholeNumberFrom256" xml:space="preserve">
+    <value>256 ile 65536 arasında bir tam sayı. RoRoRo'nun seçmesi için boş bırak.</value>
+  </data>
+  <data name="SettingsPage_AWholeNumberFrom256_2" xml:space="preserve">
+    <value>256 ile 65536 arasında bir tam sayı. Bu uyarıyı kapatmak için 0, RoRoRo'nun seçmesi için boş bırak.</value>
+  </data>
+  <data name="SettingsPage_AWholeNumberOfMinutes" xml:space="preserve">
+    <value>1 ile 1440 arasında, dakika cinsinden bir tam sayı. Varsayılan 120.</value>
+  </data>
+  <data name="SettingsPage_BothCodesComeFromPushover" xml:space="preserve">
+    <value>İki kod da pushover.net'ten gelir: kullanıcı anahtarın panelde durur, orada bir uygulama oluşturunca (adı ne olursa olur) token'ını alırsın. Telefon uygulaması deneme süresinden sonra tek seferlik bir satın alma.</value>
+  </data>
+  <data name="SettingsPage_BuildATheme" xml:space="preserve">
+    <value>+ Tema oluştur...</value>
+  </data>
+  <data name="SettingsPage_BuzzesYourPhoneDirectlyNo" xml:space="preserve">
+    <value>Telefonunu doğrudan titretir, Discord gerekmez. Klanın çoğu zaten Pushover kullanıyor, ntfy ücretsiz. Yukarıdaki bir uyarıda Telefonum'u işaretle, servisi burada bir kez kur.</value>
+  </data>
+  <data name="SettingsPage_ClanChannel" xml:space="preserve">
+    <value>Klan kanalı</value>
+  </data>
+  <data name="SettingsPage_ClanChannelWebhookUrl" xml:space="preserve">
+    <value>Klan kanalı: webhook URL'si</value>
+  </data>
+  <data name="SettingsPage_ClanChannelWebhookUrl_2" xml:space="preserve">
+    <value>Klan kanalı webhook URL'si</value>
+  </data>
+  <data name="SettingsPage_Desktop" xml:space="preserve">
+    <value>Masaüstü</value>
+  </data>
+  <data name="SettingsPage_Discord" xml:space="preserve">
+    <value>Discord</value>
+  </data>
+  <data name="SettingsPage_DiscordPresence" xml:space="preserve">
+    <value>Discord durumu</value>
+  </data>
+  <data name="SettingsPage_DropAJsonFileIn" xml:space="preserve">
+    <value>Buraya bir *.json dosyası bırak, sonra seçicide görmek için Ayarlar'ı kapatıp yeniden aç.</value>
+  </data>
+  <data name="SettingsPage_EachAccountFinishesLandingIn" xml:space="preserve">
+    <value>Bir hesap oyuna tamamen girmeden sıradaki başlamaz. Daha uzun sürer ama hiçbir zaman iki hesap aynı anda katılmaz; Roblox'un doğrulama isteklerini tetikleyen de budur. Bunu Squad Launch penceresinden de değiştirebilirsin.</value>
+  </data>
+  <data name="SettingsPage_ExportAccounts" xml:space="preserve">
+    <value>Hesapları dışa aktar…</value>
+  </data>
+  <data name="SettingsPage_GenerateANewNtfyTopic" xml:space="preserve">
+    <value>Yeni bir ntfy konusu oluştur</value>
+  </data>
+  <data name="SettingsPage_GetToldWhenSomethingHappens" xml:space="preserve">
+    <value>PC'nin başında değilken bir hesapta bir şey olursa haber al. Discord kanalına gönderimi kurmak yaklaşık bir dakika sürer. Hiç webhook oluşturmadıysan aşağıda adım adım anlatım var.</value>
+  </data>
+  <data name="SettingsPage_HidesNamesAvatarsAndShare" xml:space="preserve">
+    <value>RoRoRo içinde adları, avatarları ve paylaşım bağlantılarını gizler. Roblox'un kendi gösterdiği hiçbir şeyi değiştirmez. Yayında oyunda ekranda ne varsa o görünmeye devam eder.</value>
+  </data>
+  <data name="SettingsPage_IdleWarnThreshold" xml:space="preserve">
+    <value>Boşta uyarı eşiği</value>
+  </data>
+  <data name="SettingsPage_IDonTHaveA" xml:space="preserve">
+    <value>Discord sunucum yok</value>
+  </data>
+  <data name="SettingsPage_ImportAccounts" xml:space="preserve">
+    <value>Hesapları içe aktar…</value>
+  </data>
+  <data name="SettingsPage_KeepRobloxWindowed" xml:space="preserve">
+    <value>Roblox'u pencere modunda tut</value>
+  </data>
+  <data name="SettingsPage_KeepRobloxWindowed_2" xml:space="preserve">
+    <value>Roblox'u pencere modunda tut.</value>
+  </data>
+  <data name="SettingsPage_LaunchASquadOneAccount" xml:space="preserve">
+    <value>Ekibi hesap hesap sırayla başlat</value>
+  </data>
+  <data name="SettingsPage_LaunchASquadOneAccount_2" xml:space="preserve">
+    <value>Ekibi hesap hesap sırayla başlat.</value>
+  </data>
+  <data name="SettingsPage_LaunchYourMainAccountWhen" xml:space="preserve">
+    <value>RoRoRo açıldığında ana hesabını başlat.</value>
+  </data>
+  <data name="SettingsPage_LeaveAsNtfyShUnless" xml:space="preserve">
+    <value>Kendi sunucunu çalıştırmıyorsan ntfy.sh olarak bırak.</value>
+  </data>
+  <data name="SettingsPage_LetFriendsJoinYourServer" xml:space="preserve">
+    <value>Arkadaşların Discord'dan sunucuna katılabilsin.</value>
+  </data>
+  <data name="SettingsPage_MakesAFreshRandomTopic" xml:space="preserve">
+    <value>Yeni bir rastgele konu oluşturur. Yeni konuya abone olana kadar telefonuna uyarı gelmez.</value>
+  </data>
+  <data name="SettingsPage_MemorySettingsWarning" xml:space="preserve">
+    <value>Bellek ayarları uyarısı</value>
+  </data>
+  <data name="SettingsPage_MemoryToKeepFreeIn" xml:space="preserve">
+    <value>Boş tutulacak bellek, megabayt cinsinden</value>
+  </data>
+  <data name="SettingsPage_MemoryToKeepFreeMb" xml:space="preserve">
+    <value>Boş tutulacak bellek (MB)</value>
+  </data>
+  <data name="SettingsPage_MetricAlerts" xml:space="preserve">
+    <value>Metrik uyarıları</value>
+  </data>
+  <data name="SettingsPage_MetricAlertsHint" xml:space="preserve">
+    <value>Bir eklentinin bildirdiği sayı belirlediğin eşiği geçince seni uyarır. Sayı bildiren bir eklenti ve bir kural dosyası gerekir.</value>
+  </data>
+  <data name="SettingsPage_MoveYourSavedAccountsTo" xml:space="preserve">
+    <value>Kayıtlı hesaplarını başka bir bilgisayara taşı. Dışa aktarma parolayla şifrelenmiş bir dosya yazar; içe aktarma, bu bilgisayardaki hesaplara dokunmadan dosyayı birleştirir.</value>
+  </data>
+  <data name="SettingsPage_MutedAccounts" xml:space="preserve">
+    <value>Sessize alınan hesaplar</value>
+  </data>
+  <data name="SettingsPage_MyChannel" xml:space="preserve">
+    <value>Kanalım</value>
+  </data>
+  <data name="SettingsPage_MyChannelWebhookUrl" xml:space="preserve">
+    <value>Kanalım: webhook URL'si</value>
+  </data>
+  <data name="SettingsPage_MyChannelWebhookUrl_2" xml:space="preserve">
+    <value>Kanalımın webhook URL'si</value>
+  </data>
+  <data name="SettingsPage_MyPhone" xml:space="preserve">
+    <value>Telefonum</value>
+  </data>
+  <data name="SettingsPage_MyPhonePushService" xml:space="preserve">
+    <value>Telefonum: anlık bildirim servisi</value>
+  </data>
+  <data name="SettingsPage_NewTopic" xml:space="preserve">
+    <value>Yeni konu</value>
+  </data>
+  <data name="SettingsPage_NormallyStopGivesRobloxTen" xml:space="preserve">
+    <value>Normalde Durdur, Roblox'a kendini kapatması için on saniye verir ve satırda geri sayım gösterir. Çünkü Roblox onayı oyunun içinde ister ve Roblox ayarlarını (pencere boyutu, tam ekran, grafik kalitesi) yalnızca temiz bir çıkış kaydeder. Bunu açarsan Durdur istemciyi hemen kapatır ve bu ayarlar en son kaydedilen hâline döner.</value>
+  </data>
+  <data name="SettingsPage_Ntfy" xml:space="preserve">
+    <value>ntfy</value>
+  </data>
+  <data name="SettingsPage_NtfyServerAddress" xml:space="preserve">
+    <value>ntfy sunucu adresi</value>
+  </data>
+  <data name="SettingsPage_NtfyTopic" xml:space="preserve">
+    <value>ntfy konusu</value>
+  </data>
+  <data name="SettingsPage_Off" xml:space="preserve">
+    <value>Kapalı</value>
+  </data>
+  <data name="SettingsPage_OneClientOnItsOwn" xml:space="preserve">
+    <value>Tek bir istemci, tüm bilgisayar değil. Sağlıklı bir Pet Sim istemcisi yaklaşık 2650 MB kullanır. 256 ile 65536 arası, bu uyarıyı kapatmak için 0. Boş bırakırsan RoRoRo bir değer belirler.</value>
+  </data>
+  <data name="SettingsPage_OpenThemesFolder" xml:space="preserve">
+    <value>Tema klasörünü aç</value>
+  </data>
+  <data name="SettingsPage_OpenTheThemeBuilderCopy" xml:space="preserve">
+    <value>Tema oluşturucuyu aç. Bir yapay zeka istemi kopyala, sonucu geri yapıştır, kaydet.</value>
+  </data>
+  <data name="SettingsPage_PairWithTheToggleAbove" xml:space="preserve">
+    <value>Yukarıdaki anahtarla birlikte açarsan bilgisayar açılınca tek adımda Roblox'a girersin. Önce satır listesinden bir ana hesap seç (☆ yıldızı).</value>
+  </data>
+  <data name="SettingsPage_PickABuiltInOr" xml:space="preserve">
+    <value>Hazır bir tane seç ya da kendi JSON dosyanı tema klasörüne at. Ana pencere hemen güncellenir; ikincil pencereler (bu pencere, Tanılama, Hakkında) temayı bir sonraki açılışta alır.</value>
+  </data>
+  <data name="SettingsPage_Pushover" xml:space="preserve">
+    <value>Pushover</value>
+  </data>
+  <data name="SettingsPage_PushoverApplicationToken" xml:space="preserve">
+    <value>Pushover uygulama token'ı</value>
+  </data>
+  <data name="SettingsPage_PushoverUserKey" xml:space="preserve">
+    <value>Pushover kullanıcı anahtarı</value>
+  </data>
+  <data name="SettingsPage_RecycleClosesAClientAnd" xml:space="preserve">
+    <value>Recycle bir istemciyi kapatır ve bulunduğu sunucuya hemen geri döndürür. Sadece bellek yiyen değil, bozulan istemciler için de işe yarar. Kapalıyken yalnızca RoRoRo o hesabın belleği için uyardığında görünür.</value>
+  </data>
+  <data name="SettingsPage_RerollAllIdentities" xml:space="preserve">
+    <value>Tüm kimlikleri yenile</value>
+  </data>
+  <data name="SettingsPage_RevealTheSavedKeySo" xml:space="preserve">
+    <value>Kayıtlı anahtarı göster, okuyabilir ya da değiştirebilirsin.</value>
+  </data>
+  <data name="SettingsPage_RevealTheSavedTokenSo" xml:space="preserve">
+    <value>Kayıtlı token'ı göster, okuyabilir ya da değiştirebilirsin.</value>
+  </data>
+  <data name="SettingsPage_RevealTheSavedWebhookSo" xml:space="preserve">
+    <value>Kayıtlı webhook'u göster, okuyabilir ya da değiştirebilirsin.</value>
+  </data>
+  <data name="SettingsPage_RevealTheTopicSoYou" xml:space="preserve">
+    <value>Konuyu göster, telefonundan abone olabilirsin.</value>
+  </data>
+  <data name="SettingsPage_ReviewButtonOutlines" xml:space="preserve">
+    <value>Düğme çerçevelerini incele</value>
+  </data>
+  <data name="SettingsPage_ReviewButtonOutlinesOnThis" xml:space="preserve">
+    <value>Bu temadaki düğme çerçevelerini incele</value>
+  </data>
+  <data name="SettingsPage_RobloxRemembersFullscreenFromLast" xml:space="preserve">
+    <value>Roblox tam ekranı son seferden hatırlar. Bir çökme ya da oyun sırasında bir Alt+Enter yeter, sonraki istemci tüm ekranı kaplar. Bu açıkken RoRoRo her başlatmadan hemen önce tam ekranı kapatır. Gerçekten tam ekran istemci istiyorsan işareti kaldır.</value>
+  </data>
+  <data name="SettingsPage_RororoChecksEveryRunningClient" xml:space="preserve">
+    <value>RoRoRo çalışan her istemciyi 30 saniyede bir kontrol eder ve bilgisayarın belleği bitmeden önce seni uyarır. Kapatırsan aşağıdaki üç ayar işe yaramaz. Dördü de yeniden başlatma gerekmeden geçerli olur: anahtar hemen, sayılar sonraki 30 saniyelik kontrolde.</value>
+  </data>
+  <data name="SettingsPage_RororoWatchesHowFastYour" xml:space="preserve">
+    <value>RoRoRo istemcilerinin ne kadar hızlı büyüdüğünü izler ve bilgisayarı doldurmalarından bu kadar önce seni uyarır. 1 ile 1440 arası. Varsayılan 120.</value>
+  </data>
+  <data name="SettingsPage_SaveTheRororoIcon" xml:space="preserve">
+    <value>RoRoRo simgesini kaydet</value>
+  </data>
+  <data name="SettingsPage_SaveTheRororoIconFor" xml:space="preserve">
+    <value>Pushover uygulama formu için RoRoRo simgesini kaydet</value>
+  </data>
+  <data name="SettingsPage_SaveYourAccountsToAn" xml:space="preserve">
+    <value>Hesaplarını başka bir bilgisayara taşıyabileceğin şifreli bir dosyaya kaydet.</value>
+  </data>
+  <data name="SettingsPage_SeeBothVersionsOfThis" xml:space="preserve">
+    <value>Bu temanın düğme çerçevelerinin iki hâlini gör ve kullanılacak olanı seç.</value>
+  </data>
+  <data name="SettingsPage_SendATestNotificationTo" xml:space="preserve">
+    <value>Telefonuma test bildirimi gönder</value>
+  </data>
+  <data name="SettingsPage_SendAutoRejoinPausedAlertsToMy" xml:space="preserve">
+    <value>Otomatik yeniden katılma duraklatma uyarılarını Discord kanalıma gönder</value>
+  </data>
+  <data name="SettingsPage_SendAutoRejoinPausedAlertsToMy_2" xml:space="preserve">
+    <value>Otomatik yeniden katılma duraklatma uyarılarını telefonuma gönder</value>
+  </data>
+  <data name="SettingsPage_SendAutoRejoinPausedAlertsToThe" xml:space="preserve">
+    <value>Otomatik yeniden katılma duraklatma uyarılarını masaüstüne gönder</value>
+  </data>
+  <data name="SettingsPage_SendAutoRejoinPausedAlertsToThe_2" xml:space="preserve">
+    <value>Otomatik yeniden katılma duraklatma uyarılarını klanın Discord kanalına gönder</value>
+  </data>
+  <data name="SettingsPage_SendDropOutAlertsTo" xml:space="preserve">
+    <value>Düşme uyarılarını masaüstüne gönder</value>
+  </data>
+  <data name="SettingsPage_SendDropOutAlertsTo_2" xml:space="preserve">
+    <value>Düşme uyarılarını Discord kanalıma gönder</value>
+  </data>
+  <data name="SettingsPage_SendDropOutAlertsTo_3" xml:space="preserve">
+    <value>Düşme uyarılarını klanın Discord kanalına gönder</value>
+  </data>
+  <data name="SettingsPage_SendDropOutAlertsTo_4" xml:space="preserve">
+    <value>Düşme uyarılarını telefonuma gönder</value>
+  </data>
+  <data name="SettingsPage_SendMemoryWarningsToMy" xml:space="preserve">
+    <value>Bellek uyarılarını Discord kanalıma gönder</value>
+  </data>
+  <data name="SettingsPage_SendMemoryWarningsToMy_2" xml:space="preserve">
+    <value>Bellek uyarılarını telefonuma gönder</value>
+  </data>
+  <data name="SettingsPage_SendMemoryWarningsToThe" xml:space="preserve">
+    <value>Bellek uyarılarını masaüstüne gönder</value>
+  </data>
+  <data name="SettingsPage_SendMemoryWarningsToThe_2" xml:space="preserve">
+    <value>Bellek uyarılarını klanın Discord kanalına gönder</value>
+  </data>
+  <data name="SettingsPage_SendMetricAlertsToMy" xml:space="preserve">
+    <value>Metrik uyarılarını kanalıma gönder</value>
+  </data>
+  <data name="SettingsPage_SendMetricAlertsToMy_2" xml:space="preserve">
+    <value>Metrik uyarılarını telefonuma gönder</value>
+  </data>
+  <data name="SettingsPage_SendMetricAlertsToThe" xml:space="preserve">
+    <value>Metrik uyarılarını masaüstüne gönder</value>
+  </data>
+  <data name="SettingsPage_SendMetricAlertsToThe_2" xml:space="preserve">
+    <value>Metrik uyarılarını klanın kanalına gönder</value>
+  </data>
+  <data name="SettingsPage_SendRecycleNoticesToMy" xml:space="preserve">
+    <value>Recycle bildirimlerini Discord kanalıma gönder</value>
+  </data>
+  <data name="SettingsPage_SendRecycleNoticesToMy_2" xml:space="preserve">
+    <value>Recycle bildirimlerini telefonuma gönder</value>
+  </data>
+  <data name="SettingsPage_SendRecycleNoticesToThe" xml:space="preserve">
+    <value>Recycle bildirimlerini masaüstüne gönder</value>
+  </data>
+  <data name="SettingsPage_SendRecycleNoticesToThe_2" xml:space="preserve">
+    <value>Recycle bildirimlerini klanın Discord kanalına gönder</value>
+  </data>
+  <data name="SettingsPage_SendTest" xml:space="preserve">
+    <value>Test gönder</value>
+  </data>
+  <data name="SettingsPage_SendUptimeMarksToMy" xml:space="preserve">
+    <value>Çalışma işaretlerini Discord kanalıma gönder</value>
+  </data>
+  <data name="SettingsPage_SendUptimeMarksToMy_2" xml:space="preserve">
+    <value>Çalışma işaretlerini telefonuma gönder</value>
+  </data>
+  <data name="SettingsPage_SendUptimeMarksToThe" xml:space="preserve">
+    <value>Çalışma işaretlerini masaüstüne gönder</value>
+  </data>
+  <data name="SettingsPage_SendUptimeMarksToThe_2" xml:space="preserve">
+    <value>Çalışma işaretlerini klanın Discord kanalına gönder</value>
+  </data>
+  <data name="SettingsPage_Server" xml:space="preserve">
+    <value>Sunucu</value>
+  </data>
+  <data name="SettingsPage_Settings" xml:space="preserve">
+    <value>Ayarlar</value>
+  </data>
+  <data name="SettingsPage_Show" xml:space="preserve">
+    <value>Göster</value>
+  </data>
+  <data name="SettingsPage_ShowOrHideTheNtfy" xml:space="preserve">
+    <value>ntfy konusunu göster veya gizle</value>
+  </data>
+  <data name="SettingsPage_ShowOrHideTheSaved" xml:space="preserve">
+    <value>Kayıtlı Pushover kullanıcı anahtarını göster veya gizle</value>
+  </data>
+  <data name="SettingsPage_ShowOrHideTheSaved_2" xml:space="preserve">
+    <value>Kayıtlı Pushover uygulama token'ını göster veya gizle</value>
+  </data>
+  <data name="SettingsPage_ShowWhatYouRePlaying" xml:space="preserve">
+    <value>Discord'da ne oynadığını göster.</value>
+  </data>
+  <data name="SettingsPage_StartRororoWhenWindowsStarts" xml:space="preserve">
+    <value>Windows açılınca RoRoRo'yu başlat.</value>
+  </data>
+  <data name="SettingsPage_Startup" xml:space="preserve">
+    <value>Başlangıç</value>
+  </data>
+  <data name="SettingsPage_StopClientsImmediatelyWithoutWaiting" xml:space="preserve">
+    <value>İstemcileri beklemeden hemen durdur.</value>
+  </data>
+  <data name="SettingsPage_StreamerMode" xml:space="preserve">
+    <value>Yayıncı modu.</value>
+  </data>
+  <data name="SettingsPage_TestMyPhone" xml:space="preserve">
+    <value>Telefonumu test et</value>
+  </data>
+  <data name="SettingsPage_TheApplicationFormOnPushover" xml:space="preserve">
+    <value>pushover.net'teki uygulama formunda bir simge alanı var. Bu, onun için 128 x 128 RoRoRo logosunu kaydeder.</value>
+  </data>
+  <data name="SettingsPage_Theme" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="SettingsPage_ThemesPeopleWriteThemselvesSometimes" xml:space="preserve">
+    <value>İnsanların kendi yazdığı temalar bazen düğme çerçevelerini görülemeyecek kadar soluk ayarlar, RoRoRo da bunları parlatır. Düğme çerçevelerini incele, ikisini yan yana koyar ve seçmene izin verir. İstediğin kadar fikrini değiştirebilirsin.</value>
+  </data>
+  <data name="SettingsPage_ThemeWarning" xml:space="preserve">
+    <value>Tema uyarısı</value>
+  </data>
+  <data name="SettingsPage_ThisAppliesToYourWindows" xml:space="preserve">
+    <value>Bu yalnızca Windows hesabın için geçerlidir ve Roblox'u başlatmaz: o, aşağıdaki ayardır. İşareti kaldırmak her şeyi tamamen geri alır.</value>
+  </data>
+  <data name="SettingsPage_TickEveryPlaceEachAlert" xml:space="preserve">
+    <value>Her uyarının gitmesini istediğin yerleri işaretle. Hiçbiri işaretli değilse o uyarı kapalıdır. Bir şey çalışırken, çalışma işareti iki saatte bir her şeyin yolunda olduğunu bildirir. İşaret gelmezse bilgisayar ya da RoRoRo çökmüş demektir.</value>
+  </data>
+  <data name="SettingsPage_Topic" xml:space="preserve">
+    <value>Konu</value>
+  </data>
+  <data name="SettingsPage_TurnAlertsBackOnFor" xml:space="preserve">
+    <value>Sessize aldığın tüm hesaplar için uyarıları yeniden aç.</value>
+  </data>
+  <data name="SettingsPage_UnmuteAll" xml:space="preserve">
+    <value>Hepsinin sesini aç</value>
+  </data>
+  <data name="SettingsPage_UnmuteEveryMutedAccount" xml:space="preserve">
+    <value>Sessize alınan tüm hesapların sesini aç</value>
+  </data>
+  <data name="SettingsPage_UptimeMarksEvery2Hours" xml:space="preserve">
+    <value>Çalışma işaretleri (2 saatte bir)</value>
+  </data>
+  <data name="SettingsPage_UserKey" xml:space="preserve">
+    <value>Kullanıcı anahtarı</value>
+  </data>
+  <data name="SettingsPage_WarnThisFarAheadMinutes" xml:space="preserve">
+    <value>Şu kadar önceden uyar (dakika)</value>
+  </data>
+  <data name="SettingsPage_WarnThisManyMinutesAhead" xml:space="preserve">
+    <value>Belleğin bitmesinden şu kadar dakika önce uyar</value>
+  </data>
+  <data name="SettingsPage_WarnWhenOneAccountPasses" xml:space="preserve">
+    <value>Bir hesap şunu aşınca uyar (MB)</value>
+  </data>
+  <data name="SettingsPage_WarnWhenOneAccountPasses_2" xml:space="preserve">
+    <value>Bir hesap şu kadar megabaytı aşınca uyar</value>
+  </data>
+  <data name="SettingsPage_WatchMemoryWhileAccountsAre" xml:space="preserve">
+    <value>Hesaplar çalışırken belleği izle</value>
+  </data>
+  <data name="SettingsPage_WatchMemoryWhileAccountsAre_2" xml:space="preserve">
+    <value>Hesaplar çalışırken belleği izle.</value>
+  </data>
+  <data name="SettingsPage_WhatRororoPicksWhenA" xml:space="preserve">
+    <value>Bir kutu boş bırakılınca RoRoRo'nun seçtiği değer</value>
+  </data>
+  <data name="SettingsPage_WhatRororoShows" xml:space="preserve">
+    <value>RoRoRo'nun gösterdikleri</value>
+  </data>
+  <data name="SettingsPage_WhichPushServiceSendsPhone" xml:space="preserve">
+    <value>Telefon uyarılarını hangi anlık bildirim servisinin göndereceği</value>
+  </data>
+  <data name="SettingsPage_WorthKnowingWhileRobloxIs" xml:space="preserve">
+    <value>Bilmekte fayda var: Roblox çalışırken arkadaşların profilinde RoRoRo yerine Roblox'u görür, çünkü Discord o yeri tanıdığı oyunlara verir. Kendi kartını her zaman görürsün. Yeterince kişi RoRoRo'yu kullanınca o da tanınır.</value>
+  </data>
+  <data name="SettingsPage_YouGetWarnedOnceFree" xml:space="preserve">
+    <value>Boş bellek bunun altına düşünce uyarı alırsın. 256 ile 65536 arası. Boş bırakırsan RoRoRo takılı RAM'ine göre bir değer belirler.</value>
+  </data>
+  <data name="SettingsPage_YourDiscordStatusShowsThe" xml:space="preserve">
+    <value>Discord durumun oyunu, o oyunda kaç hesabın olduğunu ve ne kadardır oynadığını gösterir. Kurulacak bir şey yok, bu bilgisayardaki Discord uygulamasını kullanır.</value>
+  </data>
+  <data name="ShellWindow_About" xml:space="preserve">
+    <value>Hakkında</value>
+  </data>
+  <data name="ShellWindow_Destinations" xml:space="preserve">
+    <value>Sayfalar</value>
+  </data>
+  <data name="ShellWindow_Diagnostics" xml:space="preserve">
+    <value>Tanılama</value>
+  </data>
+  <data name="ShellWindow_Games" xml:space="preserve">
+    <value>Kitaplık</value>
+  </data>
+  <data name="ShellWindow_History" xml:space="preserve">
+    <value>Geçmiş</value>
+  </data>
+  <data name="ShellWindow_Plugins" xml:space="preserve">
+    <value>Eklentiler</value>
+  </data>
+  <data name="ShellWindow_Settings" xml:space="preserve">
+    <value>Ayarlar</value>
+  </data>
+  <data name="Shortcut_AddAccount" xml:space="preserve">
+    <value>Hesap ekle</value>
+  </data>
+  <data name="Shortcut_LaunchMultiple" xml:space="preserve">
+    <value>Çoklu başlat</value>
+  </data>
+  <data name="Shortcut_SquadLaunch" xml:space="preserve">
+    <value>Squad Launch</value>
+  </data>
+  <data name="Shortcut_FilterAccounts" xml:space="preserve">
+    <value>Hesapları filtrele</value>
+  </data>
+  <data name="Shortcut_Library" xml:space="preserve">
+    <value>Kitaplık</value>
+  </data>
+  <data name="Shortcut_Settings" xml:space="preserve">
+    <value>Ayarlar</value>
+  </data>
+  <data name="Shortcut_History" xml:space="preserve">
+    <value>Geçmiş</value>
+  </data>
+  <data name="Shortcut_Diagnostics" xml:space="preserve">
+    <value>Tanılama</value>
+  </data>
+  <data name="Shortcut_Plugins" xml:space="preserve">
+    <value>Eklentiler</value>
+  </data>
+  <data name="Shortcut_KeyboardShortcutsList" xml:space="preserve">
+    <value>Klavye kısayolları (bu liste)</value>
+  </data>
+  <data name="SquadLaunchWindow_CarefulModeLandAccountsOne" xml:space="preserve">
+    <value>Dikkatli mod — hesaplar tek tek girsin</value>
+  </data>
+  <data name="SquadLaunchWindow_Close" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="SquadLaunchWindow_LaunchAllHere" xml:space="preserve">
+    <value>Hepsini burada başlat</value>
+  </data>
+  <data name="SquadLaunchWindow_LaunchByUrl" xml:space="preserve">
+    <value>URL ile başlat</value>
+  </data>
+  <data name="SquadLaunchWindow_PrivateServerLink_2" xml:space="preserve">
+    <value>Özel sunucu bağlantısı</value>
+  </data>
+  <data name="SquadLaunchWindow_SendEveryActiveAccountInto" xml:space="preserve">
+    <value>Her etkin hesabı aynı Roblox sunucusuna gönder. Özel sunucu: herkes bağlantıya doğrudan katılır. Herkese açık oyun: ilk hesap girer, diğerleri onun girdiği sunucuya katılır.</value>
+  </data>
+  <data name="SquadLaunchWindow_SquadLaunch" xml:space="preserve">
+    <value>Squad Launch</value>
+  </data>
+  <data name="SquadLaunchWindow_WaitsForEachAccountTo" xml:space="preserve">
+    <value>Sıradakini başlatmadan önce her hesabın oyuna tamamen girmesini bekler. Daha yavaş ama hiçbir zaman iki hesap aynı anda katılmaz — Roblox'un doğrulama isteklerini tetikleyen de bu.</value>
+  </data>
+  <data name="StopAllConfirmWindow_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="StopAllConfirmWindow_StopAll" xml:space="preserve">
+    <value>Hepsini durdur</value>
+  </data>
+  <data name="StopAllConfirmWindow_StopAllRobloxInstances" xml:space="preserve">
+    <value>Tüm Roblox istemcilerini durdur</value>
+  </data>
+  <data name="StopAllConfirmWindow_StopAllRobloxInstances_2" xml:space="preserve">
+    <value>Tüm Roblox istemcileri durdurulsun mu?</value>
+  </data>
+  <data name="StopAllConfirmWindow_UnsavedProgressInYourRunning" xml:space="preserve">
+    <value>Çalışan oyunlarındaki kaydedilmemiş ilerleme kaybolacak.</value>
+  </data>
+  <data name="ThemeBuilderWindow_1AiPrompt" xml:space="preserve">
+    <value>1.  Yapay zeka istemi</value>
+  </data>
+  <data name="ThemeBuilderWindow_2PasteTheJsonThe" xml:space="preserve">
+    <value>2.  Yapay zekanın döndürdüğü JSON'u yapıştır</value>
+  </data>
+  <data name="ThemeBuilderWindow_BuildATheme" xml:space="preserve">
+    <value>Tema oluştur</value>
+  </data>
+  <data name="ThemeBuilderWindow_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="ThemeBuilderWindow_CopiesThePromptToYour" xml:space="preserve">
+    <value>İstemi panona kopyalar. Claude ya da ChatGPT'ye yapıştır, bir referans görsel ekle ya da bir tarz tarif et ve dönen JSON'u aşağıdaki kutuya yapıştır.</value>
+  </data>
+  <data name="ThemeBuilderWindow_CopyAiPrompt" xml:space="preserve">
+    <value>📋 Yapay zeka istemini kopyala</value>
+  </data>
+  <data name="ThemeBuilderWindow_OpenThemesFolder" xml:space="preserve">
+    <value>Tema klasörünü aç</value>
+  </data>
+  <data name="ThemeBuilderWindow_SaveAndApply" xml:space="preserve">
+    <value>Kaydet ve uygula</value>
+  </data>
+  <data name="ThemeBuilderWindow_Step1CopyTheAi" xml:space="preserve">
+    <value>Adım 1 — yapay zeka istemini kopyala. Adım 2 — Claude/ChatGPT/vb. içine bir tarz açıklaması ya da referans görselle yapıştır. Adım 3 — dönen JSON'u aşağıya yapıştır. Biz kaydeder, uygular ve seçiciye ekleriz.</value>
+  </data>
+  <data name="ThemeBuilderWindow_ThemeJson" xml:space="preserve">
+    <value>Tema JSON'u</value>
+  </data>
+  <data name="WebView2NotInstalledWindow_InstallNow" xml:space="preserve">
+    <value>Şimdi yükle</value>
+  </data>
+  <data name="WebView2NotInstalledWindow_LearnMore" xml:space="preserve">
+    <value>Daha fazla bilgi</value>
+  </data>
+  <data name="WebView2NotInstalledWindow_MicrosoftWebview2Needed" xml:space="preserve">
+    <value>Microsoft WebView2 gerekli</value>
+  </data>
+  <data name="WebView2NotInstalledWindow_RororoUsesMicrosoftSWebview2" xml:space="preserve">
+    <value>RoRoRo, Roblox girişlerini yönetmek için Microsoft'un WebView2 çalışma zamanını kullanır. Ücretsiz ve Microsoft yapımı. Çoğu Windows 11 bilgisayarında zaten var; seninkinde yoksa yükle ve yeniden dene.</value>
+  </data>
+  <data name="WelcomeWindow_ButtonAtTheBottomLeft" xml:space="preserve">
+    <value>düğmesi sol altta — yalnızca çalışan hesapları gösteren küçük bir şeride daralır. Oynarken ikinci monitöre park etmek için birebir.</value>
+  </data>
+  <data name="WelcomeWindow_ChipsBelowAnAccountClick" xml:space="preserve">
+    <value>bir hesabın altındaki düğmeler — diğer hesaplarından birine tıkla, BU hesap O hesabın şu anki Roblox sunucusunda başlasın.</value>
+  </data>
+  <data name="WelcomeWindow_ClickAddAccount" xml:space="preserve">
+    <value>+ Hesap ekle düğmesine tıkla.</value>
+  </data>
+  <data name="WelcomeWindow_ClickThe" xml:space="preserve">
+    <value>Sistem tepsisindeki</value>
+  </data>
+  <data name="WelcomeWindow_ClosingXMinimizesToTray" xml:space="preserve">
+    <value>X ile kapatınca tepsiye küçülür; Ayarlar, Geçmiş, Tanılama ya da Çıkış için tepsi simgesine sağ tıkla.</value>
+  </data>
+  <data name="WelcomeWindow_Compact" xml:space="preserve">
+    <value>Daralt</value>
+  </data>
+  <data name="WelcomeWindow_Follow" xml:space="preserve">
+    <value>Takip et:</value>
+  </data>
+  <data name="WelcomeWindow_GotIt" xml:space="preserve">
+    <value>Anladım</value>
+  </data>
+  <data name="WelcomeWindow_InBatches" xml:space="preserve">
+    <value>Toplu</value>
+  </data>
+  <data name="WelcomeWindow_InTheSystemTrayAnd" xml:space="preserve">
+    <value>simgesine tıkla ve RoRoRo'yu dışarı sürükle, böylece hep görünür kalır.</value>
+  </data>
+  <data name="WelcomeWindow_OnTheLeftOfA" xml:space="preserve">
+    <value>bir satırın solunda — sıralamayı değiştirmek için sürükle.</value>
+  </data>
+  <data name="WelcomeWindow_QuickTipsForTheRow" xml:space="preserve">
+    <value>Satır denetimleri için hızlı ipuçları</value>
+  </data>
+  <data name="WelcomeWindow_Rororo" xml:space="preserve">
+    <value>RoRoRo</value>
+  </data>
+  <data name="WelcomeWindow_SignInToRobloxCom" xml:space="preserve">
+    <value>Açılan pencerede roblox.com'a giriş yap. Çerezi alıp şifreleriz, parolanı asla görmeyiz.</value>
+  </data>
+  <data name="WelcomeWindow_Skipped" xml:space="preserve">
+    <value>Atlanır</value>
+  </data>
+  <data name="WelcomeWindow_StarNextToARow" xml:space="preserve">
+    <value>satırdaki düğmelerin yanındaki yıldız — o hesabı ana hesabın yap (aynı anda yalnızca bir tane). Ana hesap, tepsi simgesine çift tıklayınca başlar ve kompakt modun varsayılanıdır.</value>
+  </data>
+  <data name="WelcomeWindow_TheColoredSwatchNextTo" xml:space="preserve">
+    <value>Yıldızın yanındaki renk kutusu — hesaba özel bir renk seç. Avatar halkası + Roblox pencere başlık çubuğu bu rengi alır, böylece pencereleri ayırt edebilirsin.</value>
+  </data>
+  <data name="WelcomeWindow_TheDotLabeled" xml:space="preserve">
+    <value>Yanında</value>
+  </data>
+  <data name="WelcomeWindow_TogglesWhetherThisAccountJoins" xml:space="preserve">
+    <value>yazan nokta — bu hesabın Çoklu başlat / Squad Launch toplu başlatmalarına katılıp katılmayacağını değiştirir. Yeniden başlatmalarda da kalır.</value>
+  </data>
+  <data name="WelcomeWindow_WelcomeTo" xml:space="preserve">
+    <value>Hoş geldin, burası</value>
+  </data>
+  <data name="WelcomeWindow_WelcomeToRororo" xml:space="preserve">
+    <value>RoRoRo'ya hoş geldin</value>
+  </data>
+  <data name="WelcomeWindow_WindowsHidesNewTrayIcons" xml:space="preserve">
+    <value>Windows yeni tepsi simgelerini varsayılan olarak gizler, bu yüzden RoRoRo'nun simgesi hemen görünmeyebilir.</value>
+  </data>
+  <data name="AboutPage_ReportAnIssue" xml:space="preserve">
+    <value>Sorun bildir</value>
+  </data>
+  <data name="AboutPage_OpenLogFolder" xml:space="preserve">
+    <value>Günlük klasörünü aç</value>
+  </data>
+  <data name="AboutPage_ShowTheWelcomeTour" xml:space="preserve">
+    <value>Karşılama turunu göster</value>
+  </data>
+  <data name="RenameWindow_ResetToOriginal" xml:space="preserve">
+    <value>Orijinal ada dön</value>
+  </data>
+  <data name="MainWindow_Reauthenticate" xml:space="preserve">
+    <value>Yeniden giriş yap</value>
+  </data>
+  <data name="SettingsPage_Language" xml:space="preserve">
+    <value>Dil</value>
+  </data>
+  <data name="SettingsPage_LanguageHint" xml:space="preserve">
+    <value>RoRoRo arayüzünün kullanacağı dili seç. Yeni diller çevrildikçe burada görünür ve değişiklik hemen geçerli olur.</value>
+  </data>
+  <data name="CoreMsg_Launch_NoDefaultGame" xml:space="preserve">
+    <value>Açılacak oyun yok. Kitaplık'tan birini seç, sonra yeniden başlat.</value>
+  </data>
+  <data name="CoreMsg_Launch_AuthTicketFailed" xml:space="preserve">
+    <value>Bu hesapla Roblox'a giriş yapılamadı: {0}</value>
+  </data>
+  <data name="CoreMsg_Launch_RobloxNotInstalled" xml:space="preserve">
+    <value>Roblox yüklü görünmüyor.</value>
+  </data>
+  <data name="CoreMsg_Launch_ProcessStartFailed" xml:space="preserve">
+    <value>Windows Roblox'u başlatamadı: {0}</value>
+  </data>
+  <data name="CoreMsg_Launch_NoConnection" xml:space="preserve">
+    <value>Roblox'a ulaşılamadı. İnternet bağlantını kontrol et, sonra yeniden dene.</value>
+  </data>
+  <data name="CoreMsg_Launch_TimedOut" xml:space="preserve">
+    <value>Roblox cevap vermekte çok gecikti. Biraz sonra yeniden dene.</value>
+  </data>
+  <data name="CoreMsg_Launch_RateLimited" xml:space="preserve">
+    <value>Roblox, RoRoRo'dan yavaşlamasını istiyor. Bir dakika bekle, sonra yeniden dene.</value>
+  </data>
+  <data name="CoreMsg_Launch_RobloxUnavailable" xml:space="preserve">
+    <value>Roblox şu an sorun yaşıyor. Birkaç dakika sonra yeniden dene.</value>
+  </data>
+  <data name="CoreMsg_Cookie_WebView2RuntimeMissing" xml:space="preserve">
+    <value>WebView2 çalışma zamanı eksik</value>
+  </data>
+  <data name="CoreMsg_Cookie_WebView2InitFailed" xml:space="preserve">
+    <value>WebView2 başlatılamadı: {0}</value>
+  </data>
+  <data name="CoreMsg_Cookie_UserDataDirFailed" xml:space="preserve">
+    <value>Çerez yakalama için kullanıcı veri klasörü ayrılamadı: {0}</value>
+  </data>
+  <data name="CoreMsg_Cookie_StartFailed" xml:space="preserve">
+    <value>Çerez yakalama başlatılamadı: {0}</value>
+  </data>
+  <data name="CoreMsg_Cookie_CaptureFailed" xml:space="preserve">
+    <value>Çerez yakalanamadı: {0}</value>
+  </data>
+  <data name="CoreMsg_Cookie_LoginRejected" xml:space="preserve">
+    <value>Roblox giriş oturumunu kabul etmedi.</value>
+  </data>
+  <data name="CoreMsg_Cookie_ProfileFetchFailed" xml:space="preserve">
+    <value>Profil alınamadı: {0}</value>
+  </data>
+  <data name="CoreMsg_Webhook_ServerInvite" xml:space="preserve">
+    <value>Bu bir sunucu daveti. Sana webhook lazım. Discord'da: Sunucu Ayarları → Entegrasyonlar → Webhook'lar → Yeni Webhook, sonra Webhook URL'sini Kopyala.</value>
+  </data>
+  <data name="CoreMsg_Webhook_ChannelLink" xml:space="preserve">
+    <value>Bu kanalın bağlantısı, webhook değil. Aynı kanal, farklı düğme: Sunucu Ayarları → Entegrasyonlar → Webhook'lar → Yeni Webhook.</value>
+  </data>
+  <data name="CoreMsg_Webhook_BotToken" xml:space="preserve">
+    <value>Bu bir bot token'ına benziyor. Onu hiçbir yerde paylaşma, herkese açık bir yere yapıştırdıysan sıfırla. Webhook URL'si discord.com/api/webhooks/ ile başlar.</value>
+  </data>
+  <data name="CoreMsg_Webhook_Unrecognized" xml:space="preserve">
+    <value>Bu bir webhook URL'sine benzemiyor. discord.com/api/webhooks/ ile başlamalı: Sunucu Ayarları → Entegrasyonlar → Webhook'lar → Webhook URL'sini Kopyala.</value>
+  </data>
+  <data name="CoreMsg_Pushover_WebhookUrl" xml:space="preserve">
+    <value>Bu bir Discord bağlantısı. Buraya gereken {0}, pushover.net'ten alınan 30 karakterlik bir koddur, URL değil.</value>
+  </data>
+  <data name="CoreMsg_Pushover_WrongShape" xml:space="preserve">
+    <value>Bu bir {0} gibi görünmüyor. Harf ve rakamlardan oluşan 30 karakterlik bir kod olmalı, pushover.net panelinde görünür.</value>
+  </data>
+  <data name="CoreMsg_Ntfy_Server" xml:space="preserve">
+    <value>Sunucu, https://ntfy.sh gibi tam bir adres olmalı. Kendi sunucunu çalıştırmıyorsan varsayılan olarak bırak.</value>
+  </data>
+  <data name="CoreMsg_History_Unreadable" xml:space="preserve">
+    <value>Geçmiş okunamadı{0}</value>
+  </data>
+  <data name="CoreMsg_History_Empty" xml:space="preserve">
+    <value>Henüz kayıt yok.</value>
+  </data>
+  <data name="CoreMsg_History_Recorded_one" xml:space="preserve">
+    <value>{0} başlatma kaydedildi.</value>
+  </data>
+  <data name="CoreMsg_History_Recorded_few" xml:space="preserve">
+    <value>{0} başlatma kaydedildi.</value>
+  </data>
+  <data name="CoreMsg_History_Recorded_many" xml:space="preserve">
+    <value>{0} başlatma kaydedildi.</value>
+  </data>
+  <data name="CoreMsg_History_Recorded_other" xml:space="preserve">
+    <value>{0} başlatma kaydedildi.</value>
+  </data>
+  <data name="CoreMsg_History_Loading" xml:space="preserve">
+    <value>Yükleniyor…</value>
+  </data>
+  <data name="CoreMsg_History_PlaceholderUnreadableHeadline" xml:space="preserve">
+    <value>Geçmiş okunamadı.</value>
+  </data>
+  <data name="CoreMsg_History_PlaceholderUnreadableDetail" xml:space="preserve">
+    <value>Dosya başka bir programda açık olabilir ya da hasarlı olabilir. Bu, kayıtlı hesaplarını ve ayarlarını etkilemez, onlar ayrı saklanır.</value>
+  </data>
+  <data name="CoreMsg_History_PlaceholderEmptyHeadline" xml:space="preserve">
+    <value>Henüz başlatma yok.</value>
+  </data>
+  <data name="CoreMsg_History_PlaceholderEmptyDetail" xml:space="preserve">
+    <value>Herhangi bir hesapta Hesapla başlat'a tıkla, kayıtlar burada görünür.</value>
+  </data>
+  <data name="CoreMsg_History_Cleared" xml:space="preserve">
+    <value>Geçmiş temizlendi.</value>
+  </data>
+  <data name="CoreMsg_History_ClearFailed" xml:space="preserve">
+    <value>Geçmiş temizlenemedi{0} Hiçbir şey silinmedi.</value>
+  </data>
+  <data name="CoreMsg_Compat_UpdatedTo" xml:space="preserve">
+    <value>güncellendi</value>
+  </data>
+  <data name="CoreMsg_Compat_DowngradedTo" xml:space="preserve">
+    <value>düşürüldü</value>
+  </data>
+  <data name="CoreMsg_Compat_Banner" xml:space="preserve">
+    <value>Roblox {1} sürümüne {0}. En son {2} sürümüne kadar test ettik. Multi-Instance çalışmayabilir. Bize şuradan haber ver: https://github.com/estevanhernandez-stack-ed/ROROROblox/issues.</value>
+  </data>
+  <data name="SessionHistoryRow_UnknownAccount" xml:space="preserve">
+    <value>Bilinmeyen hesap</value>
+  </data>
+  <data name="SessionHistoryRow_UnknownGame" xml:space="preserve">
+    <value>(bilinmeyen oyun)</value>
+  </data>
+  <data name="SessionHistoryRow_PrivateServer" xml:space="preserve">
+    <value>özel sunucu</value>
+  </data>
+  <data name="SessionHistoryRow_Started" xml:space="preserve">
+    <value>başlama: {0}</value>
+  </data>
+  <data name="SessionHistoryRow_Saved" xml:space="preserve">
+    <value>kayıtlı</value>
+  </data>
+  <data name="Diag_On" xml:space="preserve">
+    <value>AÇIK</value>
+  </data>
+  <data name="Diag_Off" xml:space="preserve">
+    <value>KAPALI</value>
+  </data>
+  <data name="Diag_NotDetected" xml:space="preserve">
+    <value>algılanmadı</value>
+  </data>
+  <data name="CoreMsg_Transport_ImportFailed" xml:space="preserve">
+    <value>Bu paket açılamadı. Parola yanlış ya da dosya hasarlı.</value>
+  </data>
+  <data name="CoreMsg_Theme_EmptyInput" xml:space="preserve">
+    <value>Önce bir tema JSON'u yapıştır.</value>
+  </data>
+  <data name="CoreMsg_Theme_UnreadableJson" xml:space="preserve">
+    <value>JSON okunamadı: {0}. Süslü parantezler dahil nesnenin tamamını yapıştırdığından emin ol.</value>
+  </data>
+  <data name="CoreMsg_Theme_NullPayload" xml:space="preserve">
+    <value>Tema JSON'u boş.</value>
+  </data>
+  <data name="CoreMsg_Theme_MissingName" xml:space="preserve">
+    <value>Tema JSON'unda "name" alanı eksik.</value>
+  </data>
+  <data name="CoreMsg_Theme_EmptyFilename" xml:space="preserve">
+    <value>Tema adından boş bir dosya adı çıktı. Başka bir ad seç.</value>
+  </data>
+  <data name="CoreMsg_Theme_MissingField" xml:space="preserve">
+    <value>Tema JSON'unda gerekli bir alan eksik: {0}</value>
+  </data>
+  <data name="MultiInstance_Tooltip_On" xml:space="preserve">
+    <value>{0} — Multi-Instance AÇIK</value>
+  </data>
+  <data name="MultiInstance_Tooltip_Off" xml:space="preserve">
+    <value>{0} — Multi-Instance KAPALI</value>
+  </data>
+  <data name="MultiInstance_Tooltip_Error" xml:space="preserve">
+    <value>{0} — Multi-Instance HATASI (mutex kayboldu)</value>
+  </data>
+  <data name="MultiInstance_MenuHeader_On" xml:space="preserve">
+    <value>Multi-Instance: AÇIK ✓</value>
+  </data>
+  <data name="MultiInstance_MenuHeader_Off" xml:space="preserve">
+    <value>Multi-Instance: KAPALI</value>
+  </data>
+  <data name="MultiInstance_MenuHeader_Error" xml:space="preserve">
+    <value>Multi-Instance: HATA, yeniden yüklemek için tıkla</value>
+  </data>
+  <data name="MultiInstance_StatusBar_On" xml:space="preserve">
+    <value>Multi-Instance açık</value>
+  </data>
+  <data name="MultiInstance_StatusBar_Off" xml:space="preserve">
+    <value>Multi-Instance kapalı</value>
+  </data>
+  <data name="MultiInstance_StatusBar_Error" xml:space="preserve">
+    <value>Multi-Instance hatası</value>
+  </data>
+  <data name="MultiInstance_StatusBarTooltip_On" xml:space="preserve">
+    <value>Roblox istemcileri yan yana çalışabilir. Bunu sistem tepsisi simgesinin sağ tık menüsünden değiştirebilirsin.</value>
+  </data>
+  <data name="MultiInstance_StatusBarTooltip_Off" xml:space="preserve">
+    <value>Aynı anda yalnızca bir Roblox istemcisi çalışabilir. Sistem tepsisi simgesine sağ tıkla ve açmak için Multi-Instance'a tıkla.</value>
+  </data>
+  <data name="MultiInstance_StatusBarTooltip_Error" xml:space="preserve">
+    <value>Roblox singleton kilidi kayboldu, bu yüzden yeni istemciler açılmayabilir. Sistem tepsisi simgesine sağ tıkla ve geri almak için Multi-Instance'a tıkla.</value>
+  </data>
+  <data name="AlertStatus_NoAlertsYet" xml:space="preserve">
+    <value>Henüz uyarı yok. Yukarıdan hangi konularda haber almak istediğini seç.</value>
+  </data>
+  <data name="AlertStatus_MineWebhookDeleted" xml:space="preserve">
+    <value>Webhook'un silindi, bu yüzden telefonuna hiçbir şey ulaşmıyor. Uyarılar şimdilik yalnızca masaüstünde gösteriliyor. Yeni bir webhook oluştur ve aşağıya yapıştır.</value>
+  </data>
+  <data name="AlertStatus_ClanWebhookDeleted" xml:space="preserve">
+    <value>Klan webhook'u silindi, bu yüzden o kanala hiçbir şey ulaşmıyor. Uyarılar şimdilik yalnızca masaüstünde gösteriliyor.</value>
+  </data>
+  <data name="AlertStatus_PhoneRejected" xml:space="preserve">
+    <value>Anlık bildirim servisin kayıtlı anahtarı reddetti, bu yüzden telefonuna hiçbir şey ulaşmıyor. Uyarılar şimdilik yalnızca masaüstünde gösteriliyor. Aşağıdaki anahtarı kontrol et ve yeniden kaydet.</value>
+  </data>
+  <data name="AlertStatus_PhoneUnfinished" xml:space="preserve">
+    <value>Uyarıları telefonuna yönlendirdin ama aşağıdaki anlık bildirim servisinin kurulumunu bitirmedin, bu yüzden uyarılar yalnızca bu PC'de görünür.</value>
+  </data>
+  <data name="AlertStatus_WebhookMissing" xml:space="preserve">
+    <value>Uyarıları bir Discord kanalına yönlendirdin ama webhook yapıştırmadın, bu yüzden uyarılar yalnızca bu PC'de görünür. PC'den uzaktayken işe yaramaz.</value>
+  </data>
+  <data name="AlertStatus_DesktopOnly" xml:space="preserve">
+    <value>Yalnızca masaüstü. Bunları PC'nin başında görürsün ama telefonuna hiçbir şey ulaşmaz.</value>
+  </data>
+  <data name="AlertStatus_SendingToChannels" xml:space="preserve">
+    <value>Gönderilen yer: {0}.</value>
+  </data>
+  <data name="AlertStatus_SendingToDiscord" xml:space="preserve">
+    <value>Discord kanalına gönderiliyor.</value>
+  </data>
+  <data name="AlertStatus_Channel_Mine" xml:space="preserve">
+    <value>kendi kanalın</value>
+  </data>
+  <data name="AlertStatus_Channel_Clan" xml:space="preserve">
+    <value>klan kanalı</value>
+  </data>
+  <data name="AlertStatus_Channel_Phone" xml:space="preserve">
+    <value>telefonun</value>
+  </data>
+  <data name="AlertStatus_Channel_PhoneNamed" xml:space="preserve">
+    <value>telefonun ({0})</value>
+  </data>
+  <data name="AlertStatus_ListConnector" xml:space="preserve">
+    <value> ve </value>
+  </data>
+  <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
+    <value>Multi-Instance kilidi Roblox'ta — büyük ihtimalle sistem tepsisinde çalışıyor.</value>
+  </data>
+  <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
+    <value>Hâlâ kilitli — Roblox hâlâ çalışıyor.</value>
+  </data>
+  <data name="Shell_MultiInstance_FpsCapMismatch" xml:space="preserve">
+    <value>Tam hızda başlatmak için tüm hesaplara aynı FPS sınırını ver. Roblox tüm istemciler için tek bir ortak ayar dosyası tutar; sınırlar farklıysa RoRoRo sıradaki hesabı başlatmadan önce her hesabın yüklenmesini bekler, bu da hesap başına yaklaşık 20 saniyeye kadar sürebilir.</value>
+  </data>
+  <data name="Shell_IdleSummary_one" xml:space="preserve">
+    <value>{0} hesap boşta &gt; {1}dk</value>
+  </data>
+  <data name="Shell_IdleSummary_other" xml:space="preserve">
+    <value>{0} hesap boşta &gt; {1}dk</value>
+  </data>
+  <data name="Shell_IdleSummary_few" xml:space="preserve">
+    <value>{0} hesap boşta &gt; {1}dk</value>
+  </data>
+  <data name="Shell_IdleSummary_many" xml:space="preserve">
+    <value>{0} hesap boşta &gt; {1}dk</value>
+  </data>
+  <data name="Shell_MemFooter_None" xml:space="preserve">
+    <value>Çalışan Roblox istemcisi yok</value>
+  </data>
+  <data name="Shell_MemFooter_Clients_one" xml:space="preserve">
+    <value>{0} Roblox istemcisi çalışıyor</value>
+  </data>
+  <data name="Shell_MemFooter_Clients_other" xml:space="preserve">
+    <value>{0} Roblox istemcisi çalışıyor</value>
+  </data>
+  <data name="Shell_MemFooter_Clients_few" xml:space="preserve">
+    <value>{0} Roblox istemcisi çalışıyor</value>
+  </data>
+  <data name="Shell_MemFooter_Clients_many" xml:space="preserve">
+    <value>{0} Roblox istemcisi çalışıyor</value>
+  </data>
+  <data name="Shell_Status_Closing" xml:space="preserve">
+    <value>Kapanıyor… {0}sn</value>
+  </data>
+  <data name="Shell_Status_ClosingNoCount" xml:space="preserve">
+    <value>Kapanıyor…</value>
+  </data>
+  <data name="Shell_Status_SessionExpired" xml:space="preserve">
+    <value>Oturum süresi doldu</value>
+  </data>
+  <data name="Shell_Status_Limited" xml:space="preserve">
+    <value>Roblox kısıtladı — yeniden giriş yap ya da bekle</value>
+  </data>
+  <data name="Shell_Status_SignInAgain" xml:space="preserve">
+    <value>Roblox bu hesabı reddediyor — yeniden giriş yap</value>
+  </data>
+  <data name="Shell_Status_InGame" xml:space="preserve">
+    <value>Oyunda</value>
+  </data>
+  <data name="Shell_Status_InGameNamed" xml:space="preserve">
+    <value>Oyunda: {0}</value>
+  </data>
+  <data name="Shell_Status_InGameNamedAge" xml:space="preserve">
+    <value>Oyunda: {0} · {1}</value>
+  </data>
+  <data name="Shell_Status_InStudio" xml:space="preserve">
+    <value>Studio'da</value>
+  </data>
+  <data name="Shell_Status_AtHome" xml:space="preserve">
+    <value>Roblox ana sayfasında</value>
+  </data>
+  <data name="Shell_Status_Connecting" xml:space="preserve">
+    <value>Bağlanıyor…</value>
+  </data>
+  <data name="Shell_Status_Closed" xml:space="preserve">
+    <value>{0} kapandı</value>
+  </data>
+  <data name="Shell_Status_LastLaunched" xml:space="preserve">
+    <value>Son başlatma {0}</value>
+  </data>
+  <data name="Shell_Status_Ready" xml:space="preserve">
+    <value>Hazır</value>
+  </data>
+  <data name="Shell_Idle_Seconds" xml:space="preserve">
+    <value>boşta {0}sn</value>
+  </data>
+  <data name="Shell_Idle_Minutes" xml:space="preserve">
+    <value>boşta {0}dk</value>
+  </data>
+  <data name="Shell_Idle_HoursMinutes" xml:space="preserve">
+    <value>boşta {0}sa{1}dk</value>
+  </data>
+  <data name="Shell_Age_JustNow" xml:space="preserve">
+    <value>az önce</value>
+  </data>
+  <data name="Shell_Age_Minutes" xml:space="preserve">
+    <value>{0} dk</value>
+  </data>
+  <data name="Shell_Age_HoursMinutes" xml:space="preserve">
+    <value>{0}sa {1}dk</value>
+  </data>
+  <data name="Shell_Age_Days" xml:space="preserve">
+    <value>{0}g</value>
+  </data>
+  <data name="Shell_Ago_InFuture" xml:space="preserve">
+    <value>gelecekte</value>
+  </data>
+  <data name="Shell_Ago_JustNow" xml:space="preserve">
+    <value>az önce</value>
+  </data>
+  <data name="Shell_Ago_LessThanMinute" xml:space="preserve">
+    <value>&lt;1 dk önce</value>
+  </data>
+  <data name="Shell_Ago_Minutes" xml:space="preserve">
+    <value>{0} dk önce</value>
+  </data>
+  <data name="Shell_Ago_Hours" xml:space="preserve">
+    <value>{0} sa önce</value>
+  </data>
+  <data name="Shell_Ago_Days_one" xml:space="preserve">
+    <value>{0} gün önce</value>
+  </data>
+  <data name="Shell_Ago_Days_other" xml:space="preserve">
+    <value>{0} gün önce</value>
+  </data>
+  <data name="Shell_Ago_Days_few" xml:space="preserve">
+    <value>{0} gün önce</value>
+  </data>
+  <data name="Shell_Ago_Days_many" xml:space="preserve">
+    <value>{0} gün önce</value>
+  </data>
+  <data name="Shell_RobloxHome" xml:space="preserve">
+    <value>Roblox ana sayfası</value>
+  </data>
+  <data name="Shell_DefaultGameTooltip_None" xml:space="preserve">
+    <value>Başlatılan hesaplar Roblox'u ana sayfada açar. Doğrudan bir oyuna girmek için Kitaplık'ta varsayılan bir oyun belirle.</value>
+  </data>
+  <data name="Shell_DefaultGameTooltip_Set" xml:space="preserve">
+    <value>Satıra özel bir seçim yokken Hesapla başlat'ın kullandığı varsayılan oyun. Değiştirmek için tıkla.</value>
+  </data>
+  <data name="Shell_CompactToggle_Expand" xml:space="preserve">
+    <value>Genişlet</value>
+  </data>
+  <data name="Shell_CompactToggle_Compact" xml:space="preserve">
+    <value>Daralt</value>
+  </data>
+  <data name="Shell_Launch_NothingNoAccounts" xml:space="preserve">
+    <value>Başlatılacak bir şey yok — uygun hesap yok.</value>
+  </data>
+  <data name="Shell_Launch_NothingReasons" xml:space="preserve">
+    <value>Başlatılacak bir şey yok — {0}.</value>
+  </data>
+  <data name="Shell_Launch_Dispatched_one" xml:space="preserve">
+    <value>{1}. {0} istemci başlatıldı.</value>
+  </data>
+  <data name="Shell_Launch_Dispatched_other" xml:space="preserve">
+    <value>{1}. {0} istemci başlatıldı.</value>
+  </data>
+  <data name="Shell_Launch_Dispatched_few" xml:space="preserve">
+    <value>{1}. {0} istemci başlatıldı.</value>
+  </data>
+  <data name="Shell_Launch_Dispatched_many" xml:space="preserve">
+    <value>{1}. {0} istemci başlatıldı.</value>
+  </data>
+  <data name="Shell_Launch_Clause_Running" xml:space="preserve">
+    <value>{0} zaten çalışıyor</value>
+  </data>
+  <data name="Shell_Launch_Clause_Expired" xml:space="preserve">
+    <value>{0} süresi dolmuş</value>
+  </data>
+  <data name="Shell_Launch_Clause_Limited" xml:space="preserve">
+    <value>{0} kısıtlı</value>
+  </data>
+  <data name="Shell_Launch_Clause_Deselected" xml:space="preserve">
+    <value>{0} seçili değil</value>
+  </data>
+  <data name="Shell_Health_Expired" xml:space="preserve">
+    <value>Oturum süresi doldu</value>
+  </data>
+  <data name="Shell_Health_NeedsVerification" xml:space="preserve">
+    <value>Doğrulama gerekli</value>
+  </data>
+  <data name="Shell_Health_Limited" xml:space="preserve">
+    <value>Roblox kısıtladı</value>
+  </data>
+  <data name="Shell_Health_SignInAgain" xml:space="preserve">
+    <value>Yeniden giriş yap</value>
+  </data>
+  <data name="Shell_Health_FollowMarked" xml:space="preserve">
+    <value>Takip ederek katılır</value>
+  </data>
+  <data name="Shell_Health_Action_Reauthenticate" xml:space="preserve">
+    <value>Yeniden giriş yap</value>
+  </data>
+  <data name="Shell_Health_Action_OpenRoblox" xml:space="preserve">
+    <value>Bu hesap için Roblox'u aç</value>
+  </data>
+  <data name="Shell_Health_Action_ToggleMark" xml:space="preserve">
+    <value>İşareti aç/kapat</value>
+  </data>
+  <data name="Shell_Health_BadgeName" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="Shell_Fact_Masked" xml:space="preserve">
+    <value>••••</value>
+  </data>
+  <data name="Shell_Fact_Hidden" xml:space="preserve">
+    <value>gizli</value>
+  </data>
+  <data name="Shell_Fact_Unknown" xml:space="preserve">
+    <value>bilinmiyor</value>
+  </data>
+  <data name="Shell_Fact_Robux_Name" xml:space="preserve">
+    <value>Robux, {0}</value>
+  </data>
+  <data name="Shell_Fact_Membership_Name" xml:space="preserve">
+    <value>Üyelik, {0}</value>
+  </data>
+  <data name="Shell_Fact_Friends_Name" xml:space="preserve">
+    <value>Çevrimiçi arkadaşlar, {0}</value>
+  </data>
+  <data name="Shell_Fact_LastPlayed_Name" xml:space="preserve">
+    <value>Son oynama, {0}</value>
+  </data>
+  <data name="Shell_Fact_Note_Name" xml:space="preserve">
+    <value>Not, {0}</value>
+  </data>
+  <data name="Shell_Fact_FriendsOnline_one" xml:space="preserve">
+    <value>{0} arkadaş çevrimiçi</value>
+  </data>
+  <data name="Shell_Fact_FriendsOnline_other" xml:space="preserve">
+    <value>{0} arkadaş çevrimiçi</value>
+  </data>
+  <data name="Shell_Fact_FriendsOnline_few" xml:space="preserve">
+    <value>{0} arkadaş çevrimiçi</value>
+  </data>
+  <data name="Shell_Fact_FriendsOnline_many" xml:space="preserve">
+    <value>{0} arkadaş çevrimiçi</value>
+  </data>
+  <data name="Shell_Fact_Updated" xml:space="preserve">
+    <value>Güncellendi: {0}</value>
+  </data>
+  <data name="Shell_Fact_UpdatedFailed" xml:space="preserve">
+    <value>Güncellendi: {0} · son deneme başarısız ({1})</value>
+  </data>
+  <data name="Shell_Fact_NeverUpdatedFailed" xml:space="preserve">
+    <value>Henüz güncellenmedi · son deneme başarısız ({0})</value>
+  </data>
+  <data name="Shell_Panel_Expander_Name" xml:space="preserve">
+    <value>{0} için son oyunları göster</value>
+  </data>
+  <data name="Shell_Panel_Heading_Recent" xml:space="preserve">
+    <value>SON OYNANAN</value>
+  </data>
+  <data name="Shell_Panel_Heading_Favourites" xml:space="preserve">
+    <value>FAVORİLER</value>
+  </data>
+  <data name="Shell_Panel_Heading_PrivateServers" xml:space="preserve">
+    <value>ÖZEL SUNUCULAR</value>
+  </data>
+  <data name="Shell_Panel_SeeAll" xml:space="preserve">
+    <value>Tümünü gör</value>
+  </data>
+  <data name="Shell_Panel_SeeAll_Favourites_Name" xml:space="preserve">
+    <value>Tüm favorileri gör</value>
+  </data>
+  <data name="Shell_Panel_SeeAll_PrivateServers_Name" xml:space="preserve">
+    <value>Tüm özel sunucuları gör</value>
+  </data>
+  <data name="Shell_Panel_Empty_Recent" xml:space="preserve">
+    <value>Henüz bir şey oynanmadı. Bir oyun başlat, burada görünür.</value>
+  </data>
+  <data name="Shell_Panel_Empty_Favourites" xml:space="preserve">
+    <value>Henüz favori yok. Son oynananlardan birini kaydet ya da Kitaplık'ta oyun ekle.</value>
+  </data>
+  <data name="Shell_Panel_Empty_PrivateServers" xml:space="preserve">
+    <value>Kayıtlı özel sunucu yok. Eklemek için Kitaplık'ta bir sunucu bağlantısı yapıştır.</value>
+  </data>
+  <data name="Shell_Panel_OpenHome" xml:space="preserve">
+    <value>Roblox ana sayfasını aç</value>
+  </data>
+  <data name="Shell_Panel_OpenHome_Name" xml:space="preserve">
+    <value>Roblox ana sayfasını şu hesapla aç: {0}</value>
+  </data>
+  <data name="Shell_Panel_Note_Placeholder" xml:space="preserve">
+    <value>Özel not, sadece sen görürsün</value>
+  </data>
+  <data name="Shell_Panel_Note_Name" xml:space="preserve">
+    <value>{0} için özel not</value>
+  </data>
+  <data name="Shell_Panel_Save" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
+  <data name="Shell_Panel_Save_Name" xml:space="preserve">
+    <value>{0} oyununu favorilere kaydet</value>
+  </data>
+  <data name="Shell_Panel_Entry_Name" xml:space="preserve">
+    <value>Başlat: {0}, {1}</value>
+  </data>
+  <data name="Shell_Panel_Tag_Default" xml:space="preserve">
+    <value>VARSAYILAN</value>
+  </data>
+  <data name="Shell_Panel_Tag_Private" xml:space="preserve">
+    <value>ÖZEL</value>
+  </data>
+  <data name="Shell_Panel_Meta_NotPlayed" xml:space="preserve">
+    <value>Bu hesap oynamadı</value>
+  </data>
+  <data name="Shell_Panel_Meta_InRecent" xml:space="preserve">
+    <value>son oturumlarda {0}</value>
+  </data>
+  <data name="Shell_Panel_Duration_Minutes" xml:space="preserve">
+    <value>{0} dk</value>
+  </data>
+  <data name="Shell_Panel_Duration_Hours" xml:space="preserve">
+    <value>{0} sa</value>
+  </data>
+  <data name="Shell_Panel_Duration_LessThanMinute" xml:space="preserve">
+    <value>&lt;1 dk</value>
+  </data>
+  <data name="Shell_Panel_Entry_PrivateUnsaved" xml:space="preserve">
+    <value>Bu özel sunucu kayıtlı değil, bu yüzden buradan yeniden başlatılamaz. Bağlantısını Kitaplık'ta kaydet.</value>
+  </data>
+  <data name="Shell_Status_NeedsVerification" xml:space="preserve">
+    <value>Doğrulama gerekli — bu hesap için Roblox'u aç</value>
+  </data>
+  <data name="Shell_Status_FollowMarkedReady" xml:space="preserve">
+    <value>Takip ederek katılır · Hazır</value>
+  </data>
+  <data name="Shell_Launch_Clause_FollowMarked_one" xml:space="preserve">
+    <value>{0} ana hesabı takip edecek</value>
+  </data>
+  <data name="Shell_Launch_Clause_FollowMarked_other" xml:space="preserve">
+    <value>{0} ana hesabı takip edecek</value>
+  </data>
+  <data name="Shell_Launch_Clause_FollowMarked_few" xml:space="preserve">
+    <value>{0} ana hesabı takip edecek</value>
+  </data>
+  <data name="Shell_Launch_Clause_FollowMarked_many" xml:space="preserve">
+    <value>{0} ana hesabı takip edecek</value>
+  </data>
+  <data name="Shell_Leftover_Windowless_one" xml:space="preserve">
+    <value>geride kalmış penceresiz {0} Roblox işlemi</value>
+  </data>
+  <data name="Shell_Leftover_Windowless_other" xml:space="preserve">
+    <value>geride kalmış penceresiz {0} Roblox işlemi</value>
+  </data>
+  <data name="Shell_Leftover_Windowless_few" xml:space="preserve">
+    <value>geride kalmış penceresiz {0} Roblox işlemi</value>
+  </data>
+  <data name="Shell_Leftover_Windowless_many" xml:space="preserve">
+    <value>geride kalmış penceresiz {0} Roblox işlemi</value>
+  </data>
+  <data name="Shell_Leftover_Windowed_one" xml:space="preserve">
+    <value>öncesinden kalan {0} açık Roblox penceresi</value>
+  </data>
+  <data name="Shell_Leftover_Windowed_other" xml:space="preserve">
+    <value>öncesinden kalan {0} açık Roblox penceresi</value>
+  </data>
+  <data name="Shell_Leftover_Windowed_few" xml:space="preserve">
+    <value>öncesinden kalan {0} açık Roblox penceresi</value>
+  </data>
+  <data name="Shell_Leftover_Windowed_many" xml:space="preserve">
+    <value>öncesinden kalan {0} açık Roblox penceresi</value>
+  </data>
+  <data name="Shell_Leftover_Connector" xml:space="preserve">
+    <value> ve </value>
+  </data>
+  <data name="Shell_Leftover_Found" xml:space="preserve">
+    <value>Bulundu: {0}. Multi-Instance'ta sorun yok — kilit RoRoRo'da.</value>
+  </data>
+  <data name="Shell_PreWarm_Updating" xml:space="preserve">
+    <value>Roblox güncelleniyor — bekle.</value>
+  </data>
+  <data name="Shell_PreWarm_NeverConnected" xml:space="preserve">
+    <value>Roblox başlamadı. Roblox'un güncel olduğunu ve antivirüsünün onu engellemediğini kontrol et.</value>
+  </data>
+  <data name="Shell_ServerLanding_RecycleNotYet" xml:space="preserve">
+    <value>{0} henüz o sunucuda değil — Roblox penceresine bak. Dolu bir sunucu seni sıraya sokar.</value>
+  </data>
+  <data name="Shell_ServerLanding_RecycleElsewhere" xml:space="preserve">
+    <value>{0} farklı bir sunucuda geri geldi — Roblox onu taşıdı. Yeniden denemek için Recycle'ı tekrar kullan.</value>
+  </data>
+  <data name="Shell_ServerLanding_SquadNotYet" xml:space="preserve">
+    <value>{1} hesaptan {0} tanesi henüz o sunucuda değil: {2}. Roblox pencerelerine bak — dolu bir sunucu seni sıraya sokar.</value>
+  </data>
+  <data name="Shell_ServerLanding_SquadElsewhere" xml:space="preserve">
+    <value>{1} hesaptan {0} tanesi farklı bir sunucuya girdi: {2}. Yeniden denemek için o satırlarda Recycle kullan.</value>
+  </data>
+  <data name="Shell_ServerLanding_MoreNames" xml:space="preserve">
+    <value> +{0} tane daha</value>
+  </data>
+  <data name="Shell_Msg_ThatFriend" xml:space="preserve">
+    <value>o arkadaş</value>
+  </data>
+  <data name="Shell_Msg_CantFollow" xml:space="preserve">
+    <value>{0} takip edilemiyor — şu an katılınabilir bir oyunda değil (ya da katılmaya kapalı).</value>
+  </data>
+  <data name="Shell_Msg_SessionsExpired_one" xml:space="preserve">
+    <value>{0} kayıtlı oturumun süresi doldu. Yenilemek için Yeniden giriş yap'a tıkla.</value>
+  </data>
+  <data name="Shell_Msg_SessionsExpired_other" xml:space="preserve">
+    <value>{0} kayıtlı oturumun süresi doldu. Yenilemek için Yeniden giriş yap'a tıkla.</value>
+  </data>
+  <data name="Shell_Msg_SessionsExpired_few" xml:space="preserve">
+    <value>{0} kayıtlı oturumun süresi doldu. Yenilemek için Yeniden giriş yap'a tıkla.</value>
+  </data>
+  <data name="Shell_Msg_SessionsExpired_many" xml:space="preserve">
+    <value>{0} kayıtlı oturumun süresi doldu. Yenilemek için Yeniden giriş yap'a tıkla.</value>
+  </data>
+  <data name="Shell_Msg_AddedMain" xml:space="preserve">
+    <value>Eklendi: {0}. Ana hesap olarak işaretlendi, istediğin zaman değiştirebilirsin.</value>
+  </data>
+  <data name="Shell_Msg_Added" xml:space="preserve">
+    <value>Eklendi: {0}.</value>
+  </data>
+  <data name="Shell_Msg_AlreadySaved" xml:space="preserve">
+    <value>{0} zaten kayıtlı, bu yüzden girişi yenilendi. İkisini birden çalıştırmak için farklı bir Roblox hesabı ekle.</value>
+  </data>
+  <data name="Shell_Msg_NothingToJoin" xml:space="preserve">
+    <value>Katılacak hesap yok — önce bir hesap ekle.</value>
+  </data>
+  <data name="Shell_Msg_TakeoverClause" xml:space="preserve">
+    <value> Bu, {0} hesabının çalışan oturumunu devralır.</value>
+  </data>
+  <data name="Shell_Msg_JoinPrivateConfirm" xml:space="preserve">
+    <value>Bu bir özel sunucu — listesinde değilsen girişin reddedilebilir.{0} Yine de denensin mi?</value>
+  </data>
+  <data name="Shell_Msg_JoinUriConfirm" xml:space="preserve">
+    <value>Bu katılma isteği RoRoRo'nun dışından geldi ve doğrulanamıyor — {0} hesabı bu sunucuda başlatılacak.{1} Yine de devam edilsin mi?</value>
+  </data>
+  <data name="Shell_Msg_JoiningViaTakeover" xml:space="preserve">
+    <value>{0} üzerinden katılıyor — bu, o hesabın çalışan oturumunu devralır.</value>
+  </data>
+  <data name="Shell_Status_Launching" xml:space="preserve">
+    <value>Başlatılıyor...</value>
+  </data>
+  <data name="Shell_Status_RobloxNotInstalled" xml:space="preserve">
+    <value>Roblox yüklü değil.</value>
+  </data>
+  <data name="Shell_Msg_LaunchingSelected_one" xml:space="preserve">
+    <value>Seçilen {0} hesap başlatılıyor...</value>
+  </data>
+  <data name="Shell_Msg_LaunchingSelected_other" xml:space="preserve">
+    <value>Seçilen {0} hesap başlatılıyor...</value>
+  </data>
+  <data name="Shell_Msg_LaunchingSelected_few" xml:space="preserve">
+    <value>Seçilen {0} hesap başlatılıyor...</value>
+  </data>
+  <data name="Shell_Msg_LaunchingSelected_many" xml:space="preserve">
+    <value>Seçilen {0} hesap başlatılıyor...</value>
+  </data>
+  <data name="Shell_Msg_LaunchingProgress" xml:space="preserve">
+    <value>Başlatılıyor: {0} ({1}/{2})...</value>
+  </data>
+  <data name="Shell_Launch_VerbMultiple" xml:space="preserve">
+    <value>Çoklu başlatma tamamlandı</value>
+  </data>
+  <data name="Shell_Msg_WaitingForLanding" xml:space="preserve">
+    <value>Diğerleri o sunucuya katılabilsin diye {0} hesabının girmesi bekleniyor...</value>
+  </data>
+  <data name="Shell_Msg_CouldntReadServer" xml:space="preserve">
+    <value>{0} hesabının sunucusu zamanında okunamadı — diğerleri o sunucuya değil, oyuna katılıyor.</value>
+  </data>
+  <data name="Shell_Msg_JoiningServerProgress" xml:space="preserve">
+    <value>Sunucuya katılıyor: {0} ({1}/{2})...</value>
+  </data>
+  <data name="Shell_Msg_WaitingSquadMember" xml:space="preserve">
+    <value>Bir ekip üyesinin girmesi bekleniyor (arkadaş üzerinden katılan hesaplar için)...</value>
+  </data>
+  <data name="Shell_Msg_JoiningViaAnchorProgress" xml:space="preserve">
+    <value>{0} hesabı {1} üzerinden katılıyor ({2}/{3})...</value>
+  </data>
+  <data name="Shell_Msg_NoAnchorAccounts" xml:space="preserve">
+    <value>Dayanak olacak doğrudan katılan hesap yok — işaretli hesaplar doğrudan katılıyor.</value>
+  </data>
+  <data name="Shell_Msg_NoSquadLanded" xml:space="preserve">
+    <value>Hiçbir ekip üyesi zamanında giremedi — işaretli hesaplar doğrudan katılıyor.</value>
+  </data>
+  <data name="Shell_Msg_JoiningServerFallbackProgress" xml:space="preserve">
+    <value>Sunucuya katılıyor (doğrudan yedek yol): {0} ({1}/{2})...</value>
+  </data>
+  <data name="Shell_Launch_VerbSquad" xml:space="preserve">
+    <value>Squad Launch tamamlandı</value>
+  </data>
+  <data name="Shell_Msg_CouldntReadSession" xml:space="preserve">
+    <value>Bu hesabın kayıtlı oturumu okunamadı.</value>
+  </data>
+  <data name="Shell_Msg_SessionExpiredReauth" xml:space="preserve">
+    <value>{0} hesabının oturum süresi doldu — önce yeniden giriş yap.</value>
+  </data>
+  <data name="Shell_Msg_CouldntReachFriends" xml:space="preserve">
+    <value>Arkadaşları yüklemek için Roblox'a ulaşılamadı. Biraz sonra yeniden dene.</value>
+  </data>
+  <data name="Shell_Msg_RemoveConfirm" xml:space="preserve">
+    <value>{0} kaldırılsın mı?
+Geri eklemek için yeniden giriş yapman gerekir.</value>
+  </data>
+  <data name="Shell_Msg_RemoveAccountTitle" xml:space="preserve">
+    <value>Hesabı kaldır</value>
+  </data>
+  <data name="Shell_Msg_Removed" xml:space="preserve">
+    <value>Kaldırıldı: {0}.</value>
+  </data>
+  <data name="Shell_Msg_ReauthCancelled" xml:space="preserve">
+    <value>Yeniden giriş iptal edildi — {0} hesabının kayıtlı oturumu değişmedi.</value>
+  </data>
+  <data name="Shell_Msg_ReauthIncomplete" xml:space="preserve">
+    <value>Yeniden giriş tamamlanmadı: {0}</value>
+  </data>
+  <data name="Shell_Msg_ReauthDifferentAccount" xml:space="preserve">
+    <value>O giriş farklı bir hesaba aitti (@{0}) — {1} değişmedi.</value>
+  </data>
+  <data name="Shell_Status_Reauthenticated" xml:space="preserve">
+    <value>Yeniden giriş yapıldı.</value>
+  </data>
+  <data name="Shell_Msg_CouldntSaveJoinViaFriend" xml:space="preserve">
+    <value>Arkadaş üzerinden katılma kaydedilemedi: {0}</value>
+  </data>
+  <data name="Shell_Msg_CouldntSaveAutoRejoin" xml:space="preserve">
+    <value>Yeniden katılma ayarı kaydedilemedi: {0}</value>
+  </data>
+  <data name="Shell_Msg_SourceExpired" xml:space="preserve">
+    <value>{0} hesabının oturum süresi doldu — önce yeniden giriş yap.</value>
+  </data>
+  <data name="Shell_Msg_CouldntFollowNoUserId" xml:space="preserve">
+    <value>{0} takip edilemedi — Roblox userId henüz bilinmiyor. O hesapta Yeniden giriş yap'ı dene ya da girişten sonra biraz bekle.</value>
+  </data>
+  <data name="Shell_Msg_FollowingFromSource" xml:space="preserve">
+    <value>{1} hesabı takip ediyor: {0}...</value>
+  </data>
+  <data name="Shell_Msg_CouldntSetMain" xml:space="preserve">
+    <value>Ana hesap ayarlanamadı — ayrıntılar için günlüğe bak.</value>
+  </data>
+  <data name="Shell_Msg_MainCleared" xml:space="preserve">
+    <value>Ana hesap seçimi kaldırıldı.</value>
+  </data>
+  <data name="Shell_Msg_IsNowMain" xml:space="preserve">
+    <value>{0} artık ana hesabın.</value>
+  </data>
+  <data name="Shell_Msg_StartedFresh" xml:space="preserve">
+    <value>Sıfırdan başladık. Başlamak için hesap ekle.</value>
+  </data>
+  <data name="Shell_Msg_AccountsNotRead" xml:space="preserve">
+    <value>Kayıtlı hesapların bu sefer okunamadı. Dosya değiştirilmedi. Yeniden denemek için RoRoRo'yu yeniden başlat.</value>
+  </data>
+  <data name="DpapiCorruptWindow_CouldNotSetAside" xml:space="preserve">
+    <value>{0} kenara alınamadı. Onu açık tutan programları kapat, sonra Sıfırdan başla'yı yeniden dene. Hiçbir şey silinmedi.</value>
+  </data>
+  <data name="Shell_Msg_CouldntRemoveGame" xml:space="preserve">
+    <value>Oyun kaldırılamadı. Disk hatası mı?</value>
+  </data>
+  <data name="Shell_Msg_GameNotSaved" xml:space="preserve">
+    <value>Bu oyun artık kayıtlı değil.</value>
+  </data>
+  <data name="Shell_Msg_ItemNotSaved" xml:space="preserve">
+    <value>Bu {0} artık kayıtlı değil.</value>
+  </data>
+  <data name="Shell_Msg_CouldntSaveNameChange" xml:space="preserve">
+    <value>Ad değişikliği kaydedilemedi. Disk hatası mı?</value>
+  </data>
+  <data name="Shell_Pref_Title" xml:space="preserve">
+    <value>Ayarlar</value>
+  </data>
+  <data name="Shell_Pref_DiscordNotSetUp" xml:space="preserve">
+    <value>Discord durumu bu sürüm için kurulmamış.</value>
+  </data>
+  <data name="Shell_Pref_CouldntReadMemory" xml:space="preserve">
+    <value>Bellek ayarların okunamadı: {0}</value>
+  </data>
+  <data name="Shell_Pref_CouldntSaveLanguage" xml:space="preserve">
+    <value>Dil kaydedilemedi: {0}</value>
+  </data>
+  <data name="Shell_Pref_CouldntUpdateStartup" xml:space="preserve">
+    <value>Windows başlangıç girdisi güncellenemedi: {0}</value>
+  </data>
+  <data name="Shell_Pref_CouldntSavePreference" xml:space="preserve">
+    <value>Tercih kaydedilemedi: {0}</value>
+  </data>
+  <data name="Shell_Pref_CouldntSaveSetting" xml:space="preserve">
+    <value>Bu ayar kaydedilemedi: {0}</value>
+  </data>
+  <data name="Shell_Pref_CouldntSavePhone" xml:space="preserve">
+    <value>Telefon ayarı kaydedilemedi: {0}</value>
+  </data>
+  <data name="Shell_Pref_Reveal_Hide" xml:space="preserve">
+    <value>Gizle</value>
+  </data>
+  <data name="Shell_Pref_Reveal_Show" xml:space="preserve">
+    <value>Göster</value>
+  </data>
+  <data name="SettingsPage_OpensPushoverInYourBrowser" xml:space="preserve">
+    <value>Pushover'ı tarayıcında açar, kullanıcı anahtarın orada görünür.</value>
+  </data>
+  <data name="SettingsPage_CreateTheApplication" xml:space="preserve">
+    <value>Uygulamayı oluştur</value>
+  </data>
+  <data name="SettingsPage_OpenTheDashboard" xml:space="preserve">
+    <value>Paneli aç</value>
+  </data>
+  <data name="SettingsPage_DeletesTheSavedValue" xml:space="preserve">
+    <value>Kayıtlı değeri siler. İstediğin zaman yenisini yapıştır.</value>
+  </data>
+  <data name="SettingsPage_Remove" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="Shell_Pref_Reveal_StreamerConfirm" xml:space="preserve">
+    <value>Yayıncı modu açık. Yine de göstermek için Göster'e tekrar tıkla.</value>
+  </data>
+  <data name="Shell_Pref_PushoverAppToken" xml:space="preserve">
+    <value>uygulama token'ı</value>
+  </data>
+  <data name="Shell_Pref_PushoverUserKey" xml:space="preserve">
+    <value>kullanıcı anahtarı</value>
+  </data>
+  <data name="Shell_Pref_CouldntSaveKey" xml:space="preserve">
+    <value>Anahtar kaydedilemedi: {0}</value>
+  </data>
+  <data name="Shell_Pref_NtfyTopicWarn" xml:space="preserve">
+    <value>Yeni bir konu, ntfy uygulamasında yenisine abone olana kadar telefonunun bağlantısını keser. Yeni konu oluşturulsun mu?</value>
+  </data>
+  <data name="Shell_Pref_NtfySubscribeHint" xml:space="preserve">
+    <value>Telefonundaki ntfy uygulamasında tam olarak bu konuya abone ol, sonra Telefonumu test et'e bas.</value>
+  </data>
+  <data name="Shell_Pref_CouldntSaveTopic" xml:space="preserve">
+    <value>Yeni konu kaydedilemedi: {0}</value>
+  </data>
+  <data name="Shell_Pref_CouldntSaveServer" xml:space="preserve">
+    <value>Sunucu kaydedilemedi: {0}</value>
+  </data>
+  <data name="Shell_Pref_FinishPhoneSetup" xml:space="preserve">
+    <value>Önce yukarıdaki telefon kurulumunu bitir — henüz test gönderecek yer yok.</value>
+  </data>
+  <data name="Shell_Pref_Sending" xml:space="preserve">
+    <value>Gönderiliyor…</value>
+  </data>
+  <data name="Shell_Pref_PhoneTestSent" xml:space="preserve">
+    <value>Gönderildi — telefonun birkaç saniye içinde titremeli.</value>
+  </data>
+  <data name="Shell_Pref_PushoverRejected" xml:space="preserve">
+    <value>Pushover kayıtlı anahtarları reddetti — ikisini de pushover.net'te yeniden kontrol et ve tekrar yapıştır.</value>
+  </data>
+  <data name="Shell_Pref_NtfyRefused" xml:space="preserve">
+    <value>ntfy sunucusu o konuyu reddetti — yeni bir tane oluştur ve telefonundan yeniden abone ol.</value>
+  </data>
+  <data name="Shell_Pref_PushRateLimited" xml:space="preserve">
+    <value>Anlık bildirim servisi şu an isteklerimizi sınırlıyor. Bir dakika bekle; kurulumun kendisi sorunsuz görünüyor.</value>
+  </data>
+  <data name="Shell_Pref_PushUnreachable" xml:space="preserve">
+    <value>Anlık bildirim servisine ulaşılamadı.</value>
+  </data>
+  <data name="Shell_Pref_IconFilter" xml:space="preserve">
+    <value>PNG görseli|*.png</value>
+  </data>
+  <data name="Shell_Pref_SaveIconTitle" xml:space="preserve">
+    <value>Simgeyi kaydet</value>
+  </data>
+  <data name="Shell_Pref_IconSaved" xml:space="preserve">
+    <value>Simge kaydedildi — pushover.net'teki uygulama formunun simge alanına yükle.</value>
+  </data>
+  <data name="Shell_Pref_CouldntSaveIcon" xml:space="preserve">
+    <value>Simge kaydedilemedi: {0}</value>
+  </data>
+  <data name="Shell_Pref_CouldntSaveAlertRouting" xml:space="preserve">
+    <value>Uyarı yönlendirmesi kaydedilemedi: {0}</value>
+  </data>
+  <data name="Shell_Pref_CouldntSaveWebhook" xml:space="preserve">
+    <value>Webhook kaydedilemedi: {0}</value>
+  </data>
+  <data name="Shell_Pref_PostsTo" xml:space="preserve">
+    <value>#{0} kanalına gönderir ({1}).</value>
+  </data>
+  <data name="Shell_Pref_MyChannel" xml:space="preserve">
+    <value>Kanalım</value>
+  </data>
+  <data name="Shell_Pref_ClanChannel" xml:space="preserve">
+    <value>Klan kanalı</value>
+  </data>
+  <data name="Shell_Pref_PasteWebhookFirst" xml:space="preserve">
+    <value>Önce bir webhook URL'si yapıştır — henüz test gönderecek yer yok.</value>
+  </data>
+  <data name="Shell_Pref_TestResult_Sent" xml:space="preserve">
+    <value>{0}: gönderildi.</value>
+  </data>
+  <data name="Shell_Pref_TestResult_Gone" xml:space="preserve">
+    <value>{0}: o webhook artık yok — yeni bir tane oluştur ve tekrar yapıştır.</value>
+  </data>
+  <data name="Shell_Pref_TestResult_RateLimited" xml:space="preserve">
+    <value>{0}: Discord şu an isteklerimizi sınırlıyor. Bir dakika bekle; webhook'un kendisi sorunsuz görünüyor.</value>
+  </data>
+  <data name="Shell_Pref_TestResult_Unreachable" xml:space="preserve">
+    <value>{0}: Discord'a ulaşılamadı.</value>
+  </data>
+  <data name="Shell_Pref_NoServerHelpTitle" xml:space="preserve">
+    <value>Uyarıları kurma</value>
+  </data>
+  <data name="Shell_Pref_ButtonOutlinesTitle" xml:space="preserve">
+    <value>Düğme çerçeveleri</value>
+  </data>
+  <data name="Shell_Pref_CouldntSaveThat" xml:space="preserve">
+    <value>Bu kaydedilemedi: {0}</value>
+  </data>
+  <data name="Shell_Pref_AutoValue" xml:space="preserve">
+    <value>{0} (otomatik)</value>
+  </data>
+  <data name="Shell_Pref_NumberHint_WithZero" xml:space="preserve">
+    <value>{0} ile {1} arasında bir tam sayı yaz, kapatmak için 0 yaz ya da kutuyu boş bırak, RoRoRo bir değer seçer.</value>
+  </data>
+  <data name="Shell_Pref_NumberHint" xml:space="preserve">
+    <value>{0} ile {1} arasında bir tam sayı yaz ya da kutuyu boş bırak, RoRoRo bir değer seçer.</value>
+  </data>
+  <data name="Shell_Pref_NotWholeNumber" xml:space="preserve">
+    <value>"{0}" tam sayı değil, bu yüzden hiçbir şey kaydedilmedi. {1}</value>
+  </data>
+  <data name="Shell_Pref_OutOfRange" xml:space="preserve">
+    <value>{0}, {1} ile {2} aralığının dışında, bu yüzden hiçbir şey kaydedilmedi. {3}</value>
+  </data>
+  <data name="Shell_Pref_RequiredNumberHint" xml:space="preserve">
+    <value>{0} ile {1} arasında bir tam sayı yaz. Varsayılan {2}.</value>
+  </data>
+  <data name="Shell_Pref_NeedsANumber" xml:space="preserve">
+    <value>Bu alan bir sayı ister, o yüzden hiçbir şey kaydedilmedi. {0}</value>
+  </data>
+  <data name="Shell_Pref_NothingToExport" xml:space="preserve">
+    <value>Henüz dışa aktaracak kayıtlı hesabın yok.</value>
+  </data>
+  <data name="Shell_Pref_NothingToExportTitle" xml:space="preserve">
+    <value>Dışa aktarılacak bir şey yok</value>
+  </data>
+  <data name="Shell_Pref_NoThemeChoice" xml:space="preserve">
+    <value>Bu tema için seçilecek bir şey yok.
+
+RoRoRo düğme çerçevelerini yalnızca insanların kendi yazdığı temalarda sorar; o da yalnızca temanın belirlediği çerçeve, düğmeyi arkasındaki yüzeyden ayırt etmeye yetmeyecek kadar soluksa. Hazır temaları doğru yapmak bizim işimiz, o yüzden onlar için hiç sorulmaz.</value>
+  </data>
+  <data name="Shell_Pref_NoServerHelp" xml:space="preserve">
+    <value>Kendine ait bir Discord sunucusu lazım. Ücretsiz, içinde sadece sen olabilirsin ve başka kimse göremez.
+
+Bir tane aç:
+  1. Discord'un sol kenarındaki + düğmesine tıkla.
+  2. "Kendim Oluşturayım" (Create My Own) seçeneğine tıkla, sonra soruları atla.
+  3. İstediğin adı ver — "RoRoRo" iş görür.
+
+Sonra webhook'u oluştur:
+  4. Yeni sunucuna sağ tıkla, sonra Sunucu Ayarları.
+  5. Entegrasyonlar, sonra Webhook'lar, sonra Yeni Webhook.
+  6. Webhook URL'sini Kopyala'ya tıkla ve buradaki kutuya yapıştır.
+
+Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
+  </data>
+  <data name="Shell_Mem_SummaryKnown" xml:space="preserve">
+    <value>Bilgisayarın {0} RAM bildiriyor. Aşağıdaki bir kutuyu boş bırakırsan RoRoRo senin yerine seçer: {1} MB boş tutulur ve bir hesap {2} MB'ı aşınca uyarı verilir. Önceden uyarı {3} dakikadan başlar.</value>
+  </data>
+  <data name="Shell_Mem_SummaryUnknown" xml:space="preserve">
+    <value>RoRoRo bilgisayarında ne kadar RAM olduğunu okuyamıyor. Aşağıdaki bir kutuyu boş bırakırsan {0} MB boş tutar ve bir hesap {1} MB'ı aşınca uyarır. Önceden uyarı {2} dakikadan başlar. Bunlar bilgisayarına uymuyorsa kendi sayılarını yaz.</value>
+  </data>
+  <data name="Shell_Muted_one" xml:space="preserve">
+    <value>{0} hesap sessize alındı. Yukarıdaki ayarlar ne derse desin, bunun yaptığı hiçbir şey uyarı oluşturmaz.</value>
+  </data>
+  <data name="Shell_Muted_other" xml:space="preserve">
+    <value>{0} hesap sessize alındı. Yukarıdaki ayarlar ne derse desin, bunların yaptığı hiçbir şey uyarı oluşturmaz.</value>
+  </data>
+  <data name="Shell_Muted_few" xml:space="preserve">
+    <value>{0} hesap sessize alındı. Yukarıdaki ayarlar ne derse desin, bunların yaptığı hiçbir şey uyarı oluşturmaz.</value>
+  </data>
+  <data name="Shell_Muted_many" xml:space="preserve">
+    <value>{0} hesap sessize alındı. Yukarıdaki ayarlar ne derse desin, bunların yaptığı hiçbir şey uyarı oluşturmaz.</value>
+  </data>
+  <data name="Shell_ThemeStatus_ThatTheme" xml:space="preserve">
+    <value>O tema</value>
+  </data>
+  <data name="Shell_ThemeStatus_NotInFolder" xml:space="preserve">
+    <value>{0} artık tema klasöründe değil, bu yüzden hiçbir şey değişmedi. Şu an orada ne olduğunu görmek için Ayarlar'ı kapatıp yeniden aç.</value>
+  </data>
+  <data name="Shell_ThemeStatus_OnButNotSaved" xml:space="preserve">
+    <value>{0} şu an etkin ama RoRoRo bu seçimi kaydedemedi{1} Bir sonraki açılışta eski temana dönersin.</value>
+  </data>
+  <data name="Shell_ThemeStatus_UnreadableOne" xml:space="preserve">
+    <value>RoRoRo şu dosyayı okuyamadı: {0}. Listede yok. Yazım hatası ya da eksik satır var mı kontrol et, sonra Ayarlar'ı kapatıp yeniden aç.</value>
+  </data>
+  <data name="Shell_ThemeStatus_UnreadableMany" xml:space="preserve">
+    <value>RoRoRo tema klasöründeki {0} dosyayı okuyamadı, bu yüzden listede yoklar: {1}. Her birinde yazım hatası ya da eksik satır var mı kontrol et, sonra Ayarlar'ı kapatıp yeniden aç.</value>
+  </data>
+  <data name="Shell_ThemeStatus_ShadowedOne" xml:space="preserve">
+    <value>{0} hazır bir temayla aynı ada sahip, bu yüzden RoRoRo hazır olanı tuttu. Seninkini kullanmak için dosyanın adını değiştir.</value>
+  </data>
+  <data name="Shell_ThemeStatus_ShadowedMany" xml:space="preserve">
+    <value>{0} dosya hazır temalarla aynı ada sahip, bu yüzden RoRoRo hazır olanları tuttu: {1}. Seninkileri kullanmak için adlarını değiştir.</value>
+  </data>
+  <data name="Shell_ThemeStatus_MoreNames" xml:space="preserve">
+    <value> ve {0} tane daha</value>
+  </data>
+  <data name="Shell_Theme_Desc_Brand" xml:space="preserve">
+    <value>Lacivert üzerinde camgöbeği ve macenta: RoRoRo'nun varsayılan görünümü, her ekran görüntüsünde göreceğin de bu.</value>
+  </data>
+  <data name="Shell_Theme_Desc_Midnight" xml:space="preserve">
+    <value>Brand temasından daha soğuk ve loş, karşında parlak bir ekran istemediğin gece oturumları için yapıldı.</value>
+  </data>
+  <data name="Shell_Theme_Desc_MagentaHeat" xml:space="preserve">
+    <value>Camgöbeği yerine macentayı öne çıkarır, böylece Başlat ve Durdur düğmelerin ilk fark ettiğin şey olur.</value>
+  </data>
+  <data name="Shell_Theme_Desc_Flatline" xml:space="preserve">
+    <value>Renkleri ayırt edebilsen de edemesen de aynı okunur: uygulamanın renkle söylediği her şeyi kelimeyle ya da şekille de söyler.</value>
+  </data>
+  <data name="Shell_ThemeBuilder_CouldntLoadPrompt" xml:space="preserve">
+    <value>İstem yüklenemedi — günlüklere bak.</value>
+  </data>
+  <data name="Shell_ThemeBuilder_PromptCopied" xml:space="preserve">
+    <value>İstem kopyalandı. Claude / ChatGPT / vb. içine yapıştır, bir tarz tarif et ve dönen JSON'u aşağıya yapıştır.</value>
+  </data>
+  <data name="Shell_ThemeBuilder_ClipboardFailed" xml:space="preserve">
+    <value>Panoya kopyalanamadı: {0}</value>
+  </data>
+  <data name="Shell_ThemeBuilder_PasteJsonFirst" xml:space="preserve">
+    <value>Önce yapay zekanın döndürdüğü JSON'u yapıştır.</value>
+  </data>
+  <data name="Shell_ThemeBuilder_Saving" xml:space="preserve">
+    <value>Kaydediliyor...</value>
+  </data>
+  <data name="Shell_ThemeBuilder_SaveFailed" xml:space="preserve">
+    <value>Kaydetme başarısız: {0}</value>
+  </data>
+  <data name="Shell_Caption_DeepBlue" xml:space="preserve">
+    <value>Koyu mavi</value>
+  </data>
+  <data name="Shell_Caption_BurntOrange" xml:space="preserve">
+    <value>Yanık turuncu</value>
+  </data>
+  <data name="Shell_Caption_ForestGreen" xml:space="preserve">
+    <value>Orman yeşili</value>
+  </data>
+  <data name="Shell_Caption_RoyalPurple" xml:space="preserve">
+    <value>Kraliyet moru</value>
+  </data>
+  <data name="Shell_Caption_Crimson" xml:space="preserve">
+    <value>Koyu kırmızı</value>
+  </data>
+  <data name="Shell_Caption_Ocean" xml:space="preserve">
+    <value>Okyanus</value>
+  </data>
+  <data name="Shell_Caption_AmberBrown" xml:space="preserve">
+    <value>Kehribar kahvesi</value>
+  </data>
+  <data name="Shell_Caption_DeepTeal" xml:space="preserve">
+    <value>Koyu turkuaz</value>
+  </data>
+  <data name="Shell_Caption_MagentaMain" xml:space="preserve">
+    <value>Macenta (ana)</value>
+  </data>
+  <data name="Shell_Caption_Header" xml:space="preserve">
+    <value>Başlık çubuğu rengi: {0}</value>
+  </data>
+  <data name="Shell_Caption_TypeHex" xml:space="preserve">
+    <value>#4FE08C gibi bir hex renk yaz ya da Otomatiğe sıfırla'ya tıkla.</value>
+  </data>
+  <data name="Shell_Caption_BadHex" xml:space="preserve">
+    <value>Bu bir hex renk gibi görünmüyor. #rrggbb kullan (örn. #4FE08C).</value>
+  </data>
+  <data name="Shell_Caption_Reverted" xml:space="preserve">
+    <value>Otomatik türetilen renge dönüldü.</value>
+  </data>
+  <data name="Shell_Caption_Applied" xml:space="preserve">
+    <value>Uygulandı: {0}.</value>
+  </data>
+  <data name="Diag_Section_Application" xml:space="preserve">
+    <value>Uygulama</value>
+  </data>
+  <data name="Diag_Section_Memory" xml:space="preserve">
+    <value>Bellek</value>
+  </data>
+  <data name="Diag_Section_PerAccountMemory" xml:space="preserve">
+    <value>Hesap Başına Bellek</value>
+  </data>
+  <data name="Diag_Section_Paths" xml:space="preserve">
+    <value>Yollar</value>
+  </data>
+  <data name="Diag_Label_Version" xml:space="preserve">
+    <value>Sürüm</value>
+  </data>
+  <data name="Diag_Label_Channel" xml:space="preserve">
+    <value>Kanal</value>
+  </data>
+  <data name="Diag_Channel_Store" xml:space="preserve">
+    <value>Microsoft Store</value>
+  </data>
+  <data name="Diag_Channel_Sideload" xml:space="preserve">
+    <value>Sideload</value>
+  </data>
+  <data name="Diag_Channel_DirectDownload" xml:space="preserve">
+    <value>Doğrudan indirme</value>
+  </data>
+  <data name="Diag_Channel_Dev" xml:space="preserve">
+    <value>Geliştirici sürümü</value>
+  </data>
+  <data name="Diag_Label_DotNet" xml:space="preserve">
+    <value>.NET çalışma zamanı</value>
+  </data>
+  <data name="Diag_Label_OS" xml:space="preserve">
+    <value>İşletim sistemi</value>
+  </data>
+  <data name="Diag_Label_SavedAccounts" xml:space="preserve">
+    <value>Kayıtlı hesaplar</value>
+  </data>
+  <data name="Diag_Label_LiveClients" xml:space="preserve">
+    <value>Açık Roblox istemcileri</value>
+  </data>
+  <data name="Diag_Label_Installed" xml:space="preserve">
+    <value>Yüklü</value>
+  </data>
+  <data name="Diag_Label_InstalledRam" xml:space="preserve">
+    <value>Takılı RAM</value>
+  </data>
+  <data name="Diag_Label_AvailableRam" xml:space="preserve">
+    <value>Kullanılabilir RAM</value>
+  </data>
+  <data name="Diag_Label_Logs" xml:space="preserve">
+    <value>Günlükler</value>
+  </data>
+  <data name="Diag_Label_Data" xml:space="preserve">
+    <value>Veri</value>
+  </data>
+  <data name="Diag_Yes" xml:space="preserve">
+    <value>evet</value>
+  </data>
+  <data name="Diag_No" xml:space="preserve">
+    <value>hayır</value>
+  </data>
+  <data name="Diag_Stale" xml:space="preserve">
+    <value>(eski)</value>
+  </data>
+  <data name="Diag_Collecting" xml:space="preserve">
+    <value>Toplanıyor...</value>
+  </data>
+  <data name="Diag_Captured" xml:space="preserve">
+    <value>Alınma zamanı: {0} (yerel).</value>
+  </data>
+  <data name="Diag_CouldntCollect" xml:space="preserve">
+    <value>Tanılama bilgisi toplanamadı: {0}</value>
+  </data>
+  <data name="Diag_SnapshotNotReady" xml:space="preserve">
+    <value>Anlık görüntü henüz hazır değil. Biraz bekle ve yeniden dene.</value>
+  </data>
+  <data name="Diag_SaveBundleTitle" xml:space="preserve">
+    <value>Destek paketini kaydet</value>
+  </data>
+  <data name="Diag_ZipFilter" xml:space="preserve">
+    <value>Zip arşivleri (*.zip)|*.zip</value>
+  </data>
+  <data name="Diag_BuildingBundle" xml:space="preserve">
+    <value>Paket hazırlanıyor...</value>
+  </data>
+  <data name="Diag_SavedFile" xml:space="preserve">
+    <value>Kaydedildi: {0}.</value>
+  </data>
+  <data name="Diag_CouldntSaveBundle" xml:space="preserve">
+    <value>Paket kaydedilemedi: {0}</value>
+  </data>
+  <data name="Shell_Games_TypeToSearch" xml:space="preserve">
+    <value>Aramak için bir oyun adı yaz.</value>
+  </data>
+  <data name="Shell_Games_Searching" xml:space="preserve">
+    <value>"{0}" aranıyor...</value>
+  </data>
+  <data name="Shell_Games_NoResults" xml:space="preserve">
+    <value>"{0}" için sonuç yok. Başka bir ad dene ya da aşağıya bir URL yapıştır.</value>
+  </data>
+  <data name="Shell_Games_FoundMatches_one" xml:space="preserve">
+    <value>{0} eşleşme bulundu.</value>
+  </data>
+  <data name="Shell_Games_FoundMatches_other" xml:space="preserve">
+    <value>{0} eşleşme bulundu.</value>
+  </data>
+  <data name="Shell_Games_FoundMatches_few" xml:space="preserve">
+    <value>{0} eşleşme bulundu.</value>
+  </data>
+  <data name="Shell_Games_FoundMatches_many" xml:space="preserve">
+    <value>{0} eşleşme bulundu.</value>
+  </data>
+  <data name="Shell_Games_SearchFailed" xml:space="preserve">
+    <value>Arama başarısız: {0}</value>
+  </data>
+  <data name="Shell_Games_Added" xml:space="preserve">
+    <value>Eklendi: {0}.</value>
+  </data>
+  <data name="Shell_Games_CouldntAdd" xml:space="preserve">
+    <value>Eklenemedi: {0}</value>
+  </data>
+  <data name="Shell_Games_PasteUrlFirst" xml:space="preserve">
+    <value>Önce bir Roblox oyun URL'si ya da oyun ID'si yapıştır.</value>
+  </data>
+  <data name="Shell_Games_NoPlaceId" xml:space="preserve">
+    <value>Girdide oyun ID'si bulunamadı. Beklenen: roblox.com/games/&lt;id&gt;/&lt;slug&gt; ya da sadece &lt;id&gt;.</value>
+  </data>
+  <data name="Shell_Games_LookingUp" xml:space="preserve">
+    <value>Oyun aranıyor...</value>
+  </data>
+  <data name="Shell_Games_NoMetadata" xml:space="preserve">
+    <value>Roblox, oyun ID'si {0} için bilgi döndürmedi. URL'yi kontrol et ve yeniden dene.</value>
+  </data>
+  <data name="Shell_Games_CouldntSetDefault" xml:space="preserve">
+    <value>Varsayılan ayarlanamadı: {0}</value>
+  </data>
+  <data name="Shell_Games_CouldntClearDefault" xml:space="preserve">
+    <value>Varsayılan kaldırılamadı: {0}</value>
+  </data>
+  <data name="Shell_Games_CouldntSetDefaultServer" xml:space="preserve">
+    <value>Varsayılan sunucu ayarlanamadı: {0}</value>
+  </data>
+  <data name="Shell_Games_CouldntClearDefaultServer" xml:space="preserve">
+    <value>Varsayılan sunucu kaldırılamadı: {0}</value>
+  </data>
+  <data name="Shell_Games_RemoveGameConfirm" xml:space="preserve">
+    <value>{0} kayıtlı oyunlarından kaldırılsın mı?</value>
+  </data>
+  <data name="Shell_Games_ThisGame" xml:space="preserve">
+    <value>bu oyun</value>
+  </data>
+  <data name="Shell_Games_RemoveGameTitle" xml:space="preserve">
+    <value>Oyunu kaldır</value>
+  </data>
+  <data name="Shell_Games_Removed" xml:space="preserve">
+    <value>Kaldırıldı.</value>
+  </data>
+  <data name="Shell_Games_CouldntRemove" xml:space="preserve">
+    <value>Kaldırılamadı: {0}</value>
+  </data>
+  <data name="Shell_Games_RemoveServerConfirm" xml:space="preserve">
+    <value>{0} kayıtlı sunucularından kaldırılsın mı?</value>
+  </data>
+  <data name="Shell_Games_ThisServer" xml:space="preserve">
+    <value>bu sunucu</value>
+  </data>
+  <data name="Shell_Games_RemoveServerTitle" xml:space="preserve">
+    <value>Sunucuyu kaldır</value>
+  </data>
+  <data name="Shell_Games_ServerNotSaved" xml:space="preserve">
+    <value>Bu sunucu artık kayıtlı değil.</value>
+  </data>
+  <data name="Shell_Games_CouldntSaveNameChangeDisk" xml:space="preserve">
+    <value>Ad değişikliği kaydedilemedi. Disk hatası mı? ({0})</value>
+  </data>
+  <data name="Shell_Stats_StreakSuffix" xml:space="preserve">
+    <value> · {0}g seri</value>
+  </data>
+  <data name="Shell_Stats_PlaceFallback" xml:space="preserve">
+    <value>oyun {0}</value>
+  </data>
+  <data name="Shell_Stats_IntegrityNote_one" xml:space="preserve">
+    <value>{0} oturumun bitişi kaydedilmedi ve toplam süreye sayılmıyor.</value>
+  </data>
+  <data name="Shell_Stats_IntegrityNote_other" xml:space="preserve">
+    <value>{0} oturumun bitişi kaydedilmedi ve toplam süreye sayılmıyor.</value>
+  </data>
+  <data name="Shell_Stats_IntegrityNote_few" xml:space="preserve">
+    <value>{0} oturumun bitişi kaydedilmedi ve toplam süreye sayılmıyor.</value>
+  </data>
+  <data name="Shell_Stats_IntegrityNote_many" xml:space="preserve">
+    <value>{0} oturumun bitişi kaydedilmedi ve toplam süreye sayılmıyor.</value>
+  </data>
+  <data name="Shell_History_MostPlayed" xml:space="preserve">
+    <value>en çok oynanan: {0}</value>
+  </data>
+  <data name="Shell_History_BestStreak" xml:space="preserve">
+    <value>en iyi: {0} gün · en uzun oturum {1}</value>
+  </data>
+  <data name="Shell_History_LongestSession" xml:space="preserve">
+    <value>en uzun oturum {0}</value>
+  </data>
+  <data name="Shell_History_LeaderRow" xml:space="preserve">
+    <value>{0} · {1} başlatma{2}</value>
+  </data>
+  <data name="Shell_History_Today" xml:space="preserve">
+    <value>Bugün</value>
+  </data>
+  <data name="Shell_History_Yesterday" xml:space="preserve">
+    <value>Dün</value>
+  </data>
+  <data name="Shell_History_FollowingAFriend" xml:space="preserve">
+    <value>Bir arkadaşı takip ediyor</value>
+  </data>
+  <data name="Shell_History_Badge_Private" xml:space="preserve">
+    <value>ÖZEL</value>
+  </data>
+  <data name="Shell_History_Badge_Saved" xml:space="preserve">
+    <value>Kayıtlı</value>
+  </data>
+  <data name="Shell_History_Bookmark" xml:space="preserve">
+    <value>+ Kaydet</value>
+  </data>
+  <data name="Shell_History_BookmarkTooltip" xml:space="preserve">
+    <value>Bu oyunu kayıtlı oyunlarına ekle, istediğin zaman doğrudan girebilirsin.</value>
+  </data>
+  <data name="Shell_History_Saving" xml:space="preserve">
+    <value>Kaydediliyor...</value>
+  </data>
+  <data name="Shell_History_CouldntBookmark" xml:space="preserve">
+    <value>Kaydedilemedi: {0}</value>
+  </data>
+  <data name="Shell_History_BookmarkGameTitle" xml:space="preserve">
+    <value>Oyunu kaydet</value>
+  </data>
+  <data name="Shell_History_StillRunning" xml:space="preserve">
+    <value>hâlâ çalışıyor</value>
+  </data>
+  <data name="Shell_History_ClearConfirm" xml:space="preserve">
+    <value>Tüm oturum geçmişi temizlensin mi? Bu geri alınamaz.</value>
+  </data>
+  <data name="Shell_Squad_Eligible_one" xml:space="preserve">
+    <value>{0} uygun hesap</value>
+  </data>
+  <data name="Shell_Squad_Eligible_other" xml:space="preserve">
+    <value>{0} uygun hesap</value>
+  </data>
+  <data name="Shell_Squad_Eligible_few" xml:space="preserve">
+    <value>{0} uygun hesap</value>
+  </data>
+  <data name="Shell_Squad_Eligible_many" xml:space="preserve">
+    <value>{0} uygun hesap</value>
+  </data>
+  <data name="Shell_Squad_Running" xml:space="preserve">
+    <value>{0} çalışıyor (atlandı)</value>
+  </data>
+  <data name="Shell_Squad_Expired" xml:space="preserve">
+    <value>{0} süresi dolmuş (atlandı)</value>
+  </data>
+  <data name="Shell_Squad_CouldntLoadServers" xml:space="preserve">
+    <value>Kayıtlı sunucular yüklenemedi: {0}</value>
+  </data>
+  <data name="Shell_Squad_NoSavedServers" xml:space="preserve">
+    <value>Henüz kayıtlı sunucu yok. Eklemek için aşağıya bir özel sunucu bağlantısı yapıştır — bir sonraki sefer için kaydedilir.</value>
+  </data>
+  <data name="Shell_Squad_PlaceFallback" xml:space="preserve">
+    <value>Oyun {0}</value>
+  </data>
+  <data name="Shell_Squad_Badge_Default" xml:space="preserve">
+    <value>VARSAYILAN</value>
+  </data>
+  <data name="Shell_Squad_LastLaunched" xml:space="preserve">
+    <value> · son başlatma {0}</value>
+  </data>
+  <data name="Shell_Squad_Added" xml:space="preserve">
+    <value> · {0} eklendi</value>
+  </data>
+  <data name="Shell_Squad_LaunchAll" xml:space="preserve">
+    <value>Hepsini başlat</value>
+  </data>
+  <data name="Shell_Squad_NoEligibleTooltip" xml:space="preserve">
+    <value>Uygun hesap yok. Önce süresi dolmuş oturumlar için yeniden giriş yap ya da çalışan istemcileri kapat.</value>
+  </data>
+  <data name="Shell_Squad_Remove" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="Shell_Squad_Rename" xml:space="preserve">
+    <value>Yeniden adlandır…</value>
+  </data>
+  <data name="Shell_Squad_ResetName" xml:space="preserve">
+    <value>Adı sıfırla</value>
+  </data>
+  <data name="Shell_Squad_PasteLinkFirst" xml:space="preserve">
+    <value>Önce bir özel sunucu bağlantısı ya da oyun bağlantısı yapıştır.</value>
+  </data>
+  <data name="Shell_Squad_Resolving" xml:space="preserve">
+    <value>Bağlantı çözülüyor...</value>
+  </data>
+  <data name="Shell_Squad_CouldntReadLink" xml:space="preserve">
+    <value>Bu bir Roblox bağlantısı olarak okunamadı. "Configure Server" sayfasındaki özel sunucu URL'sini yapıştır (roblox.com/share?... biçimi ya da eski privateServerLinkCode= biçimi) ya da ekibi tek bir herkese açık sunucuya koymak için düz bir oyun bağlantısı yapıştır.</value>
+  </data>
+  <data name="Shell_Squad_LookingUp" xml:space="preserve">
+    <value>Oyun bilgisi aranıyor...</value>
+  </data>
+  <data name="Shell_Squad_CouldntAddLaunch" xml:space="preserve">
+    <value>Eklenemedi ve başlatılamadı: {0}</value>
+  </data>
+  <data name="Shell_Friends_Title" xml:space="preserve">
+    <value>Arkadaşlar — {0}</value>
+  </data>
+  <data name="Shell_Friends_ViewOthers" xml:space="preserve">
+    <value>Arkadaşlarını gör: {0}</value>
+  </data>
+  <data name="Shell_Friends_LauncherHint" xml:space="preserve">
+    <value>Birini takip et, {0} hesabı onun sunucusuna girsin.</value>
+  </data>
+  <data name="Shell_Friends_Loading" xml:space="preserve">
+    <value>Arkadaşlar yükleniyor...</value>
+  </data>
+  <data name="Shell_Friends_NoneVisible" xml:space="preserve">
+    <value>Görünen arkadaş yok. Ya bu hesabın hiç arkadaşı yok ya da gizlilik filtresi onları gizliyor.</value>
+  </data>
+  <data name="Shell_Friends_Summary_one" xml:space="preserve">
+    <value>{0} arkadaş · {1} oyunda · {2} çevrimiçi · {3} çevrimdışı</value>
+  </data>
+  <data name="Shell_Friends_Summary_other" xml:space="preserve">
+    <value>{0} arkadaş · {1} oyunda · {2} çevrimiçi · {3} çevrimdışı</value>
+  </data>
+  <data name="Shell_Friends_Summary_few" xml:space="preserve">
+    <value>{0} arkadaş · {1} oyunda · {2} çevrimiçi · {3} çevrimdışı</value>
+  </data>
+  <data name="Shell_Friends_Summary_many" xml:space="preserve">
+    <value>{0} arkadaş · {1} oyunda · {2} çevrimiçi · {3} çevrimdışı</value>
+  </data>
+  <data name="Shell_Friends_SessionExpiredSwitch" xml:space="preserve">
+    <value>{0} hesabının oturum süresi doldu. Yeniden giriş yap ya da diğer hesabın arkadaşlarına geç.</value>
+  </data>
+  <data name="Shell_Friends_SessionExpiredClose" xml:space="preserve">
+    <value>{0} hesabının oturum süresi doldu. Bu pencereyi kapat ve önce o hesapla yeniden giriş yap.</value>
+  </data>
+  <data name="Shell_Friends_CouldntReadSession" xml:space="preserve">
+    <value>Bu hesabın kayıtlı oturumu okunamadı. Bunu kapat ve hesabı yeniden ekle.</value>
+  </data>
+  <data name="Shell_Friends_CouldntLoad" xml:space="preserve">
+    <value>Arkadaşlar yüklenemedi: {0}</value>
+  </data>
+  <data name="Shell_Friends_SectionInGame" xml:space="preserve">
+    <value>Oyunda</value>
+  </data>
+  <data name="Shell_Friends_SectionOnline" xml:space="preserve">
+    <value>Çevrimiçi</value>
+  </data>
+  <data name="Shell_Friends_SectionOffline" xml:space="preserve">
+    <value>Çevrimdışı</value>
+  </data>
+  <data name="Shell_Friends_Follow" xml:space="preserve">
+    <value>Takip et</value>
+  </data>
+  <data name="Shell_Friends_FollowTooltip" xml:space="preserve">
+    <value>Bu hesabı arkadaşının bulunduğu sunucuda başlat.</value>
+  </data>
+  <data name="Shell_Friends_JoinPrivacyOff" xml:space="preserve">
+    <value>Katılmaya kapalı</value>
+  </data>
+  <data name="Shell_Friends_JoinPrivacyTooltip" xml:space="preserve">
+    <value>Bu arkadaş bir oyunda ama katılma gizliliği sunucuyu gizliyor, bu yüzden RoRoRo onu takip edemiyor.</value>
+  </data>
+  <data name="Shell_Join_PrivateServer" xml:space="preserve">
+    <value>Özel sunucu</value>
+  </data>
+  <data name="Shell_Join_ShareLink" xml:space="preserve">
+    <value>paylaşım bağlantısı</value>
+  </data>
+  <data name="Shell_Join_AccessCode" xml:space="preserve">
+    <value>erişim kodu</value>
+  </data>
+  <data name="Shell_Join_PlaceCode" xml:space="preserve">
+    <value>Oyun {0}  ·  {1} {2}</value>
+  </data>
+  <data name="Shell_Join_VipServerHint" xml:space="preserve">
+    <value>Bu hesabı o VIP sunucuda başlatacağız.</value>
+  </data>
+  <data name="Shell_Join_PublicGame" xml:space="preserve">
+    <value>Herkese açık oyun</value>
+  </data>
+  <data name="Shell_Join_Place" xml:space="preserve">
+    <value>Oyun {0}</value>
+  </data>
+  <data name="Shell_Join_PublicGameHint" xml:space="preserve">
+    <value>Bu hesabı oyunun herkese açık sürümünde başlatacağız.</value>
+  </data>
+  <data name="Shell_Join_RobloxShare" xml:space="preserve">
+    <value>Roblox paylaşımı ({0})</value>
+  </data>
+  <data name="Shell_Join_ResolveHint" xml:space="preserve">
+    <value>Başlat'a tıklayınca bunu Roblox ile çözeceğiz.</value>
+  </data>
+  <data name="Shell_Join_NotALink" xml:space="preserve">
+    <value>Roblox bağlantısına benzemiyor. https://www.roblox.com/games/&lt;id&gt;, bir özel sunucu paylaşım URL'si ya da roblox.com/share?code=... bağlantısı dene.</value>
+  </data>
+  <data name="Shell_Join_Resolving" xml:space="preserve">
+    <value>Paylaşım bağlantısı çözülüyor...</value>
+  </data>
+  <data name="Shell_Join_CouldntResolve" xml:space="preserve">
+    <value>Bu paylaşım bağlantısı çözülemedi. Geçerli bir özel sunucu URL'si olduğundan emin ol.</value>
+  </data>
+  <data name="Shell_Join_CouldntResolveEx" xml:space="preserve">
+    <value>Çözülemedi: {0}</value>
+  </data>
+  <data name="Shell_Export_PickAtLeastOne" xml:space="preserve">
+    <value>Dışa aktarmak için en az bir hesap seç.</value>
+  </data>
+  <data name="Shell_Export_PassphraseTooShort" xml:space="preserve">
+    <value>Parola en az {0} karakter olmalı.</value>
+  </data>
+  <data name="Shell_Export_PassphrasesDontMatch" xml:space="preserve">
+    <value>İki parola eşleşmiyor.</value>
+  </data>
+  <data name="Shell_Export_SaveTitle" xml:space="preserve">
+    <value>Hesap paketini kaydet</value>
+  </data>
+  <data name="Shell_Export_BundleFilter" xml:space="preserve">
+    <value>RoRoRo hesap paketi (*.rororo-accounts)|*.rororo-accounts</value>
+  </data>
+  <data name="Shell_Export_NoneExportable" xml:space="preserve">
+    <value>Seçilen hesapların hiçbiri dışa aktarılamadı. Roblox ID'si alsınlar diye her birini bir kez başlat, sonra yeniden dene.</value>
+  </data>
+  <data name="Shell_Export_NothingTitle" xml:space="preserve">
+    <value>Dışa aktarılacak bir şey yok</value>
+  </data>
+  <data name="Shell_Export_SavedBody" xml:space="preserve">
+    <value>Kaydedildi. Bu dosya hesaplarının giriş bilgilerini içerir. Dosyaya VE parolaya sahip olan herkes senin yerine giriş yapabilir. Parolayı güvende tut ve dosyayı herkese açık bir yerde paylaşma.</value>
+  </data>
+  <data name="Shell_Export_SavedTitle" xml:space="preserve">
+    <value>Hesaplar dışa aktarıldı</value>
+  </data>
+  <data name="Shell_Export_SaveFailed" xml:space="preserve">
+    <value>Paket kaydedilemedi: {0}</value>
+  </data>
+  <data name="Shell_Export_SaveFailedTitle" xml:space="preserve">
+    <value>Dışa aktarma başarısız</value>
+  </data>
+  <data name="Shell_Import_OpenTitle" xml:space="preserve">
+    <value>Hesap paketini aç</value>
+  </data>
+  <data name="Shell_Import_BundleFilter" xml:space="preserve">
+    <value>RoRoRo hesap paketi (*.rororo-accounts)|*.rororo-accounts|Tüm dosyalar (*.*)|*.*</value>
+  </data>
+  <data name="Shell_Import_Opening" xml:space="preserve">
+    <value>Paket açılıyor…</value>
+  </data>
+  <data name="Shell_Import_Result" xml:space="preserve">
+    <value>{0} hesap içe aktarıldı. Zaten bu bilgisayarda olan {1} hesap atlandı.</value>
+  </data>
+  <data name="Shell_Import_ResultTitle" xml:space="preserve">
+    <value>Hesaplar içe aktarıldı</value>
+  </data>
+  <data name="Shell_Import_CouldntRead" xml:space="preserve">
+    <value>Dosya okunamadı: {0}</value>
+  </data>
+  <data name="Shell_Passphrase_TooShort" xml:space="preserve">
+    <value>Çok kısa</value>
+  </data>
+  <data name="Shell_Passphrase_Weak" xml:space="preserve">
+    <value>Zayıf</value>
+  </data>
+  <data name="Shell_Passphrase_Fair" xml:space="preserve">
+    <value>Orta</value>
+  </data>
+  <data name="Shell_Passphrase_Strong" xml:space="preserve">
+    <value>Güçlü</value>
+  </data>
+  <data name="Shell_Passphrase_VeryStrong" xml:space="preserve">
+    <value>Çok güçlü</value>
+  </data>
+  <data name="Shell_StopAll_Running_one" xml:space="preserve">
+    <value>{0} Roblox istemcisi çalışıyor. Bu, onu hemen kapatır.</value>
+  </data>
+  <data name="Shell_StopAll_Running_other" xml:space="preserve">
+    <value>{0} Roblox istemcisi çalışıyor. Bu, hepsini hemen kapatır.</value>
+  </data>
+  <data name="Shell_StopAll_Running_few" xml:space="preserve">
+    <value>{0} Roblox istemcisi çalışıyor. Bu, hepsini hemen kapatır.</value>
+  </data>
+  <data name="Shell_StopAll_Running_many" xml:space="preserve">
+    <value>{0} Roblox istemcisi çalışıyor. Bu, hepsini hemen kapatır.</value>
+  </data>
+  <data name="Shell_Headroom_WontFit" xml:space="preserve">
+    <value>Bir istemciye daha yer olmayabilir</value>
+  </data>
+  <data name="Shell_Headroom_RoomFor" xml:space="preserve">
+    <value>Yalnızca {0} tane daha sığabilir</value>
+  </data>
+  <data name="Shell_Headroom_BodyOne" xml:space="preserve">
+    <value>Bir Roblox istemcisi genelde yaklaşık 2,6 GB ister. Şimdi bir tane başlatmak makinenin kaldırabileceğini aşabilir ve Windows yer açmak için çalışan bir istemciyi kapatabilir.</value>
+  </data>
+  <data name="Shell_Headroom_BodyMany" xml:space="preserve">
+    <value>{0} hesap başlatıyorsun ve her Roblox istemcisi genelde yaklaşık 2,6 GB ister. Windows yer açmak için çalışan istemcileri kapatabilir.</value>
+  </data>
+  <data name="Shell_Headroom_Numbers" xml:space="preserve">
+    <value>{0:F1} GB boş  ·  {1:F1} GB kullanımda ({2})  ·  yaklaşık {3} tane daha sığar</value>
+  </data>
+  <data name="Shell_Headroom_HeldRunning" xml:space="preserve">
+    <value>çalışan istemciler</value>
+  </data>
+  <data name="Shell_Headroom_HeldNothing" xml:space="preserve">
+    <value>henüz hiçbiri</value>
+  </data>
+  <data name="Shell_Edge_Body" xml:space="preserve">
+    <value>RoRoRo artık düğmeleri, arkalarındaki yüzeyden ayırt edilebilsin diye çerçeveliyor. Temanın ({0}) tek bir ayırıcı rengi var ve bu renk iki iş görüyor: satırlar arasındaki soluk çizgi, ki yazdığın gibi doğru, ve artık düğme çerçevesi, ki görünmesi için daha parlak olması gerek. Sadece düğmeler için parlattık.</value>
+  </data>
+  <data name="Shell_Edge_Passes" xml:space="preserve">
+    <value>geçiyor</value>
+  </data>
+  <data name="Shell_Edge_BelowFloor" xml:space="preserve">
+    <value>3:1 alt sınırın altında</value>
+  </data>
+  <data name="Shell_Rename_OriginalLabel" xml:space="preserve">
+    <value>Roblox adı — {0}</value>
+  </data>
+  <data name="Plugin_Cap_AccountLaunched" xml:space="preserve">
+    <value>Bir hesap başlatıldığında eklentiye haber ver.</value>
+  </data>
+  <data name="Plugin_Cap_AccountExited" xml:space="preserve">
+    <value>Bir hesap kapandığında eklentiye haber ver.</value>
+  </data>
+  <data name="Plugin_Cap_MutexStateChanged" xml:space="preserve">
+    <value>Multi-Instance durumu değiştiğinde eklentiye haber ver.</value>
+  </data>
+  <data name="Plugin_Cap_MemoryPressure" xml:space="preserve">
+    <value>Bir hesabın bellek kullanımı, makinenin RAM'inin bitme riskini doğuracak kadar yükseldiğinde eklentiye haber ver.</value>
+  </data>
+  <data name="Plugin_Cap_RequestLaunch" xml:space="preserve">
+    <value>Eklentinin RoRoRo'dan bir Roblox hesabını başlatmasını istemesine izin ver.</value>
+  </data>
+  <data name="Plugin_Cap_LaunchTarget" xml:space="preserve">
+    <value>Eklentinin hesaplarından birini, seçtiği bir Roblox sunucusunda başlatmasına izin ver: bir bağlantı, bir arkadaş ya da belirli bir sunucu üzerinden.</value>
+  </data>
+  <data name="Plugin_Cap_MarkAccountActive" xml:space="preserve">
+    <value>Bu eklentinin RoRoRo'ya bir hesabın hâlâ aktif olduğunu söylemesine izin ver (boşta uyarıları boşuna çıkmasın diye). Yazdıklarını ya da yaptıklarını göremez, yalnızca bir hesabı aktif olarak işaretleyebilir.</value>
+  </data>
+  <data name="Plugin_Cap_StopAccounts" xml:space="preserve">
+    <value>Eklentinin RoRoRo'nun başlattığı Roblox istemcilerini kapatmasına izin ver. O istemcilerdeki kaydedilmemiş oyun ilerlemesi kaybolur.</value>
+  </data>
+  <data name="Plugin_Cap_CurrentServer" xml:space="preserve">
+    <value>Eklentinin en son başlattığın özel sunucu bağlantısını okumasına izin ver, böylece paylaşabilir.</value>
+  </data>
+  <data name="Plugin_Cap_AccountActivity" xml:space="preserve">
+    <value>Her hesabın ne kadar süredir boşta olduğunu gör. Yalnızca zaman damgaları, yazdıkların ya da yaptıkların asla.</value>
+  </data>
+  <data name="Plugin_Cap_Accounts" xml:space="preserve">
+    <value>Kayıtlı hesaplarını gör: adlar ve hangisinin ana hesap olduğu. Çerezleri ya da parolaları asla okumaz.</value>
+  </data>
+  <data name="Plugin_Cap_MetricsReport" xml:space="preserve">
+    <value>Topladığı sayıları bildir, böylece RoRoRo bunlar hakkında seni uyarabilir</value>
+  </data>
+  <data name="Plugin_Cap_TrayMenu" xml:space="preserve">
+    <value>Eklentinin sistem tepsisi menüsüne öğe eklemesine izin ver.</value>
+  </data>
+  <data name="Plugin_Cap_RowBadge" xml:space="preserve">
+    <value>Eklentinin her kayıtlı hesap satırına bir rozet eklemesine izin ver.</value>
+  </data>
+  <data name="Plugin_Cap_StatusPanel" xml:space="preserve">
+    <value>Eklentinin ana pencereye bir durum paneli eklemesine izin ver.</value>
+  </data>
+  <data name="Plugin_Cap_SynthKeyboard" xml:space="preserve">
+    <value>Eklenti makinende klavye girdisi üretecek.</value>
+  </data>
+  <data name="Plugin_Cap_SynthMouse" xml:space="preserve">
+    <value>Eklenti makinende fare girdisi üretecek.</value>
+  </data>
+  <data name="Plugin_Cap_WatchGlobalInput" xml:space="preserve">
+    <value>Eklenti klavye + fare girdini sistem genelinde izleyecek.</value>
+  </data>
+  <data name="Plugin_Cap_PreventSleep" xml:space="preserve">
+    <value>Eklenti çalışırken bilgisayarının uykuya geçmesini engelleyecek.</value>
+  </data>
+  <data name="Plugin_Cap_FocusForeignWindows" xml:space="preserve">
+    <value>Eklenti diğer uygulamaların pencerelerini etkinleştirecek / odaklayacak.</value>
+  </data>
+  <data name="Plugin_Cap_ReadScreen" xml:space="preserve">
+    <value>Eklenti ekranındaki pikselleri okuyacak.</value>
+  </data>
+  <data name="Plugin_Cap_Unknown" xml:space="preserve">
+    <value>Bilinmeyen yetki: {0}</value>
+  </data>
+  <data name="Plugin_Consent_HostEnforced" xml:space="preserve">
+    <value>RoRoRo bunu her çağrıda uygular.</value>
+  </data>
+  <data name="Plugin_Consent_SystemLocal" xml:space="preserve">
+    <value>Makinende çalışır -- RoRoRo bunu izole edemez.</value>
+  </data>
+  <data name="Plugin_Dup_Single" xml:space="preserve">
+    <value>İki klasör "{0}" eklentisini tanımlıyor. RoRoRo {1} içindeki kopyayı çalıştırıyor, {2} içindekini yok sayıyor. Kullanmadığın kopyayı sil, genelde artakalan bir yedek klasörüdür.</value>
+  </data>
+  <data name="Plugin_Dup_Multi" xml:space="preserve">
+    <value>{0} eklenti klasörü yok sayılıyor, çünkü başka bir klasör aynı kimliği ({1}) zaten tanımlıyor. Yok sayılanlar: {2}. Kullanmadığın kopyaları sil, genelde artakalan yedek klasörlerdir.</value>
+  </data>
+  <data name="Plugin_UpdateAvailable" xml:space="preserve">
+    <value>Güncelleme var ({0} → {1})</value>
+  </data>
+  <data name="Plugin_InstallCancelled" xml:space="preserve">
+    <value>Yükleme iptal edildi.</value>
+  </data>
+  <data name="Plugin_InstalledRunning" xml:space="preserve">
+    <value>{0} yüklendi ve çalışıyor.</value>
+  </data>
+  <data name="Plugin_InstalledStartFailed" xml:space="preserve">
+    <value>{0} yüklendi, başlatılamadı: {1}</value>
+  </data>
+  <data name="Plugin_InstallFailed" xml:space="preserve">
+    <value>Yükleme başarısız: {0}</value>
+  </data>
+  <data name="Plugin_Updated" xml:space="preserve">
+    <value>{0}, {1} sürümüne güncellendi.</value>
+  </data>
+  <data name="Plugin_UpdateFailed" xml:space="preserve">
+    <value>Güncelleme başarısız: {0}</value>
+  </data>
+  <data name="Plugin_AutostartEnabled" xml:space="preserve">
+    <value>{0} için otomatik başlat açıldı.</value>
+  </data>
+  <data name="Plugin_AutostartDisabled" xml:space="preserve">
+    <value>{0} için otomatik başlat kapatıldı.</value>
+  </data>
+  <data name="Plugin_AutostartToggleFailed" xml:space="preserve">
+    <value>Otomatik başlat değiştirilemedi: {0}</value>
+  </data>
+  <data name="Plugin_NotStartedConsentCancelled" xml:space="preserve">
+    <value>{0} başlatılmadı, onay sayfası iptal edildi.</value>
+  </data>
+  <data name="Plugin_Launching" xml:space="preserve">
+    <value>{0} başlatılıyor...</value>
+  </data>
+  <data name="Plugin_Running" xml:space="preserve">
+    <value>{0} çalışıyor.</value>
+  </data>
+  <data name="Plugin_LaunchFailed" xml:space="preserve">
+    <value>Başlatma başarısız: {0}</value>
+  </data>
+  <data name="Plugin_Removed" xml:space="preserve">
+    <value>{0} kaldırıldı.</value>
+  </data>
+  <data name="Plugin_RemoveFailed" xml:space="preserve">
+    <value>Kaldırma başarısız: {0}</value>
+  </data>
+  <data name="Plugin_Restarted" xml:space="preserve">
+    <value>{0} yeniden başlatıldı.</value>
+  </data>
+  <data name="Plugin_RestartFailed" xml:space="preserve">
+    <value>Yeniden başlatma başarısız: {0}</value>
+  </data>
+  <data name="Plugin_StoppedClickRestart" xml:space="preserve">
+    <value>{0} durdu -- yeniden başlatmak için tıkla.</value>
+  </data>
+  <data name="Plugin_CapabilityChip_one" xml:space="preserve">
+    <value>{0} yetki</value>
+  </data>
+  <data name="Plugin_CapabilityChip_other" xml:space="preserve">
+    <value>{0} yetki</value>
+  </data>
+  <data name="Plugin_CapabilityChip_few" xml:space="preserve">
+    <value>{0} yetki</value>
+  </data>
+  <data name="Plugin_CapabilityChip_many" xml:space="preserve">
+    <value>{0} yetki</value>
+  </data>
+  <data name="Plugin_Install" xml:space="preserve">
+    <value>Yükle</value>
+  </data>
+  <data name="Plugin_NeedsHost" xml:space="preserve">
+    <value>RoRoRo {0}+ gerekli</value>
+  </data>
+  <data name="Tray_StreamerMode" xml:space="preserve">
+    <value>Yayıncı modu</value>
+  </data>
+  <data name="Tray_StopAll" xml:space="preserve">
+    <value>Tüm Roblox istemcilerini durdur</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Aç: {0}</value>
+  </data>
+  <data name="Tray_Settings" xml:space="preserve">
+    <value>Ayarlar...</value>
+  </data>
+  <data name="Tray_History" xml:space="preserve">
+    <value>Geçmiş...</value>
+  </data>
+  <data name="Tray_Diagnostics" xml:space="preserve">
+    <value>Tanılama...</value>
+  </data>
+  <data name="Tray_Plugins" xml:space="preserve">
+    <value>Eklentiler...</value>
+  </data>
+  <data name="Tray_OpenLogs" xml:space="preserve">
+    <value>Günlük klasörünü aç</value>
+  </data>
+  <data name="Tray_Quit" xml:space="preserve">
+    <value>Çıkış</value>
+  </data>
+  <data name="Shell_Title_Games" xml:space="preserve">
+    <value>Kitaplık</value>
+  </data>
+  <data name="Shell_Title_Settings" xml:space="preserve">
+    <value>Ayarlar</value>
+  </data>
+  <data name="Shell_Title_History" xml:space="preserve">
+    <value>Geçmiş</value>
+  </data>
+  <data name="Shell_Title_Diagnostics" xml:space="preserve">
+    <value>Tanılama</value>
+  </data>
+  <data name="Shell_Title_Plugins" xml:space="preserve">
+    <value>Eklentiler</value>
+  </data>
+  <data name="Shell_Title_About" xml:space="preserve">
+    <value>Hakkında</value>
+  </data>
+  <data name="Discord_Status_Off" xml:space="preserve">
+    <value>Durum paylaşımı kapalı.</value>
+  </data>
+  <data name="Discord_Status_NotRunning" xml:space="preserve">
+    <value>Discord çalışmıyor. Çalışınca durum paylaşımı başlar.</value>
+  </data>
+  <data name="Discord_Status_Connected" xml:space="preserve">
+    <value>Discord'a bağlandı.</value>
+  </data>
+  <data name="Discord_Status_Connecting" xml:space="preserve">
+    <value>Discord'a bağlanılıyor…</value>
+  </data>
+  <data name="Webhook_UnknownChannel" xml:space="preserve">
+    <value>bilinmiyor</value>
+  </data>
+  <data name="Webhook_UnknownGuild" xml:space="preserve">
+    <value>senin sunucun</value>
+  </data>
+  <data name="Badge_Main" xml:space="preserve">
+    <value>ANA</value>
+  </data>
+  <data name="Badge_Available" xml:space="preserve">
+    <value>MEVCUT</value>
+  </data>
+  <data name="SquadLaunchWindow_LinkHelp" xml:space="preserve">
+    <value>Özel sunucu bağlantısı — https://www.roblox.com/games/&lt;id&gt;/&lt;name&gt;?privateServerLinkCode=&lt;code&gt; — bir sonraki sefer için kaydedilir. Düz bir oyun bağlantısı (roblox.com/games/&lt;id&gt;) ise ekibi tek bir herkese açık sunucuda toplar.</value>
+  </data>
+  <data name="LanguageNotice_Title" xml:space="preserve">
+    <value>RoRoRo artık senin dilini konuşuyor</value>
+  </data>
+  <data name="LanguageNotice_Body" xml:space="preserve">
+    <value>Sistem dilini otomatik olarak kullanır. İstediğin zaman Ayarlar › Dil ve Görünüm'den başka bir dil seçebilirsin.</value>
+  </data>
+  <data name="SettingsPage_QrCodeThatSubscribesYour" xml:space="preserve">
+    <value>Telefonunu bu ntfy konusuna abone yapan QR kodu</value>
+  </data>
+  <data name="SettingsPage_PointYourPhoneCameraAt" xml:space="preserve">
+    <value>Abone olmak için telefon kameranı buraya tut, yazmana gerek yok. Bu kodu okutan herkes uyarılarını okuyabilir, o yüzden yayında gösterme.</value>
+  </data>
+  <data name="ShellWindow_KnownRobloxIssues" xml:space="preserve">
+    <value>Bilinen Roblox sorunları</value>
+  </data>
+  <data name="Shell_Title_KnownRobloxIssues" xml:space="preserve">
+    <value>Bilinen Roblox sorunları</value>
+  </data>
+  <data name="KnownIssuesPage_Heading" xml:space="preserve">
+    <value>Bilinen Roblox sorunları</value>
+  </data>
+  <data name="KnownIssuesPage_Intro" xml:space="preserve">
+    <value>Roblox'un kendisindeki sorunlar ve ne yapman gerektiği.</value>
+  </data>
+  <data name="KnownIssuesPage_EnglishOnly" xml:space="preserve">
+    <value>Sorun açıklamaları İngilizce.</value>
+  </data>
+  <data name="KnownIssuesPage_Empty" xml:space="preserve">
+    <value>Şu an bilinen bir Roblox sorunu yok.</value>
+  </data>
+  <data name="KnownIssuesPage_LastChecked" xml:space="preserve">
+    <value>Son kontrol: {0}.</value>
+  </data>
+  <data name="KnownIssuesPage_Checking" xml:space="preserve">
+    <value>Bilinen sorunlar kontrol ediliyor…</value>
+  </data>
+  <data name="KnownIssuesPage_CheckFailed" xml:space="preserve">
+    <value>Kontrol edilemedi ({0}). Kayıtlı liste gösteriliyor.</value>
+  </data>
+  <data name="KnownIssuesPage_NeverReached" xml:space="preserve">
+    <value>Bilinen sorunlar listesine henüz ulaşılamadı.</value>
+  </data>
+  <data name="KnownIssuesPage_RobloxTag" xml:space="preserve">
+    <value>Roblox</value>
+  </data>
+  <data name="KnownIssuesPage_Posted" xml:space="preserve">
+    <value>Paylaşıldı: {0}</value>
+  </data>
+  <data name="KnownIssuesPage_WhatToDo" xml:space="preserve">
+    <value>Ne yapmalı</value>
+  </data>
+  <data name="KnownIssuesPage_RororoCanHelp" xml:space="preserve">
+    <value>RoRoRo yardımcı olabilir</value>
+  </data>
+  <data name="KnownIssuesPage_VersionAffected" xml:space="preserve">
+    <value>Roblox sürümün ({0}) etkileniyor.</value>
+  </data>
+  <data name="KnownIssuesPage_VersionFixed" xml:space="preserve">
+    <value>{0} sürümünde düzeltildi. Sende {1} var.</value>
+  </data>
+  <data name="KnownIssuesPage_VersionNotYet" xml:space="preserve">
+    <value>{0} ve sonrasını etkiler. Sende {1} var.</value>
+  </data>
+  <data name="KnownIssuesPage_VersionUnknown" xml:space="preserve">
+    <value>Roblox sürümün okunamadı.</value>
+  </data>
+  <data name="KnownIssuesPage_OpenMemorySettings" xml:space="preserve">
+    <value>Bellek ayarlarını aç</value>
+  </data>
+  <data name="KnownIssuesPage_ShowAccounts" xml:space="preserve">
+    <value>Hesapları göster</value>
+  </data>
+  <data name="KnownIssuesPage_OpenLink" xml:space="preserve">
+    <value>{0} bağlantısını tarayıcında aç</value>
+  </data>
+  <data name="MainWindow_KnownIssueNoticeOne" xml:space="preserve">
+    <value>Bilinen Roblox sorunu: {0}</value>
+  </data>
+  <data name="MainWindow_KnownIssueNoticeMany" xml:space="preserve">
+    <value>Seni etkileyen bilinen Roblox sorunları: {0}</value>
+  </data>
+  <data name="MainWindow_SeeKnownIssues" xml:space="preserve">
+    <value>Bilinen sorunları gör</value>
+  </data>
+  <data name="MainWindow_DismissKnownIssueNotice" xml:space="preserve">
+    <value>Bilinen Roblox sorunu bildirimini gizle</value>
+  </data>
+  <data name="MainWindow_CrashNotice" xml:space="preserve">
+    <value>RoRoRo geçen sefer beklenmedik şekilde kapandı. Mümkünse Tanılama'da bir destek paketi kaydet ve support@626labs.dev adresine gönder.</value>
+  </data>
+  <data name="MainWindow_OpenDiagnostics" xml:space="preserve">
+    <value>Tanılama'yı aç</value>
+  </data>
+  <data name="MainWindow_DismissCrashNotice" xml:space="preserve">
+    <value>Çökme bildirimini gizle</value>
+  </data>
+  <data name="MainWindow_RatingAsk" xml:space="preserve">
+    <value>RoRoRo işine yarıyorsa Microsoft Store'da bir puan vermen, diğer oyuncuların onu bulmasına yardım eder.</value>
+  </data>
+  <data name="MainWindow_RateRoRoRo" xml:space="preserve">
+    <value>RoRoRo'yu puanla</value>
+  </data>
+  <data name="MainWindow_NotNow" xml:space="preserve">
+    <value>Şimdi değil</value>
+  </data>
+  <data name="MainWindow_DismissRatingAsk" xml:space="preserve">
+    <value>Puan isteğini gizle</value>
+  </data>
+  <data name="MainWindow_KnownRobloxIssues" xml:space="preserve">
+    <value>Bilinen Roblox sorunları</value>
+  </data>
+  <data name="MainWindow_KnownRobloxIssuesCount" xml:space="preserve">
+    <value>Bilinen Roblox sorunları ({0})</value>
+  </data>
+  <data name="MainWindow_KnownRobloxIssuesTooltip" xml:space="preserve">
+    <value>Roblox'un kendisindeki sorunlar ve ne yapman gerektiği</value>
+  </data>
+  <data name="FlaggedLaunchWindow_Title" xml:space="preserve">
+    <value>Ana hesabın üzerinden katıl</value>
+  </data>
+  <data name="Shell_FlaggedLaunch_Body" xml:space="preserve">
+    <value>{0}, ana hesabın üzerinden katılıyor ve ana hesabın henüz bir oyunda değil.</value>
+  </data>
+  <data name="Shell_FlaggedLaunch_BodyMany" xml:space="preserve">
+    <value>{0}, ana hesabın üzerinden katılıyor ve ana hesabın henüz bir oyunda değil.</value>
+  </data>
+  <data name="FlaggedLaunchWindow_FollowAnother" xml:space="preserve">
+    <value>Başka bir hesabı takip et</value>
+  </data>
+  <data name="FlaggedLaunchWindow_Follow" xml:space="preserve">
+    <value>Takip et</value>
+  </data>
+  <data name="FlaggedLaunchWindow_NobodyJoinable" xml:space="preserve">
+    <value>Hesaplarından hiçbiri şu an katılabileceğin bir oyunda değil.</value>
+  </data>
+  <data name="FlaggedLaunchWindow_ItsFixed" xml:space="preserve">
+    <value>Düzeldi, doğrudan katıl</value>
+  </data>
+  <data name="FlaggedLaunchWindow_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="Shell_Msg_FlaggedLeftStopped" xml:space="preserve">
+    <value>{0} başlatılmadı: takip edebilecekleri kimse bir oyunda değil.</value>
+  </data>
+  <data name="SettingsPage_AlertColumnAlert" xml:space="preserve">
+    <value>Uyarı</value>
+  </data>
+  <data name="SettingsPage_AlertColumnHowOften" xml:space="preserve">
+    <value>En kısa aralık</value>
+  </data>
+  <data name="SettingsPage_AlertColumnWhereItGoes" xml:space="preserve">
+    <value>Nereye gider</value>
+  </data>
+  <data name="SettingsPage_HowOftenAtMost" xml:space="preserve">
+    <value>En kısa tekrar aralığı</value>
+  </data>
+  <data name="SettingsPage_HowOftenAtMostHint" xml:space="preserve">
+    <value>Hesap ve uyarı başına bir sessiz süre, böylece kötü bir dakika yirmi mesaj değil tek mesaj olur. Her seferinde seçersen hiçbir şey bekletilmez.</value>
+  </data>
+  <data name="SettingsPage_HowOftenAnyAlertMayRepeat" xml:space="preserve">
+    <value>Bir uyarının en sık ne kadar aralıkla tekrarlanabileceği</value>
+  </data>
+  <data name="SettingsPage_EveryTime" xml:space="preserve">
+    <value>Her seferinde</value>
+  </data>
+  <data name="SettingsPage_1Minute" xml:space="preserve">
+    <value>1 dakika</value>
+  </data>
+  <data name="SettingsPage_5Minutes" xml:space="preserve">
+    <value>5 dakika</value>
+  </data>
+  <data name="SettingsPage_30Minutes" xml:space="preserve">
+    <value>30 dakika</value>
+  </data>
+  <data name="SettingsPage_60Minutes" xml:space="preserve">
+    <value>60 dakika</value>
+  </data>
+  <data name="SettingsPage_FollowThePaceAbove" xml:space="preserve">
+    <value>Yukarıdaki aralığı kullan</value>
+  </data>
+  <data name="SettingsPage_AlertSound" xml:space="preserve">
+    <value>Uyarı sesi</value>
+  </data>
+  <data name="SettingsPage_AlertSoundHint" xml:space="preserve">
+    <value>Uyarı kaç yere gidiyor olursa olsun, her uyarıda bir kez çalar. Sessiz seçeneği yine de bildirimi gösterir ve tepsiyi yine renklendirir.</value>
+  </data>
+  <data name="SettingsPage_WhatADesktopAlertSoundsLike" xml:space="preserve">
+    <value>Masaüstü uyarısının sesi</value>
+  </data>
+  <data name="SettingsPage_SoundSilent" xml:space="preserve">
+    <value>Sessiz</value>
+  </data>
+  <data name="SettingsPage_SoundRororoChime" xml:space="preserve">
+    <value>RoRoRo zili</value>
+  </data>
+  <data name="SettingsPage_SoundWindowsDefault" xml:space="preserve">
+    <value>Windows varsayılanı</value>
+  </data>
+  <data name="SettingsPage_TheTrayIconColoursWhatever" xml:space="preserve">
+    <value>Burada işaretini kaldırdığın her şey tepsi simgesini renklendirir, böylece her zaman bilgisayarın başında öğrenebilirsin. Masaüstü işaretini kaldırmak bildirimi ve sesini kapatır, rozeti asla.</value>
+  </data>
+  <data name="SettingsPage_AnAccountGoesIdle" xml:space="preserve">
+    <value>Bir hesap oyunda boşta kalır</value>
+  </data>
+  <data name="SettingsPage_SendIdleAlertsToThe" xml:space="preserve">
+    <value>Boşta uyarılarını masaüstüne gönder</value>
+  </data>
+  <data name="SettingsPage_SendIdleAlertsToMy" xml:space="preserve">
+    <value>Boşta uyarılarını Discord kanalıma gönder</value>
+  </data>
+  <data name="SettingsPage_SendIdleAlertsToThe_2" xml:space="preserve">
+    <value>Boşta uyarılarını klanın Discord kanalına gönder</value>
+  </data>
+  <data name="SettingsPage_SendIdleAlertsToMy_2" xml:space="preserve">
+    <value>Boşta uyarılarını telefonuma gönder</value>
+  </data>
+  <data name="SettingsPage_NobodyHasTouchedTheAccount" xml:space="preserve">
+    <value>Bir hesabın, sen hiçbir şey yapmadan ne kadar durunca boşta sayılacağı. Bu uyarıyı yalnızca oyunda olan hesaplar verir, çünkü sadece onlar bu yüzden atılabilir. Satırdaki rozet, bu uyarı nasıl ayarlanmış olursa olsun aynı anda görünür.</value>
+  </data>
+  <data name="SettingsPage_HowOftenDropOutAlertsMay" xml:space="preserve">
+    <value>Düşme uyarılarının en sık ne kadar aralıkla tekrarlanabileceği</value>
+  </data>
+  <data name="SettingsPage_HowOftenMemoryWarningsMay" xml:space="preserve">
+    <value>Bellek uyarılarının en sık ne kadar aralıkla tekrarlanabileceği</value>
+  </data>
+  <data name="SettingsPage_HowOftenIdleAlertsMay" xml:space="preserve">
+    <value>Boşta uyarılarının en sık ne kadar aralıkla tekrarlanabileceği</value>
+  </data>
+  <data name="SettingsPage_HowOftenRecycleNoticesMay" xml:space="preserve">
+    <value>Recycle bildirimlerinin en sık ne kadar aralıkla tekrarlanabileceği</value>
+  </data>
+  <data name="SettingsPage_HowOftenAutoRejoinPausedAlertsMay" xml:space="preserve">
+    <value>Otomatik yeniden katılma duraklatma uyarılarının en sık ne kadar aralıkla tekrarlanabileceği</value>
+  </data>
+  <data name="SettingsPage_HowOftenMetricAlertsMay" xml:space="preserve">
+    <value>Metrik uyarılarının en sık ne kadar aralıkla tekrarlanabileceği</value>
+  </data>
+  <data name="SettingsPage_FixedAtTwoHours" xml:space="preserve">
+    <value>İki saate sabit.</value>
+  </data>
+  <data name="SettingsPage_HearIt" xml:space="preserve">
+    <value>Dinle</value>
+  </data>
+  <data name="SettingsPage_HearTheAlertSound" xml:space="preserve">
+    <value>Uyarı sesini dinle</value>
+  </data>
+  <data name="SettingsPage_IdleInvisibleHint" xml:space="preserve">
+    <value>Roblox'ta çevrimiçi durumunu gizleyen (Görünmez) hesaplar asla boşta uyarısı almaz. RoRoRo onları bir oyunda göremez ve boşta uyarıları yalnızca bir oyunda gördüğü hesaplar için çıkar.</value>
+  </data>
+  <data name="SettingsPage_AlertSoundPluginsHint" xml:space="preserve">
+    <value>Sessiz yalnızca RoRoRo'nun kendi uyarılarını susturur. Ses çalan eklentilerin kendi ses ayarları vardır.</value>
+  </data>
+  <data name="SettingsPage_IdleActivityHint" xml:space="preserve">
+    <value>Etkinlik hesap başına sayılır ve yalnızca öndeki istemciden. Başka bir programda çalışmak, her yan hesap için boşta sayılır.</value>
+  </data>
+  <data name="ThemeShare_ShareButton" xml:space="preserve">
+    <value>Temayı paylaş</value>
+  </data>
+  <data name="ThemeShare_ImportButton" xml:space="preserve">
+    <value>Temayı içe aktar</value>
+  </data>
+  <data name="ThemeShare_ShareButtonAccessible" xml:space="preserve">
+    <value>Etkin özel temayı paylaşmak için JSON dosyası olarak kaydet</value>
+  </data>
+  <data name="ThemeShare_ImportButtonAccessible" xml:space="preserve">
+    <value>JSON dosyasından tema içe aktar</value>
+  </data>
+  <data name="ThemeShare_ShareDialogTitle" xml:space="preserve">
+    <value>Temayı paylaş</value>
+  </data>
+  <data name="ThemeShare_ImportDialogTitle" xml:space="preserve">
+    <value>Temayı içe aktar</value>
+  </data>
+  <data name="ThemeShare_Shared" xml:space="preserve">
+    <value>Kaydedildi: {0}. O dosyayı bir arkadaşına gönder, buraya içe aktarabilir.</value>
+  </data>
+  <data name="ThemeShare_ShareFailed" xml:space="preserve">
+    <value>Dosya kaydedilemedi: {0}</value>
+  </data>
+  <data name="ThemeShare_ImportReadFailed" xml:space="preserve">
+    <value>Dosya okunamadı: {0}</value>
+  </data>
+  <data name="ThemeShare_ImportBuiltInId" xml:space="preserve">
+    <value>Bu ad hazır bir temaya ait ({0}) ve hazır olanlar her zaman kazanır. Dosyadaki name alanını değiştir ve yeniden içe aktar.</value>
+  </data>
+  <data name="ThemeShare_ImportAlreadyExists" xml:space="preserve">
+    <value>Zaten {0} adında özel bir temanın var. Tema klasöründe yeniden adlandır ya da dosyadaki adı değiştir, sonra yeniden içe aktar.</value>
+  </data>
+  <data name="ThemeShare_ImportFailed" xml:space="preserve">
+    <value>İçe aktarma başarısız: {0}</value>
+  </data>
+  <data name="Plugin_Health_CouldNotStart" xml:space="preserve">
+    <value>Bu PC'de başlatılamadı (kod {0}). Yeniden başlatmak çözmez.</value>
+  </data>
+  <data name="Plugin_Health_CrashedWhileStarting" xml:space="preserve">
+    <value>Başlarken çöktü (kod {0}).</value>
+  </data>
+  <data name="Plugin_Health_ClosedAtStartup" xml:space="preserve">
+    <value>Başladıktan hemen sonra kendi kendine kapandı.</value>
+  </data>
+  <data name="Plugin_Health_Crashed" xml:space="preserve">
+    <value>Çöktü (kod {0}).</value>
+  </data>
+  <data name="Plugin_Health_Stopped" xml:space="preserve">
+    <value>Durdu.</value>
+  </data>
+  <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
+    <value>{0} bu PC'de başlatılamıyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder.</value>
+  </data>
+  <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
+    <value>{0} başlarken sürekli duruyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder.</value>
+  </data>
+  <data name="Library_Box_Placeholder" xml:space="preserve">
+    <value>Oyunlarında ara ya da bir Roblox bağlantısı yapıştır</value>
+  </data>
+  <data name="Library_Box_Name" xml:space="preserve">
+    <value>Kitaplık'ta ara ya da bir Roblox bağlantısı yapıştır</value>
+  </data>
+  <data name="Library_Box_Tip" xml:space="preserve">
+    <value>Filtrelemek için yaz. Enter, yapıştırdığın oyun bağlantısını, oyun ID'sini veya özel sunucu bağlantısını ekler ya da Roblox'ta arar.</value>
+  </data>
+  <data name="Library_View_Name" xml:space="preserve">
+    <value>Kitaplık görünümü</value>
+  </data>
+  <data name="Library_View_Grid" xml:space="preserve">
+    <value>Izgara</value>
+  </data>
+  <data name="Library_View_List" xml:space="preserve">
+    <value>Liste</value>
+  </data>
+  <data name="Library_Filters_Name" xml:space="preserve">
+    <value>Bu türleri göster</value>
+  </data>
+  <data name="Library_Chip_Recent" xml:space="preserve">
+    <value>Son oynananlar</value>
+  </data>
+  <data name="Library_Chip_Favourites" xml:space="preserve">
+    <value>Favoriler</value>
+  </data>
+  <data name="Library_Chip_PrivateServers" xml:space="preserve">
+    <value>Özel sunucular</value>
+  </data>
+  <data name="Library_Play" xml:space="preserve">
+    <value>Oyna</value>
+  </data>
+  <data name="Library_PlayAs" xml:space="preserve">
+    <value>Hesapla oyna</value>
+  </data>
+  <data name="Library_Play_Name" xml:space="preserve">
+    <value>Oyna: {0}</value>
+  </data>
+  <data name="Library_PlayAs_Name" xml:space="preserve">
+    <value>{0} oyununu başka bir hesapla oyna</value>
+  </data>
+  <data name="Library_More_Name" xml:space="preserve">
+    <value>{0} için diğer işlemler</value>
+  </data>
+  <data name="Library_Meta_NeverPlayed" xml:space="preserve">
+    <value>Hiç oynanmadı</value>
+  </data>
+  <data name="Library_Meta_Played" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Library_Kind_Favourite" xml:space="preserve">
+    <value>Favori</value>
+  </data>
+  <data name="Library_Kind_PrivateServer" xml:space="preserve">
+    <value>Özel sunucu</value>
+  </data>
+  <data name="Library_Kind_Recent" xml:space="preserve">
+    <value>Son oynanan</value>
+  </data>
+  <data name="Library_Col_Game" xml:space="preserve">
+    <value>Oyun</value>
+  </data>
+  <data name="Library_Col_Kind" xml:space="preserve">
+    <value>Tür</value>
+  </data>
+  <data name="Library_Col_LastPlayed" xml:space="preserve">
+    <value>Son oynama</value>
+  </data>
+  <data name="Library_Col_Total" xml:space="preserve">
+    <value>Toplam</value>
+  </data>
+  <data name="GamesPage_EmptyLibrary" xml:space="preserve">
+    <value>Kitaplığın boş.</value>
+  </data>
+  <data name="GamesPage_EmptyLibrary_Hint" xml:space="preserve">
+    <value>Yukarıdan bir oyun ara ya da bir oyun veya özel sunucu bağlantısı yapıştır. Kayıtlı oyunlar her hesabın panelinde görünür.</value>
+  </data>
+  <data name="Library_NoMatch" xml:space="preserve">
+    <value>Kitaplığında eşleşen bir şey yok. Roblox'ta aramak için Enter'a bas.</value>
+  </data>
+  <data name="Library_FromRoblox" xml:space="preserve">
+    <value>Roblox'tan</value>
+  </data>
+  <data name="Library_By" xml:space="preserve">
+    <value>Yapan: {0}</value>
+  </data>
+  <data name="Library_Playing" xml:space="preserve">
+    <value>{0} oynuyor</value>
+  </data>
+  <data name="Library_Pulse_Updated" xml:space="preserve">
+    <value>güncelleme: {0}</value>
+  </data>
+  <data name="Library_PlaceId" xml:space="preserve">
+    <value>Oyun ID'si: {0}</value>
+  </data>
+  <data name="Library_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="Library_PlayAs_Menu_Name" xml:space="preserve">
+    <value>Oynayacağın hesabı seç</value>
+  </data>
+  <data name="Library_PlayAs_ExpiredReason" xml:space="preserve">
+    <value>Oturum süresi doldu. Ana pencerede bu hesapla yeniden giriş yap.</value>
+  </data>
+  <data name="Library_PlayAs_Item_Name" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="Library_NoAccount" xml:space="preserve">
+    <value>Önce bir hesap ekle, sonra oyna.</value>
+  </data>
+  <data name="Shell_Games_PrivateSuffix" xml:space="preserve">
+    <value>(özel sunucu)</value>
+  </data>
+  <data name="Library_Add_Name" xml:space="preserve">
+    <value>{0} oyununu Kitaplık'a ekle</value>
+  </data>
+  <data name="WelcomeWindow_OnePlaceToLaunchRoblox" xml:space="preserve">
+    <value>Roblox'u başlatmak için tek yer: hesabın, oyunların, ayarların. Sonradan daha fazla hesap ekle, yan yana çalışırlar.</value>
+  </data>
+  <data name="WelcomeWindow_PickOrPlayFromThePanel" xml:space="preserve">
+    <value>Hesabının altındaki panelden oyna.</value>
+  </data>
+  <data name="WelcomeWindow_PickOrPlayFromThePanel_Detail" xml:space="preserve">
+    <value>Son oynananlar, Favoriler ve Özel sunucular tam orada. Henüz oyun yok mu? Roblox ana sayfasını aç ya da Kitaplık'tan bir tane ekle.</value>
+  </data>
+  <data name="WelcomeWindow_WhenYouWantAlts" xml:space="preserve">
+    <value>Yan hesap istediğinde başka bir hesap ekle.</value>
+  </data>
+  <data name="WelcomeWindow_WhenYouWantAlts_Detail" xml:space="preserve">
+    <value>İki ya da daha fazla hesap olunca Çoklu başlat ve Squad Launch görünür, her hesap kendi Roblox penceresini açar.</value>
+  </data>
+  <data name="WelcomeWindow_WithMoreThanOneAccount" xml:space="preserve">
+    <value>Birden fazla hesapla</value>
+  </data>
+  <data name="MainWindow_UpdateAvailable" xml:space="preserve">
+    <value>Güncelleme var</value>
+  </data>
+  <data name="MainWindow_UpdateQuitToUpdate" xml:space="preserve">
+    <value>Çık ve güncelle</value>
+  </data>
+  <data name="MainWindow_UpdateStoreTooltip" xml:space="preserve">
+    <value>RoRoRo'yu Microsoft Store'da açar, yeni sürümü oradan yükleyebilirsin.</value>
+  </data>
+  <data name="MainWindow_UpdateStagedTooltip" xml:space="preserve">
+    <value>RoRoRo {0} indirildi. Güncellemeyi bitirmek için RoRoRo'dan çık ve yeniden aç. Şimdi çıkmak için tıkla.</value>
+  </data>
+  <data name="MainWindow_UpdateStagedTooltipNoVersion" xml:space="preserve">
+    <value>Yeni sürüm indirildi. Güncellemeyi bitirmek için RoRoRo'dan çık ve yeniden aç. Şimdi çıkmak için tıkla.</value>
+  </data>
+  <data name="RobloxLine_Update_Many" xml:space="preserve">
+    <value>Roblox'un bir güncellemesi var. Sonraki başlatma onu yükler, Çoklu başlat da bitene kadar diğerlerini bekletir.</value>
+  </data>
+  <data name="RobloxLine_Update_One" xml:space="preserve">
+    <value>Roblox'un bir güncellemesi var. Sonraki başlatma onu yükler.</value>
+  </data>
+  <data name="RobloxLine_StaleHandoff" xml:space="preserve">
+    <value>Roblox bu istemciyi başlatamadı. Tüm Roblox pencerelerini kapat, sonra yeniden başlat.</value>
+  </data>
+  <data name="RobloxLine_StaleHandoff_Named" xml:space="preserve">
+    <value>Roblox bu istemciyi başlatamadı. Şu hesapların Roblox pencerelerini kapat: {0}. Sonra yeniden başlat.</value>
+  </data>
+  <data name="RobloxLine_HandoffRefused" xml:space="preserve">
+    <value>Bu başlatma durduruldu: Roblox onu başka bir kullanıcı olarak açacaktı. Tüm Roblox pencerelerini kapat, sonra yeniden başlat.</value>
+  </data>
+  <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
+    <value>Bu başlatma durduruldu: Roblox onu şu kullanıcı olarak açacaktı: {0}. Önce {0} hesabını başlat ya da tüm Roblox pencerelerini kapat.</value>
+  </data>
+  <data name="RobloxLine_WhatChanged" xml:space="preserve">
+    <value>Neler değişti</value>
+  </data>
+  <data name="RobloxLine_Status_Outage" xml:space="preserve">
+    <value>Roblox bir kesinti bildiriyor: {0}</value>
+  </data>
+  <data name="RobloxLine_Status_Partial" xml:space="preserve">
+    <value>Roblox kısmi bir kesinti bildiriyor: {0}</value>
+  </data>
+  <data name="RobloxLine_Status_Degraded" xml:space="preserve">
+    <value>Roblox düşük performans bildiriyor: {0}</value>
+  </data>
+  <data name="RobloxLine_Status_Security" xml:space="preserve">
+    <value>Roblox bir güvenlik sorunu bildiriyor: {0}</value>
+  </data>
+  <data name="RobloxLine_Status_Maintenance" xml:space="preserve">
+    <value>Roblox devam eden bir bakım bildiriyor: {0}</value>
+  </data>
+  <data name="RobloxLine_Status_Problem" xml:space="preserve">
+    <value>Roblox bir sorun bildiriyor: {0}</value>
+  </data>
+  <data name="RobloxLine_Row_Website" xml:space="preserve">
+    <value>Web sitesi</value>
+  </data>
+  <data name="RobloxLine_Row_Games" xml:space="preserve">
+    <value>Oyunlar</value>
+  </data>
+  <data name="RobloxLine_Row_Avatar" xml:space="preserve">
+    <value>Avatarlar</value>
+  </data>
+  <data name="RobloxLine_Row_GameJoin" xml:space="preserve">
+    <value>Oyunlara katılma</value>
+  </data>
+  <data name="RobloxLine_Status_AndMore_one" xml:space="preserve">
+    <value>{0} ve {1} tane daha</value>
+  </data>
+  <data name="RobloxLine_Status_AndMore_other" xml:space="preserve">
+    <value>{0} ve {1} tane daha</value>
+  </data>
+  <data name="RobloxLine_Status_AndMore_few" xml:space="preserve">
+    <value>{0} ve {1} tane daha</value>
+  </data>
+  <data name="RobloxLine_Status_AndMore_many" xml:space="preserve">
+    <value>{0} ve {1} tane daha</value>
+  </data>
+  <data name="RobloxLine_StatusLink" xml:space="preserve">
+    <value>Roblox durumu</value>
+  </data>
+  <data name="RobloxLine_More" xml:space="preserve">
+    <value>+{0} daha</value>
+  </data>
+  <data name="RobloxLine_More_Name_one" xml:space="preserve">
+    <value>{0} Roblox bildirimi daha</value>
+  </data>
+  <data name="RobloxLine_More_Name_other" xml:space="preserve">
+    <value>{0} Roblox bildirimi daha</value>
+  </data>
+  <data name="RobloxLine_More_Name_few" xml:space="preserve">
+    <value>{0} Roblox bildirimi daha</value>
+  </data>
+  <data name="RobloxLine_More_Name_many" xml:space="preserve">
+    <value>{0} Roblox bildirimi daha</value>
+  </data>
+  <data name="SettingsPage_RobloxFeeds" xml:space="preserve">
+    <value>Roblox durumunu ve oyun etkinliğini göster.</value>
+  </data>
+  <data name="SettingsPage_RobloxFeeds_Description" xml:space="preserve">
+    <value>Roblox'un durum sayfasına bakar ve kayıtlı oyunlarında kaç kişi olduğunu okur. Durum kontrolü, sayfayı Roblox için barındıran üçüncü taraf Status.io'ya gider. Senin ya da hesaplarınla ilgili hiçbir şey gönderilmez.</value>
+  </data>
+</root>

@@ -1965,3 +1965,30 @@ Mine, not Este's, and open to a veto: the first measurement of the new text pair
 - One non-owner launch on the Store build after certification, before the GitHub release is published; the release notes' "measured on a development build" item is rewritten with the result.
 
 **What would reopen it:** a reviewer question about the 1.42.1 steps, or a swapped launch on the packaged build that is held or dies.
+
+### 2026-12-06 — Localization wave 2: Turkish and Indonesian
+
+**Context:**
+- Partner Center's installs-by-country export read 2,155 installs in 100 countries on 2026-09-21 and 10,186 in 142 on 2026-12-06. Indonesia went 19 to 193 (10.2x) and Turkey 12 to 119 (9.9x): the two fastest-growing markets of any size, both on an English-only UI. The wave-1 languages lead the share gains (Russia +3.0 points, Brazil +1.7, Poland +1.2), which is a correlation and not a measured cause.
+- The owner picked Turkish and Indonesian as the next two on 2026-12-06. September's notes had Vietnamese and Traditional Chinese as the next signals; they are passed over for now, not ruled out.
+
+**Decision:**
+- Two new catalogs, `ui-tr.json` and `ui-id.json`, 1,294 keys each, and their generated satellites. Both languages are in `UiCulture.Candidates` and in the manifest, which stays honest because each satellite ships.
+- Register is informal (sen, kamu), matching the shipped du and tú. Product nouns stay English, as in wave 1.
+- Indonesian gets its own plural rule: `Plurals.Category` returns `other` for every count (CLDR), instead of falling into the English one/other default. Turkish is one/other.
+- Translated by two translators per language on halves of the catalog from one glossary, then one adversarial reviewer per language reading the whole catalog. The reviewers changed 172 Turkish and 162 Indonesian strings; 29 and 27 of those were wrong meanings (an Indonesian "main account cleared" that read as "main account deleted", a Turkish "dashboard" that was the word for the Windows clipboard).
+- The render-fit tests now run in nine languages. Turkish fit as translated. Indonesian needed three shortenings: the Library's Last played header, the empty-state hint, and Launch As on the row, which is "Luncurkan" (the three strings that name the button were changed with it).
+
+**What was not done, and why:**
+- The translation verifier did not review these strings. The local verifier ingested the slice and judged nothing, and a three-string Spanish control also judged nothing, so the cause is the verifier's state and not the language; it was not found. The cloud verifier reads a pushed URL. Run it on a slice once the branch is pushed.
+- No native speaker has read either catalog. The reviewers left open: Discord's and Roblox's own menu names in each language, Turkish "Hesapla başlat" for Launch As ("hesapla" also means "calculate"), and several Welcome-tour sentence fragments that should be read on screen.
+- Store listing copy is not translated. A new listing language needs screenshots, and listing images are frozen until the variant B experiment ends on 2027-02-20. The English short description says "7 languages" and the features list says six; both change when this ships.
+- `MarketingFrameTests` and the capture scripts still name seven languages. They produce listing images.
+
+**Found on the way:**
+- Turkish and Indonesian abbreviate March as "Mar", and Indonesian abbreviates November as "Nov": the same letters as English. The existing "not in English" date assertions cannot prove anything for them, so the new month-and-year test probes December ("Ara", "Des").
+- `lint-translations.py --selftest` hardcoded one clean word per language and would have failed for any new culture. It now reads the first accepted form from the load-bearing-terms table.
+- `LanguageNotice_Body` says "Settings › Appearance" in English and the six wave-1 languages, and the nav item has been "Language and Appearance" since it was renamed. Turkish and Indonesian name the real label. The other seven are left as they are.
+- Dotted-I audit of App and Core: no bare `ToUpper()` or `ToLower()`. Two sites uppercase avatar initials with the current culture on purpose. Nothing changed.
+
+**What would reopen it:** a native reader's corrections (edit `ui-<culture>.json`, regenerate), no share movement in Turkey or Indonesia two release cycles after it ships, or a label that clips on screen that the fit tests did not render.

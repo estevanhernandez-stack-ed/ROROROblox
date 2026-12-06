@@ -36,10 +36,11 @@ public class CultureKeyParityFenceTests
         new(StringComparer.Ordinal);
 
     /// <summary>
-    /// Six shipped in localization wave 1 (en plus fr/de/ru/pt-BR/pl/es). Asserted as a floor, so
-    /// adding a seventh is free but losing one is loud.
+    /// Six shipped in localization wave 1 (en plus fr/de/ru/pt-BR/pl/es), and wave 2 added Turkish
+    /// and Indonesian on 2026-12-06. Asserted as a floor, so adding a ninth is free but losing one
+    /// is loud.
     /// </summary>
-    private const int ShippedCultureFloor = 6;
+    private const int ShippedCultureFloor = 8;
 
     /// <summary>
     /// The catalog was ~1,100 keys when this fence was written. A floor, not an equality: the

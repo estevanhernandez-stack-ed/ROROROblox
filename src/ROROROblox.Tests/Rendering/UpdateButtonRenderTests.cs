@@ -131,6 +131,8 @@ public class UpdateButtonRenderTests
     [InlineData("pl")]
     [InlineData("pt-BR")]
     [InlineData("ru")]
+    [InlineData("tr")]
+    [InlineData("id")]
     public void InEveryLanguage_TheHeaderGroupStillClearsTheCentreColumn(string culture)
     {
         foreach (var state in new[] { State.Store, State.Staged })
