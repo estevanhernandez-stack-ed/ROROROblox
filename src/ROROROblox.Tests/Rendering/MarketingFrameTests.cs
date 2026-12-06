@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using ROROROblox.App.Games;
+using ROROROblox.App.History;
 using ROROROblox.App.Localization;
 using ROROROblox.App.ViewModels;
 using ROROROblox.Core;
@@ -14,11 +15,12 @@ namespace ROROROblox.Tests.Rendering;
 
 /// <summary>
 /// Marketing frames of the v1.36 UI, rendered from the test harness instead of the live app (streamer mode on the
-/// live app masks the new account facts). The REAL <c>MainWindow</c> and <c>GamesPage</c> are built over fake data:
+/// live app masks the new account facts). The REAL <c>MainWindow</c>, <c>GamesPage</c> and <c>SessionHistoryPage</c> are built over fake data:
 /// every account, game, server, number and avatar here is made up or a public game name. Nothing is fetched.
 /// <para>
-/// Per culture (en, de, es, fr, pl, pt-BR, ru, tr, id) under the brand theme at 96 DPI, five frames: <c>accounts-panel</c>,
-/// <c>accounts-running</c>, <c>accounts-health</c>, <c>library-grid</c>, <c>library-list</c>. Each writes the raw window PNG
+/// Per culture (en, de, es, fr, pl, pt-BR, ru, tr, id) under the brand theme at 96 DPI, six frames: <c>accounts-panel</c>,
+/// <c>accounts-running</c>, <c>accounts-health</c>, <c>library-grid</c>, <c>library-list</c>, <c>history</c> (added
+/// 2026-12-06: a live History capture carries the profile's own rows into a Store frame). Each writes the raw window PNG
 /// (<c>docs/videos/v136-shots/&lt;lang&gt;/</c>, what the trailer renderer reads) and the 1920x1080 store composite
 /// (<c>docs/store/screenshots-v136/&lt;lang&gt;/</c>), the composite doing exactly what <c>New-StoreFrame</c> in
 /// <c>scripts/capture-ui.ps1</c> does: navy #0F1F31 ground, window unscaled and centred, a three-rectangle shadow.
@@ -94,7 +96,14 @@ public class MarketingFrameTests
     private const double LibraryGridHeight = 640;
     private const double LibraryListHeight = 770;
 
-    private sealed record Frame(string Name, Func<Window> Build, double Width, double Height);
+    /// <summary>The History page at the Library's width, tall enough for the stats block and three whole rows.</summary>
+    private const double HistoryHeight = 700;
+
+    /// <param name="RaiseLoaded">
+    /// The page builds its content from its own Loaded handler (History). The window is never shown, so the harness
+    /// raises it; the fixture stores answer with completed tasks, so the handler runs to the end before the render.
+    /// </param>
+    private sealed record Frame(string Name, Func<Window> Build, double Width, double Height, bool RaiseLoaded = false);
 
     private static readonly Frame[] Frames =
     [
@@ -103,6 +112,7 @@ public class MarketingFrameTests
         new("accounts-health", () => BuildAccounts("health"), AccountsWidth, HealthHeight),
         new("library-grid", () => BuildLibrary("grid", LibraryGridHeight), LibraryWidth, LibraryGridHeight),
         new("library-list", () => BuildLibrary("list", LibraryListHeight), LibraryWidth, LibraryListHeight),
+        new("history", BuildHistory, LibraryWidth, HistoryHeight, RaiseLoaded: true),
     ];
 
     /// <summary>
@@ -174,7 +184,7 @@ public class MarketingFrameTests
                         var rawPng = RenderWindow(content, ground, w, h);
                         var storePng = Composite(rawPng, w, h, frame.Name, culture);
                         return (rawPng, storePng, (w, h));
-                    });
+                    }, raiseLoaded: frame.RaiseLoaded);
 
                     var rawPath = Path.Combine(root, "docs", "videos", "v136-shots", culture, frame.Name + ".png");
                     var storePath = Path.Combine(root, "docs", "store", "screenshots-v136", culture, frame.Name + ".png");
@@ -491,6 +501,110 @@ public class MarketingFrameTests
 
         var page = new GamesPage(vm, accounts);
         return ThemedWindowRender.HostPage(page, LibraryWidth, height);
+    }
+
+    // ---- the History frame ------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// The real <c>SessionHistoryPage</c> over made-up sessions and a made-up rollup. A live capture of this page shows
+    /// whatever the profile holds: on 2026-12-06 that was a follow label stored in English under a Turkish UI, two
+    /// leaderboard rows named by account id (accounts no longer saved), and an hour count long enough to overrun the
+    /// streak tile. Every account here is in the roster, every row names a game, and the longest session is two digits.
+    /// </summary>
+    private static Window BuildHistory()
+    {
+        var now = DateTimeOffset.UtcNow;
+        const long pet = 8737899170, adopt = 920587237, grow = 126884695634066, blox = 2753915549;
+
+        // name, avatar colours, launches, hours, landing streak
+        var people = new (string Name, Color A, Color B, int Launches, double Hours, int Streak)[]
+        {
+            ("NovaBuilds", Cyan, Violet, 78, 212.5, 6),
+            ("PetGrinder07", Magenta, Amber, 64, 148.25, 6),
+            ("AltThree", Violet, Cyan, 51, 96.75, 4),
+            ("GardenKeeper", Amber, Magenta, 37, 57.5, 3),
+            ("BloxRunner", Cyan, Magenta, 22, 18.75, 2),
+        };
+        var accounts = people
+            .Select((p, i) => new AccountSummary(new Account(
+                Guid.NewGuid(), p.Name, Avatar(p.Name, p.A, p.B), now.AddDays(-60), now.AddMinutes(-20), IsMain: i == 0, RobloxUserId: 1000 + i)))
+            .ToList();
+
+        LaunchSession Row(int who, string game, long place, TimeSpan ago, int? minutes, bool privateServer = false) =>
+            new(Guid.NewGuid(), accounts[who].Id, people[who].Name, Avatar(people[who].Name, people[who].A, people[who].B), game, place,
+                privateServer, now - ago, minutes is { } m ? now - ago + TimeSpan.FromMinutes(m) : null, null,
+                privateServer ? ClanBase : null);
+
+        // Newest first, as the store lists them. The first two are still running.
+        var rows = new List<LaunchSession>
+        {
+            Row(0, "Pet Simulator 99", pet, TimeSpan.FromMinutes(42), null, privateServer: true),
+            Row(1, "Adopt Me!", adopt, TimeSpan.FromMinutes(18 + 60), null),
+            Row(2, "Grow a Garden", grow, TimeSpan.FromHours(5), 134),
+            Row(3, "Grow a Garden", grow, TimeSpan.FromHours(7), 96),
+            Row(4, "Blox Fruits", blox, TimeSpan.FromHours(9), 48),
+        };
+        // Older days, so the count reads like a profile in use. Below the fold at this height.
+        var games = new (string Name, long Place)[] { ("Pet Simulator 99", pet), ("Adopt Me!", adopt), ("Grow a Garden", grow), ("Blox Fruits", blox) };
+        for (var i = 0; i < 43; i++)
+        {
+            var g = games[i % games.Length];
+            rows.Add(Row(i % people.Length, g.Name, g.Place, TimeSpan.FromHours(26 + i * 7), 35 + (i * 37) % 240));
+        }
+
+        var favourites = new LibraryPageFixtures.MemFavorites();
+        favourites.Items.Add(new FavoriteGame(pet, 1, "Pet Simulator 99", "", IsDefault: true, AddedAt: now));
+        // Two saved games, so the rows show both states of the bookmark slot: "Saved" and the button.
+        favourites.Items.Add(new FavoriteGame(adopt, 2, "Adopt Me!", "", IsDefault: false, AddedAt: now));
+
+        var stats = SessionStats.Empty with
+        {
+            Accounts = accounts
+                .Select((a, i) => (a.Id, Stat: new AccountStat(people[i].Launches, TimeSpan.FromHours(people[i].Hours), now.AddMinutes(-20), people[i].Streak, 9)))
+                .ToDictionary(x => x.Id, x => x.Stat),
+            Games = new Dictionary<long, GameStat>
+            {
+                [pet] = new("Pet Simulator 99", 118, TimeSpan.FromHours(301), now),
+                [adopt] = new("Adopt Me!", 61, TimeSpan.FromHours(122), now),
+                [grow] = new("Grow a Garden", 49, TimeSpan.FromHours(88), now),
+                [blox] = new("Blox Fruits", 24, TimeSpan.FromHours(22), now),
+            },
+            PeakConcurrentAlts = people.Length,
+            Longest = new LongestSession(new TimeSpan(14, 12, 0), accounts[0].Id, pet, now.AddDays(-4)),
+            Streak = new StreakRecord(6, 9, null, null),
+        };
+
+        var page = new SessionHistoryPage(
+            new FixedHistory(rows), favourites, new LibraryPageFixtures.NullApi(),
+            stats: new FixedStats(stats), roster: () => accounts);
+
+        // ThemedWindowRender.HostPage, plus the shell's own margin (ShellWindow.xaml: Grid Margin="28,24"). Without it
+        // the stat tiles and the Clear button sit on the window edge, which the shell never shows. The host paints the
+        // ground itself: RenderWindow draws the content through a VisualBrush, which sizes to what is PAINTED, so an
+        // unpainted host's padding is not part of the picture and the page lands back on the edge.
+        var host = new System.Windows.Controls.Border { Padding = new Thickness(28, 24, 28, 24), Child = page };
+        host.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, "BgBrush");
+        var window = new Window { Content = host, Width = LibraryWidth, Height = HistoryHeight };
+        window.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "BgBrush");
+        window.Loaded += (_, _) => page.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent, page));
+        return window;
+    }
+
+    private sealed class FixedHistory(IReadOnlyList<LaunchSession> rows) : ISessionHistoryStore
+    {
+        public Task<IReadOnlyList<LaunchSession>> ListAsync() => Task.FromResult(rows);
+        public Task AddAsync(LaunchSession session) => Task.CompletedTask;
+        public Task MarkEndedAsync(Guid sessionId, DateTimeOffset endedAtUtc, string? outcomeHint = null) => Task.CompletedTask;
+        public Task MarkOutcomeAsync(Guid sessionId, string outcomeHint) => Task.CompletedTask;
+        public Task UpdateGameAsync(Guid id, string? gameName, long? placeId, Guid? privateServerId) => Task.CompletedTask;
+        public Task ClearAsync() => Task.CompletedTask;
+    }
+
+    private sealed class FixedStats(SessionStats stats) : ISessionStatsStore
+    {
+        public Task ApplyAsync(StatsEvent statsEvent) => Task.CompletedTask;
+        public Task<SessionStats> ReadAsync() => Task.FromResult(stats);
+        public Task ClearAsync() => Task.CompletedTask;
     }
 
     /// <summary>
