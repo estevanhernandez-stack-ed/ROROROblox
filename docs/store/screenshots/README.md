@@ -1,17 +1,28 @@
 # Store screenshots — one folder per listing language
 
 ```
-en/  fr/  de/  ru/  pt-BR/  pl/  es/      10 files each
-tr/  id/                                   6 files each, 4 owed (see below)
+en/  fr/  de/  ru/  pt-BR/  pl/  es/  tr/  id/      10 files each
 ```
 
-**Turkish and Indonesian (added 2026-12-06, localization wave 2) hold six of the ten.** `01` to `04` are
-harness renders in the language (`RORORO_MARKETING_FRAMES=1 RORORO_MARKETING_CULTURES=tr,id`), `05` and
-`10` are the English carry-overs. `06-history`, `07-themes`, `08-theme-builder` and `09-plugins` are live
-captures and need a running RoRoRo built from a commit that has both languages, in streamer mode:
-`pwsh -Command "& './scripts/sweep-languages.ps1' -Cultures @('tr','id')"`. They were not captured on
-2026-12-06 because the only RoRoRo running was an older build in use with live clients, and one RoRoRo
-runs at a time. The six are a valid upload set on their own; the listing captions cover all ten.
+**Turkish and Indonesian (added 2026-12-06, localization wave 2) hold all ten.** `01` to `04` are harness
+renders in the language (`RORORO_MARKETING_FRAMES=1 RORORO_MARKETING_CULTURES=tr,id`), `05` and `10` are
+the English carry-overs, and `06-history`, `07-themes`, `08-theme-builder` and `09-plugins` are live
+captures from 2026-12-06: a build of main at `76ff94f`, streamer mode on, language switched through the
+picker, `07` tiled with `-ThemePanel` over brand, midnight, magenta-heat and flatline.
+
+**`06-history` in both folders has three blemishes that come from the profile's data, not from the
+translation. Look at it before a submission uploads it.**
+
+1. The newest row reads "Following a friend" in English. A follow launch stores its label in the
+   language the app was in when the launch happened (`Shell_History_FollowingAFriend`), so an old row
+   keeps the old language.
+2. Two leaderboard rows show an eight-character id (`cd708455`, `fbdf090d`) and one alias appears twice.
+   Those are accounts no longer saved: `SessionStatsPresenter.ResolveName` falls back to the id.
+3. In the Turkish frame the day-streak tile cuts the last character of "169h 35m". The line has no
+   trimming and a three-digit hour count overruns it; German would overrun at the same number.
+
+Rendering `06` from the harness with made-up sessions, the way `01` to `04` are, removes all three.
+Not built yet.
 
 Every folder is a complete upload set of ten, in carousel order. Since v1.36 (2026-11-03) the set is
 built from two sources, and two frames carry over from English with an **`-en`** suffix.
