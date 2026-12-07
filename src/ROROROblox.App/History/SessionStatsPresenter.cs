@@ -80,11 +80,15 @@ internal static class SessionStatsPresenter
     /// <summary>
     /// Hours-first, deliberately: "49h 0m" rather than "2d 1h". Total uptime across eight alts is
     /// the bragging number, and days-folding hides the grind it exists to show.
+    /// <para>The gap between the hours and the minutes is a no-break space (U+00A0), so a line that
+    /// wraps cannot end on "169h" and start the next with "35m". Seen 2026-12-06 on the live
+    /// Turkish History page, once the streak tile's line was allowed to wrap. Nothing parses this
+    /// string.</para>
     /// </summary>
     internal static string FormatUptime(TimeSpan t)
     {
         if (t < TimeSpan.Zero) t = TimeSpan.Zero;
         var hours = (int)t.TotalHours;
-        return hours == 0 ? $"{t.Minutes}m" : $"{hours}h {t.Minutes}m";
+        return hours == 0 ? $"{t.Minutes}m" : $"{hours}h\u00A0{t.Minutes}m";
     }
 }
