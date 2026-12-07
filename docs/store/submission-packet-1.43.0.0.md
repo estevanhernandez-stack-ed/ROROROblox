@@ -1,7 +1,9 @@
 # Submission packet — v1.43.0.0
 
-> **PREPARED 2026-12-07 on `docs/v1.43-release`, NOT SHIPPED.** Source: main at `a2a1c88` (the merge
-> of PR #335). No version stamp, no tag, no packages, no Store write. Contents since v1.42.2.0, which
+> **STAMPED AND BUILT 2026-12-07, NOT SHIPPED.** Source: main at `41d44e1` (the merge of the
+> release docs, PR #336; its `src/` is the tree of `a2a1c88`, the merge of PR #335), stamped
+> 1.43.0.0 on `chore/release-1.43`. Three packages built (section 7). No tag, no Store write.
+> Contents since v1.42.2.0, which
 > went live on both channels on 2026-12-06: the interface in Turkish and Indonesian (PRs #328 to
 > #330), three History and launch fixes (#331, #332, #335), and the startup clean-up fix (#334).
 
@@ -26,8 +28,10 @@
    a new language counts as a change to the experiment, and whether the listing console can create
    a listing language through the API at all. The careful route is text-only listings for both and
    a look at the Partner Center page before anything is written.
-4. **The merge word** for this branch's PR, then **the ship word** (version stamp, tag, builds),
-   then **the Store-write word**, and the commit by name from the console. As on every release.
+4. **The merge word** for this branch's PR (given 2026-12-07, PR #336 merged as `41d44e1`), then
+   **the ship word** (given the same day for the version stamp and the builds: "go ahead, stamp and
+   build"). Still Este's: the merge of the stamp, the tag, **the Store-write word**, and the commit
+   by name from the console. As on every release.
 5. **Optional:** the published v1.42.2.0 GitHub release body still says the account whose game left
    the background client launches straight into it. The repo copy carries a "Found after shipping"
    banner; the published body does not.
@@ -40,8 +44,8 @@ the GitHub release is published, as for 1.42.2.
 ## 1. Version
 
 `1.43.0.0`. A minor bump: two interface languages are a user-visible feature, and the manifest
-changes. Fourth component 0. Not stamped yet: the csproj and the manifest still read 1.42.2.0.
-`finalize-store-build.ps1 -Version 1.43.0.0` stamps both.
+changes. Fourth component 0. Stamped 2026-12-07 by `finalize-store-build.ps1 -Version 1.43.0.0`:
+the csproj `<Version>` and the manifest's `Version` attribute, one line each, nothing else.
 
 ## 2. Listing
 
@@ -111,6 +115,12 @@ PR 626Labs-LLC.github.io#334 (still open when read on 2026-12-07).
     `Process\.Start|ProcessStartInfo|\.Kill\(|TerminateProcess|File\.Write|FileMode\.(Create|Append|OpenOrCreate)|FileAccess\.(Write|ReadWrite)`,
     resx excluded: **none**. `TraySwapper.cs` is not in the diff.
   - Shipped source: 19 files, +8,199 / -78.
+  - **Again on the stamped tree, 2026-12-07** (the working tree of `chore/release-1.43` against
+    `v1.42.2.0`): shipped source is 20 files, +8,201 / -80, the difference being the stamp's two
+    lines (the csproj joins the list; the manifest's `Identity` line changes its `Version`). The
+    manifest differs from the tag by that `Version` and the two `Resource Language` lines. No
+    `.proto`, `NativeMethods.txt` or `docs/PRIVACY.md` change. Between `a2a1c88` and `41d44e1`
+    nothing outside `docs/` moved except `CLAUDE.md` and the export script's version line.
 - **Live runs, dev build of main (`532ab1b`, the tree of `a2a1c88`), owner's PC, real accounts,
   2026-12-07** (`docs/decisions.md`, same date):
   - Wrong-name fix, 07:55:59 CST: an account's relaunch into the tray client its own game left got
@@ -141,7 +151,21 @@ PR 626Labs-LLC.github.io#334 (still open when read on 2026-12-07).
   and manifest agreeing on all five. A plugin release between now and the tag makes this stale;
   `release.yml` runs the same check on the tag.
 - **Full suite:** see the commit that adds this file; CI on the PR is the x64 and arm64 record.
-- **Packages:** not built.
+- **Packages:** built 2026-12-07 from the stamped tree, in a worktree at `41d44e1` plus the stamp.
+  Each was opened and its `AppxManifest.xml` read: identity `626LabsLLC.RoRoRoBlox`, version
+  `1.43.0.0`, publisher `CN=177BCE59-0966-4975-9962-10E36652141F`, nine `Resource Language`
+  entries (`en-us`, `pt-BR`, `fr`, `de`, `ru`, `pl`, `es`, `tr`, `id`), and eight satellite
+  folders, `tr` and `id` among them.
+  - `RORORO-Store-x64-1.43.0.0.msix`: x64, 112,733,672 bytes, unsigned (Partner Center signs),
+    SHA-256 `A1D5116C2B8EFCB7BDBDE115B5F7BE68AB6EC7CAB5D9E5AF5BBFB1B331166E57`.
+  - `RORORO-Store-arm64-1.43.0.0.msix`: arm64, 106,245,521 bytes, unsigned,
+    SHA-256 `6B84912C4F99E20A2970F2BD61E17F6AAB4A07CE0E3E990CF6102DF05BE59087`.
+  - `RORORO-Sideload-x64-1.43.0.0.msix`: x64, 112,756,386 bytes, signed by the dev cert
+    (thumbprint `8232F92D...`, the same as `dev-cert.pfx` and as every release's attached
+    `dev-cert.cer`; subject equals the manifest's publisher),
+    SHA-256 `F325021A0D8540DEB089216EF629352AF425D36F2A284266096982D85200EA27`.
+  - Not done: no package was installed or run. The packaged-build check is owed before the GitHub
+    release is published, as for 1.42.2.
 
 ## 8. Shipped
 

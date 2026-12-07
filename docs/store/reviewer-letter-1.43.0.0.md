@@ -8,9 +8,10 @@
 > it.
 >
 > **Section 3 was measured on `a2a1c88` (main, after PR #335) against `v1.42.2.0` on 2026-12-07**
-> (`submission-packet-1.43.0.0.md` section 7 has the commands). It must be measured again on the
-> stamped tree: the stamp should change the csproj version and the manifest's Version attribute and
-> nothing else.
+> (`submission-packet-1.43.0.0.md` section 7 has the commands), **and again on the stamped tree the
+> same day:** the stamp changed the csproj version and the manifest's Version attribute and nothing
+> else, so the manifest differs from the tag by that attribute and the two `Resource Language`
+> lines.
 >
 > **Why the letter leads with the manifest.** Two `Resource Language` lines are the only manifest
 > change, and they are the first time the manifest has changed for anything but the version since
