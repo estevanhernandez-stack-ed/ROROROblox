@@ -2054,3 +2054,24 @@ Mine, not Este's, and open to a veto: the first measurement of the new text pair
 **Tests:** `HistoryStreakCaptionFitTests` sweeps tile widths from the narrowest to one line and reads which line each half of the duration lands on, with a control that lays the same caption out with an ordinary space and must split in every language, and a check that the copy it reads positions from is the same height as the real caption. `SessionStatsPresenterTests` pins the character. Both failed on the unfixed formatter.
 
 **What would reopen it:** a second place that formats a duration by hand instead of calling `FormatUptime`, or a localized duration format (the "h" and "m" are not translated; that is on the Turkish and Indonesian native-check lists).
+
+**Correction, same day:** a second formatter already exists. `SessionHistoryPage.FormatDuration` writes a history row's right-hand label and its automation name with an ordinary space. It was left alone: that label is a single-line, no-wrap text block, so it has no line break to split across. If the label is ever allowed to wrap, it calls `FormatUptime`.
+
+### 2026-12-06 — 1.42.2 on the Store build: the tray swap checked, and a restart that ends the tray client
+
+**Context:** the 1.42.2 tray swap (`TraySwapper`) had been measured on dev builds only. The release notes held the GitHub release until one non-owner launch ran on the packaged build.
+
+**Measured, Store build 1.42.2.0+929341e, owner's PC, launches asked for through the plugin host:**
+- With no game running, a launch ended all four idle tray clients and started fresh (21:50:21). No swap is needed there, and none ran.
+- With one game up and a tray client another account's game had left: launch line 21:52:16.239, the recorded tray client kept, Roblox's record naming the fresh client at 21:52:19.975 (3.7 s), the old one ended, adoption at 21:52:25.361 (9.1 s). The window showed the game with no human check. Dev builds: 3.7 to 4.2 s and 9.4 to 10.3 s.
+- The next launch (21:53:21) started as an ordinary one and reached the game.
+
+One swap. The direct download has not been run.
+
+**Gotcha found on the way:** the Store update that installed 1.42.2 landed with four games open. Windows restarted RoRoRo, startup took the unattended path added for #255 in v1.35 (`LeftoverDisposition.ContinueUnattended` → `ClearLeftoverStrays` → `RobloxInstanceStopper.StopWindowless`), and that ended the one windowless Roblox client. Thirty seconds later the sweeper logged the #309 stale-record warning: Roblox's record named a pid that was not running, with four clients holding the install. `StopWindowless` ends every windowless client and reads no tray record; the rule "keep the tray client the record names while anything else runs" lives only in the `Plan` / `TrayHandoff` path behind `StopIdleTrayClients` and `ClearIdleTrayClientsForLaunch`. The leftover dialog's "Clear strays" button calls the same method.
+
+**What is not established:** the log does not name the pid `StopWindowless` ended (it was the only windowless client, and the record had named it for two minutes). No launch was tried while the warning stood, so the crash it predicts rests on the 1.42 measurements, not on tonight. "Clear strays" with games open has not been seen live.
+
+**Decision:** not a reason to hold 1.42.2's GitHub release. The Store build already carries the path, and the direct download applies updates at exit. It goes in 1.42.2's known issues, and the fix is the first 1.43 item: with another client running, the startup clean-up keeps the tray client the record names.
+
+**What would reopen it:** a field report of launches crashing after a Store update on a build with the fix, or a second caller of `StopWindowless` that runs while games are up.

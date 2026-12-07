@@ -1,6 +1,7 @@
 # Submission packet — v1.42.2.0
 
-> **MERGED, STAMPED AND BUILT 2026-12-05. NOT SUBMITTED.** Source: main at `929341e`, which is the
+> **SHIPPED 2026-12-06, both channels** (section 8). Merged, stamped and built 2026-12-05.
+> Source: main at `929341e`, which is the
 > merge of #324 (these docs) on top of `50c9b9c`, the merge of #321 (`fix/tray-swap`), plus the
 > version stamp in this commit. One change on top of v1.42.1.0, which went live on both channels the
 > same morning: a launch that 1.42.1 held is given a fresh Roblox tray client instead.
@@ -15,13 +16,14 @@
    on the owner's word ("merge 321 then 324, then we ship"): `50c9b9c`, then `929341e`.
 3. ~~The ship word.~~ **Given in the same sentence.** It is read as it was for 1.42.1: the version
    stamp, the tag and the builds. It is not read as the Store-write word.
-4. **The Store-write word**, for the console's apply and captions, and later the commit.
+4. ~~The Store-write word.~~ **Given 2026-12-05:** written from the console, the owner's two Partner
+   Center pages after that, and committed from the console at 11:46:37 CST once he named the commit.
 
 Owed live, and not blocking by the owner's earlier ruling for 1.41 (update day) or by tests (the
 other two): two launches racing for one tray client; a swap that fails and falls back; a Roblox
-update day. **The packaged build is the one to do before the GitHub release is published:** one
-non-owner launch on the Store build once it is live, then rewrite the release notes' "measured on a
-development build" item with what happened.
+update day. ~~The packaged build is the one to do before the GitHub release is published.~~ **Done 2026-12-06**
+(section 8): one non-owner launch on the Store build, and the release notes' item rewritten with
+what happened.
 
 ## 1. Version
 
@@ -137,4 +139,37 @@ handoffs still wait on hub PR 626Labs-LLC.github.io#334.
 
 ## 8. Shipped
 
-Not yet.
+- **Store:** submission `1152921505702609118`, committed from the console at 11:46:37 CST
+  2026-12-05 on the owner's word, in certification by 11:49. The public catalog served 1.42.2.0 for
+  x64 and arm64 when read at about 20:10 CST on 2026-12-06. Its availability record was last modified
+  at 18:06:09 CST, about 30.3 h from commit. No poll ran this time, so when it certified and when
+  the catalog first served it are not known closer than that.
+- **Tag:** `v1.42.2.0` on `f6ee454`, the merge of #325 (the version stamp). `release.yml` run
+  47543876307 green; `ci.yml` run 47543120147 green on `main` at the same commit. The Store packages
+  were built from `929341e` plus the stamp, which is why the Store build reports `1.42.2.0+929341e`.
+- **The packaged check, 2026-12-06, Store build on the owner's PC,** launches asked for through the
+  plugin host on his word ("choose any of them"):
+  - 21:50:21, no game running: all four idle tray clients ended, an ordinary launch. With nothing
+    else up there is no swap to run.
+  - A second account launched and stopped, leaving a tray client its game owned, one game still up.
+  - 21:52:16.239, a third account, the non-owner: the recorded tray client kept, Roblox's record
+    naming the fresh client at 21:52:19.975 (3.7 s), the old one ended, adoption at 21:52:25.361
+    (9.1 s). A capture of the window showed the game and no human check.
+  - 21:53:21, the next launch: ordinary, and it reached the game.
+  One swap. The direct download has not been run.
+- **GitHub release:** published as Latest 2026-12-07 04:02:42 UTC (2026-12-06 22:02 CST), titled
+  "RoRoRo v1.42.2.0 — Live on the Microsoft Store", 13 assets, including
+  `RORORO-Sideload-x64-1.42.2.0.msix` (112,650,136 bytes, SHA-256
+  `8756842d6d21c520d9ef05209dd5ddaaae107c8e974050215b4a2656daa64194`, signer
+  `8232F92D70CE24B9EF2CCEB4B458F8C26D94AB87`) and v1.42.1.0's `dev-cert.cer`. The body is the release
+  notes below their `---`. `releases/latest/download/RORORO-win-Setup.exe` answered 200 and
+  `releases.win.json` named 1.42.2 right after. It followed the catalog's availability change by
+  3 h 56 min, held for the packaged check and published on the owner's word.
+- **Added to the GitHub notes after the Store copy was locked,** approved by the owner 2026-12-06:
+  the Store-build result in place of "measured on a development build", and a new known issue. The
+  Store update that installed 1.42.2 landed with four games open; Windows restarted RoRoRo, the
+  unattended start (#255) ended the one windowless Roblox client through `StopWindowless`, which
+  reads no tray record, and RoRoRo then logged the #309 stale-record warning. No launch was tried
+  while it stood; closing the four games cleared it. `docs/decisions.md`, 2026-12-06.
+- **What follows:** the fix for that restart path is the first 1.43 item. 1.43 also carries Turkish
+  and Indonesian (PRs #328 to #330) and the History fixes (#331, #332), all merged 2026-12-06.
