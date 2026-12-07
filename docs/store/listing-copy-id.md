@@ -73,24 +73,29 @@ Masalah Roblox yang diketahui: masalah di sisi Roblox, cara mengatasinya, dan fi
 Gabung lagi kalau terputus: alt yang tertendang atau tersangkut di luar game ditutup dan bergabung lagi sendiri, tidak pernah akun utama
 ```
 
-## What's new in this version (v1.42.2.0, ≤1500 chars)
+## What's new in this version (v1.43.0.0, ≤1500 chars)
 
 ```
-v1.42.2.0
+v1.43.0.0
 
-Akun mana pun bisa diluncurkan berikutnya
+Bahasa Turki dan Indonesia, dan dua perbaikan peluncuran
 
-• Diubah: 1.42.1 menahan peluncuran saat helper yang dijaga
-  Roblox di latar belakang membawa nama akun lain, dan kamu
-  harus meluncurkan akun itu dulu atau menutup semua jendela
-  Roblox. Sekarang RoRoRo memulai helper baru untuk akun yang
-  kamu pilih, dan peluncuran lanjut. Butuh sekitar empat detik
-  lebih lama.
-• Diperbaiki: Roblox kadang memulai ulang helper-nya sendiri.
-  Setelah itu, 1.42.1 menahan setiap peluncuran sampai kamu
-  menutup semua jendela Roblox. Peluncuran itu sekarang lanjut.
-• Kalau RoRoRo tidak bisa menyiapkan helper baru, ia tetap
-  menahan peluncuran dan memberi tahu di bagian atas jendela.
+• Baru: RoRoRo sekarang berbahasa Turki dan Indonesia. Seluruh
+  app, total sembilan bahasa, ikut Windows atau pilihanmu.
+• Diperbaiki: saat kamu meluncurkan ulang sebuah akun setelah
+  game-nya sendiri ditutup, sementara game lain masih berjalan,
+  Roblox bisa meminta bukti bahwa kamu manusia dengan nama akun
+  lain. Setiap peluncuran yang diserahkan Roblox ke helper di
+  latar belakang sekarang mendapat helper baru lebih dulu.
+  Peluncuran itu butuh sekitar empat detik lebih lama.
+• Diperbaiki: pembaruan Store yang masuk saat game sedang
+  berjalan bisa membuat peluncuran baru crash sampai kamu
+  menutup game itu. Saat memulai ulang, RoRoRo sekarang
+  mempertahankan helper yang diandalkan Roblox.
+• Diperbaiki: di riwayat, baris untuk game yang kamu masuki
+  dengan mengikuti seseorang tampil dalam bahasa yang kamu
+  pilih, dan sebuah baris tidak lagi terpotong di tengah
+  durasi.
 
 Keluar dari RoRoRo sebelum memperbarui dari Store: klik kanan
 ikon baki sistem dan pilih Keluar. Pembaruan yang masuk saat

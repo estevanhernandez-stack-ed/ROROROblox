@@ -2126,3 +2126,42 @@ One swap. The direct download has not been run.
 **Not done:** the live run. The bug was seen on a live run, so the fix is accepted when the same run passes: several games up, close one, relaunch the same account, and the log reads "started fresh for this launch" with the stamp's name on any check Roblox shows. Owed before the release that carries it.
 
 **What would reopen it:** a check under another account's name on a launch that got a fresh tray client; or the four seconds on Recycle turning out to matter.
+
+### 2026-12-07 — Both 1.43 live runs passed: the fresh tray client for an account's own relaunch, and the restart that keeps the recorded tray client
+
+**Context:** two fixes merged for 1.43 were each first seen as a bug on a live run, so each was owed the same run before the release: the wrong name on Roblox's human check when an account relaunches into the tray client its own game left (PR #335, entry above), and the Windows restart that ended the tray client Roblox's record names (PR #334, two entries above). Run on the owner's PC with real accounts, on his word, on a dev build of main (`532ab1b`, the same tree as the merge `a2a1c88`), driven through the plugin host.
+
+**The wrong-name run, 07:55:59 CST.** `estehernandez` in a game; `PapasbbBri`'s own game had closed at 07:52 and left tray client 25356, which Roblox's record named. `PapasbbBri` relaunched. The stamp line read `was PapasbbBri`. Roblox's record named fresh tray client 32168 3.3 s after the launch line; 25356 was ended only then; the log read "goes to Roblox tray client pid 32168, started fresh for this launch in place of pid 25356 (left by the game of this account)"; adopted at 8.8 s. Roblox's client log: web login response received, `Connection accepted`, `userid:6069470372` (PapasbbBri). A capture of that window showed the game and no human check. On 1.42.2 this launch is adopted straight into 25356.
+
+**The restart run, 07:58:39.** `PapasbbBri` in a game; `estehernandez` had been stopped a minute earlier and left tray client 44532, recorded. RoRoRo was closed with an external close and started 0.1 s later with `--restarted-by-windows`. Log: "Startup: restarted by Windows with 1 windowed client(s) open — continuing without asking", "StopWindowless: Roblox tray record … names pid 44532; 2 Roblox client(s) running", "StopWindowless: kept windowless client pid(s) 44532", "Leftover clean-up: cleared 0 windowless stray Roblox process(es)", and the game re-attached by title. The sweeper's passes at 30 s and 60 s reported the record still naming 44532 and no stale-record warning. `estehernandez` launched at 07:59:53: fresh tray client 45560 named at 3.7 s, adopted at 9.4 s, `userid:1647274201`, window captured in the game. On 1.42.2 the same start ends 44532 and the sweeper predicts a crash on every launch.
+
+**Decision:** both fixes are accepted for 1.43. The release notes say what was and was not run: a staged restart is not a Store update, "Clear strays" with games open is tests only, and the packaged 1.43 build has not run either path.
+
+**Three things the morning taught, none about the fixes:**
+
+- **RoRoRo's presence is not proof a PC client joined.** The first `PapasbbBri` launch drew Roblox's human check; the owner cleared it on his phone and the account then read `InGame` from the phone's session while the PC window was closed. A PC join is confirmed from Roblox's client log (`Connection accepted`, `userid:`) or a capture of the window.
+- **The `StopWindowless` kept-client line reads wrong.** It says "RoRoRo could not read that Roblox's tray record names something else" in the case where the record was read and names the kept client. The behaviour is right; the sentence is owed a tidy.
+- **After a restart `TrayOwner` cannot name whose game left a tray client** (the exit history is gone), so the launch line read "left by the game of an account RoRoRo cannot name". It is log detail only since PR #335, and the launch was replaced like any other.
+
+**What would reopen it:** a check under another account's name on a launch the log says started fresh; a stale-record warning after a restart with a game open on 1.43.
+
+### 2026-12-07 — Roblox's "Error Code: 403" at sign-in, PC-wide: the stored sign-in file, cleared without a restart
+
+**Context:** the live runs above started blocked. From 07:27 CST every launch on the owner's PC ended in Roblox's own dialog, "Error Code: 403. An error was encountered during authentication. Please try again." Two accounts, one of which had played for seven hours overnight. Roblox's client log showed the same line as on 2026-12-02: `auth.roblox.com/v1/authentication-ticket/redeem` refused with 403 and a 53-byte body. Neither launch reached any handoff code. Stopped at two attempts: each is a refused sign-in on a real account.
+
+**What the logs put in order (CST, 2026-12-07):**
+
+- 02:26:28: connections to Roblox time out for about 35 s. All four running games log "Lost connection to the game server"; RoRoRo's presence polls fail, then read Offline.
+- 02:36: RoRoRo's presence check for one account, already flagged by Roblox the evening before, starts returning 403. From 02:37:40 to 06:42 that account's client logs 1,553 refusals (403, 54-byte body) from `assetdelivery.roblox.com`. The other three clients log none.
+- 06:42:56: the owner closes the four games. Each tray client Roblox starts then logs 403 (54-byte body) on `clientsettings.roblox.com/v2/user-channel`, the notifications unread count and the realtime-replay config. Tray-client logs from the evening before show none of these.
+- 07:27 and 07:31: the two refused launches. So the state was in place 45 minutes before the dev build started.
+
+**The test:** every Roblox process ended, `%LOCALAPPDATA%\Roblox\LocalStorage\RobloxCookies.dat` renamed aside, one launch. It passed sign-in at 07:43 ("Received web login response", no refusal at redeem), Roblox wrote a new file two seconds later, and the three launches after it passed sign-in too. No restart, no reinstall. On 2026-12-02 the cure was renaming the whole `%LOCALAPPDATA%\Roblox` folder and reinstalling, which removes the same file among everything else.
+
+**Reading, inferred and not proven:** Roblox's client keeps its own stored sign-in, and it sends it along with a launch's ticket redeem. When that stored sign-in belongs to a session Roblox is refusing, every account's launch on the PC is refused. Against it: the redeem refusal's body is 53 bytes and the background refusals' are 54, so they may be different refusals; and one cure is one cure. Not established: why the stored sign-in was the flagged account's, why the outage turned a flagged account's session into a refused one, and whether a restart ever cleared this (the owner recalls one doing so).
+
+**Decision:** no code change in 1.43. The release notes carry it as a known issue with the one cure that worked and how many times it was tried. Candidate for a later release: when a launch dies and Roblox's log shows the redeem refused, RoRoRo says what it is and offers to reset Roblox's stored sign-in, instead of leaving the user to a restart or a reinstall.
+
+**Also seen that morning:** two of the four accounts launched after the cure drew Roblox's press-and-hold human check at the join step (`gamejoin.roblox.com/v1/join-game`, 403 with an 82-byte body), each under its own name. Cause not established. Nothing in RoRoRo can pass that check and nothing tried to.
+
+**What would reopen it:** the same dialog on a PC where renaming the file does not clear it; a third occurrence with no flagged account involved.

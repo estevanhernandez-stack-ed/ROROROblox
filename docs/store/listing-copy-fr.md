@@ -92,28 +92,31 @@ Problèmes Roblox connus — les problèmes côté Roblox, que faire, et la fonc
 Rejoindre à nouveau s'il décroche — un alt expulsé ou coincé hors du jeu est fermé et rejoint à nouveau tout seul, jamais votre compte principal
 ```
 
-## What's new in this version (v1.42.2.0, ≤1500 chars)
+## What's new in this version (v1.43.0.0, ≤1500 chars)
 
 > **Synced 2026-12-05** from `whats-new-1.42.2.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.42.2.0
+v1.43.0.0
 
-N'importe quel compte peut être lancé ensuite
+Turc et indonésien, et deux corrections de lancement
 
-• Modifié : la 1.42.1 suspendait un lancement quand l'assistant
-  que Roblox garde en arrière-plan portait le nom d'un autre
-  compte, et vous deviez d'abord lancer ce compte ou fermer
-  toutes les fenêtres Roblox. RoRoRo démarre désormais un
-  nouvel assistant pour le compte choisi, et le lancement
-  aboutit. Cela prend environ quatre secondes de plus.
-• Corrigé : Roblox redémarre son assistant de lui-même de temps
-  en temps. Après cela, la 1.42.1 suspendait chaque lancement
-  jusqu'à la fermeture de toutes les fenêtres Roblox. Ces
-  lancements aboutissent maintenant.
-• Si RoRoRo ne peut pas mettre en place le nouvel assistant, il
-  suspend toujours le lancement et l'indique en haut de la
-  fenêtre.
+• Nouveau : RoRoRo parle désormais turc et indonésien. Toute
+  l'app, neuf langues en tout, selon Windows ou votre choix.
+• Corrigé : quand vous relanciez un compte après la fermeture
+  de son propre jeu, avec un autre jeu encore ouvert, Roblox
+  pouvait vous demander de prouver que vous êtes humain sous le
+  nom d'un autre compte. Chaque lancement que Roblox confie à
+  son assistant en arrière-plan reçoit désormais d'abord un
+  nouvel assistant. Ces lancements prennent environ quatre
+  secondes de plus.
+• Corrigé : une mise à jour du Store arrivée pendant que des
+  jeux tournaient pouvait faire planter les nouveaux lancements
+  jusqu'à la fermeture de ces jeux. Au redémarrage, RoRoRo
+  conserve désormais l'assistant sur lequel Roblox compte.
+• Corrigé : dans l'historique, la ligne d'un jeu où vous avez
+  suivi quelqu'un s'affiche dans la langue choisie, et une
+  ligne ne se coupe plus au milieu d'une durée.
 
 Quittez RoRoRo avant de mettre à jour depuis le Store : clic
 droit sur l'icône de la zone de notification, puis « Quitter ».

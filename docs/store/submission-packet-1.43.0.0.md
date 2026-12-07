@@ -1,0 +1,135 @@
+# Submission packet — v1.43.0.0
+
+> **PREPARED 2026-12-07 on `docs/v1.43-release`, NOT SHIPPED.** Source: main at `a2a1c88` (the merge
+> of PR #335). No version stamp, no tag, no packages, no Store write. Contents since v1.42.2.0, which
+> went live on both channels on 2026-12-06: the interface in Turkish and Indonesian (PRs #328 to
+> #330), three History and launch fixes (#331, #332, #335), and the startup clean-up fix (#334).
+
+## Open items for Este, before anything is submitted
+
+1. **Approve the copy.** `whats-new-1.43.0.0.md` (nine blocks, the first release with Turkish and
+   Indonesian ones) and the release notes' short list. Two wording calls in it: the wrong-name and
+   Store-update bullets both say "could", because each was seen on one PC on one evening.
+2. **The "Error Code: 403" known issue.** The release notes tell people to rename a file in
+   Roblox's own folder (`RobloxCookies.dat`). That cleared it once, on one PC, on 2026-12-07. It is
+   worded as exactly that. Keep, soften or cut.
+3. **Listing images for Turkish and Indonesian.** The variant B product page experiment runs to
+   2027-02-20, and the standing rule is that no submission changes the existing listings' logo or
+   screenshots until then. The two new listings have no images on the Store yet. Frames exist
+   (`docs/store/screenshots/tr/` and `docs/store/screenshots/id/`, PR #329, frames 06 to 09 in both
+   languages). Not known: whether
+   Partner Center accepts a new listing language with no screenshots, whether adding screenshots to
+   a new language counts as a change to the experiment, and whether the listing console can create
+   a listing language through the API at all. The careful route is text-only listings for both and
+   a look at the Partner Center page before anything is written.
+4. **The merge word** for this branch's PR, then **the ship word** (version stamp, tag, builds),
+   then **the Store-write word**, and the commit by name from the console. As on every release.
+5. **Optional:** the published v1.42.2.0 GitHub release body still says the account whose game left
+   the background client launches straight into it. The repo copy carries a "Found after shipping"
+   banner; the published body does not.
+
+Owed live, and stated in the release notes: a real Store update landing with games open on the
+fixed build; "Clear strays" with games open; two launches racing for one tray client; a fresh
+client that fails; a Roblox update day (since v1.41). The packaged build is the one to run before
+the GitHub release is published, as for 1.42.2.
+
+## 1. Version
+
+`1.43.0.0`. A minor bump: two interface languages are a user-visible feature, and the manifest
+changes. Fourth component 0. Not stamped yet: the csproj and the manifest still read 1.42.2.0.
+`finalize-store-build.ps1 -Version 1.43.0.0` stamps both.
+
+## 2. Listing
+
+### The three-surface audit
+
+Read against the 1.43 release notes on 2026-12-07:
+
+- **Short description:** already reads nine languages in every sheet, since the wave 2 refresh
+  merged with PR #328 on 2026-12-06. That text has not reached the Store; it goes with this
+  submission, which is the release that ships the two languages.
+- **Long description:** the same refresh carries the nine-languages line and the language bullet.
+  The three fixes add and remove no feature, host or data claim, so the privacy paragraph stands.
+- **Product features (20/20):** the language entry was updated in the same refresh. No new entry:
+  the fixes are not feature claims.
+- **Hub page (`docs/index.md`):** it still listed six translated languages. Edited on this branch
+  to add Turkish and Indonesian. The page goes live when this branch merges, which is ahead of the
+  Store by the certification time. `README.md` has said nine languages since PR #328.
+- **New listings:** `listing-copy-tr.md` and `listing-copy-id.md`, written and verified in wave 2
+  (PR #328 and its four-string delta). They become Store listings with this submission.
+
+Outcome: **listing text changes are the wave 2 refresh, already merged; the hub page is edited
+here.** No image change to any existing listing (experiment). Images for the two new listings are
+open item 3.
+
+**The console's `ref` (`apps/rororo-live/config.toml`, at `f6ee454`) does not move until the
+submission.** A commit that carries the nine-language lines must not be pointed at before then.
+
+## 3. What's new in this version
+
+`whats-new-1.43.0.0.md`. English 1,086 characters; translations 1,155 (tr) to 1,311 (fr). Every
+block is under the 1,500 cap and every line is 66 characters or fewer. The quit and nothing-else
+paragraphs are v1.42.2's in all eight translations. The eight `listing-copy-<lang>.md` sheets carry
+the same blocks (synced by script 2026-12-07), `scripts/export-listing-translations.py` points at
+1.43.0.0, and `listing-translations-1.43-delta.json` is the What's-new slice for the verifier.
+
+## 4. Notes for certification
+
+`reviewer-letter-1.43.0.0.md` / `.paste.txt`. It leads with the manifest's two `Resource Language`
+lines, says the fresh background process is v1.42.2.0's mechanism used for one more case with no
+new process start, and says the startup change ends fewer processes, never more. Its "how to see
+it" gives the language switch and a three-account launch.
+
+## 5. Age rating, privacy, screenshots
+
+Age rating unchanged. Screenshots of existing listings unchanged (experiment). Privacy policy:
+`docs/PRIVACY.md` has no change since `v1.42.2.0`, and the release names no new file, network call
+or third party, so **hosted privacy page: unchanged.** The 1.41 and 1.42 handoffs still wait on hub
+PR 626Labs-LLC.github.io#334 (still open when read on 2026-12-07).
+
+## 7. Verification
+
+- **Section 3 of the letter, measured on `a2a1c88` against `v1.42.2.0`, 2026-12-07:**
+  - `git diff --stat v1.42.2.0..a2a1c88 -- src/ROROROblox.App/Package.appxmanifest '*.proto'
+    '*NativeMethods.txt' docs/PRIVACY.md docs/index.md`: the manifest only, 2 insertions
+    (`<Resource Language="tr" />`, `<Resource Language="id" />`).
+  - `git diff --stat v1.42.2.0..a2a1c88 -- '*.resx' docs/store/translations`: the two new resx
+    files (3,912 lines each) and their sources, `ui-tr.json` and `ui-id.json` (1,296 lines each),
+    plus the wave 2 review notes. No change to `Strings.resx` or to the six existing culture files.
+    English, Turkish and Indonesian each carry 1,294 keys.
+  - Added lines under `src/ROROROblox.App` and `src/ROROROblox.Core` (tests excluded) matching
+    `SendInput|keybd_event|mouse_event|SetWindowsHookEx|SendMessage|PostMessage|WriteProcessMemory|OpenProcess|DllImport|LibraryImport`:
+    **0**.
+  - Added http(s) addresses in the same scope, resx excluded: none. Inside the two new resx files:
+    `ntfy.sh`, `roblox.com/games/` and the repo's issues link, each already in `Strings.resx`.
+  - Added lines matching `Registry\.|RegistryKey|CreateSubKey|SetValue\(`, resx excluded: none.
+  - Added lines matching
+    `Process\.Start|ProcessStartInfo|\.Kill\(|TerminateProcess|File\.Write|FileMode\.(Create|Append|OpenOrCreate)|FileAccess\.(Write|ReadWrite)`,
+    resx excluded: **none**. `TraySwapper.cs` is not in the diff.
+  - Shipped source: 19 files, +8,199 / -78.
+- **Live runs, dev build of main (`532ab1b`, the tree of `a2a1c88`), owner's PC, real accounts,
+  2026-12-07** (`docs/decisions.md`, same date):
+  - Wrong-name fix, 07:55:59 CST: an account's relaunch into the tray client its own game left got
+    a fresh one (record moved at 3.3 s, adopted at 8.8 s), joined as its own user id, no check.
+  - Restart fix, 07:58:39: started as a Windows restart with one game and the recorded tray client
+    up; the tray client was kept, no stale-record warning at 30 s or 60 s, and the next launch got a
+    fresh tray client (3.7 s, adopted 9.4 s) and joined as its own user id.
+- **Not seen live:** a real Store update on the fixed build; "Clear strays" with games open
+  (`StopWindowlessTrayRecordTests`, 11); two launches racing for one tray client; a swap that
+  fails; the packaged 1.43 build; a Roblox update day.
+- **UI translations:** Turkish and Indonesian went through the verifier at app scale in wave 2
+  (PR #328) and a four-string delta after it. No UI string has been added or changed since, in any
+  language, so there is no UI verifier run for this release beyond those.
+- **Listing verifier (What's new, eight languages):** not run yet. It needs this branch pushed (the
+  cloud server reads a raw URL), then one language per call on
+  `listing-translations-1.43-delta.json`.
+- **Human checks during the live runs:** two of four accounts launched that morning drew Roblox's
+  press-and-hold check at the join step, each under its own name; the owner cleared one on his
+  phone and closed the other. Neither was a launch into a tray client.
+- **Plugin catalog drift check:** not run yet; due before the tag.
+- **Full suite:** see the commit that adds this file; CI on the PR is the x64 and arm64 record.
+- **Packages:** not built.
+
+## 8. Shipped
+
+Not shipped.
