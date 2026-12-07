@@ -7,12 +7,16 @@
 
 ## Open items for Este, before anything is submitted
 
-1. **Approve the copy.** `whats-new-1.43.0.0.md` (nine blocks, the first release with Turkish and
+1. **Approve the copy. APPROVED by Este, 2026-12-07** ("copy approved"), as committed at `d6c556d`.
+   `whats-new-1.43.0.0.md` (nine blocks, the first release with Turkish and
    Indonesian ones) and the release notes' short list. Two wording calls in it: the wrong-name and
-   Store-update bullets both say "could", because each was seen on one PC on one evening.
+   Store-update bullets both say "could", because each was seen on one PC on one evening. A change
+   to any block after this reopens the approval for that block, and the verifier for that language.
 2. **The "Error Code: 403" known issue.** The release notes tell people to rename a file in
    Roblox's own folder (`RobloxCookies.dat`). That cleared it once, on one PC, on 2026-12-07. It is
-   worded as exactly that. Keep, soften or cut.
+   worded as exactly that. Keep, soften or cut. Not answered separately: the copy approval above
+   was given with this item in the release notes as worded, so it stays in as written unless Este
+   says otherwise before the GitHub release is published.
 3. **Listing images for Turkish and Indonesian.** The variant B product page experiment runs to
    2027-02-20, and the standing rule is that no submission changes the existing listings' logo or
    screenshots until then. The two new listings have no images on the Store yet. Frames exist
