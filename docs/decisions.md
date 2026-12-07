@@ -2040,3 +2040,17 @@ Mine, not Este's, and open to a veto: the first measurement of the new text pair
 **Tests:** `SessionGameLabelTests` (seven), `HistoryFollowRowRenderTests` (the page in Turkish over an old row, a new row and an ordinary game), `HistoryStreakCaptionFitTests` (nine languages at the minimum page width, measured against the tile, with a floor that at least one language needs the second line), two store tests, and the launch test now asserts the flag and a null name. The eight tests that describe changed behaviour were run against the unfixed code first and failed. The two guards that an ordinary name is left alone passed there, as they should, and the two store tests cannot run without the field.
 
 **What would reopen it:** a reworded translation of the follow label, a fourth fact added to the streak line (three lines in a tile is where this layout stops working), or a reader of `GameName` that shows a legacy label somewhere the History page does not.
+
+### 2026-12-06 — The gap inside a formatted duration is a no-break space
+
+**Context:** once the streak tile's sub line wrapped (the entry above), the live Turkish History page broke it inside the number: "169h" ended the first line and "35m" started the second. Whole, but it reads as two facts.
+
+**Decision:** `SessionStatsPresenter.FormatUptime` joins the hours and the minutes with U+00A0. A line breaker treats it as glue, so the duration moves to the next line in one piece. One formatter, so the total-uptime tile and the leaderboard rows get the same string.
+
+**Measured:** with an ordinary space, every one of the nine languages splits the duration across a band of 24 to 25 DIP of tile width, just under the width the whole line needs (English 173 to 196, Indonesian 165 to 189, Turkish 178 to 202, French 221 to 244). The live Turkish frame, at the default window size, sat in its band. At the narrowest page (160 DIP tile) no language is in its band, which is why the first version of the check, run only at that width, could not fail. With the no-break space: zero split widths in all nine, and each line measures the same width as before.
+
+**Costs accepted:** the string now holds a character a plain-text search for "3h 5m" will not match. Nothing parses or compares it.
+
+**Tests:** `HistoryStreakCaptionFitTests` sweeps tile widths from the narrowest to one line and reads which line each half of the duration lands on, with a control that lays the same caption out with an ordinary space and must split in every language, and a check that the copy it reads positions from is the same height as the real caption. `SessionStatsPresenterTests` pins the character. Both failed on the unfixed formatter.
+
+**What would reopen it:** a second place that formats a duration by hand instead of calling `FormatUptime`, or a localized duration format (the "h" and "m" are not translated; that is on the Turkish and Indonesian native-check lists).

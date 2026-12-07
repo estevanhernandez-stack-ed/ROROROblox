@@ -137,12 +137,23 @@ public class SessionStatsPresenterTests
     [Theory]
     [InlineData(0, 0, 0, "0m")]        // zero reads as a number, not a blank
     [InlineData(0, 0, 42, "42m")]      // under an hour: minutes only
-    [InlineData(0, 3, 5, "3h 5m")]     // hours carry minutes
-    [InlineData(2, 1, 0, "49h 0m")]    // days fold INTO hours — "2d 1h" hides the grind;
-                                       // 49 hours across alts is the brag, so show hours
+    [InlineData(0, 3, 5, "3h\u00A05m")]   // hours carry minutes
+    [InlineData(2, 1, 0, "49h\u00A00m")]  // days fold INTO hours — "2d 1h" hides the grind;
+                                          // 49 hours across alts is the brag, so show hours
     public void UptimeFormatsForBragging(int days, int hours, int minutes, string expected)
         => Assert.Equal(expected,
             SessionStatsPresenter.FormatUptime(new TimeSpan(days, hours, minutes, 0)));
+
+    [Fact]
+    public void ADurationHoldsNoOrdinarySpace_SoAWrappedLineCannotBreakInsideIt()
+    {
+        // 2026-12-06, the live Turkish History page: the streak tile's line wrapped between "169h"
+        // and "35m". The gap inside a duration is U+00A0, which a line breaker treats as glue.
+        var text = SessionStatsPresenter.FormatUptime(new TimeSpan(169, 35, 0));
+
+        Assert.Equal("169h\u00A035m", text);
+        Assert.DoesNotContain(' ', text);
+    }
 
     [Fact]
     public void AnEmptyStatsProducesAViewThatSaysSoRatherThanZerosPretendingToBeData()

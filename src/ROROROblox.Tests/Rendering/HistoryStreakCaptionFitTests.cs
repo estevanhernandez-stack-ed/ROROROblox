@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
 using ROROROblox.App.History;
 using ROROROblox.App.Localization;
@@ -22,6 +23,16 @@ namespace ROROROblox.Tests.Rendering;
 /// text width and then clipped by its parent, so "the text fits its TextBlock" can never fail
 /// (<see cref="ShellRailLabelTests"/> records the same trap). What is compared is the width the
 /// text needs against the tile's inner width.
+/// </para>
+/// <para>
+/// THE DURATION STAYS IN ONE PIECE. Once the line wrapped, the live Turkish frame broke it inside
+/// the number: "169h" ended one line and "35m" started the next. The space inside a formatted
+/// duration is a no-break space, and this reads the line each half landed on, at every tile width
+/// from the narrowest to one line. A SWEEP, because the split only happens in a narrow band: the
+/// tile has to be a few pixels short of the whole line, so that the minutes alone drop. At the
+/// narrowest page no language is in that band (measured: nine of nine keep the duration whole there
+/// with an ordinary space too), and the live frame was at the default width. The control lays the
+/// same caption out with an ordinary space, and every language must split somewhere in the sweep.
 /// </para>
 /// </summary>
 [Collection("MutatesUiCulture")]
@@ -67,7 +78,65 @@ public class HistoryStreakCaptionFitTests
 
     private sealed record Measured(
         string Text, double OneLineWidth, double ShownWidth, double TileInnerWidth, double Lines,
-        TextWrapping Wrap, TextTrimming Trimming);
+        TextWrapping Wrap, TextTrimming Trimming,
+        IReadOnlyList<double> SplitAtWidths, IReadOnlyList<double> OrdinarySpaceSplitAtWidths, double CopyHeightDifference);
+
+    /// <summary>The fixture's longest session, as two halves: the hours and the minutes.</summary>
+    private const string Hours = "169h";
+    private const string Minutes = "35m";
+
+    private static TextPointer PointerAt(TextBlock block, int charIndex)
+    {
+        var remaining = charIndex;
+        for (var p = block.ContentStart; p is not null; )
+        {
+            if (p.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.Text)
+            {
+                var run = p.GetTextRunLength(LogicalDirection.Forward);
+                if (remaining < run) return p.GetPositionAtOffset(remaining)!;
+                remaining -= run;
+                p = p.GetPositionAtOffset(run);
+            }
+            else
+            {
+                p = p.GetNextContextPosition(LogicalDirection.Forward);
+            }
+        }
+        throw new InvalidOperationException($"The text block has no character {charIndex}.");
+    }
+
+    /// <summary>True when the last character of the hours and the first of the minutes sit on different lines.</summary>
+    private static bool DurationIsSplit(TextBlock block, string text)
+    {
+        var at = text.IndexOf(Hours, StringComparison.Ordinal);
+        if (at < 0 || text.IndexOf(Minutes, at, StringComparison.Ordinal) != at + Hours.Length + 1)
+            throw new InvalidOperationException($"'{text}' does not hold '{Hours}', one character, then '{Minutes}'.");
+
+        var hours = PointerAt(block, at + Hours.Length - 1).GetCharacterRect(LogicalDirection.Forward);
+        var minutes = PointerAt(block, at + Hours.Length + 1).GetCharacterRect(LogicalDirection.Forward);
+        // An empty rect is what a text block with no layout answers, and two empty rects share a top.
+        if (hours.IsEmpty || minutes.IsEmpty || hours.Height <= 0 || minutes.Height <= 0)
+            throw new InvalidOperationException($"No character position came back for '{text}'; the text block has no layout.");
+        return Math.Abs(hours.Top - minutes.Top) > 1;
+    }
+
+    private static TextBlock LaidOutCopy(TextBlock caption, string text, double width)
+    {
+        var copy = new TextBlock
+        {
+            Text = text,
+            TextWrapping = TextWrapping.Wrap,
+            FontFamily = caption.FontFamily,
+            FontSize = caption.FontSize,
+            FontStyle = caption.FontStyle,
+            FontWeight = caption.FontWeight,
+            FontStretch = caption.FontStretch,
+        };
+        copy.Measure(new Size(width, double.PositiveInfinity));
+        copy.Arrange(new Rect(0, 0, width, copy.DesiredSize.Height));
+        copy.UpdateLayout();
+        return copy;
+    }
 
     private static Measured Measure(FrameworkElement root)
     {
@@ -97,9 +166,26 @@ public class HistoryStreakCaptionFitTests
         var oneLine = ft.WidthIncludingTrailingWhitespace;
         var lineHeight = caption.FontFamily.LineSpacing * caption.FontSize;
         var shown = caption.TextWrapping == TextWrapping.NoWrap ? oneLine : caption.ActualWidth;
+        var text = caption.Text;
+        var tileInner = tile.ActualWidth - tile.Padding.Left - tile.Padding.Right;
+        var lines = caption.ActualHeight / lineHeight;
+
+        // Line positions are read from copies (same text, font and width), because asking a text
+        // block for its content positions rebuilds its content. The copy at the tile's width is
+        // compared with the real caption's height, so a copy that wraps differently is caught.
+        var copyHeightDifference = Math.Abs(LaidOutCopy(caption, text, tileInner).ActualHeight - caption.ActualHeight);
+
+        var ordinary = text.Replace('\u00A0', ' ');
+        var splitAt = new List<double>();
+        var ordinarySplitAt = new List<double>();
+        for (var width = tileInner; width <= oneLine + 4; width += 1)
+        {
+            if (DurationIsSplit(LaidOutCopy(caption, text, width), text)) splitAt.Add(width);
+            if (DurationIsSplit(LaidOutCopy(caption, ordinary, width), ordinary)) ordinarySplitAt.Add(width);
+        }
         return new Measured(
-            caption.Text, oneLine, shown, tile.ActualWidth - tile.Padding.Left - tile.Padding.Right,
-            caption.ActualHeight / lineHeight, caption.TextWrapping, caption.TextTrimming);
+            text, oneLine, shown, tileInner, lines, caption.TextWrapping, caption.TextTrimming,
+            splitAt, ordinarySplitAt, copyHeightDifference);
     }
 
     [WindowRenderFact]
@@ -108,6 +194,7 @@ public class HistoryStreakCaptionFitTests
         var theme = LibraryPageFixtures.Themes().Single(t => t.Id == "brand");
         var offenders = new List<string>();
         var neededMoreThanOneLine = 0;
+        var neverSplitWithAnOrdinarySpace = new List<string>();
         var seen = 0;
         var previous = TranslationSource.Instance.CurrentCulture;
         try
@@ -118,7 +205,7 @@ public class HistoryStreakCaptionFitTests
                 var label = culture.Length == 0 ? "en" : culture;
                 var m = ThemedWindowRender.Inspect(theme, $"history streak tile [{label}]", BuildWindow, Measure, raiseLoaded: true);
                 seen++;
-                _output.WriteLine($"{label,-6} needs {m.OneLineWidth,6:F1} of {m.TileInnerWidth,6:F1} DIP, {m.Lines:F1} lines, {m.Wrap}: {m.Text}");
+                _output.WriteLine($"{label,-6} needs {m.OneLineWidth,6:F1} of {m.TileInnerWidth,6:F1} DIP, {m.Lines:F1} lines, {m.Wrap}, duration split at {m.SplitAtWidths.Count} widths (ordinary space: {(m.OrdinarySpaceSplitAtWidths.Count == 0 ? "none" : $"{m.OrdinarySpaceSplitAtWidths[0]:F0} to {m.OrdinarySpaceSplitAtWidths[^1]:F0} DIP")}): {m.Text}");
 
                 // Vacuity floor: the stats block is built from OnLoaded. An empty caption is what an
                 // unfired Loaded looks like, and an empty string fits anywhere.
@@ -132,6 +219,11 @@ public class HistoryStreakCaptionFitTests
                     offenders.Add($"[{label}] '{m.Text}' is trimmed ({m.Trimming}); the line carries two facts and an ellipsis hides the second");
                 if (m.Lines > 2.3)
                     offenders.Add($"[{label}] '{m.Text}' runs to {m.Lines:F1} lines");
+                Assert.True(m.CopyHeightDifference < 1,
+                    $"[{label}] the copy used to read line positions is {m.CopyHeightDifference:F1} DIP taller or shorter than the real caption at the same width; it does not wrap the way the caption does.");
+                if (m.OrdinarySpaceSplitAtWidths.Count == 0) neverSplitWithAnOrdinarySpace.Add(label);
+                if (m.SplitAtWidths.Count > 0)
+                    offenders.Add($"[{label}] '{m.Text}' breaks inside the duration ('{Hours}' ends one line, '{Minutes}' starts the next) at tile widths {m.SplitAtWidths[0]:F0} to {m.SplitAtWidths[^1]:F0} DIP");
             }
         }
         finally
@@ -144,6 +236,10 @@ public class HistoryStreakCaptionFitTests
         // to prove anything about the wrap.
         Assert.True(neededMoreThanOneLine >= 1,
             "No language's caption was wider than the tile, so this run could not tell a wrapping caption from a cut one. Lengthen the fixture.");
+        // Third floor: a language whose duration never splits with an ordinary space, at any width in
+        // the sweep, shows nothing about the no-break space.
+        Assert.True(neverSplitWithAnOrdinarySpace.Count == 0,
+            "With an ordinary space the duration stayed on one line at every width, so the sweep could not tell a no-break space from a lucky break: " + string.Join(", ", neverSplitWithAnOrdinarySpace));
         Assert.True(offenders.Count == 0, string.Join("\n", offenders));
     }
 
