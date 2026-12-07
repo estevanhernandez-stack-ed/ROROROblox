@@ -2184,39 +2184,54 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 var plan = await Task.Run(() => _instanceStopper.ClearIdleTrayClientsForLaunch(trackedPids.Contains));
                 if (plan.HandoffPid is { } handoffPid)
                 {
-                    // 1.42.1: a tray client shows the name it read from Roblox's stored identity when it
-                    // started, so only the account whose game left it may use it (TrayOwner). 1.42.2: for
-                    // anyone else the tray client is replaced with one that starts after this launch's
-                    // stamp (TraySwapper), and the launch goes into that. Ending the old one outright
-                    // would make every later launch crash (#309); the swap moves Roblox's record first.
-                    // On any doubt the launch is held, before a ticket is asked for, as in 1.42.1.
-                    var owner = TrayOwner.Resolve(plan.HandoffParentPid, plan.HandoffStartedAt, _clientExits);
-                    var swapped = false;
-                    if (!TrayOwner.MayAdopt(summary.Id, owner))
+                    // A tray client shows the name Roblox's stored identity held when it started, and that
+                    // is the last name any client wrote, not the account whose game left it. So no launch
+                    // runs in a tray client that started before its own stamp: the tray client is replaced
+                    // with one that starts after the stamp (TraySwapper, 1.42.2), and the launch goes into
+                    // that. Ending the old one outright would make every later launch crash (#309); the
+                    // swap moves Roblox's record first. On any doubt the launch is held, before a ticket
+                    // is asked for, as in 1.42.1.
+                    //
+                    // Until 2026-12-06 the account whose game left the tray client skipped the swap
+                    // (1.42.1's owner rule). Seen live that night at 23:31 and 23:35: that account's
+                    // relaunch showed Roblox's human check under another account's name, and the stamp
+                    // line read "was" that other account both times. Whose game left it is now only logged.
+                    var leftBy = TrayOwner.Resolve(plan.HandoffParentPid, plan.HandoffStartedAt, _clientExits);
+                    var oldTrayPid = handoffPid;
+
+                    // Another launch already on its way into this tray client keeps it.
+                    var inUseBy = HandoffInFlightFor(handoffPid, summary.Id);
+                    var freshPid = inUseBy is null
+                        ? await TrySwapTrayClientAsync(summary, handoffPid, trackedPids.Contains)
+                        : null;
+                    if (freshPid is not { } fresh)
                     {
-                        // Another launch already on its way into this tray client keeps it.
-                        var inUseBy = HandoffInFlightFor(handoffPid, summary.Id);
-                        var freshPid = inUseBy is null
-                            ? await TrySwapTrayClientAsync(summary, handoffPid, trackedPids.Contains)
-                            : null;
-                        if (freshPid is not { } fresh)
+                        _pendingHandoffs.TryRemove(summary.Id, out _);
+                        // The notice names an account only when that account's launch is in the tray
+                        // client right now. Whose game left it does not say whose name it carries.
+                        var inUseName = inUseBy is { } inUseId
+                            ? AccountsSnapshot.FirstOrDefault(a => a.Id == inUseId)?.RenderName ?? string.Empty
+                            : string.Empty;
+                        var leftByText = leftBy?.ToString() ?? "an account RoRoRo cannot name";
+                        if (inUseBy is null)
                         {
-                            _pendingHandoffs.TryRemove(summary.Id, out _);
-                            var namedOwner = inUseBy ?? owner;
-                            var ownerName = namedOwner is { } ownerId
-                                ? AccountsSnapshot.FirstOrDefault(a => a.Id == ownerId)?.RenderName ?? string.Empty
-                                : string.Empty;
                             _log.LogWarning(
-                                "Launch for {AccountId} held: Roblox would hand it to tray client pid {Pid}, which carries the name of {Owner} (parent pid {Parent}), and it could not be replaced.",
-                                summary.Id, handoffPid, namedOwner?.ToString() ?? "an account RoRoRo cannot name", plan.HandoffParentPid);
-                            summary.StatusText = string.Empty;
-                            _ui.Invoke(() => SetHandoffRefused(true, ownerName));
-                            return 0;
+                                "Launch for {AccountId} held: Roblox would hand it to tray client pid {Pid} (parent pid {Parent}, left by the game of {LeftBy}), which started before this launch's stamp and could not be replaced.",
+                                summary.Id, handoffPid, plan.HandoffParentPid, leftByText);
+                        }
+                        else
+                        {
+                            _log.LogWarning(
+                                "Launch for {AccountId} held: Roblox would hand it to tray client pid {Pid} (parent pid {Parent}, left by the game of {LeftBy}), and the launch for {InUseBy} is already on its way into it.",
+                                summary.Id, handoffPid, plan.HandoffParentPid, leftByText, inUseBy);
                         }
 
-                        handoffPid = fresh;
-                        swapped = true;
+                        summary.StatusText = string.Empty;
+                        _ui.Invoke(() => SetHandoffRefused(true, inUseName));
+                        return 0;
                     }
+
+                    handoffPid = fresh;
 
                     var armedAt = DateTimeOffset.UtcNow;
                     _pendingHandoffs[summary.Id] = (handoffPid, armedAt);
@@ -2236,10 +2251,11 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                     }
 
                     _log.LogInformation(
-                        swapped
-                            ? "Launch for {AccountId} goes to Roblox tray client pid {Pid}, started fresh for this launch; adopting it when the launcher hands off (#309)."
-                            : "Launch for {AccountId} goes to Roblox tray client pid {Pid}, left by this account's own game; adopting it when the launcher hands off (#309).",
-                        summary.Id, handoffPid);
+                        "Launch for {AccountId} goes to Roblox tray client pid {Pid}, started fresh for this launch in place of pid {Old} (left by the game of {LeftBy}); adopting it when the launcher hands off (#309).",
+                        summary.Id, handoffPid, oldTrayPid,
+                        leftBy is { } leftById
+                            ? (leftById == summary.Id ? "this account" : leftById.ToString())
+                            : "an account RoRoRo cannot name");
                 }
                 else
                 {
@@ -6207,11 +6223,11 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    // === 1.42.1: a tray client belongs to the account whose game left it ===
+    // === 1.42.1: whose game left a tray client ===
     //
     // Every tracked client's exit is remembered so a tray client's parent pid can be matched to an
-    // account (TrayOwner). A launch Roblox would hand to another account's tray client is held, and the
-    // Roblox line says whose it is.
+    // account (TrayOwner). Since 2026-12-06 that answer only goes in the log: it does not say whose name
+    // the tray client carries, so no launch is allowed or held on it and the Roblox line does not use it.
 
     private const int ClientExitsKept = 128;
 

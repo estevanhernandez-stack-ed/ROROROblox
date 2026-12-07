@@ -1,5 +1,15 @@
 # RoRoRo v1.42.2.0: release notes
 
+> **Found after shipping, 2026-12-06 23:31 CST. Not in the published notes below.** The notes say
+> "The account whose game left the background client still launches straight into it, as in 1.42.1."
+> That path can show Roblox's human check under another account's name. Seen twice in five minutes on
+> the Store build of 1.42.2, one account: its relaunch went into the background client its own game
+> had left, the check came up under an account launched three seconds after it, and RoRoRo's stamp
+> line read `was` that other account both times. Until 1.43, a relaunch of the same account keeps the
+> stale name; closing every Roblox window first gives it a clean start. Fixed for 1.43: every
+> handed-off launch gets a fresh background client. Record: `docs/decisions.md`, 2026-12-06, "A tray
+> client does not carry its parent's name".
+>
 > **SHIPPED 2026-12-06, both channels.** Tag `v1.42.2.0` on `f6ee454`. The public catalog
 > (`displaycatalog`) served 1.42.2.0 for x64 and arm64 when read at about 20:10 CST; the GitHub release
 > was published as Latest at 22:02 CST. One change on top of v1.42.1.0: a launch that 1.42.1 held is

@@ -6,8 +6,8 @@ namespace ROROROblox.Core.Diagnostics;
 /// Reads another process's parent pid via <c>NtQueryInformationProcess</c> with
 /// <c>ProcessBasicInformation</c> (0), on a handle opened with only
 /// <c>PROCESS_QUERY_LIMITED_INFORMATION</c>, the same shape as <see cref="ProcessCommandLine"/>.
-/// <b>Never throws.</b> Any failure returns null, and callers treat null as "owner unknown"
-/// (<see cref="TrayOwner"/> then refuses the handoff).
+/// <b>Never throws.</b> Any failure returns null, and callers treat null as "unknown"
+/// (<see cref="TrayOwner"/> then names nobody; log detail only since 2026-12-06).
 ///
 /// <para>Windows never clears or re-points this value, so it can name a process that has exited and
 /// whose pid was reused. It is only ever matched against an exit RoRoRo saw at the same moment.</para>

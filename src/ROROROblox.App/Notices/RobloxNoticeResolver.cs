@@ -16,8 +16,8 @@ public enum RobloxNoticeTone { Warning, Info }
 /// <param name="HoldBannerShowing"><c>MainViewModel.RobloxUpdating</c>: the hold banner already says the update is being installed.</param>
 /// <param name="StaleHandoff">The last launch died at start on Roblox's stale tray handoff (#309); cleared by the next launch or when no client is left.</param>
 /// <param name="StaleHandoffNames">The accounts whose clients hold the stale record, joined; empty when RoRoRo cannot name every one.</param>
-/// <param name="HandoffRefused">RoRoRo held the last launch because Roblox would have run it in a tray client signed in as another account (1.42.1); cleared by the next launch.</param>
-/// <param name="HandoffRefusedOwner">The account that tray client is signed in as; empty when RoRoRo cannot tell.</param>
+/// <param name="HandoffRefused">RoRoRo held the last launch because Roblox would have run it in a tray client that started before the launch's own identity stamp, and it could not be replaced (1.42.1, 1.42.2); cleared by the next launch.</param>
+/// <param name="HandoffRefusedOwner">The account whose launch is already on its way into that tray client; empty otherwise. Until 2026-12-06 it also named the account whose game left the tray client, which does not say whose name it carries.</param>
 internal sealed record RobloxLineInputs(
     string ContestedText,
     RobloxStatusReading Status,

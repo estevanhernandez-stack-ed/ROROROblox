@@ -23,15 +23,13 @@ public class TrayOwnerTests
     private static readonly DateTimeOffset TrayStarted = new(2026, 12, 3, 14, 43, 30, TimeSpan.Zero);
 
     [Fact]
-    public void TheMorningOf1203_TheTrayClientIsPapass_SoOnlyPapasMayUseIt()
+    public void TheMorningOf1203_TheTrayClientWasLeftByPapassGame()
     {
+        // Whose game left it, and no more than that: since 2026-12-06 nobody's launch uses a tray client
+        // on the strength of this answer (TraySwapLaunchTests).
         ClientExit[] exits = [new(51064, Papas, PapasGameExit)];
 
-        var owner = TrayOwner.Resolve(parentPid: 51064, TrayStarted, exits);
-
-        Assert.Equal(Papas, owner);
-        Assert.False(TrayOwner.MayAdopt(EstePapa, owner)); // the launch that hopped
-        Assert.True(TrayOwner.MayAdopt(Papas, owner));
+        Assert.Equal(Papas, TrayOwner.Resolve(parentPid: 51064, TrayStarted, exits));
     }
 
     [Fact]
@@ -69,15 +67,11 @@ public class TrayOwnerTests
     [InlineData(null, true)]   // parent unreadable
     [InlineData(51064, false)] // start time unreadable
     [InlineData(99999, true)]  // a parent RoRoRo never tracked
-    public void WhatCannotBeRead_IsUnknown_AndUnknownIsNeverAdopted(int? parentPid, bool hasStart)
+    public void WhatCannotBeRead_IsUnknown(int? parentPid, bool hasStart)
     {
         ClientExit[] exits = [new(51064, Papas, PapasGameExit)];
 
-        var owner = TrayOwner.Resolve(parentPid, hasStart ? TrayStarted : null, exits);
-
-        Assert.Null(owner);
-        Assert.False(TrayOwner.MayAdopt(Papas, owner));
-        Assert.False(TrayOwner.MayAdopt(EstePapa, owner));
+        Assert.Null(TrayOwner.Resolve(parentPid, hasStart ? TrayStarted : null, exits));
     }
 
     [Fact]
