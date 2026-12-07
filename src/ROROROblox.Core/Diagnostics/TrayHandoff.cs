@@ -42,7 +42,7 @@ public sealed record StaleTrayRecord(string Install, int RecordedPid, bool Windo
 /// <param name="HandoffPid">The tray client Roblox will hand the next launch to, when RoRoRo can tell for certain; else null.</param>
 /// <param name="Stale">The next launch's install has a stale record, when RoRoRo can tell which install that is; else null.</param>
 /// <param name="HandoffParentPid">The process that started the handoff tray client (the game that left it), when readable; else null.</param>
-/// <param name="HandoffStartedAt">When the handoff tray client started, when readable; else null. With the parent pid it names the owner (<see cref="TrayOwner"/>).</param>
+/// <param name="HandoffStartedAt">When the handoff tray client started, when readable; else null. With the parent pid it names the account whose game left it (<see cref="TrayOwner"/>, log detail only).</param>
 public sealed record TrayHandoffPlan(
     IReadOnlyList<int> Stop,
     IReadOnlyList<int> Kept,

@@ -2098,3 +2098,31 @@ One swap. The direct download has not been run.
 **Not done:** the live run. The bug was seen on a Store update, which a dev build cannot reproduce; the nearest run is a dev build started the way Windows restarts it, with games open and a tray client the record names. Owed before 1.43 ships.
 
 **What would reopen it:** launches crashing after a restart on a build with this in, or a windowless client that is not a tray client turning out to be something a start must clear.
+
+### 2026-12-06 — A tray client does not carry its parent's name; every handed-off launch gets a fresh one
+
+**Context:** 1.42.1 let a launch into an idle Roblox tray client only when the launching account was the one whose game had left it (`TrayOwner`: the tray client's parent pid matched to a tracked exit). 1.42.2 kept that shortcut and gave everyone else a fresh tray client (`TraySwapper`). The shortcut rested on one case, 2026-12-03, where the tray client PapasbbBri's game left showed PapasbbBri's name.
+
+**What was seen, Store build 1.42.2, 2026-12-06 (RoRoRo's log, the owner's screenshot):**
+- 23:29:26 ELeonDog launched. 23:29:29 ItsJustEstePapa launched (stamp: ItsJustEstePapa). 23:30:18 ItsjustesteAgain launched (stamp: ItsjustesteAgain, `was ItsJustEstePapa`).
+- 23:30:42 ItsJustEstePapa's game closed. 23:30:56 ELeonDog's game closed and left tray client 18948 (parent: ELeonDog's game).
+- 23:31:03 ELeonDog launched again. The stamp line read `was ItsJustEstePapa`, though RoRoRo's last stamp was ItsjustesteAgain: a Roblox client had written ItsJustEstePapa back in between. The launch went straight to 18948, "left by this account's own game". 23:31:07 the defender re-stamped a drift from ItsJustEstePapa. The window titled ELeonDog showed Roblox's human check under "ItsJustEstePapa: 13+".
+- 23:35:25, after the owner cleared the check on his phone: ELeonDog launched again, into tray client 77720, which 18948 had started. The stamp line again read `was ItsJustEstePapa`, and the defender again re-stamped a drift from it four seconds later. ItsJustEstePapa's own game and tray client had been gone since 23:31.
+
+**Reading, from timing only:** a Roblox client writes the name it loaded back into the stored identity (`appStorage.json`), and a tray client loads whatever the file holds when it starts. That is the last name any client wrote, not the account whose game is its parent. Once wrong, the name carries itself forward: each relaunch of that account into its own tray client inherits it. Where 18948 read its name was not observed in Roblox's own log.
+
+**Not established, and not changed by this:** whether the name on the check says anything about the sign-in. Both launches were dispatched with ELeonDog's own user id; the three 2026-12-03 entries stand.
+
+**Decision:** no launch runs in a tray client that started before its own stamp. The owner shortcut is removed: every launch Roblox would hand to a tray client gets a fresh one through `TraySwapper`, the same path a non-owner has taken since 1.42.2. `TrayOwner.Resolve` stays, as log detail (whose game left the tray client). `TrayOwner.MayAdopt` is deleted.
+
+**The hold stays the fallback and names nobody.** When a tray client cannot be replaced the launch is held, for every account, before a ticket is asked for. The notice used to name the account whose game left the tray client and say to launch it first. That name is not reliable and that cure no longer exists, so the unnamed wording is used ("Close every Roblox window, then launch again"). The named wording remains only for a launch that gave up waiting behind another launch already on its way into the tray client. No string changed, so no translation work.
+
+**Costs accepted:** about four seconds on a relaunch of the same account while other games run, which is what Recycle and auto-rejoin do. With no swapper available the account whose game left the tray client is now held where it used to launch.
+
+**Alternatives set aside:** checking the stored name against the owner when the tray client starts (RoRoRo is not told when it starts, and a client can write the file again afterwards); keeping the shortcut when no other account has launched since (the write-back above shows a running client can change the file with no launch at all).
+
+**Tests:** nine failed on the unfixed code. `TraySwapLaunchTests`: the account's own tray client is replaced and the fresh one adopted; the owner's launch is held on each of the four swap failures; a held launch names no account; a launch that goes ahead clears the notice. `TrayHandoffTests`: with no swapper, another account's launch and the owner's launch are both held and neither names anyone; the adoption tests now run through a swap. `TrayOwnerTests` keeps the naming cases without `MayAdopt`.
+
+**Not done:** the live run. The bug was seen on a live run, so the fix is accepted when the same run passes: several games up, close one, relaunch the same account, and the log reads "started fresh for this launch" with the stamp's name on any check Roblox shows. Owed before the release that carries it.
+
+**What would reopen it:** a check under another account's name on a launch that got a fresh tray client; or the four seconds on Recycle turning out to matter.

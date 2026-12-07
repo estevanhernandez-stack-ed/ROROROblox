@@ -5,25 +5,26 @@ using ROROROblox.Core.Diagnostics;
 namespace ROROROblox.Tests;
 
 /// <summary>
-/// 1.42.2: a launch Roblox would hand to a tray client that is not the launching account's own is no
-/// longer held. The tray client is replaced with one that starts after the launch's identity stamp
-/// (<see cref="TraySwapper"/>), and the launch goes ahead into that. Any doubt falls back to the
-/// 1.42.1 hold, which <see cref="TrayHandoffTests"/> still pins with no swapper present.
+/// 1.42.2: a launch Roblox would hand to a tray client is no longer held. The tray client is replaced
+/// with one that starts after the launch's identity stamp (<see cref="TraySwapper"/>), and the launch
+/// goes ahead into that. Since 2026-12-06 that is every such launch, the one from the account whose
+/// game left the tray client included. Any doubt falls back to the 1.42.1 hold, which
+/// <see cref="TrayHandoffTests"/> still pins with no swapper present.
 /// </summary>
 public class TraySwapLaunchTests
 {
     private static readonly TimeSpan Limit = TimeSpan.FromSeconds(10);
 
     private const int OwnerGamePid = 51064;
-    private const int OldTray = 3336;
-    private const int FreshTray = 61520;
+    internal const int OldTray = 3336;
+    internal const int FreshTray = 61520;
 
     private sealed class InlineUi : IUiDispatcher
     {
         public void Invoke(Action action) => action();
     }
 
-    private sealed class FakeTraySwapper : ITraySwapper
+    internal sealed class FakeTraySwapper : ITraySwapper
     {
         public TraySwapResult Result = new(TraySwapOutcome.Swapped, FreshTray);
         public Action? OnSwapped;
@@ -190,6 +191,7 @@ public class TraySwapLaunchTests
         Assert.Empty(launcher.Launches);
         Assert.False(rig.Vm.HasPendingHandoff(alt.Id));
         Assert.True(rig.Vm.HandoffRefusedShowing);
+        Assert.Equal(string.Empty, rig.Vm.HandoffRefusedOwner);
     }
 
     [Fact]
@@ -221,11 +223,18 @@ public class TraySwapLaunchTests
         Assert.True(rig.Vm.HandoffRefusedShowing);
     }
 
+    // --- The account whose game left the tray client gets a fresh one too ---
+
     [Fact]
-    public async Task TheOwnersLaunch_UsesItsOwnTrayClient_WithNoSwap()
+    public async Task TheTrayClientTheAccountsOwnGameLeft_IsReplacedToo_AndTheFreshOneIsAdopted()
     {
+        // Live 2026-12-06, 23:31 and again 23:35: an account's relaunch went straight into the tray client
+        // its own game had left, and Roblox's human check came up under another account's name. The stamp
+        // line read "was" that other account both times. A tray client carries the name the stored
+        // identity held when it started, which is the last name any client wrote, not its parent's.
         using var rig = Build();
-        var owner = await rig.AddAsync("PapasFake", 1);
+        var owner = await rig.AddAsync("LeonFake", 1);
+        await rig.AddAsync("EstePapaFake", 2); // launched in between; its name is what the old tray client read
         GameCloses(rig.Tracker, owner);
         rig.Vm.TrayClientWindowState = _ => true;
 
@@ -234,8 +243,67 @@ public class TraySwapLaunchTests
         rig.Tracker.RaiseExited(new RobloxProcessEventArgs(owner.Id, 9001) { ExitCode = 0, Uptime = TimeSpan.FromSeconds(5) });
         await rig.Vm.TrayHandoffTask!.WaitAsync(Limit);
 
-        Assert.Empty(rig.Swapper.Calls);
-        Assert.Equal([(owner.Id, OldTray)], rig.Adopted);
+        var call = Assert.Single(rig.Swapper.Calls);
+        Assert.Equal(OldTray, call.TrayPid);
+        Assert.Equal("LeonFake", call.StoredName);
+        Assert.Equal([(owner.Id, FreshTray)], rig.Adopted);
+    }
+
+    [Theory]
+    [InlineData(TraySwapOutcome.InstallUnreadable)]
+    [InlineData(TraySwapOutcome.StoredNameMismatch)]
+    [InlineData(TraySwapOutcome.StartFailed)]
+    [InlineData(TraySwapOutcome.RecordNotTaken)]
+    public async Task TheOwnersLaunch_IsHeld_WhenItsTrayClientCannotBeReplaced(TraySwapOutcome outcome)
+    {
+        // The old tray client is never the fallback: nothing shows which name it carries.
+        var launcher = new MainViewModelTests.RecordingSuccessLauncher();
+        using var rig = Build(launcher);
+        rig.Swapper.Result = new TraySwapResult(outcome);
+        var owner = await rig.AddAsync("LeonFake", 1);
+        GameCloses(rig.Tracker, owner);
+
+        await rig.Vm.LaunchAccountForPluginAsync(owner, new LaunchTarget.Place(5)).WaitAsync(Limit);
+
+        Assert.Empty(launcher.Launches);
+        Assert.False(rig.Vm.HasPendingHandoff(owner.Id));
+        Assert.True(rig.Vm.HandoffRefusedShowing);
+    }
+
+    [Fact]
+    public async Task AHeldLaunch_NamesNoAccount_EvenWhenRoRoRoKnowsWhoseGameLeftTheTrayClient()
+    {
+        // Until 2026-12-06 the notice said "Roblox would have opened it as <owner>. Launch <owner> first".
+        // Whose game left a tray client does not say whose name it carries, and the owner's launch is
+        // no longer a way to use it up.
+        using var rig = Build();
+        rig.Swapper.Result = new TraySwapResult(TraySwapOutcome.RecordNotTaken);
+        var owner = await rig.AddAsync("PapasFake", 1);
+        var other = await rig.AddAsync("EstePapaFake", 2);
+        GameCloses(rig.Tracker, owner);
+
+        await rig.Vm.LaunchAccountForPluginAsync(other, new LaunchTarget.Place(5)).WaitAsync(Limit);
+
+        Assert.True(rig.Vm.HandoffRefusedShowing);
+        Assert.Equal(string.Empty, rig.Vm.HandoffRefusedOwner);
+    }
+
+    [Fact]
+    public async Task ALaunchThatGoesAhead_ClearsTheHoldNotice()
+    {
+        var launcher = new MainViewModelTests.RecordingSuccessLauncher();
+        using var rig = Build(launcher);
+        var alt = await rig.AddAsync("AltFake", 2);
+        rig.Swapper.Result = new TraySwapResult(TraySwapOutcome.StartFailed);
+        await rig.Vm.LaunchAccountForPluginAsync(alt, new LaunchTarget.Place(5)).WaitAsync(Limit);
+        Assert.True(rig.Vm.HandoffRefusedShowing);
+
+        rig.Swapper.Result = new TraySwapResult(TraySwapOutcome.Swapped, FreshTray);
+        await rig.Vm.LaunchAccountForPluginAsync(alt, new LaunchTarget.Place(5)).WaitAsync(Limit);
+
+        Assert.Single(launcher.Launches);
+        Assert.True(rig.Vm.HasPendingHandoff(alt.Id));
+        Assert.False(rig.Vm.HandoffRefusedShowing);
     }
 
     // --- One handoff at a time ---

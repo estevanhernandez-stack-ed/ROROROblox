@@ -180,18 +180,25 @@ public class TrayHandoffTests
     /// <summary>The pid of the game whose close left the tray client behind.</summary>
     private const int OwnerGamePid = 51064;
 
-    /// <summary>The account's game closes now, which is what leaves a tray client signed in as it.</summary>
+    /// <summary>The account's game closes now, which is what leaves a tray client behind.</summary>
     private static void GameCloses(MainViewModelTests.FakeRobloxProcessTracker tracker, AccountSummary account, int pid = OwnerGamePid) =>
         tracker.RaiseExited(new RobloxProcessEventArgs(account.Id, pid) { ExitCode = 0, Uptime = TimeSpan.FromMinutes(58) });
 
+    /// <summary>
+    /// A view model whose next launch Roblox would hand to a tray client. With a swapper (the default),
+    /// the tray client waiting is <see cref="TraySwapLaunchTests.OldTray"/> and the swap puts
+    /// <paramref name="handoffPid"/> in its place, as every handed-off launch has gone since 2026-12-06.
+    /// Without one, <paramref name="handoffPid"/> is the tray client waiting and nothing can replace it.
+    /// </summary>
     private static (MainViewModel Vm, MainViewModelTests.FakeRobloxProcessTracker Tracker, List<(Guid, int)> Adopted, string Path, IAccountStore Store)
-        BuildWithHandoff(int? handoffPid, int? parentPid = OwnerGamePid)
+        BuildWithHandoff(int? handoffPid, int? parentPid = OwnerGamePid, bool withSwapper = true)
     {
+        // The tray client is a child of the game that left it, started as that game closed (1.42.1).
+        TrayHandoffPlan PlanFor(int pid, int? parent) => new([], [pid], pid, null, parent, DateTimeOffset.UtcNow);
         var stopper = new MainViewModelTests.FakeRobloxInstanceStopper
         {
-            // The tray client is a child of the game that left it, started as that game closed (1.42.1).
             HandoffPlan = handoffPid is { } p
-                ? new TrayHandoffPlan([], [p], p, null, parentPid, DateTimeOffset.UtcNow)
+                ? PlanFor(withSwapper ? TraySwapLaunchTests.OldTray : p, parentPid)
                 : TrayHandoffPlan.Nothing,
         };
         var (vm, store, tracker, path) = MainViewModelTests.Build(
@@ -199,6 +206,15 @@ public class TrayHandoffTests
         var adopted = new List<(Guid, int)>();
         tracker.OnAttachExisting = (id, pid) => { adopted.Add((id, pid)); return true; };
         vm.HandoffPollDelay = _ => Task.CompletedTask;
+        if (withSwapper && handoffPid is { } fresh)
+        {
+            vm.TraySwapper = new TraySwapLaunchTests.FakeTraySwapper
+            {
+                Result = new TraySwapResult(TraySwapOutcome.Swapped, fresh),
+                OnSwapped = () => stopper.HandoffPlan = PlanFor(fresh, 4242),
+            };
+        }
+
         return (vm, tracker, adopted, path, store);
     }
 
@@ -270,13 +286,15 @@ public class TrayHandoffTests
         finally { Cleanup(path); }
     }
 
-    // --- 1.42.1: a tray client belongs to the account whose game left it ---
+    // --- 1.42.1: a launch is never run in a tray client that started before its stamp. With nothing to
+    // replace the tray client (no swapper), every such launch is held, whoever's game left it. ---
 
     [Fact]
-    public async Task ATrayLeftByAnotherAccount_HoldsTheLaunch_AndNamesItsOwner()
+    public async Task ATrayLeftByAnotherAccount_HoldsTheLaunch_AndNamesNoOne()
     {
         // 2026-12-03: PapasbbBri's game closed and left a tray client; ItsJustEstePapa's launch was handed
-        // to it and ran as PapasbbBri in a window titled ItsJustEstePapa.
+        // to it and Roblox's human check came up as PapasbbBri in a window titled ItsJustEstePapa. The
+        // notice named the owner until 2026-12-06, when an account's own tray client showed a third name.
         var stopper = new MainViewModelTests.FakeRobloxInstanceStopper
         {
             HandoffPlan = new TrayHandoffPlan([], [3336], 3336, null, OwnerGamePid, DateTimeOffset.UtcNow),
@@ -297,14 +315,16 @@ public class TrayHandoffTests
             Assert.False(vm.HasPendingHandoff(other.Id));
             Assert.False(other.IsLaunching);
             Assert.True(vm.HandoffRefusedShowing);
-            Assert.Equal(owner.RenderName, vm.HandoffRefusedOwner);
+            Assert.Equal(string.Empty, vm.HandoffRefusedOwner);
         }
         finally { Cleanup(path); }
     }
 
     [Fact]
-    public async Task TheOwnersNextLaunch_UsesTheTrayClient_AndClearsTheNotice()
+    public async Task TheOwnersLaunch_IsHeldToo_WhenNothingCanReplaceTheTrayClient()
     {
+        // Until 2026-12-06 the owner's launch went straight into this tray client. Seen live that night,
+        // twice: the human check came up under another account's name in the owner's window.
         var stopper = new MainViewModelTests.FakeRobloxInstanceStopper
         {
             HandoffPlan = new TrayHandoffPlan([], [3336], 3336, null, OwnerGamePid, DateTimeOffset.UtcNow),
@@ -318,14 +338,14 @@ public class TrayHandoffTests
             vm.Accounts.Add(owner);
             vm.Accounts.Add(other);
             GameCloses(tracker, owner);
-            await vm.LaunchAccountForPluginAsync(other, new LaunchTarget.Place(5)).WaitAsync(Limit);
-            Assert.True(vm.HandoffRefusedShowing);
 
             await vm.LaunchAccountForPluginAsync(owner, new LaunchTarget.Place(5)).WaitAsync(Limit);
 
-            Assert.Single(launcher.Launches);
-            Assert.True(vm.HasPendingHandoff(owner.Id));
-            Assert.False(vm.HandoffRefusedShowing);
+            Assert.Empty(launcher.Launches);
+            Assert.False(vm.HasPendingHandoff(owner.Id));
+            Assert.False(owner.IsLaunching);
+            Assert.True(vm.HandoffRefusedShowing);
+            Assert.Equal(string.Empty, vm.HandoffRefusedOwner);
         }
         finally { Cleanup(path); }
     }
@@ -334,8 +354,8 @@ public class TrayHandoffTests
     public async Task ATrayWhoseOwnerIsUnknown_HoldsTheLaunch_WithNoName()
     {
         // No tracked game exit matches the tray client's parent: a hand-started Roblox left it, or RoRoRo
-        // started after it did. Unknown is never adopted.
-        var (vm, tracker, adopted, path, store) = BuildWithHandoff(3336);
+        // started after it did.
+        var (vm, tracker, adopted, path, store) = BuildWithHandoff(3336, withSwapper: false);
         try
         {
             var alt = new AccountSummary(await store.AddAsync("Alt", "", "c")) { RobloxUserId = 2 };
@@ -354,7 +374,7 @@ public class TrayHandoffTests
     [Fact]
     public async Task AnUnreadableParent_HoldsTheLaunch()
     {
-        var (vm, tracker, adopted, path, store) = BuildWithHandoff(3336, parentPid: null);
+        var (vm, tracker, adopted, path, store) = BuildWithHandoff(3336, parentPid: null, withSwapper: false);
         try
         {
             var alt = new AccountSummary(await store.AddAsync("Alt", "", "c")) { RobloxUserId = 2 };
