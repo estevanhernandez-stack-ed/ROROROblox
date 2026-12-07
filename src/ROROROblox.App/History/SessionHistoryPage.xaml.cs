@@ -388,7 +388,10 @@ internal partial class SessionHistoryPage : UserControl, IDisposable
         }
         info.Children.Add(nameLine);
 
-        var detail = row.GameName ?? Loc.Get("SessionHistoryRow_UnknownGame");
+        // Through SessionGameLabel, not row.GameName: a follow row has no stored name (or, written
+        // before 2026-12-06, the label as text in the language of that day).
+        var game = SessionGameLabel.For(row);
+        var detail = game ?? Loc.Get("SessionHistoryRow_UnknownGame");
         if (row.OutcomeHint is { Length: > 0 } hint)
         {
             detail += $"  ·  {hint}";
@@ -484,7 +487,7 @@ internal partial class SessionHistoryPage : UserControl, IDisposable
         // WPF builds peers for controls and neither is one.
         AutomationProperties.SetName(border, SessionHistoryRowName.Compose(
             display.Name,
-            row.GameName,
+            game,
             row.IsPrivateServer,
             DisplayDate.TimeOfDay(row.LaunchedAtUtc),
             FormatDuration(row),

@@ -226,4 +226,45 @@ public class SessionHistoryStoreTests : IDisposable
         Assert.Null(row.PrivateServerId);
         Assert.Equal(id, row.Id);
     }
+
+    // ---- 2026-12-06: a follow launch is a flag on the row, not a label stored as its game name ----
+
+    [Fact]
+    public async Task IsFollow_SurvivesTheFile_AndAGameUpdateThatBringsNoName()
+    {
+        var follow = SampleSession() with { GameName = null, PlaceId = null, IsFollow = true };
+        using (var store = new SessionHistoryStore(_tempPath))
+        {
+            await store.AddAsync(follow);
+        }
+
+        using var reopened = new SessionHistoryStore(_tempPath);
+        var read = Assert.Single(await reopened.ListAsync());
+        Assert.True(read.IsFollow);
+        Assert.Null(read.GameName);
+
+        // Presence names the place the account landed in, and sometimes no game name with it.
+        await reopened.UpdateGameAsync(follow.Id, null, 8737899170, null);
+
+        var landed = Assert.Single(await reopened.ListAsync());
+        Assert.True(landed.IsFollow);
+        Assert.Null(landed.GameName);
+        Assert.Equal(8737899170, landed.PlaceId);
+    }
+
+    [Fact]
+    public async Task ALegacyRow_WithNoIsFollowOnDisk_ReadsAsNotAFollow_AndKeepsItsStoredName()
+    {
+        await File.WriteAllTextAsync(_tempPath, """
+            {"version":1,"sessions":[{"id":"11111111-1111-1111-1111-111111111111","accountId":"22222222-2222-2222-2222-222222222222",
+            "accountDisplayName":"Pokey","gameName":"Following a friend","isPrivateServer":false,
+            "launchedAtUtc":"2026-09-01T00:00:00+00:00"}]}
+            """);
+        using var store = new SessionHistoryStore(_tempPath);
+
+        var row = Assert.Single(await store.ListAsync());
+
+        Assert.False(row.IsFollow);
+        Assert.Equal("Following a friend", row.GameName);
+    }
 }

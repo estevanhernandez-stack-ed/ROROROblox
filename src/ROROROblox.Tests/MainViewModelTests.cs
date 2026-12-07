@@ -2098,7 +2098,10 @@ public class MainViewModelTests
             await vm.LaunchAccountForPluginAsync(row, new LaunchTarget.FollowFriend(777));
             var launched = Assert.Single(inner.Added);
             Assert.Null(launched.PlaceId);
-            Assert.Equal(global::ROROROblox.App.Localization.Loc.Get("Shell_History_FollowingAFriend"), launched.GameName);
+            // A flag, not the label as text: text written at launch stays in the language of that
+            // day, and it reached the stats store as if it were a game's name (2026-12-06).
+            Assert.True(launched.IsFollow);
+            Assert.Null(launched.GameName);
             Assert.Empty((await stats.ReadAsync()).Games);
 
             vm.ApplyPresence(new AccountPresenceEventArgs(row.Id, UserPresenceType.InGame, 8737899170, "Pet Sim 99", DateTimeOffset.UtcNow));

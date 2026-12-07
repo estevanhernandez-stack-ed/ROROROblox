@@ -3642,6 +3642,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             string? gameName = null;
             long? placeId = null;
             var isPrivate = false;
+            var isFollow = false;
             Guid? privateServerId = null;
             switch (target)
             {
@@ -3665,7 +3666,11 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                     placeId = summary.SelectedGame?.PlaceId;
                     break;
                 case LaunchTarget.FollowFriend:
-                    gameName = Loc.Get("Shell_History_FollowingAFriend");
+                    // No name: the row is marked a follow and the History page words it in the
+                    // language being shown (SessionGameLabel). Until 2026-12-06 this wrote the
+                    // label itself, so the row stayed in the language of the day it was written
+                    // and the stats store could take the label for a game's name.
+                    isFollow = true;
                     break;
             }
 
@@ -3680,7 +3685,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 LaunchedAtUtc: launchedAtUtc,
                 EndedAtUtc: null,
                 OutcomeHint: null,
-                PrivateServerId: privateServerId);
+                PrivateServerId: privateServerId,
+                IsFollow: isFollow);
 
             _pendingSessionByAccountId[summary.Id] = session.Id;
             await _sessionHistory.AddAsync(session);

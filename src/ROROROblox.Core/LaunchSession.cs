@@ -21,6 +21,13 @@ namespace ROROROblox.Core;
 /// private-server Recent entry can say which server rather than guess from the place. Rows written
 /// before the field read null.
 /// </para>
+/// <para>
+/// <see cref="IsFollow"/> (2026-12-06) marks a launch that followed a friend. Such a row is written
+/// with no <see cref="GameName"/>, and the History page supplies "Following a friend" in the language
+/// being shown; presence fills in the game once the account lands. Before the field the launch wrote
+/// that label into <see cref="GameName"/> as text, in whatever language was active, so rows already
+/// on disk read false here and carry the text. The App's <c>SessionGameLabel</c> recognises both.
+/// </para>
 /// </remarks>
 public sealed record LaunchSession(
     Guid Id,
@@ -33,7 +40,8 @@ public sealed record LaunchSession(
     DateTimeOffset LaunchedAtUtc,
     DateTimeOffset? EndedAtUtc,
     string? OutcomeHint,
-    Guid? PrivateServerId = null)
+    Guid? PrivateServerId = null,
+    bool IsFollow = false)
 {
     /// <summary>
     /// Convenience: how long the session ran. Null if the session is still in flight or never
