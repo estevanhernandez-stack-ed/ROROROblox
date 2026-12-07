@@ -120,13 +120,22 @@ PR 626Labs-LLC.github.io#334 (still open when read on 2026-12-07).
 - **UI translations:** Turkish and Indonesian went through the verifier at app scale in wave 2
   (PR #328) and a four-string delta after it. No UI string has been added or changed since, in any
   language, so there is no UI verifier run for this release beyond those.
-- **Listing verifier (What's new, eight languages):** not run yet. It needs this branch pushed (the
-  cloud server reads a raw URL), then one language per call on
-  `listing-translations-1.43-delta.json`.
+- **Listing verifier (What's new, eight languages):** run 2026-12-07 on
+  `listing-translations-1.43-delta.json` at `1d71016`, one language per call, no cap violations.
+  French, German, Portuguese (Brazil), Turkish and Indonesian: approve, no issues. Russian, Polish
+  and Spanish: revise, five issues in all, every one the verifier's rule 3 (UI names stay English)
+  on the tray's Quit label and the History page name. All five are overruled: the quoted words are
+  the shipped strings a user of that language sees (`Tray_Quit` is Выйти / Zakończ / Salir,
+  `ShellWindow_History` is История / Historia / Historial), read from the three culture resx files
+  on this branch. No copy changed after the run, so the verdicts stand for the text as committed.
+  The verifier's gate still reads 0 of 8 approved; no approval was recorded in the tool.
 - **Human checks during the live runs:** two of four accounts launched that morning drew Roblox's
   press-and-hold check at the join step, each under its own name; the owner cleared one on his
   phone and closed the other. Neither was a launch into a tray client.
-- **Plugin catalog drift check:** not run yet; due before the tag.
+- **Plugin catalog drift check:** clean on 2026-12-07 (`scripts/check-plugin-catalog-drift.ps1`,
+  exit 0): Ur Task 0.13.1, Ur OCR 0.4.0, Ur AFK 0.5.2, ur-mcp 0.5.0, Ur Score 0.7.0, catalog, tag
+  and manifest agreeing on all five. A plugin release between now and the tag makes this stale;
+  `release.yml` runs the same check on the tag.
 - **Full suite:** see the commit that adds this file; CI on the PR is the x64 and arm64 record.
 - **Packages:** not built.
 
