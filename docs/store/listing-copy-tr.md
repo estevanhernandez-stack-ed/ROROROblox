@@ -73,25 +73,29 @@ Bilinen Roblox sorunları: Roblox tarafındaki sorunlar, ne yapmalı ve yardımc
 Düşerse yeniden katıl: oyunun dışına atılan ya da takılan bir alt hesap kapatılır ve kendiliğinden yeniden katılır, ana hesabın asla
 ```
 
-## What's new in this version (v1.42.2.0, ≤1500 chars)
+## What's new in this version (v1.43.0.0, ≤1500 chars)
 
 ```
-v1.42.2.0
+v1.43.0.0
 
-Her hesap sıradaki olabilir
+Türkçe ve Endonezyaca, ve iki başlatma düzeltmesi
 
-• Değişti: 1.42.1, Roblox'un arka planda tuttuğu yardımcı başka
-  bir hesabın adını taşıyorsa bir başlatmayı bekletiyordu ve önce
-  o hesabı başlatman ya da tüm Roblox pencerelerini kapatman
-  gerekiyordu. RoRoRo artık seçtiğin hesap için yeni bir
-  yardımcı başlatıyor ve başlatma geçiyor. Yaklaşık dört saniye
-  daha uzun sürüyor.
-• Düzeltildi: Roblox yardımcısını zaman zaman kendi kendine
-  yeniden başlatıyor. Ondan sonra 1.42.1, sen tüm Roblox
-  pencerelerini kapatana kadar her başlatmayı bekletiyordu. Bu
-  başlatmalar artık geçiyor.
-• RoRoRo yeni yardımcıyı kuramazsa başlatmayı yine bekletir ve
-  bunu pencerenin üstünde söyler.
+• Yeni: RoRoRo artık Türkçe ve Endonezyaca konuşuyor.
+  Uygulamanın tamamı, toplam dokuz dil, Windows'u ya da senin
+  seçimini izler.
+• Düzeltildi: bir hesabı, kendi oyunu kapandıktan sonra ve
+  başka bir oyun hâlâ açıkken yeniden başlattığında, Roblox
+  insan olduğunu kanıtlamanı başka bir hesabın adıyla
+  isteyebiliyordu. Roblox'un arka plandaki yardımcısına
+  verdiği her başlatma artık önce yeni bir yardımcı alıyor. Bu
+  başlatmalar yaklaşık dört saniye daha uzun sürüyor.
+• Düzeltildi: oyunlar açıkken gelen bir Store güncellemesi, sen
+  o oyunları kapatana kadar yeni başlatmaların çökmesine yol
+  açabiliyordu. RoRoRo artık yeniden başlarken Roblox'un
+  güvendiği yardımcıyı koruyor.
+• Düzeltildi: geçmişte, birini izleyerek girdiğin bir oyunun
+  satırı seçtiğin dilde görünüyor ve bir satır artık bir
+  sürenin ortasından bölünmüyor.
 
 Store'dan güncellemeden önce RoRoRo'dan çık: tepsi simgesine
 sağ tıkla ve Çıkış'ı seç. RoRoRo çalışırken gelen bir güncelleme

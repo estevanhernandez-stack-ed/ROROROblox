@@ -92,27 +92,30 @@ Problemas conhecidos do Roblox — problemas do lado do Roblox, o que fazer e o 
 Entrar de novo se cair — um alt expulso ou preso fora do jogo é fechado e entra de novo sozinho, nunca a sua conta principal
 ```
 
-## What's new in this version (v1.42.2.0, ≤1500 chars)
+## What's new in this version (v1.43.0.0, ≤1500 chars)
 
 > **Synced 2026-12-05** from `whats-new-1.42.2.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.42.2.0
+v1.43.0.0
 
-Qualquer conta pode ser iniciada em seguida
+Turco e indonésio, e duas correções de início
 
-• Alterado: a 1.42.1 suspendia um início quando o ajudante que
-  o Roblox mantém em segundo plano trazia o nome de outra
-  conta, e você precisava iniciar aquela conta primeiro ou
-  fechar todas as janelas do Roblox. Agora o RoRoRo abre um
-  ajudante novo para a conta que você escolheu, e o início
-  segue em frente. Leva cerca de quatro segundos a mais.
-• Corrigido: de tempos em tempos o Roblox reinicia o ajudante
-  sozinho. Depois disso, a 1.42.1 suspendia todo início até
-  você fechar todas as janelas do Roblox. Agora esses inícios
-  seguem em frente.
-• Se o RoRoRo não conseguir preparar o ajudante novo, ele ainda
-  suspende o início e avisa no topo da janela.
+• Novo: o RoRoRo agora fala turco e indonésio. O app inteiro,
+  nove idiomas ao todo, seguindo o Windows ou sua escolha.
+• Corrigido: quando você iniciava de novo uma conta depois que
+  o próprio jogo dela fechava, com outro jogo ainda aberto, o
+  Roblox podia pedir para provar que você é humano com o nome
+  de outra conta. Agora todo início que o Roblox entrega ao
+  ajudante em segundo plano recebe antes um ajudante novo.
+  Esses inícios levam cerca de quatro segundos a mais.
+• Corrigido: uma atualização da Store que chegava com jogos
+  abertos podia fazer novos inícios falharem até você fechar
+  esses jogos. Agora, ao reiniciar, o RoRoRo mantém o ajudante
+  com que o Roblox conta.
+• Corrigido: no histórico, a linha de um jogo em que você
+  seguiu alguém aparece no idioma escolhido, e uma linha não
+  quebra mais no meio de uma duração.
 
 Saia do RoRoRo antes de atualizar pela Store: clique com o
 botão direito no ícone da bandeja e escolha “Sair”. Uma

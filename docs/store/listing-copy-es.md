@@ -92,28 +92,30 @@ Problemas conocidos de Roblox — problemas del lado de Roblox, qué hacer y la 
 Volver a unirse si se desconecta: un alt expulsado o atascado fuera del juego se cierra y vuelve a unirse solo, nunca tu cuenta principal
 ```
 
-## What's new in this version (v1.42.2.0, ≤1500 chars)
+## What's new in this version (v1.43.0.0, ≤1500 chars)
 
 > **Synced 2026-12-05** from `whats-new-1.42.2.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.42.2.0
+v1.43.0.0
 
-Cualquier cuenta puede iniciarse a continuación
+Turco e indonesio, y dos correcciones de inicio
 
-• Cambiado: la 1.42.1 detenía un inicio cuando el ayudante que
-  Roblox mantiene en segundo plano llevaba el nombre de otra
-  cuenta, y tenías que iniciar antes esa cuenta o cerrar todas
-  las ventanas de Roblox. Ahora RoRoRo abre un ayudante nuevo
-  para la cuenta que elegiste, y el inicio sigue adelante.
-  Tarda unos cuatro segundos más.
-• Corregido: Roblox reinicia su ayudante por sí solo de vez en
-  cuando. Después, la 1.42.1 detenía todos los inicios hasta
-  que cerrabas todas las ventanas de Roblox. Ahora esos inicios
-  siguen adelante.
-• Si RoRoRo no puede preparar el ayudante nuevo, sigue
-  deteniendo el inicio y lo indica en la parte superior de la
-  ventana.
+• Nuevo: RoRoRo ahora habla turco e indonesio. Toda la app,
+  nueve idiomas en total, según Windows o tu elección.
+• Corregido: cuando volvías a iniciar una cuenta después de que
+  su propio juego se cerrara, con otro juego aún abierto,
+  Roblox podía pedirte demostrar que eres humano con el nombre
+  de otra cuenta. Ahora cada inicio que Roblox entrega a su
+  ayudante en segundo plano recibe antes un ayudante nuevo.
+  Esos inicios tardan unos cuatro segundos más.
+• Corregido: una actualización de la Store que llegaba con
+  juegos abiertos podía hacer que los nuevos inicios fallaran
+  hasta que cerrabas esos juegos. Ahora, al reiniciarse, RoRoRo
+  conserva el ayudante con el que cuenta Roblox.
+• Corregido: en el historial, la fila de un juego al que
+  seguiste a alguien aparece en el idioma elegido, y una línea
+  ya no se corta en medio de una duración.
 
 Sal de RoRoRo antes de actualizar desde la Store: haz clic
 derecho en el icono de la bandeja y elige «Salir». Una
