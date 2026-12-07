@@ -1,7 +1,7 @@
 # RoRoRo v1.43.0.0: release notes
 
-> **PREPARED 2026-12-07 on `docs/v1.43-release`, NOT SHIPPED.** No version stamp, no tag, no Store
-> submission yet. Everything below the `---` is the GitHub release's notes, held until the public
+> **PREPARED 2026-12-07, NOT SHIPPED.** Copy approved by the owner and version stamped the same
+> day; no tag, no Store submission yet. Everything below the `---` is the GitHub release's notes, held until the public
 > catalog serves 1.43.0.0. Written from `git diff v1.42.2.0..a2a1c88` (PRs #328 to #332, #334, #335).
 >
 > **What is measured, from RoRoRo's own log and Roblox's client log on the owner's PC, real accounts:**
