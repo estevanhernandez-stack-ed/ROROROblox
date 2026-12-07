@@ -30,6 +30,11 @@ public interface IRobloxInstanceStopper
     /// as having a window. Reuses the same kill + bounded exit-wait budget as <see cref="StopAll"/>.
     /// Degrade-safe: a probe failure resolves to 0, and a single kill failure never aborts the rest.
     /// Returns the count actually stopped.
+    ///
+    /// <para>With a windowed client running it follows the tray-record rule (#309, since 2026-12-06):
+    /// a windowless client is ended only when its install's record can be read and does not name it,
+    /// so the count can be lower than the number of windowless clients. With nothing else running it
+    /// ends every one of them.</para>
     /// </summary>
     int StopWindowless();
 

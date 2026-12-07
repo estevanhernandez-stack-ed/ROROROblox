@@ -88,13 +88,47 @@ public sealed class RobloxInstanceStopper : IRobloxInstanceStopper
             return 0;
         }
 
-        // The safety-critical filter. RobloxRunningProbe.ReadHasWindow fails CLOSED — a process
-        // it could not classify comes back HasWindow == true — so restricting to !HasWindow here
-        // is the entire justification for the LEFTOVER modal's "Clear strays" button skipping a
-        // confirmation prompt. Never loosen this to anything but an explicit HasWindow == false.
-        var pids = players.Where(p => !p.HasWindow).Select(p => p.Pid).ToArray();
+        // The safety-critical filter lives in TrayHandoff.PlanWindowlessClear and is unchanged:
+        // RobloxRunningProbe.ReadHasWindow fails CLOSED (a process it could not classify comes back
+        // HasWindow == true), so only an explicit HasWindow == false is ever a candidate. That is the
+        // entire justification for the LEFTOVER modal's "Clear strays" button skipping a confirmation.
+        //
+        // What the plan adds (2026-12-06, #309): with a windowed client running, a windowless client is
+        // ended only when its install's record can be read and does not name it. This method used to
+        // end every windowless client, and on a restart by Windows with four games open the one it
+        // ended was the tray client Roblox's record named.
+        TrayHandoffPlan plan;
+        string described;
+        if (_readTrayRecord is not null)
+        {
+            TrayRecord? read = null;
+            plan = TrayHandoff.PlanWindowlessClear(players, () =>
+            {
+                TrayRecord record;
+                try { record = _readTrayRecord(players); }
+                catch { record = TrayRecord.Unreadable; }
+                read = record;
+                return record;
+            });
+            described = read is { } r ? Describe(r, null) : "not read";
+        }
+        else
+        {
+            var records = new Dictionary<string, TrayRecord>(StringComparer.OrdinalIgnoreCase);
+            plan = TrayHandoff.PlanWindowlessClear(players, install =>
+            {
+                TrayRecord record;
+                try { record = _readInstallRecord(install); }
+                catch { record = TrayRecord.Unreadable; }
+                records[install] = record;
+                return record;
+            });
+            described = records.Count == 0
+                ? "not read"
+                : string.Join("; ", records.Select(kv => $"{InstallName(kv.Key)} {Describe(kv.Value, players)}"));
+        }
 
-        return KillAndWaitAll(pids, "StopWindowless");
+        return Execute(plan, described, players, "StopWindowless", windowlessClear: true);
     }
 
     public int StopIdleTrayClients(Func<int, bool> isTracked, TimeSpan? minAge)
@@ -244,10 +278,17 @@ public sealed class RobloxInstanceStopper : IRobloxInstanceStopper
             string.Join(", ", stale.Holders));
     }
 
-    private int Execute(TrayHandoffPlan plan, string records, IReadOnlyList<RobloxProcessInfo> players, string label)
+    /// <param name="windowlessClear">The startup clean-up: its candidates are every windowless client,
+    /// not only idle tray clients, and it never touches the stale notice. That notice belongs to the
+    /// plans that judge the next launch's install; a clean-up reporting "no stale record" would
+    /// announce a recovery nobody measured.</param>
+    private int Execute(TrayHandoffPlan plan, string records, IReadOnlyList<RobloxProcessInfo> players, string label, bool windowlessClear = false)
     {
         var now = DateTimeOffset.UtcNow;
-        ReportStale(plan.Stale);
+        if (!windowlessClear)
+        {
+            ReportStale(plan.Stale);
+        }
         if (plan.Stop.Count > 0 || plan.Kept.Count > 0 || plan.HandoffPid is not null)
         {
             // What the decision was read from, so a log shows why a tray client was kept or ended (#309).
@@ -256,7 +297,13 @@ public sealed class RobloxInstanceStopper : IRobloxInstanceStopper
                 label, records, players.Count);
         }
 
-        if (plan.Kept.Count > 0)
+        if (plan.Kept.Count > 0 && windowlessClear)
+        {
+            _log.LogInformation(
+                "{Label}: kept windowless client pid(s) {Pids}: another Roblox client is running, and RoRoRo could not read that Roblox's tray record names something else. Ending the one it names would make every later launch crash (#309).",
+                label, string.Join(", ", plan.Kept));
+        }
+        else if (plan.Kept.Count > 0)
         {
             _log.LogInformation(
                 "{Label}: kept idle tray client pid(s) {Pids}: another Roblox client is running, and ending the one Roblox's tray record names would make every later launch crash (#309).",
@@ -274,8 +321,9 @@ public sealed class RobloxInstanceStopper : IRobloxInstanceStopper
         {
             var started = players.FirstOrDefault(p => p.Pid == pid).StartedAt;
             _log.LogInformation(
-                "{Label}: ending idle tray client pid {Pid}, age {Age}.",
-                label, pid, started is { } s ? $"{(int)(now - s).TotalSeconds} s" : "unknown");
+                "{Label}: ending {What} pid {Pid}, age {Age}.",
+                label, windowlessClear ? "windowless client" : "idle tray client", pid,
+                started is { } s ? $"{(int)(now - s).TotalSeconds} s" : "unknown");
         }
 
         // KillAndWaitAll logs the signalled count at Information under this label.
