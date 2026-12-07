@@ -2075,3 +2075,26 @@ One swap. The direct download has not been run.
 **Decision:** not a reason to hold 1.42.2's GitHub release. The Store build already carries the path, and the direct download applies updates at exit. It goes in 1.42.2's known issues, and the fix is the first 1.43 item: with another client running, the startup clean-up keeps the tray client the record names.
 
 **What would reopen it:** a field report of launches crashing after a Store update on a build with the fix, or a second caller of `StopWindowless` that runs while games are up.
+
+### 2026-12-06 — The startup clean-up keeps the tray client Roblox's record names
+
+**Context:** the entry above. `StopWindowless` ended every windowless Roblox client. With games open, one of those can be the tray client Roblox's record names, and ending it sets every later launch to crash until the games close (#309). It is called on a restart by Windows (#255, since v1.35) and by the leftover dialog's "Clear strays".
+
+**Decision:** `StopWindowless` plans through `TrayHandoff.PlanWindowlessClear`. With no windowed client running it ends every windowless client and reads no record, as before. With one running, it ends a windowless client only when its install's record can be read and does not name it:
+- record absent: ended.
+- record names another pid: ended.
+- record names it, or cannot be read: kept.
+- no command line, so no install to read a record for: kept.
+- its install has no windowed client and no client of unknown install is running: ended without a read, because every holder of that record goes with it.
+
+**Why a second planner and not the sweeper's:** `TrayHandoff.Plan` only ever considers idle tray clients (`--launch-to-tray`, untracked). The clean-up's candidates are wider: anything windowless. Widening the sweeper's filter would have loosened the rule that protects a launch still loading. The two planners share the record types and the per-install reading.
+
+**Costs accepted:** a stray can stay where it used to be cleared (the recorded one, or any windowless client when the record cannot be read). It costs memory until the games close or the sweeper judges it. "Clear strays" can now clear fewer than the dialog counted; its text promises no number.
+
+**The log:** the clean-up now writes what the record said, each pid it ended and each pid it kept. On 2026-12-06 it wrote "signalled 1/1" and the pid had to be inferred. It does not touch the sweeper's stale notice.
+
+**Tests:** `StopWindowlessTrayRecordTests`, 11. Eight failed on the unfixed code, the 2026-12-06 case among them. The stale-notice one passed before the fix, so it was checked the other way: with the guard removed it fails. Two older mixed-set tests in `RobloxInstanceStopperTests` now state that no record exists.
+
+**Not done:** the live run. The bug was seen on a Store update, which a dev build cannot reproduce; the nearest run is a dev build started the way Windows restarts it, with games open and a tray client the record names. Owed before 1.43 ships.
+
+**What would reopen it:** launches crashing after a restart on a build with this in, or a windowless client that is not a tray client turning out to be something a start must clear.

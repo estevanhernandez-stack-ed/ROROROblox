@@ -704,7 +704,9 @@ public partial class App : Application
             {
                 // #255: Windows restarted us (crash or Store update) and nobody is here to answer a
                 // dialog. Keep every live game, clear only the headless strays, and carry on; the
-                // startup scan re-attaches tagged clients by title.
+                // startup scan re-attaches tagged clients by title. With games open, the stray
+                // Roblox's tray record names is not cleared: ending it makes every later launch
+                // crash (#309, seen on this path 2026-12-06 after a Store update).
                 _log.LogInformation(
                     "Startup: restarted by Windows with {Windowed} windowed client(s) open — continuing "
                     + "without asking; tagged clients re-attach.",
@@ -3245,6 +3247,8 @@ public partial class App : Application
     /// LEFTOVER modal's "Clear strays" action: stops only the windowless orphans and leaves any
     /// windowed clients running untouched — no confirmation, because a windowless orphan has
     /// nothing to lose (same reasoning as <see cref="SeamlessTakeover.WindowlessOnly"/>).
+    /// With a windowed client running, the stopper keeps the windowless client Roblox's tray record
+    /// names (#309), so the count logged here can be lower than the number of strays found.
     /// </summary>
     private void ClearLeftoverStrays()
     {

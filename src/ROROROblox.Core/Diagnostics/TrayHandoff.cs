@@ -249,6 +249,109 @@ public static class TrayHandoff
             : new TrayHandoffPlan(stop, kept, handoff, stale, handoffParent, handoffStarted);
     }
 
+    /// <summary>
+    /// Pure, one record for every client. The startup clean-up's plan
+    /// (<see cref="RobloxInstanceStopper.StopWindowless"/>); see the per-install overload.
+    /// </summary>
+    public static TrayHandoffPlan PlanWindowlessClear(IReadOnlyList<RobloxProcessInfo> players, Func<TrayRecord> record)
+    {
+        ArgumentNullException.ThrowIfNull(players);
+        ArgumentNullException.ThrowIfNull(record);
+        return PlanWindowlessCore(players, _ => SingleInstall, _ => record());
+    }
+
+    /// <summary>
+    /// Pure. Which windowless clients the startup clean-up may end. It ends more than
+    /// <see cref="Plan(IReadOnlyList{RobloxProcessInfo}, Func{int, bool}, TimeSpan?, DateTimeOffset, Func{string, TrayRecord}, string?)"/>
+    /// does (any windowless client, not only an idle tray client), so with another client running it
+    /// ends one only when its install's record can be read and does not name it.
+    ///
+    /// <para>Seen 2026-12-06: a Store update restarted RoRoRo with four games open, the clean-up ended
+    /// the one windowless client, and it was the client the record named. Every launch was then set to
+    /// crash until the games closed (#309).</para>
+    ///
+    /// <para>With no windowed client at all, every windowless client goes and no record is read: the
+    /// section dies with its last holder. That is the ordinary start after a normal session.</para>
+    /// </summary>
+    public static TrayHandoffPlan PlanWindowlessClear(IReadOnlyList<RobloxProcessInfo> players, Func<string, TrayRecord> recordFor)
+    {
+        ArgumentNullException.ThrowIfNull(players);
+        ArgumentNullException.ThrowIfNull(recordFor);
+        return PlanWindowlessCore(players, p => InstallOf(p), recordFor);
+    }
+
+    private static TrayHandoffPlan PlanWindowlessCore(
+        IReadOnlyList<RobloxProcessInfo> players,
+        Func<RobloxProcessInfo, string?> installOf,
+        Func<string, TrayRecord> recordFor)
+    {
+        // The safety-critical filter, unchanged: only an explicit HasWindow == false is ever a candidate.
+        var windowless = players.Where(p => !p.HasWindow).ToList();
+        if (windowless.Count == 0)
+        {
+            return TrayHandoffPlan.Nothing;
+        }
+
+        if (windowless.Count == players.Count)
+        {
+            return new TrayHandoffPlan(windowless.Select(p => p.Pid).ToList(), [], null);
+        }
+
+        // From here a windowed client is running. A client of unknown install may hold any record, and
+        // a windowless one of unknown install is kept below, so either kind counts as another holder.
+        var unknownInstall = players.Any(p => installOf(p) is null);
+        var installsWithAWindow = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var p in players)
+        {
+            if (p.HasWindow && installOf(p) is { } install)
+            {
+                installsWithAWindow.Add(install);
+            }
+        }
+
+        var records = new Dictionary<string, TrayRecord>(StringComparer.OrdinalIgnoreCase);
+        var stop = new List<int>();
+        var kept = new List<int>();
+        foreach (var p in windowless)
+        {
+            if (installOf(p) is not { } install)
+            {
+                // No command line: no way to tell which record could name it.
+                kept.Add(p.Pid);
+                continue;
+            }
+
+            if (!unknownInstall && !installsWithAWindow.Contains(install))
+            {
+                // Every holder of this install's record is windowless and readable, so all of them go.
+                stop.Add(p.Pid);
+                continue;
+            }
+
+            if (!records.TryGetValue(install, out var record))
+            {
+                try { record = recordFor(install); }
+                catch { record = TrayRecord.Unreadable; }
+                records[install] = record;
+            }
+
+            switch (record.Kind)
+            {
+                case TrayRecordKind.Absent:
+                    stop.Add(p.Pid);
+                    break;
+                case TrayRecordKind.Named when record.Pid != p.Pid:
+                    stop.Add(p.Pid);
+                    break;
+                default:
+                    kept.Add(p.Pid);
+                    break;
+            }
+        }
+
+        return new TrayHandoffPlan(stop, kept, null);
+    }
+
     /// <summary>The executable path from a RobloxPlayerBeta command line (quoted or bare first token).</summary>
     public static string? ExePathFromCommandLine(string? commandLine)
     {

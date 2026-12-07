@@ -182,6 +182,8 @@ public class RobloxInstanceStopperTests
     // reported as HasWindow == false. Safety depends entirely on RobloxRunningProbe.ReadHasWindow
     // failing CLOSED (8ba5b3f): an unreadable process reports HasWindow == true, so it is
     // classified as windowed here and never touched by this path.
+    // Since 2026-12-06 a windowed client also brings the tray-record rule in
+    // (StopWindowlessTrayRecordTests), so the mixed-set tests below state that no record exists.
 
     [Fact]
     public void StopWindowless_StopsOnlyTheWindowlessPids_InAMixedSet()
@@ -192,7 +194,7 @@ public class RobloxInstanceStopperTests
                 new RobloxProcessInfo(101, false),
                 new RobloxProcessInfo(202, true),
                 new RobloxProcessInfo(303, false)),
-            killByPid: killed.Add, waitForExitByPid: (_, _) => true);
+            killByPid: killed.Add, waitForExitByPid: (_, _) => true, readTrayRecord: _ => TrayRecord.Absent);
 
         var count = stopper.StopWindowless();
 
@@ -214,7 +216,7 @@ public class RobloxInstanceStopperTests
                 new RobloxProcessInfo(101, false),
                 new RobloxProcessInfo(202, true),
                 new RobloxProcessInfo(303, false)),
-            killByPid: killed.Add, waitForExitByPid: (_, _) => true);
+            killByPid: killed.Add, waitForExitByPid: (_, _) => true, readTrayRecord: _ => TrayRecord.Absent);
 
         stopper.StopWindowless();
 
