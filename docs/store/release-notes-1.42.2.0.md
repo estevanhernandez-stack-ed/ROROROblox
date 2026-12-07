@@ -1,8 +1,12 @@
 # RoRoRo v1.42.2.0: release notes
 
-> **PREPARED 2026-12-05 on `docs/release-1.42.2`, NOT SHIPPED.** One change on top of v1.42.1.0: a
-> launch that 1.42.1 held is given a fresh Roblox tray client instead (PR #321, `fix/tray-swap`).
-> Everything below the `---` is the GitHub release's notes.
+> **SHIPPED 2026-12-06, both channels.** Tag `v1.42.2.0` on `f6ee454`. The public catalog
+> (`displaycatalog`) served 1.42.2.0 for x64 and arm64 when read at about 20:10 CST; the GitHub release
+> was published as Latest at 22:02 CST. One change on top of v1.42.1.0: a launch that 1.42.1 held is
+> given a fresh Roblox tray client instead (PR #321, `fix/tray-swap`), prepared 2026-12-05 on
+> `docs/release-1.42.2`. Everything below the `---` is the GitHub release's notes. Two items under
+> "New in 1.42.2" were written on 2026-12-06, on the owner's word, before publishing: the Store-build
+> result, and the Store-update restart issue. Neither is in the Store's What's new.
 >
 > **What is measured, from RoRoRo's own log on the owner's PC, real accounts, ordinary use:**
 > - Six launches got a fresh tray client on the release code (a dev build of `fix/tray-swap`) between
@@ -17,10 +21,16 @@
 > **Not done, and said so in the known issues:**
 > - Two launches racing for one tray client: tests only (`TraySwapLaunchTests`).
 > - A swap that fails and falls back to the hold: tests only (`TraySwapperTests`, `TraySwapLaunchTests`).
-> - The packaged build. The sideload MSIX cannot be installed beside the Store build, so the first
->   packaged run is the Store build after certification. **Check it before the GitHub release is
->   published, and rewrite the "measured on a development build" item below with the result.**
 > - A Roblox update day (owed since v1.41).
+>
+> **The packaged build: checked 2026-12-06 on the Store build (1.42.2.0+929341e), and the item below
+> is rewritten with the result.** One non-owner launch, with one game up and a tray client another
+> account's game had left: launch line 21:52:16.239, Roblox's record named the fresh client at
+> 21:52:19.975 (3.7 s), the old one was ended as a client the record no longer names, adoption at
+> 21:52:25.361 (9.1 s). The window showed the game with no human check. The next launch (21:53:21)
+> started as an ordinary one. The launches were asked for through the plugin host, not clicked.
+> The same evening turned up the Store-update restart issue now in the known issues
+> (`docs/decisions.md`, 2026-12-06).
 >
 > **Known issues were re-verified against this diff, not carried over unread.** Shipped files changed
 > since v1.42.1.0 (`git diff --stat v1.42.1.0..4a97b66 -- src ':!src/ROROROblox.Tests'
@@ -120,9 +130,22 @@ is installed, cannot start the fresh client, or Roblox does not switch over to i
 the launch is held as in 1.42.1 and the line at the top of the window says so. A fresh client Roblox
 never switched to is closed before the next launch. Covered by tests only.
 
-**The fresh background client was measured on a development build.** Six launches on one PC between
-2026-12-03 and 2026-12-05, all six went through. The Store build and the direct download run the
-same code. Neither had been run when this release went to certification.
+**The fresh background client has run on the Store build once.** On 2026-12-06, one launch on the
+Store build of 1.42.2 got a fresh background client: Roblox switched over to it 3.7 seconds after the
+launch started, RoRoRo was following the game at 9.1 seconds, the game came up with no human check,
+and the next account launched normally. Before that, six launches on a development build between
+2026-12-03 and 2026-12-05, all six went through. The direct download runs the same code and has not
+been run.
+
+**A Store update that lands while games are running can leave every launch crashing.** Seen once, on
+2026-12-06: the Store updated RoRoRo with four games open, Windows restarted it, and on the way back
+up RoRoRo closed the background Roblox client that Roblox's own record pointed to. RoRoRo's log then
+warned that every launch would crash at start until those games closed. No launch was tried while
+the warning stood. Closing all four games cleared it, and the launches after that went through. The
+"Clear strays" button on the leftover-Roblox dialog runs the same code, so with games open pick
+"Continue" there; that has not been seen live. Until this is fixed: quit RoRoRo before a Store
+update, and update with no game open if you can. Every build since 1.35 restarts this way; it has
+mattered since 1.42.
 
 **Changed from the 1.42.1 list**
 
