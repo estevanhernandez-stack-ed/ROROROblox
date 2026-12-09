@@ -3930,6 +3930,9 @@ Les alertes arriveront sur ce serveur — sur votre téléphone aussi, tant que 
   <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
     <value>La réinitialisation n'a rien changé. Roblox refuse toujours la connexion sur ce PC. Réinstaller Roblox a déjà permis de régler ce problème.</value>
   </data>
+  <data name="RobloxLine_SignInStillRefusedGamesOpen" xml:space="preserve">
+    <value>La réinitialisation n'a rien changé avec des fenêtres Roblox ouvertes. Fermer toutes les fenêtres Roblox et réinitialiser a déjà permis de régler ce problème.</value>
+  </data>
   <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
     <value>Une fenêtre Roblox est encore ouverte, donc rien n'a été réinitialisé. Fermez-la, puis réessayez.</value>
   </data>

@@ -12,6 +12,11 @@
 > projects, counting added lines. Measure it again on the stamped tree before the letter is
 > pasted: the stamp changes the csproj version and the manifest's Version attribute.
 >
+> **Changed after the owner approved the copy, for him to read again** (2026-12-09, his ruling
+> that the reset leaves games open): the second NEW bullet in section 1, the "Ending processes"
+> paragraph in section 2, and two lines of section 3 (two calls end processes, not one; 17 new
+> strings, not 16).
+>
 > **Why the letter leads with what the app ends and renames.** A reviewer reading
 > `RobloxSignInReset.cs` sees code that ends other processes and renames a file in another
 > program's data folder. Both are true, both are named, and both run on a click or behind a
@@ -49,11 +54,15 @@ new capability, no new process start, no change to existing English text.
   by reading the log file the launched Roblox client wrote, the same kind of
   read v1.42.0.0 added for another notice.
 - NEW: that line carries a button, "Reset Roblox's sign-in". On the click the
-  app closes the Roblox clients that are running (when game windows are open
-  the button's own text says how many it will close), renames one file in
-  Roblox's data folder, and launches the account again. Roblox writes a new
-  file at its next sign-in. The file is renamed and nothing else: the app
-  never opens it, reads it, copies it, sends it or deletes it.
+  app closes the one Roblox client whose sign-in was refused, renames one
+  file in Roblox's data folder, and launches the account again. Game windows
+  that are open stay open. If Roblox refuses the sign-in again, the button
+  then offers to close every Roblox client first, and its own text says how
+  many game windows that will close. With no game window open, the first
+  click closes every Roblox client: the refused one and Roblox's background
+  client. Roblox writes a new file at its next sign-in. The file is renamed
+  and nothing else: the app never opens it, reads it, copies it, sends it or
+  deletes it.
 - NEW: one setting, off by default: "Reset Roblox's sign-in automatically
   when no game is open." With it on, the same reset runs without the click,
   and only while no Roblox game window is open. With a game window open the
@@ -63,12 +72,16 @@ new capability, no new process start, no change to existing English text.
 
 2. WHAT A CODE REVIEW WOULD FIND
 
-Ending processes: one new caller of an existing method.
-Core/Diagnostics/RobloxSignInReset.cs calls IRobloxInstanceStopper.StopAll,
-the method behind the app's existing "Stop all Roblox instances" action,
-which ends the running RobloxPlayerBeta processes. It runs on the user's
-click, or, with the setting above turned on, when no Roblox game window is
-open.
+Ending processes: two new callers of existing methods.
+Core/Diagnostics/RobloxSignInReset.cs calls IRobloxInstanceStopper.StopAccount,
+the method behind the app's existing per-account "Recycle" action, which ends
+one account's RobloxPlayerBeta process. It runs on the user's click while a
+game window is open, and ends only the client whose sign-in was refused. The
+same file calls IRobloxInstanceStopper.StopAll, the method behind the app's
+existing "Stop all Roblox instances" action, which ends the running
+RobloxPlayerBeta processes. That runs on the user's click when no game window
+is open or when the first reset did not clear the refusal, or, with the
+setting above turned on, when no Roblox game window is open.
 
 One file rename outside the app's own folder. The same class renames
 %LOCALAPPDATA%\Roblox\LocalStorage\RobloxCookies.dat to
@@ -108,9 +121,9 @@ Measured against the v1.43.0.0 tag on 2026-12-09, not assumed:
     SendMessage, PostMessage, WriteProcessMemory, OpenProcess, DllImport and
     LibraryImport is zero.
   - Registry and process starts: no added line of shipped source touches the
-    registry or starts a process. One added line ends processes: the StopAll
-    call described above.
-  - Text: 16 new English strings, each translated into the eight other
+    registry or starts a process. Two added lines end processes: the
+    StopAccount and StopAll calls described above.
+  - Text: 17 new English strings, each translated into the eight other
     languages. No existing string changed.
   - Shipped source: 20 files changed. Three are new (the three files named
     above), nine are the resource files.

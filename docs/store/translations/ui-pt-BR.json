@@ -1298,6 +1298,7 @@
   "RobloxLine_SignInResetting": "Redefinindo o login do Roblox.",
   "RobloxLine_SignInReset": "O login do Roblox foi redefinido. {0} está conectado.",
   "RobloxLine_SignInStillRefused": "A redefinição não resolveu. O Roblox ainda recusa o login neste PC. Reinstalar o Roblox já resolveu isso antes.",
+  "RobloxLine_SignInStillRefusedGamesOpen": "A redefinição não resolveu com janelas do Roblox abertas. Fechar todas as janelas do Roblox e redefinir já resolveu isso antes.",
   "RobloxLine_SignInClientsStillRunning": "Uma janela do Roblox ainda está aberta, então nada foi redefinido. Feche-a e tente de novo.",
   "RobloxLine_SignInFileBusy": "Não foi possível mover o arquivo de login salvo do Roblox, então nada foi redefinido. Tente de novo.",
   "RobloxLine_SignInResetAction": "Redefinir o login do Roblox",

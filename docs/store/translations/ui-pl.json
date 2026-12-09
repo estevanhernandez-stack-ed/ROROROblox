@@ -1298,6 +1298,7 @@
   "RobloxLine_SignInResetting": "Resetowanie logowania Roblox.",
   "RobloxLine_SignInReset": "Logowanie Roblox zostało zresetowane. Zalogowano jako {0}.",
   "RobloxLine_SignInStillRefused": "Reset tego nie naprawił. Roblox nadal odrzuca logowanie na tym komputerze. Ponowna instalacja Roblox już to naprawiała.",
+  "RobloxLine_SignInStillRefusedGamesOpen": "Reset tego nie naprawił przy otwartych oknach Roblox. Zamknięcie wszystkich okien Roblox i reset już to naprawiały.",
   "RobloxLine_SignInClientsStillRunning": "Okno Roblox jest nadal otwarte, więc nic nie zresetowano. Zamknij je i spróbuj ponownie.",
   "RobloxLine_SignInFileBusy": "Nie udało się przenieść pliku zapisanego logowania Roblox, więc nic nie zresetowano. Spróbuj ponownie.",
   "RobloxLine_SignInResetAction": "Zresetuj logowanie Roblox",

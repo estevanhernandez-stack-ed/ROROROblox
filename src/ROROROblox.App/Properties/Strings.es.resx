@@ -3930,6 +3930,9 @@ Las alertas llegarán a ese servidor, y también a tu teléfono, siempre que ten
   <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
     <value>El restablecimiento no lo solucionó. Roblox sigue rechazando el inicio de sesión en este PC. Reinstalar Roblox ya lo ha solucionado antes.</value>
   </data>
+  <data name="RobloxLine_SignInStillRefusedGamesOpen" xml:space="preserve">
+    <value>El restablecimiento no lo solucionó con ventanas de Roblox abiertas. Cerrar todas las ventanas de Roblox y restablecer ya lo ha solucionado antes.</value>
+  </data>
   <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
     <value>Aún hay una ventana de Roblox abierta, así que no se restableció nada. Ciérrala y vuelve a intentarlo.</value>
   </data>

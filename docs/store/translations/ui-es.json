@@ -1298,6 +1298,7 @@
   "RobloxLine_SignInResetting": "Restableciendo el inicio de sesión de Roblox.",
   "RobloxLine_SignInReset": "Se restableció el inicio de sesión de Roblox. {0} ha iniciado sesión.",
   "RobloxLine_SignInStillRefused": "El restablecimiento no lo solucionó. Roblox sigue rechazando el inicio de sesión en este PC. Reinstalar Roblox ya lo ha solucionado antes.",
+  "RobloxLine_SignInStillRefusedGamesOpen": "El restablecimiento no lo solucionó con ventanas de Roblox abiertas. Cerrar todas las ventanas de Roblox y restablecer ya lo ha solucionado antes.",
   "RobloxLine_SignInClientsStillRunning": "Aún hay una ventana de Roblox abierta, así que no se restableció nada. Ciérrala y vuelve a intentarlo.",
   "RobloxLine_SignInFileBusy": "No se pudo mover el archivo de inicio de sesión guardado de Roblox, así que no se restableció nada. Vuelve a intentarlo.",
   "RobloxLine_SignInResetAction": "Restablecer el inicio de sesión de Roblox",

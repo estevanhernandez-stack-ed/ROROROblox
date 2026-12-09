@@ -3930,6 +3930,9 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
   <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
     <value>Reset tego nie naprawił. Roblox nadal odrzuca logowanie na tym komputerze. Ponowna instalacja Roblox już to naprawiała.</value>
   </data>
+  <data name="RobloxLine_SignInStillRefusedGamesOpen" xml:space="preserve">
+    <value>Reset tego nie naprawił przy otwartych oknach Roblox. Zamknięcie wszystkich okien Roblox i reset już to naprawiały.</value>
+  </data>
   <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
     <value>Okno Roblox jest nadal otwarte, więc nic nie zresetowano. Zamknij je i spróbuj ponownie.</value>
   </data>

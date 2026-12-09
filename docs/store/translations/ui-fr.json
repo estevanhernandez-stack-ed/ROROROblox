@@ -1298,6 +1298,7 @@
   "RobloxLine_SignInResetting": "Réinitialisation de la connexion de Roblox.",
   "RobloxLine_SignInReset": "La connexion de Roblox a été réinitialisée. {0} est connecté.",
   "RobloxLine_SignInStillRefused": "La réinitialisation n'a rien changé. Roblox refuse toujours la connexion sur ce PC. Réinstaller Roblox a déjà permis de régler ce problème.",
+  "RobloxLine_SignInStillRefusedGamesOpen": "La réinitialisation n'a rien changé avec des fenêtres Roblox ouvertes. Fermer toutes les fenêtres Roblox et réinitialiser a déjà permis de régler ce problème.",
   "RobloxLine_SignInClientsStillRunning": "Une fenêtre Roblox est encore ouverte, donc rien n'a été réinitialisé. Fermez-la, puis réessayez.",
   "RobloxLine_SignInFileBusy": "Le fichier de connexion enregistré de Roblox n'a pas pu être déplacé, donc rien n'a été réinitialisé. Réessayez.",
   "RobloxLine_SignInResetAction": "Réinitialiser la connexion de Roblox",

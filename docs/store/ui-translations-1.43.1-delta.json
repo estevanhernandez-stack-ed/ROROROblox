@@ -1,7 +1,7 @@
 {
   "product": "RoRoRo",
   "storeId": "9NMJCS390KWB",
-  "dataset": "app-ui-strings-v1.43.1-delta",
+  "dataset": "app-ui-strings",
   "sourceLanguage": "en",
   "languages": [
     "fr",
@@ -13,8 +13,8 @@
     "tr",
     "id"
   ],
-  "sourceCommit": "2d612d4",
-  "generatedUtc": "2026-12-09T19:54:06+00:00",
+  "sourceCommit": "1.43.1-signin-reset-delta",
+  "generatedUtc": "2026-12-09T21:39:13+00:00",
   "sourceOfTruth": "src/ROROROblox.App/Properties/Strings.resx (en) + docs/store/translations/ui-<culture>.json",
   "fields": [
     {
@@ -113,6 +113,20 @@
         "es": "El restablecimiento no lo solucionó. Roblox sigue rechazando el inicio de sesión en este PC. Reinstalar Roblox ya lo ha solucionado antes.",
         "tr": "Sıfırlama sorunu gidermedi. Roblox bu bilgisayarda girişi hâlâ reddediyor. Roblox'u yeniden yüklemek bunu daha önce düzeltti.",
         "id": "Reset tidak memperbaikinya. Roblox masih menolak login di PC ini. Menginstal ulang Roblox pernah memperbaikinya."
+      }
+    },
+    {
+      "field": "RobloxLine_SignInStillRefusedGamesOpen",
+      "en": "The reset did not clear it with Roblox windows open. Closing every Roblox window and resetting has fixed this before.",
+      "translations": {
+        "fr": "La réinitialisation n'a rien changé avec des fenêtres Roblox ouvertes. Fermer toutes les fenêtres Roblox et réinitialiser a déjà permis de régler ce problème.",
+        "de": "Das Zurücksetzen hat es bei offenen Roblox-Fenstern nicht behoben. Alle Roblox-Fenster zu schließen und zurückzusetzen hat das schon einmal behoben.",
+        "ru": "Сброс не помог при открытых окнах Roblox. Закрытие всех окон Roblox и сброс уже помогали.",
+        "pt-br": "A redefinição não resolveu com janelas do Roblox abertas. Fechar todas as janelas do Roblox e redefinir já resolveu isso antes.",
+        "pl": "Reset tego nie naprawił przy otwartych oknach Roblox. Zamknięcie wszystkich okien Roblox i reset już to naprawiały.",
+        "es": "El restablecimiento no lo solucionó con ventanas de Roblox abiertas. Cerrar todas las ventanas de Roblox y restablecer ya lo ha solucionado antes.",
+        "tr": "Sıfırlama, Roblox pencereleri açıkken sorunu gidermedi. Tüm Roblox pencerelerini kapatıp sıfırlamak bunu daha önce düzeltti.",
+        "id": "Reset tidak memperbaikinya saat jendela Roblox terbuka. Menutup semua jendela Roblox lalu mereset pernah memperbaikinya."
       }
     },
     {

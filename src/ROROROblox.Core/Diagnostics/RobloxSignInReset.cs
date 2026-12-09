@@ -98,6 +98,89 @@ public sealed class RobloxSignInReset
         }
     }
 
+    /// <summary>
+    /// The reset that leaves the user's games open (1.43.1, the owner's ruling of 2026-12-09): ends only the refused
+    /// launch's own client, waits for that one pid to leave the process list, and sets the file aside. No other
+    /// client is touched: not a game window, and not a tray client, which must never be ended while a game is open
+    /// (#309). <see cref="IRobloxInstanceStopper.StopAll"/> is never called here. Measured once by hand on 2026-12-09
+    /// with one game open: the next launch signed in and the game never closed.
+    /// </summary>
+    /// <param name="accountId">The refused account, whose tracked client is the one to end.</param>
+    /// <param name="refusedPid">That client's pid: the only process this waits on.</param>
+    /// <param name="endTrackedClient">False when the account's tracked client is not <paramref name="refusedPid"/>
+    /// (it already went, or another client attached since): then nothing is ended and only the wait and the rename run.</param>
+    public async Task<SignInResetResult> ResetLeavingOtherClientsAsync(Guid accountId, int refusedPid, bool endTrackedClient)
+    {
+        try
+        {
+            var started = DateTimeOffset.UtcNow;
+            if (endTrackedClient)
+            {
+                try
+                {
+                    _stopper.StopAccount(accountId);
+                }
+                catch (Exception ex)
+                {
+                    _log.LogWarning(ex, "Sign-in reset: ending the refused client threw; checking whether it is gone.");
+                }
+            }
+
+            _log.LogInformation(
+                "Sign-in reset: only the refused client (pid {Pid}) is ended; every other Roblox client is left running. Asked to end it: {Asked}.",
+                refusedPid, endTrackedClient);
+
+            if (!await WaitForPidToExitAsync(refusedPid).ConfigureAwait(false))
+            {
+                _log.LogWarning(
+                    "Sign-in reset: the refused client (pid {Pid}) was still running after {Waited} s; nothing was renamed.",
+                    refusedPid, (int)ExitWait.TotalSeconds);
+                return SignInResetResult.ClientsStillRunning;
+            }
+
+            var result = SetAside(_path());
+            _log.LogInformation("Sign-in reset: {Result} after {Elapsed} ms, other clients left running.", result, (int)(DateTimeOffset.UtcNow - started).TotalMilliseconds);
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _log.LogWarning(ex, "Sign-in reset failed unexpectedly; nothing was reset.");
+            return SignInResetResult.RenameFailed;
+        }
+    }
+
+    /// <returns>True once <paramref name="pid"/> is not in the process list; false after the wait, or when the list cannot be read (fails closed).</returns>
+    private async Task<bool> WaitForPidToExitAsync(int pid)
+    {
+        var waited = TimeSpan.Zero;
+        while (true)
+        {
+            bool? running;
+            try
+            {
+                running = _probe.GetRunningPlayerPids().Contains(pid);
+            }
+            catch (Exception ex)
+            {
+                _log.LogDebug(ex, "Sign-in reset: the process list could not be read.");
+                running = null;
+            }
+
+            if (running == false)
+            {
+                return true;
+            }
+
+            if (waited >= ExitWait)
+            {
+                return false;
+            }
+
+            await _delay(PollInterval).ConfigureAwait(false);
+            waited += PollInterval;
+        }
+    }
+
     /// <returns>0 when none is left; the count while some are; -1 when the process list cannot be read (fails closed).</returns>
     private async Task<int> WaitForClientsToExitAsync()
     {

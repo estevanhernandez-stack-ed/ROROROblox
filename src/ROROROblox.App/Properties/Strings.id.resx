@@ -3930,6 +3930,9 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
   <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
     <value>Reset tidak memperbaikinya. Roblox masih menolak login di PC ini. Menginstal ulang Roblox pernah memperbaikinya.</value>
   </data>
+  <data name="RobloxLine_SignInStillRefusedGamesOpen" xml:space="preserve">
+    <value>Reset tidak memperbaikinya saat jendela Roblox terbuka. Menutup semua jendela Roblox lalu mereset pernah memperbaikinya.</value>
+  </data>
   <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
     <value>Masih ada jendela Roblox yang terbuka, jadi tidak ada yang direset. Tutup dulu, lalu coba lagi.</value>
   </data>

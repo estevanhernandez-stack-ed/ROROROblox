@@ -1298,6 +1298,7 @@
   "RobloxLine_SignInResetting": "Roblox girişi sıfırlanıyor.",
   "RobloxLine_SignInReset": "Roblox girişi sıfırlandı. {0} giriş yaptı.",
   "RobloxLine_SignInStillRefused": "Sıfırlama sorunu gidermedi. Roblox bu bilgisayarda girişi hâlâ reddediyor. Roblox'u yeniden yüklemek bunu daha önce düzeltti.",
+  "RobloxLine_SignInStillRefusedGamesOpen": "Sıfırlama, Roblox pencereleri açıkken sorunu gidermedi. Tüm Roblox pencerelerini kapatıp sıfırlamak bunu daha önce düzeltti.",
   "RobloxLine_SignInClientsStillRunning": "Bir Roblox penceresi hâlâ açık, bu yüzden hiçbir şey sıfırlanmadı. Kapat ve yeniden dene.",
   "RobloxLine_SignInFileBusy": "Roblox'un kayıtlı giriş dosyası taşınamadı, bu yüzden hiçbir şey sıfırlanmadı. Yeniden dene.",
   "RobloxLine_SignInResetAction": "Roblox girişini sıfırla",

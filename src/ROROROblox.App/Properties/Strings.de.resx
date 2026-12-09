@@ -3930,6 +3930,9 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
     <value>Das Zurücksetzen hat es nicht behoben. Roblox lehnt die Anmeldung auf diesem PC weiterhin ab. Eine Neuinstallation von Roblox hat das schon einmal behoben.</value>
   </data>
+  <data name="RobloxLine_SignInStillRefusedGamesOpen" xml:space="preserve">
+    <value>Das Zurücksetzen hat es bei offenen Roblox-Fenstern nicht behoben. Alle Roblox-Fenster zu schließen und zurückzusetzen hat das schon einmal behoben.</value>
+  </data>
   <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
     <value>Ein Roblox-Fenster ist noch offen, daher wurde nichts zurückgesetzt. Schließe es und versuche es erneut.</value>
   </data>

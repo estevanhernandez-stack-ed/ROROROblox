@@ -1298,6 +1298,7 @@
   "RobloxLine_SignInResetting": "Die Roblox-Anmeldung wird zurückgesetzt.",
   "RobloxLine_SignInReset": "Die Roblox-Anmeldung wurde zurückgesetzt. {0} ist angemeldet.",
   "RobloxLine_SignInStillRefused": "Das Zurücksetzen hat es nicht behoben. Roblox lehnt die Anmeldung auf diesem PC weiterhin ab. Eine Neuinstallation von Roblox hat das schon einmal behoben.",
+  "RobloxLine_SignInStillRefusedGamesOpen": "Das Zurücksetzen hat es bei offenen Roblox-Fenstern nicht behoben. Alle Roblox-Fenster zu schließen und zurückzusetzen hat das schon einmal behoben.",
   "RobloxLine_SignInClientsStillRunning": "Ein Roblox-Fenster ist noch offen, daher wurde nichts zurückgesetzt. Schließe es und versuche es erneut.",
   "RobloxLine_SignInFileBusy": "Die gespeicherte Anmeldedatei von Roblox ließ sich nicht verschieben, daher wurde nichts zurückgesetzt. Versuche es erneut.",
   "RobloxLine_SignInResetAction": "Roblox-Anmeldung zurücksetzen",

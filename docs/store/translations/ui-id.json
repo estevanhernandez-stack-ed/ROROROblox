@@ -1298,6 +1298,7 @@
   "RobloxLine_SignInResetting": "Mereset login Roblox.",
   "RobloxLine_SignInReset": "Login Roblox sudah direset. {0} sudah masuk.",
   "RobloxLine_SignInStillRefused": "Reset tidak memperbaikinya. Roblox masih menolak login di PC ini. Menginstal ulang Roblox pernah memperbaikinya.",
+  "RobloxLine_SignInStillRefusedGamesOpen": "Reset tidak memperbaikinya saat jendela Roblox terbuka. Menutup semua jendela Roblox lalu mereset pernah memperbaikinya.",
   "RobloxLine_SignInClientsStillRunning": "Masih ada jendela Roblox yang terbuka, jadi tidak ada yang direset. Tutup dulu, lalu coba lagi.",
   "RobloxLine_SignInFileBusy": "File login tersimpan milik Roblox tidak bisa dipindahkan, jadi tidak ada yang direset. Coba lagi.",
   "RobloxLine_SignInResetAction": "Reset login Roblox",

@@ -1,5 +1,15 @@
 # RoRoRo 1.43.1: recognise Roblox's refused sign-in and reset it
 
+> **Banner, 2026-12-09 (afternoon): the body below is wrong about what the first click closes.**
+> The owner ruled that the reset leaves games open. As built: with a game window open, the first
+> click ends only the refused client, renames the file and launches again; if that launch is
+> refused, the button becomes the close-all reset the body describes (label with the count, the
+> more-than-shown guard, then the latch). With no game window open the first click is the
+> close-all reset, unchanged. The automatic setting is unchanged: no game window open, close-all,
+> never after a gentle reset. The gentle reset never ends a tray client. Evidence and what is not
+> known: `docs/decisions.md`, the two 2026-12-09 entries on the staged run and the gentle reset;
+> run-list items 7 and 8. The body is kept as written.
+
 Status: draft for the owner's review, 2026-12-09. Nothing is built.
 
 ## The problem

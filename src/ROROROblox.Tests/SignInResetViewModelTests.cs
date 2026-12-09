@@ -45,6 +45,10 @@ public class SignInResetViewModelTests
         public required ListProbe Probe;
         public required MainViewModelTests.FakeAppSettings Settings;
         public int Resets;
+        /// <summary>Calls of the reset that leaves games open: account, the refused pid, and whether it was asked to end the tracked client.</summary>
+        public List<(Guid Account, int Pid, bool EndTracked)> GentleResets { get; } = [];
+        public SignInResetResult GentleResult = SignInResetResult.Reset;
+        public int CloseAllExpected;
         public SignInResetResult ResetResult = SignInResetResult.Reset;
         public TaskCompletionSource? ResetGate;
         public bool Refused = true;
@@ -88,6 +92,16 @@ public class SignInResetViewModelTests
         vm.SignInCheckDelay = _ => Task.CompletedTask;
         vm.SignInResetRelaunchDelay = _ => new TaskCompletionSource().Task;
         vm.RefusedSignInLogCheck = (_, _) => (rig.Refused, rig.Refused ? 53 : null);
+        vm.ExpectCloseForAllObserved = () => rig.CloseAllExpected++;
+        vm.SignInGentleResetRun = (account, pid, endTracked) =>
+        {
+            lock (rig.GentleResets)
+            {
+                rig.GentleResets.Add((account, pid, endTracked));
+            }
+
+            return Task.FromResult(rig.GentleResult);
+        };
         vm.SignInResetRun = async () =>
         {
             Interlocked.Increment(ref rig.Resets);
@@ -114,7 +128,7 @@ public class SignInResetViewModelTests
     // --- the label ---
 
     [Fact]
-    public async Task TheLabel_CountsWindowedClients_ExcludingTheRefusedOne_AndWindowlessOnes()
+    public async Task TheCount_IsOfWindowedClients_ExcludingTheRefusedOne_AndWindowlessOnes_AndTheLabelNamesThemOnlyOnceTheGentleResetIsSpent()
     {
         var rig = await BuildAsync();
         try
@@ -126,7 +140,16 @@ public class SignInResetViewModelTests
             Assert.Equal(SignInLineState.Refused, rig.Vm.SignInState);
             Assert.True(rig.Vm.RobloxLine.Top!.ShowResetSignIn);
             Assert.Equal(2, rig.Vm.SignInOpenGames);
-            Assert.Equal(Loc.Plural("RobloxLine_SignInResetAction_Close", 2), rig.Vm.RobloxLine.Top.ResetSignInLabel);
+            // The first click closes none of them, so the button does not speak of closing.
+            Assert.Equal(Loc.Get("RobloxLine_SignInResetAction"), rig.Vm.RobloxLine.Top.ResetSignInLabel);
+
+            await rig.Vm.ResetSignInAsync(); // the gentle reset
+            rig.Probe.Players.RemoveAll(p => p.Pid == 100);
+            rig.Probe.Players.Add(Windowed(6000));
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 6000); // refused again
+
+            Assert.Equal(2, rig.Vm.SignInOpenGames);
+            Assert.Equal(Loc.Plural("RobloxLine_SignInResetAction_Close", 2), rig.Vm.RobloxLine.Top!.ResetSignInLabel);
         }
         finally { Cleanup(rig); }
     }
@@ -153,8 +176,16 @@ public class SignInResetViewModelTests
         var rig = await BuildAsync();
         try
         {
-            rig.Probe.Players.Add(Windowed(100));
+            rig.Probe.Players.AddRange([Windowed(100), Windowed(900)]);
             await rig.RefuseALaunchAsync(new LaunchTarget.Place(5), pid: 100);
+            Assert.Equal(Loc.Get("RobloxLine_SignInResetAction"), rig.Vm.RobloxLine.Top!.ResetSignInLabel);
+
+            // The gentle reset is used and the refusal comes back; the one game that was open closes.
+            await rig.Vm.ResetSignInAsync();
+            rig.Probe.Players.Clear();
+            rig.Probe.Players.Add(Windowed(6000));
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 6000);
+            Assert.True(rig.Vm.SignInGentleSpent);
             Assert.Equal(Loc.Get("RobloxLine_SignInResetAction"), rig.Vm.RobloxLine.Top!.ResetSignInLabel);
 
             // Another game opens, and RoRoRo sees a client attach (its own sign-in read is still waiting).
@@ -249,20 +280,27 @@ public class SignInResetViewModelTests
     }
 
     [Fact]
-    public async Task AClick_WhenMoreGamesAreOpenThanTheLabelShowed_ResetsNothing_AndRefreshesTheLabel()
+    public async Task AClick_ThatWouldCloseMoreGamesThanTheLabelShowed_ResetsNothing_AndRefreshesTheLabel()
     {
         var rig = await BuildAsync();
         try
         {
-            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5)); // label: nothing open
+            // The gentle reset is spent, with nothing else open when the refusal came back: the label is the plain one.
+            rig.Probe.Players.AddRange([Windowed(100), Windowed(900)]);
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5), pid: 100);
+            await rig.Vm.ResetSignInAsync();
+            rig.Probe.Players.Clear();
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 6000);
             Assert.Equal(Loc.Get("RobloxLine_SignInResetAction"), rig.Vm.RobloxLine.Top!.ResetSignInLabel);
+            var launchesBefore = rig.Launcher.Launches.Count;
 
             rig.Probe.Players.AddRange([Windowed(200), Windowed(300)]); // two games open since
 
             await rig.Vm.ResetSignInAsync();
 
             Assert.Equal(0, rig.Resets);
-            Assert.Single(rig.Launcher.Launches);
+            Assert.Single(rig.GentleResets);
+            Assert.Equal(launchesBefore, rig.Launcher.Launches.Count);
             Assert.Equal(SignInLineState.Refused, rig.Vm.SignInState);
             Assert.Equal(Loc.Plural("RobloxLine_SignInResetAction_Close", 2), rig.Vm.RobloxLine.Top!.ResetSignInLabel);
 
@@ -667,7 +705,189 @@ public class SignInResetViewModelTests
             Assert.Single(rig.Launcher.Launches);
             Assert.Equal(SignInLineState.Refused, rig.Vm.SignInState);
             Assert.True(rig.Vm.RobloxLine.Top!.ShowResetSignIn);
+            // The count follows the game that opened; the button does not speak of closing it, because a click now
+            // ends only the refused client (the gentle reset is untried).
+            Assert.Equal(1, rig.Vm.SignInOpenGames);
+            Assert.Empty(rig.GentleResets);
+            Assert.Equal(Loc.Get("RobloxLine_SignInResetAction"), rig.Vm.RobloxLine.Top.ResetSignInLabel);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    // --- the reset that leaves the games open (the owner's ruling, 2026-12-09) ---
+
+    [Fact]
+    public async Task WithAGameOpen_TheFirstClick_EndsOnlyTheRefusedClient_ClosesNoGame_AndLaunchesAgain()
+    {
+        var rig = await BuildAsync();
+        try
+        {
+            var target = new LaunchTarget.Place(8888);
+            rig.Probe.Players.AddRange([Windowed(100), Windowed(200), Windowless(400)]);
+            rig.Tracker.AttachedMap[rig.Alt.Id] = new TrackedProcess(100, DateTimeOffset.UtcNow);
+            await rig.RefuseALaunchAsync(target, pid: 100);
+
+            await rig.Vm.ResetSignInAsync();
+
+            // The guarantee: the reset that ends every client never ran, and nothing was told to expect every game to close.
+            Assert.Equal(0, rig.Resets);
+            Assert.Equal(0, rig.CloseAllExpected);
+            Assert.Equal((rig.Alt.Id, 100, true), Assert.Single(rig.GentleResets));
+            Assert.Equal(2, rig.Launcher.Launches.Count);
+            Assert.Equal(target, rig.Launcher.Launches[1]);
+            Assert.Equal(SignInLineState.Resetting, rig.Vm.SignInState);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    [Fact]
+    public async Task TheGentleReset_IsNotAskedToEndAClient_WhenTheAccountsTrackedClientIsNotTheRefusedOne()
+    {
+        var rig = await BuildAsync();
+        try
+        {
+            rig.Probe.Players.AddRange([Windowed(100), Windowed(200)]);
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5), pid: 100);
+            rig.Tracker.AttachedMap[rig.Alt.Id] = new TrackedProcess(777, DateTimeOffset.UtcNow); // another client attached since
+
+            await rig.Vm.ResetSignInAsync();
+
+            Assert.Equal((rig.Alt.Id, 100, false), Assert.Single(rig.GentleResets));
+            Assert.Equal(0, rig.Resets);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    [Fact]
+    public async Task AGentleReset_WhoseRelaunchSignsIn_GivesTheInfoNotice_AndTheNextRefusalIsGentleAgain()
+    {
+        var rig = await BuildAsync();
+        try
+        {
+            rig.Probe.Players.AddRange([Windowed(100), Windowed(200)]);
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5), pid: 100);
+            await rig.Vm.ResetSignInAsync();
+
+            rig.Refused = false;
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 6000);
+
+            Assert.Equal(SignInLineState.Reset, rig.Vm.SignInState);
+            Assert.Equal(Loc.Format("RobloxLine_SignInReset", "Alt"), rig.Vm.RobloxLine.Top!.Text);
+            Assert.False(rig.Vm.SignInGentleSpent);
+            Assert.False(rig.Vm.SignInResetLatched);
+
+            // A new refusal later, with a game still open: the gentle reset is offered again.
+            rig.Refused = true;
+            await rig.Vm.LaunchAccountForPluginAsync(rig.Alt, new LaunchTarget.Place(5)).WaitAsync(Limit);
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 6100);
+            await rig.Vm.ResetSignInAsync();
+            Assert.Equal(2, rig.GentleResets.Count);
+            Assert.Equal(0, rig.Resets);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    [Fact]
+    public async Task AGentleReset_WhoseRelaunchIsRefused_DoesNotLatch_SaysSo_NamesTheWindows_AndTheNextClickClosesThem_ThenLatches()
+    {
+        var rig = await BuildAsync();
+        try
+        {
+            rig.Probe.Players.AddRange([Windowed(100), Windowed(200)]);
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5), pid: 100);
+            await rig.Vm.ResetSignInAsync();
+            rig.Probe.Players.RemoveAll(p => p.Pid == 100);
+            rig.Probe.Players.Add(Windowed(6000));
+
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 6000); // refused again, the game still open
+
+            Assert.Equal(SignInLineState.Refused, rig.Vm.SignInState);
+            Assert.False(rig.Vm.SignInResetLatched);
+            Assert.True(rig.Vm.SignInGentleSpent);
+            Assert.Equal(Loc.Get("RobloxLine_SignInStillRefusedGamesOpen"), rig.Vm.RobloxLine.Top!.Text);
+            Assert.True(rig.Vm.RobloxLine.Top.ShowResetSignIn);
             Assert.Equal(Loc.Plural("RobloxLine_SignInResetAction_Close", 1), rig.Vm.RobloxLine.Top.ResetSignInLabel);
+
+            // The second click is the reset that closes every Roblox window.
+            await rig.Vm.ResetSignInAsync();
+            Assert.Equal(1, rig.Resets);
+            Assert.Equal(1, rig.CloseAllExpected);
+            Assert.Single(rig.GentleResets);
+            Assert.Equal(3, rig.Launcher.Launches.Count);
+
+            // Refused after that one too: the end, as before.
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 6100);
+            Assert.Equal(SignInLineState.StillRefused, rig.Vm.SignInState);
+            Assert.True(rig.Vm.SignInResetLatched);
+            Assert.False(rig.Vm.RobloxLine.Top!.ShowResetSignIn);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    [Theory]
+    [InlineData(SignInResetResult.ClientsStillRunning, nameof(SignInLineState.ClientsStillRunning))]
+    [InlineData(SignInResetResult.RenameFailed, nameof(SignInLineState.FileBusy))]
+    public async Task AGentleReset_ThatSetNothingAside_IsNotSpent_LaunchesNothing_AndTheNextClickIsGentleAgain(SignInResetResult result, string stateName)
+    {
+        var rig = await BuildAsync();
+        try
+        {
+            rig.Probe.Players.AddRange([Windowed(100), Windowed(200)]);
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5), pid: 100);
+            rig.GentleResult = result;
+
+            await rig.Vm.ResetSignInAsync();
+
+            Assert.Equal(Enum.Parse<SignInLineState>(stateName), rig.Vm.SignInState);
+            Assert.False(rig.Vm.SignInGentleSpent);
+            Assert.Single(rig.Launcher.Launches);
+            Assert.Equal(Loc.Get("RobloxLine_SignInResetAction"), rig.Vm.RobloxLine.Top!.ResetSignInLabel);
+
+            rig.GentleResult = SignInResetResult.Reset;
+            await rig.Vm.ResetSignInAsync();
+            Assert.Equal(2, rig.GentleResets.Count);
+            Assert.Equal(0, rig.Resets);
+            Assert.Equal(2, rig.Launcher.Launches.Count);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    [Fact]
+    public async Task AGameThatOpenedSinceTheLabel_WithTheGentleResetUntried_GetsTheGentleReset_NotTheOneThatClosesIt()
+    {
+        var rig = await BuildAsync();
+        try
+        {
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5)); // nothing else open: the plain label
+            rig.Probe.Players.AddRange([Windowed(200), Windowed(300)]); // two games open since
+
+            await rig.Vm.ResetSignInAsync();
+
+            Assert.Equal(0, rig.Resets);
+            Assert.Equal(0, rig.CloseAllExpected);
+            Assert.Single(rig.GentleResets);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    [Fact]
+    public async Task WithTheSettingOn_AFailedGentleReset_RunsNothingAutomatically()
+    {
+        var rig = await BuildAsync(autoReset: true);
+        try
+        {
+            rig.Probe.Players.AddRange([Windowed(100), Windowed(200)]);
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5), pid: 100);
+            Assert.Null(rig.Vm.SignInAutoResetTask); // a game is open: the button, not the automatic reset
+
+            await rig.Vm.ResetSignInAsync(); // gentle
+            rig.Probe.Players.Clear(); // and every game has closed by the time the refusal comes back
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 6000);
+
+            Assert.Null(rig.Vm.SignInAutoResetTask);
+            Assert.Equal(0, rig.Resets);
+            Assert.Equal(SignInLineState.Refused, rig.Vm.SignInState);
+            Assert.True(rig.Vm.RobloxLine.Top!.ShowResetSignIn);
         }
         finally { Cleanup(rig); }
     }

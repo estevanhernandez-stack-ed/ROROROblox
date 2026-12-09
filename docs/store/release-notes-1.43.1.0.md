@@ -21,17 +21,23 @@
 >   both recognised; the button's reset cleared the second and the relaunch signed in. A by-hand
 >   reset that left a game open cleared the first.
 >
-> **What is tests only:** the no-loop latch, the automatic setting, and the button with games
-> open. Suite on the branch: 4,599 unit + 27 harness, 0 failed.
+> **The reset that leaves games open** (the owner's ruling, 2026-12-09, built the same day): with
+>   a game window open the first click ends only the refused client. Its one live trial is the
+>   by-hand reset above; the built path is tests only.
+>
+> **What is tests only:** the no-loop latch, the automatic setting, the built gentle reset, and
+> the second reset it falls back to. Suite on the branch: 4,616 unit + 27 harness, 0 failed.
 >
 > **Changed after the owner approved the copy, for him to read again:** the first known issue
-> under "New in 1.43.1", which said the button had not met the error.
+> under "New in 1.43.1", which said the button had not met the error; and, for the gentle reset,
+> the first line of the short list, the paragraphs "One button clears it" and "If closing
+> everything", and the known issue "The reset that keeps your games open".
 >
 > **Not done, and said so in the known issues:**
 > - A reset on the packaged build, and on the direct download.
 > - A second PC.
-> - The translation verifier on the sixteen new strings (read on the session model; the verifier
->   pass is owed before a tag).
+> - The translation verifier on the one string the gentle reset added. The other sixteen are
+>   done: 126 of 128 pairs approved at `6f0e3f9`.
 >
 > **Still to write at release time:** the what's-new text and its eight sheet blocks, the
 > submission packet, the ledger line, and the full known-issues list carried from 1.43 (only the
@@ -45,7 +51,8 @@ says so and can clear it.
 ## Short list, for the GitHub release and the Discord post
 
 - **New:** "Error Code: 403" on every launch is recognised. RoRoRo tells you it is Roblox on this
-  PC, and one button resets Roblox's saved sign-in and launches again.
+  PC, and one button resets Roblox's saved sign-in and launches again. Games you have open
+  stay open.
 - **New:** a setting, off until you turn it on, that runs that reset by itself when no game is
   open.
 
@@ -57,10 +64,11 @@ during authentication," launched from RoRoRo or from a browser, and restarting W
 clear it. Until now RoRoRo said nothing: the client opened, showed the dialog and closed. Now the
 line at the top of the window reads "Roblox refused the sign-in on this PC (Error 403)."
 
-**One button clears it.** "Reset Roblox's sign-in" closes the Roblox clients that are running,
-sets Roblox's saved sign-in file aside, and launches your account again. If games are open the
-button says so first: "Close 3 Roblox windows and reset." Roblox makes a new file at its next
-sign-in. RoRoRo renames that file and nothing else. It never opens, reads, copies or deletes it,
+**One button clears it, and your games stay open.** "Reset Roblox's sign-in" closes the one
+Roblox client that was refused, sets Roblox's saved sign-in file aside, and launches your account
+again. Games you have open keep running. If Roblox still refuses the sign-in, the line says so and
+the button changes to "Close 3 Roblox windows and reset": that second reset closes every Roblox
+client first. Roblox makes a new file at its next sign-in. RoRoRo renames that file and nothing else. It never opens, reads, copies or deletes it,
 and your saved accounts in RoRoRo are not touched. The set-aside copy stays in
 `%LOCALAPPDATA%\Roblox\LocalStorage` as `RobloxCookies.dat.rororo-aside`; delete it whenever you
 like.
@@ -70,7 +78,8 @@ automatically next time." The same switch is in Settings: "Reset Roblox's sign-i
 when no game is open." It is off until you turn it on. With it on, RoRoRo resets without asking
 only while no Roblox game window is open. With a game open it still waits for your click.
 
-**If the reset does not clear it, RoRoRo says so and stops.** It does not reset again on its own.
+**If closing everything and resetting does not clear it either, RoRoRo says so and stops.** It
+does not reset again on its own.
 Reinstalling Roblox cleared it the one time the smaller fix was not tried.
 
 ## Known issues
@@ -92,8 +101,10 @@ account signed in on the PC was one Roblox had been asking to prove it was human
 pattern, not a cause. RoRoRo now logs when Roblox's saved sign-in file was last written, at each
 launch, so the next time can be traced.
 
-**The reset closes every Roblox client, the ones in a game included.** That is why the button
-counts them first and the automatic setting only runs with no game open.
+**The reset that keeps your games open has worked once.** One test, by hand, with one game
+open. If it does not clear the error for you, the button offers the reset that closes every
+Roblox window, which has cleared it three times out of three. The automatic setting still only
+runs with no game open.
 
 **The reset has not run on the Microsoft Store build.** A test from inside the Store package
 renamed a file in place the way the reset does. The first real reset on a Store install is the

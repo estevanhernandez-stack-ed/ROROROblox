@@ -6621,6 +6621,16 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     private int _signInResetGeneration;
 
     /// <summary>
+    /// The reset that leaves games open has set the file aside since the last launch that passed sign-in (UI thread).
+    /// It is tried once per refusal run; after it, a reset closes every Roblox window and the button says so.
+    /// Cleared only where <see cref="_signInResetLatched"/> is cleared.
+    /// </summary>
+    private bool _signInGentleSpent;
+
+    /// <summary>The reset whose relaunch is being read left the other clients running (UI thread): a refusal after it offers the close-all reset instead of latching.</summary>
+    private bool _signInLastResetWasGentle;
+
+    /// <summary>
     /// An automatic reset has started since the last launch that passed sign-in (UI thread). Set where an automatic reset
     /// starts, cleared only where <see cref="_signInResetLatched"/> is cleared. One automatic reset per refusal run.
     /// </summary>
@@ -6666,6 +6676,15 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// </summary>
     internal Func<Task<SignInResetResult>> SignInResetRun { get; set; } = null!;
 
+    /// <summary>
+    /// The reset that leaves games open: account, the refused client's pid, and whether that pid is still the
+    /// account's tracked client. Tests replace it. The default is <see cref="RobloxSignInReset.ResetLeavingOtherClientsAsync"/>.
+    /// </summary>
+    internal Func<Guid, int, bool, Task<SignInResetResult>> SignInGentleResetRun { get; set; } = null!;
+
+    /// <summary>The reset that leaves games open has been used since the last launch that passed sign-in.</summary>
+    internal bool SignInGentleSpent => _signInGentleSpent;
+
     /// <summary>The last sign-in check, for tests to await. Null until an attach or short exit schedules one.</summary>
     internal Task? SignInCheckTask { get; private set; }
 
@@ -6689,6 +6708,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     private void InitSignInReset()
     {
         SignInResetRun = () => new RobloxSignInReset(_instanceStopper, _runningProbe, log: _log).ResetAsync();
+        SignInGentleResetRun = (accountId, pid, endTracked) =>
+            new RobloxSignInReset(_instanceStopper, _runningProbe, log: _log).ResetLeavingOtherClientsAsync(accountId, pid, endTracked);
         ResetSignInCommand = new RelayCommand(ResetSignInAsync);
         EnableAutoResetSignInCommand = new RelayCommand(EnableAutoResetSignInAsync);
     }
@@ -6843,6 +6864,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                     {
                         _signInResetLatched = false;
                         _signInAutoResetRan = false;
+                        _signInGentleSpent = false;
+                        _signInLastResetWasGentle = false;
                         _signInOptInOffered = !_signInResetWasAutomatic && !autoResetOn;
                         var name = Accounts.FirstOrDefault(a => a.Id == e.AccountId)?.RenderName ?? string.Empty;
                         _log.LogInformation("Sign-in reset worked: the relaunch of {AccountId} passed sign-in.", e.AccountId);
@@ -6861,6 +6884,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 {
                     _signInResetLatched = false;
                     _signInAutoResetRan = false;
+                    _signInGentleSpent = false;
+                    _signInLastResetWasGentle = false;
                     ApplySignInState(SignInLineState.None, accountId: e.AccountId);
                 });
             }
@@ -6882,7 +6907,17 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             _signInRefusedPid = e.Pid;
             _signInRefusedTarget = record.Target;
             _signInOpenGames = openGames;
-            if (record.AfterReset)
+            if (record.AfterReset && _signInLastResetWasGentle)
+            {
+                // The reset that left the games open did not clear it. Not the end: the reset that closes every
+                // Roblox window is still untried, so the button stays and now names what it will close.
+                _signInLastResetWasGentle = false;
+                _log.LogWarning(
+                    "Sign-in reset with the other clients left running did not clear Roblox's refusal for {AccountId}; {Windows} Roblox window(s) open. The reset that closes them is offered.",
+                    e.AccountId, openGames);
+                ApplySignInState(SignInLineState.Refused, accountId: e.AccountId);
+            }
+            else if (record.AfterReset)
             {
                 // The reset did not clear it: no more resets until a launch passes or the app restarts.
                 _signInResetLatched = true;
@@ -7055,7 +7090,10 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 return;
             }
 
-            if (!automatic && now > _signInOpenGames)
+            // With a game open and the gentle reset untried, a click ends the refused client only: nothing the label
+            // would have had to count. Otherwise the click closes every Roblox window, and the label's count is the consent.
+            var gentle = !automatic && !_signInGentleSpent && now > 0;
+            if (!automatic && !gentle && now > _signInOpenGames)
             {
                 _log.LogInformation("Sign-in reset not run: {Now} Roblox window(s) are open, the button said {Shown}. Label refreshed.", now, _signInOpenGames);
                 _signInOpenGames = now;
@@ -7071,18 +7109,45 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 _signInAutoResetRan = true;
             }
 
-            _log.LogInformation("Sign-in reset started for {AccountId}; {Windows} Roblox window(s) will close. Automatic: {Automatic}.", accountId, now, automatic);
-            ApplySignInState(SignInLineState.Resetting);
+            if (gentle)
+            {
+                _log.LogInformation(
+                    "Sign-in reset started for {AccountId}; only the refused client closes, {Windows} Roblox window(s) stay open. Automatic: False.",
+                    accountId, now);
+            }
+            else
+            {
+                _log.LogInformation("Sign-in reset started for {AccountId}; {Windows} Roblox window(s) will close. Automatic: {Automatic}.", accountId, now, automatic);
+            }
 
-            // Stop all really does close them all at once: none of these exits is a drop-out to alert on.
-            ExpectCloseForAll();
-            ExpectCloseForAllObserved?.Invoke();
+            _signInLastResetWasGentle = false;
+            ApplySignInState(SignInLineState.Resetting);
 
             SignInResetResult result;
             try
             {
-                var run = SignInResetRun;
-                result = await Task.Run(() => run()).ConfigureAwait(true);
+                if (gentle)
+                {
+                    // One client is ended, the refused account's own: only that exit is expected.
+                    ExpectClose(accountId);
+                    var endTracked = _processTracker.Attached.TryGetValue(accountId, out var tracked) && tracked.Pid == excludePid;
+                    var gentleRun = SignInGentleResetRun;
+                    result = await Task.Run(() => gentleRun(accountId, excludePid, endTracked)).ConfigureAwait(true);
+                    if (result is SignInResetResult.Reset or SignInResetResult.ResetFileAbsent)
+                    {
+                        // The file was set aside with games open: that try is used, whatever the relaunch shows.
+                        _signInGentleSpent = true;
+                        _signInLastResetWasGentle = true;
+                    }
+                }
+                else
+                {
+                    // Stop all really does close them all at once: none of these exits is a drop-out to alert on.
+                    ExpectCloseForAll();
+                    ExpectCloseForAllObserved?.Invoke();
+                    var run = SignInResetRun;
+                    result = await Task.Run(() => run()).ConfigureAwait(true);
+                }
             }
             catch (Exception ex)
             {
@@ -7176,6 +7241,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             SignInResetAutomatic: _signInResetWasAutomatic,
             SignInOfferAutomatic: _signInOptInOffered,
             SignInOpenGames: _signInOpenGames,
+            SignInGentleSpent: _signInGentleSpent,
             HandoffRefused: _handoffRefused,
             HandoffRefusedOwner: _handoffRefusedOwner)));
     }

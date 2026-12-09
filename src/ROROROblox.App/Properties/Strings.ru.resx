@@ -3930,6 +3930,9 @@ RoRoRo спрашивает про обводку кнопок только дл
   <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
     <value>Сброс не помог. Roblox по-прежнему отклоняет вход на этом ПК. Переустановка Roblox уже помогала.</value>
   </data>
+  <data name="RobloxLine_SignInStillRefusedGamesOpen" xml:space="preserve">
+    <value>Сброс не помог при открытых окнах Roblox. Закрытие всех окон Roblox и сброс уже помогали.</value>
+  </data>
   <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
     <value>Окно Roblox всё ещё открыто, поэтому ничего не сброшено. Закройте его и повторите.</value>
   </data>

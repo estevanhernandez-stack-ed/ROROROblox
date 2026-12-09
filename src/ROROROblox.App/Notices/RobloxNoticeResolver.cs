@@ -42,7 +42,8 @@ public enum RobloxNoticeTone { Warning, Info }
 /// <param name="SignInAccountName">The display name the <see cref="SignInLineState.Reset"/> sentence names.</param>
 /// <param name="SignInResetAutomatic">The reset the <see cref="SignInLineState.Reset"/> sentence reports ran without a click, so the sentence says why.</param>
 /// <param name="SignInOfferAutomatic">The <see cref="SignInLineState.Reset"/> sentence carries "Do this automatically next time" (a clicked reset worked and the setting is off).</param>
-/// <param name="SignInOpenGames">How many Roblox windows the reset button would close (windowed clients, not the refused launch's own); picks the button's words.</param>
+/// <param name="SignInOpenGames">How many Roblox windows are open besides the refused launch's own (windowed clients). The button names them only when its click will close them: see <paramref name="SignInGentleSpent"/>.</param>
+/// <param name="SignInGentleSpent">The reset that leaves games open has run since the last launch that passed sign-in, and the refusal came back. The next reset closes every Roblox window, so the sentence says so and the button counts them.</param>
 /// <param name="HandoffRefused">RoRoRo held the last launch because Roblox would have run it in a tray client that started before the launch's own identity stamp, and it could not be replaced (1.42.1, 1.42.2); cleared by the next launch.</param>
 /// <param name="HandoffRefusedOwner">The account whose launch is already on its way into that tray client; empty otherwise. Until 2026-12-06 it also named the account whose game left the tray client, which does not say whose name it carries.</param>
 internal sealed record RobloxLineInputs(
@@ -62,7 +63,8 @@ internal sealed record RobloxLineInputs(
     string SignInAccountName = "",
     int SignInOpenGames = 0,
     bool SignInResetAutomatic = false,
-    bool SignInOfferAutomatic = false);
+    bool SignInOfferAutomatic = false,
+    bool SignInGentleSpent = false);
 
 /// <param name="WithLink">The notice carries a link out: the status page for an outage, the release notes for a newer update.</param>
 /// <param name="WithOptIn">The notice carries "Do this automatically next time" (1.43.1); <paramref name="OptInLabel"/> is its words.</param>
@@ -158,14 +160,15 @@ internal static class RobloxNoticeResolver
             SignInLineState.StillRefused => (Loc.Get("RobloxLine_SignInStillRefused"), RobloxNoticeTone.Warning),
             SignInLineState.ClientsStillRunning => (Loc.Get("RobloxLine_SignInClientsStillRunning"), RobloxNoticeTone.Warning),
             SignInLineState.FileBusy => (Loc.Get("RobloxLine_SignInFileBusy"), RobloxNoticeTone.Warning),
-            _ => (Loc.Get("RobloxLine_SignInRefused"), RobloxNoticeTone.Warning),
+            _ => (Loc.Get(inputs.SignInGentleSpent ? "RobloxLine_SignInStillRefusedGamesOpen" : "RobloxLine_SignInRefused"), RobloxNoticeTone.Warning),
         };
 
         // The button names its cost (the click is the consent), so its words carry the live count of windows it closes.
+        // Until the reset that leaves games open has been tried, a click closes none of them, and the words say nothing of closing.
         var withReset = inputs.SignIn is SignInLineState.Refused or SignInLineState.ClientsStillRunning or SignInLineState.FileBusy;
         var label = !withReset
             ? string.Empty
-            : inputs.SignInOpenGames > 0
+            : inputs.SignInGentleSpent && inputs.SignInOpenGames > 0
                 ? Loc.Plural("RobloxLine_SignInResetAction_Close", inputs.SignInOpenGames)
                 : Loc.Get("RobloxLine_SignInResetAction");
         var withOptIn = inputs.SignIn == SignInLineState.Reset && inputs.SignInOfferAutomatic && !inputs.SignInResetAutomatic;

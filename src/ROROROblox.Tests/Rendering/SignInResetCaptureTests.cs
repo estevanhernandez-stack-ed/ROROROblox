@@ -32,7 +32,7 @@ public class SignInResetCaptureTests
 
     public SignInResetCaptureTests(Xunit.Abstractions.ITestOutputHelper output) => _output = output;
 
-    private static RobloxLineState Line(SignInLineState state, int openGames = 0, bool offerOptIn = false) =>
+    private static RobloxLineState Line(SignInLineState state, int openGames = 0, bool offerOptIn = false, bool gentleSpent = false) =>
         RobloxNoticeResolver.Resolve(new RobloxLineInputs(
             ContestedText: "",
             Status: RobloxStatusReading.None,
@@ -45,7 +45,8 @@ public class SignInResetCaptureTests
             SignIn: state,
             SignInAccountName: "NovaFake",
             SignInOpenGames: openGames,
-            SignInOfferAutomatic: offerOptIn));
+            SignInOfferAutomatic: offerOptIn,
+            SignInGentleSpent: gentleSpent));
 
     [OptInFact]
     public void WriteTheRobloxLineCaptures_ForTheRefusedSignInStates()
@@ -57,6 +58,7 @@ public class SignInResetCaptureTests
         {
             ("refused-no-game-open.png", Line(SignInLineState.Refused, openGames: 0)),
             ("refused-3-games-open.png", Line(SignInLineState.Refused, openGames: 3)),
+            ("refused-again-3-games-open.png", Line(SignInLineState.Refused, openGames: 3, gentleSpent: true)),
             ("reset-clicked-with-opt-in.png", Line(SignInLineState.Reset, offerOptIn: true)),
             ("still-refused.png", Line(SignInLineState.StillRefused)),
         };

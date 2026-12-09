@@ -3930,6 +3930,9 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
   <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
     <value>A redefinição não resolveu. O Roblox ainda recusa o login neste PC. Reinstalar o Roblox já resolveu isso antes.</value>
   </data>
+  <data name="RobloxLine_SignInStillRefusedGamesOpen" xml:space="preserve">
+    <value>A redefinição não resolveu com janelas do Roblox abertas. Fechar todas as janelas do Roblox e redefinir já resolveu isso antes.</value>
+  </data>
   <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
     <value>Uma janela do Roblox ainda está aberta, então nada foi redefinido. Feche-a e tente de novo.</value>
   </data>

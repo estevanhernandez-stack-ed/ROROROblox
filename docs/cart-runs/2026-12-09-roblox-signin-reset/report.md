@@ -13,8 +13,10 @@ Attended run, 2026-12-09. Branch `spec/1.43.1-signin-reset`, from `8efd77e`. Not
 | 4. The new strings pass the translation verifier | done | `08a393e` (session-model read, eleven fixes), `6f0e3f9` (the English gained "before") |
 | 5. Docs, disclosure and a whole green suite | done | this commit |
 | 6. A live run on the owner's word | ran 2026-12-09, record in `live-run.md` | the fix it led to is in the commit that adds `live-run.md` |
+| 7. The reset leaves the games open | done, class hold (the owner's ruling after item 6) | the commit that adds item 7 to the list |
+| 8. A live run of the gentle reset | not run; waits for the owner's word | |
 
-Suite on the branch's last tree: 4,598 unit + 27 harness passed, 0 failed, 16 opt-in capture
+Suite on the branch's last tree: 4,616 unit + 27 harness passed, 0 failed (4,598 when this report was first written), 16 opt-in capture
 tests and 1 harness test skipped by design. Each build item was verified by breaking the code its
 acceptance line names and watching the test fail.
 

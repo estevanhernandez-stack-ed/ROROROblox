@@ -2316,3 +2316,25 @@ One swap. The direct download has not been run.
 **A lead on the cause, not a finding:** RoRoRo's log shows Roblox refusing three saved accounts at the account level from about 23:30 the night before the PC-wide refusal appeared at boot. The 2026-12-07 entry noted a challenged account in two of three sightings.
 
 **What would reopen the decision:** a reset through the button that logs `Reset` and is followed by a refused relaunch; or a second trial of the gentle order that fails.
+
+### 2026-12-09 — The gentle reset is built: the first click leaves the games open
+
+**Context:** the reset as first built ended every Roblox client before it renamed Roblox's saved sign-in file, games included, and the button said how many windows it would close. The owner asked whether it had to. The staged run the same day answered once: by hand, with one game open, ending only the refused client and renaming the file cleared the refusal and the game never closed. The owner ruled that the gentle reset goes into 1.43.1.
+
+**Decision:** two steps, the second only if the first fails.
+- With another game window open, the first click ends the refused account's client and nothing else (`RobloxSignInReset.ResetLeavingOtherClientsAsync`, through `StopAccount`), waits for that one pid to leave the process list, renames the file, and launches the account again. The button reads "Reset Roblox's sign-in": it closes nothing of the user's, so it counts nothing.
+- If that launch is refused, the line reads "The reset did not clear it with Roblox windows open. Closing every Roblox window and resetting has fixed this before." and the button becomes the close-all reset as first built: label with the live count, refused when more windows are open than it showed, and the latch after it.
+- With no game window open, the first click is the close-all reset, unchanged. That is the path the staged run proved through the button, and with no game open it closes nothing of the user's either.
+- The automatic setting is unchanged: only with no game window open, the close-all reset, and never after a gentle reset.
+
+**Why not gentle everywhere:** with no game open the two resets differ only in whether Roblox's tray client is ended, and ending it there is safe and proven. The gentle path is confined to the case it exists for.
+
+**Why the gentle reset never ends a tray client:** ending one by hand with a game open left Roblox's tray record naming a dead process, and the next launch died at start (#309, seen in the staged run). The relaunch goes through the ordinary launch path, which replaces a tray client the safe way.
+
+**What is not known:** whether a tray client that loaded the refused sign-in, left running across the rename, puts the refusal back. The by-hand trial had no tray client. If it does, the user sees the second button, not a dead end. One trial is behind the gentle order, and none behind the built gentle path: run-list item 8.
+
+**Tests:** the gentle reset never calls `StopAll` and leaves every other pid listed; no rename while the refused pid is listed; a refused relaunch after it does not latch; the close-all reset after it does. Making the click never gentle and making the gentle reset call `StopAll` failed thirteen tests. Suite 4,616 unit + 27 harness.
+
+**Copy the owner approved that changed for this:** the reviewer letter (section 1's second NEW bullet, section 2's "Ending processes", two lines of section 3), the release notes (four passages, listed in its banner), `docs/PRIVACY.md` (what the click does). One new string in nine languages, not yet through the verifier.
+
+**What would reopen it:** the gentle reset failing in item 8's run, or a field report of the second button appearing every time: then the first click should be the close-all reset again, with its count.

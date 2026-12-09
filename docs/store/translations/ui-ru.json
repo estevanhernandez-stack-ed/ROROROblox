@@ -1298,6 +1298,7 @@
   "RobloxLine_SignInResetting": "Идёт сброс входа Roblox.",
   "RobloxLine_SignInReset": "Вход Roblox сброшен. Выполнен вход: {0}.",
   "RobloxLine_SignInStillRefused": "Сброс не помог. Roblox по-прежнему отклоняет вход на этом ПК. Переустановка Roblox уже помогала.",
+  "RobloxLine_SignInStillRefusedGamesOpen": "Сброс не помог при открытых окнах Roblox. Закрытие всех окон Roblox и сброс уже помогали.",
   "RobloxLine_SignInClientsStillRunning": "Окно Roblox всё ещё открыто, поэтому ничего не сброшено. Закройте его и повторите.",
   "RobloxLine_SignInFileBusy": "Не удалось переместить файл сохранённого входа Roblox, поэтому ничего не сброшено. Повторите попытку.",
   "RobloxLine_SignInResetAction": "Сбросить вход Roblox",

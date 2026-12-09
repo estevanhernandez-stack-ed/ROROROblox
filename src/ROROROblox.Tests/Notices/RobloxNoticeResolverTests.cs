@@ -214,12 +214,38 @@ public sealed class RobloxNoticeResolverTests : IDisposable
     [InlineData(1, "Close 1 Roblox window and reset")]
     [InlineData(2, "Close 2 Roblox windows and reset")]
     [InlineData(5, "Close 5 Roblox windows and reset")]
-    public void TheResetButtonsWords_CarryTheLiveCountWithItsPluralForm(int open, string label)
+    public void TheResetButtonsWords_CarryTheLiveCountWithItsPluralForm_OnceTheClickWillCloseThem(int open, string label)
     {
-        var top = RobloxNoticeResolver.Resolve(Quiet() with { SignIn = SignInLineState.Refused, SignInOpenGames = open }).Top!;
+        var top = RobloxNoticeResolver.Resolve(Quiet() with { SignIn = SignInLineState.Refused, SignInOpenGames = open, SignInGentleSpent = true }).Top!;
 
         Assert.Equal(label, top.ResetLabel);
         Assert.Equal(label, new RobloxNoticeViewModel(top).ResetSignInLabel);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(5)]
+    public void BeforeTheGentleResetIsSpent_TheButtonNeverSpeaksOfClosingWindows_HoweverManyAreOpen(int open)
+    {
+        foreach (var state in new[] { SignInLineState.Refused, SignInLineState.ClientsStillRunning, SignInLineState.FileBusy })
+        {
+            var top = RobloxNoticeResolver.Resolve(Quiet() with { SignIn = state, SignInOpenGames = open }).Top!;
+
+            Assert.Equal("Reset Roblox's sign-in", top.ResetLabel);
+        }
+    }
+
+    [Fact]
+    public void OnceTheGentleResetIsSpent_TheRefusedSentenceSaysTheResetDidNotClearItWithWindowsOpen()
+    {
+        var before = RobloxNoticeResolver.Resolve(Quiet() with { SignIn = SignInLineState.Refused, SignInOpenGames = 2 }).Top!;
+        var after = RobloxNoticeResolver.Resolve(Quiet() with { SignIn = SignInLineState.Refused, SignInOpenGames = 2, SignInGentleSpent = true }).Top!;
+
+        Assert.Equal("Roblox refused the sign-in on this PC (Error 403). Resetting Roblox's saved sign-in has fixed this before.", before.Text);
+        Assert.Equal("The reset did not clear it with Roblox windows open. Closing every Roblox window and resetting has fixed this before.", after.Text);
+        Assert.True(after.WithReset);
+        Assert.Equal(RobloxNoticeTone.Warning, after.Tone);
     }
 
     [Fact]
@@ -401,18 +427,19 @@ public sealed class RobloxNoticeResolverTests : IDisposable
     }
 
     [Fact]
-    public void TheThirtyOneSentencesCarryNoneOfTheForbiddenWords()
+    public void TheThirtyTwoSentencesCarryNoneOfTheForbiddenWords()
     {
         var values = RobloxLineValues();
 
-        // Thirty-one keys (the automatic reset's sentence and the opt-in button joined on 2026-12-09, 1.43.1, item 3; neither
+        // Thirty-two keys (the sentence for a reset that left the games open and did not clear it joined on 2026-12-09, 1.43.1,
+        // the owner's gentle-reset ruling). Before that, thirty-one keys (the automatic reset's sentence and the opt-in button joined on 2026-12-09, 1.43.1, item 3; neither
         // says "account" or names RoRoRo). Before that, twenty-nine keys (the sign-in reset joined on 2026-12-09, 1.43.1: five sentences, the button and its
         // plural family; the line still never says the word "account" nor names RoRoRo). Before that, twenty-two keys (the refused sign-in joined on 2026-12-09, 1.43.1, and its line says nothing about the account on purpose; the stale handoff joined on 2026-11-30, #309, and its named form the same night;
         // the held launch and its named form on 2026-12-03, 1.42.1), two of them plural families
         // (one/other/few/many) in the catalog.
         var bases = values.Keys.Select(k => Regex.Replace(k, "_(one|other|few|many)$", "")).Distinct().ToList();
-        Assert.Equal(31, bases.Count);
-        Assert.Equal(40, values.Count);
+        Assert.Equal(32, bases.Count);
+        Assert.Equal(41, values.Count);
 
         foreach (var (key, value) in values)
         {

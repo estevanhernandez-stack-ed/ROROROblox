@@ -57,3 +57,22 @@ Branch `spec/1.43.1-signin-reset`, attended. Spec: `docs/superpowers/specs/2026-
   Verify: Roblox's client log for each launch.
   Stop class: stop
   State 2026-12-09: ran, 14:36 to 14:55 CST, record in `live-run.md`. Two refused sign-ins on one test account, both recognised. Ran: recognition (twice), a by-hand reset with a game left open (passed), the button's reset with no game open (passed, relaunch signed in). Did not run: the automatic setting, the button with games open, the Store build. Found and fixed: the reset button was drawn under "+1 more" when a second notice was true.
+
+- [x] **7. The reset leaves the games open**
+  Spec ref: the spec's banner of 2026-12-09; `docs/decisions.md`, "The gentle reset is built". The owner's ruling, 2026-12-09, after item 6. Depends on 2.
+  What to build:
+  **(a) The reset.** `RobloxSignInReset.ResetLeavingOtherClientsAsync(accountId, refusedPid, endTrackedClient)`: ends the refused account's tracked client through `StopAccount`, polls the process list for that one pid for up to 15 s, renames the file. Never `StopAll`. Never a tray client.
+  **(b) The flow.** In `MainViewModel`: with another game window open and the gentle reset untried, a click runs (a) and launches again. Passed: the Info notice, as before. Refused: the line says the reset did not clear it with windows open, the button stays and now names the windows it will close, and the next click is the close-all reset with its guard and its latch. Nothing was set aside (the client would not exit, the file would not move): the gentle reset is not spent. With no game window open the first click is the close-all reset, unchanged. The automatic setting is unchanged and never runs after a gentle reset.
+  **(c) The words.** The button reads "Reset Roblox's sign-in" until its click will close windows. One new sentence, `RobloxLine_SignInStillRefusedGamesOpen`, in nine languages.
+  Size M.
+  Acceptance: Done when tests show the gentle reset never calling `StopAll` and leaving the other pids in the list; no rename while the refused pid is listed; the first click with a game open producing one gentle reset, no close-all, one launch; a refused relaunch after it not latching, saying so, and the next click closing every window; a refused relaunch after that latching; a gentle reset that set nothing aside not being spent; a launch that passes re-arming it.
+  Verify: the full suite. Make the click never gentle, and make the gentle reset call `StopAll`: thirteen tests fail.
+  Stop class: hold
+  State 2026-12-09: built. Suite 4,616 unit + 27 harness, 0 failed. Both breaks were made and thirteen tests failed. The one new string has no verifier verdict yet (item 4's method, from a pushed commit).
+
+- [ ] **8. A live run of the gentle reset, on the owner's word**
+  Spec ref: `live-run.md` > What it does not show
+  What to build: Not a build item. The owner's walk-through and this are one sitting. Stage the refusal as item 6 did, with one of the owner's games open, on a dev build with real data, his word for each step, two refused sign-ins at most on one healthy account. First refusal: the button, pressed by him, with his game open; the game stays, the account signs in. Second refusal, with the setting on and no game open: the automatic reset. Never end a tray client by hand.
+  Acceptance: Done when `live-run.md` gains a second table with times from Roblox's log, and says which of these ran. If the gentle reset does not clear it, record that, press the second button, and record that.
+  Verify: Roblox's client log for each launch; a screenshot of each state of the line.
+  Stop class: stop
