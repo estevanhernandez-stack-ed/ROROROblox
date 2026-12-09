@@ -100,6 +100,75 @@ public class SignInResetCaptureTests
         }
     }
 
+    /// <summary>
+    /// The balloon for a refused sign-in (item 9), as the tray draws it in the brand theme: English, and the two
+    /// languages with the longest title (German, 61 of 63 characters) and the longest body (French). The strings
+    /// come from the catalogs on disk with the button's label filled in, the way the app fills it.
+    /// </summary>
+    [OptInFact]
+    public void WriteTheBalloonCaptures_ForTheRefusedSignIn()
+    {
+        var dir = Path.Combine(RepoRoot(), "docs", "cart-runs", "2026-12-09-roblox-signin-reset", "captures");
+        Directory.CreateDirectory(dir);
+
+        foreach (var culture in new[] { "en", "de", "fr" })
+        {
+            var catalog = SignInToastTests.Catalog(culture);
+            var title = catalog["SignInToast_Title"];
+            var body = string.Format(catalog["SignInToast_Body"], catalog["RobloxLine_SignInResetAction"]);
+            var file = $"balloon-refused-{culture}.png";
+
+            var png = ThemedWindowRender.Inspect(
+                MainWindowOneAccountFitsTests.BuiltIn("brand"),
+                $"Refused sign-in balloon capture, {file}",
+                () => new Window
+                {
+                    Width = 420,
+                    Height = 320,
+                    Content = new System.Windows.Controls.Border
+                    {
+                        Padding = new Thickness(16),
+                        Child = new ROROROblox.App.Tray.AlertBalloon
+                        {
+                            Title = title,
+                            Body = body,
+                            AccountId = Guid.NewGuid(),
+                            HorizontalAlignment = HorizontalAlignment.Left,
+                            VerticalAlignment = VerticalAlignment.Top,
+                        },
+                    },
+                },
+                content =>
+                {
+                    var balloon = (FrameworkElement)((System.Windows.Controls.Border)content).Child;
+                    var w = (int)Math.Ceiling(balloon.ActualWidth) + 32;
+                    var h = (int)Math.Ceiling(balloon.ActualHeight) + 32;
+                    Assert.True(balloon.ActualWidth > 0 && balloon.ActualHeight > 0, $"{file}: the balloon is zero sized");
+                    var visual = new DrawingVisual();
+                    using (var dc = visual.RenderOpen())
+                    {
+                        dc.DrawRectangle(
+                            content.TryFindResource("BgBrush") as Brush ?? throw new InvalidOperationException("BgBrush did not resolve."),
+                            null, new Rect(0, 0, w, h));
+                        dc.DrawRectangle(new VisualBrush(balloon) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top },
+                            null, new Rect(16, 16, balloon.ActualWidth, balloon.ActualHeight));
+                    }
+
+                    var bitmap = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
+                    bitmap.Render(visual);
+                    var encoder = new PngBitmapEncoder();
+                    encoder.Frames.Add(BitmapFrame.Create(bitmap));
+                    using var stream = new MemoryStream();
+                    encoder.Save(stream);
+                    return stream.ToArray();
+                });
+
+            var path = Path.Combine(dir, file);
+            File.WriteAllBytes(path, png);
+            _output.WriteLine($"{path} ({png.Length} bytes): title {title.Length} chars, body {body.Length} chars");
+        }
+    }
+
     private static string RepoRoot()
     {
         var dir = AppContext.BaseDirectory;

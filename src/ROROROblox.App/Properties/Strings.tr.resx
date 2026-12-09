@@ -3960,4 +3960,10 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
   <data name="RobloxLine_SignInOptIn" xml:space="preserve">
     <value>Bir dahaki sefere bunu otomatik yap</value>
   </data>
+  <data name="SignInToast_Title" xml:space="preserve">
+    <value>Roblox bu bilgisayarda girişi reddetti (403 hatası)</value>
+  </data>
+  <data name="SignInToast_Body" xml:space="preserve">
+    <value>Roblox'un kayıtlı girişini sıfırlamak bunu daha önce düzeltti. RoRoRo'yu açmak için buraya tıkla, ardından "{0}" düğmesine bas.</value>
+  </data>
 </root>

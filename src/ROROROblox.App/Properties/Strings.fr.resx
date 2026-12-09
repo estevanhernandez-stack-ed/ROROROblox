@@ -3960,4 +3960,10 @@ Les alertes arriveront sur ce serveur — sur votre téléphone aussi, tant que 
   <data name="RobloxLine_SignInOptIn" xml:space="preserve">
     <value>Le faire automatiquement la prochaine fois</value>
   </data>
+  <data name="SignInToast_Title" xml:space="preserve">
+    <value>Roblox a refusé la connexion sur ce PC (erreur 403)</value>
+  </data>
+  <data name="SignInToast_Body" xml:space="preserve">
+    <value>Réinitialiser la connexion enregistrée de Roblox a déjà permis de régler ce problème. Cliquez ici pour ouvrir RoRoRo, puis cliquez sur « {0} ».</value>
+  </data>
 </root>

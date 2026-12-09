@@ -70,9 +70,19 @@ Branch `spec/1.43.1-signin-reset`, attended. Spec: `docs/superpowers/specs/2026-
   Stop class: hold
   State 2026-12-09: built. Suite 4,616 unit + 27 harness, 0 failed. Both breaks were made and thirteen tests failed. The one new string went through the cloud verifier at `cf3eca1` with the other sixteen: 136 pairs judged, 136 approve, none to revise.
 
-- [ ] **8. A live run of the gentle reset, on the owner's word**
+- [x] **8. A live run of the gentle reset, on the owner's word**
   Spec ref: `live-run.md` > What it does not show
   What to build: Not a build item. The owner's walk-through and this are one sitting. Stage the refusal as item 6 did, with one of the owner's games open, on a dev build with real data, his word for each step, two refused sign-ins at most on one healthy account. First refusal: the button, pressed by him, with his game open; the game stays, the account signs in. Second refusal, with the setting on and no game open: the automatic reset. Never end a tray client by hand.
   Acceptance: Done when `live-run.md` gains a second table with times from Roblox's log, and says which of these ran. If the gentle reset does not clear it, record that, press the second button, and record that.
   Verify: Roblox's client log for each launch; a screenshot of each state of the line.
   Stop class: stop
+  State 2026-12-09: ran, 16:01 to 16:36 CST, second table in `live-run.md`. Two refused sign-ins on one test account, both recognised. Ran: the button pressed by the owner with one of his games open (the game stayed, the account signed in 5 s after the click), and the automatic reset with the setting on and no game open (signed in 14 s after the launch, no click). Did not run: the second button after a gentle reset that did not clear it, the latch, the Store build. Found: RoRoRo logs a stale tray record after a gentle reset (wrong, log only), and the fix sits in a window the user is not looking at, which became item 9.
+
+- [x] **9. A balloon says where the fix is**
+  Spec ref: the spec's second banner of 2026-12-09; `docs/decisions.md`, "The refused sign-in gets a balloon". The owner's question after item 8's first refusal, and his yes. Depends on 1.
+  What to build: when the line asks for a click (the refused sentence with its button) and RoRoRo's main window is not the window in front, one balloon through the tray's existing drawn balloon. Title: the line's first sentence. Body: the line's second sentence, then "Click here to open RoRoRo, then press" and the button's own label, filled in from the button's string. A click brings the window forward on the refused account's row and resets nothing. One per run of refusals. None when the automatic reset is about to run, none when a reset's own relaunch is refused, none once resets are latched off. Not a new alert kind: no destinations, no Discord or phone leg, no settings row.
+  Size S.
+  Acceptance: Done when tests show one balloon naming the button and carrying the account; none while the window is in front, and that moment not spending it; none for a second refusal in the run, and one again after a launch passes; none when the automatic reset runs; the two strings fitting 63 and 255 characters in nine languages with the label filled in; the balloon's words matching the line's in nine languages; exactly three callers of `ShowToast` in the app.
+  Verify: the full suite. Five breaks (shown in front, shown every time, never re-armed, shown with the automatic reset, no account on it): one test red for each.
+  Stop class: hold
+  State 2026-12-09: built. Suite 4,651 unit + 27 harness, 0 failed. The five breaks were made and each turned one test red. No live look: both of the sitting's refused sign-ins were spent before it was built. Three drawn captures instead, in `captures/`: `balloon-refused-en.png`, `-de.png` (the longest title, 61 of 63 characters) and `-fr.png` (the longest body). The two new strings wait for the cloud verifier, which needs the pushed commit.

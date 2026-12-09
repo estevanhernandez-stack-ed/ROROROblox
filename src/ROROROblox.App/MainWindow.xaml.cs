@@ -54,6 +54,10 @@ internal partial class MainWindow : FluentWindow
         // cannot be read from the coordinator's timer thread, so it is pushed here on every change.
         IsVisibleChanged += (_, _) => PushVisibility();
         StateChanged += (_, _) => PushVisibility();
+        // The refused sign-in's balloon is for a line the user cannot see; while this window is the one in
+        // front the line is in view and the balloon stays away (1.43.1).
+        Activated += (_, _) => viewModel.SetMainWindowActive(true);
+        Deactivated += (_, _) => viewModel.SetMainWindowActive(false);
 
         // The keyboard vocabulary (F-112), built from the one shared table so the bindings here,
         // the menu hints, and the About page's list cannot drift apart. Editing controls keep

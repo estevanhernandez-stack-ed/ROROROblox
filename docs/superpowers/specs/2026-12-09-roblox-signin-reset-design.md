@@ -9,6 +9,14 @@
 > never after a gentle reset. The gentle reset never ends a tray client. Evidence and what is not
 > known: `docs/decisions.md`, the two 2026-12-09 entries on the staged run and the gentle reset;
 > run-list items 7 and 8. The body is kept as written.
+>
+> **Banner, 2026-12-09 (evening): the body has no balloon.** After the gentle reset's live run
+> the owner asked whether the refusal needs its own notification, and said yes to one. As
+> built: when the line asks for a click and the main window is not the window in front, one
+> balloon (the tray's drawn balloon) says what the line says and names the button; a click
+> brings the window forward and resets nothing. Once per run of refusals, never when the
+> automatic reset runs. It calls `ShowToast` directly and is not an alert kind.
+> `docs/decisions.md`, the 2026-12-09 entry on the balloon; run-list item 9.
 
 Status: draft for the owner's review, 2026-12-09. Nothing is built.
 

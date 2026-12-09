@@ -2338,3 +2338,34 @@ One swap. The direct download has not been run.
 **Copy the owner approved that changed for this:** the reviewer letter (section 1's second NEW bullet, section 2's "Ending processes", two lines of section 3), the release notes (four passages, listed in its banner), `docs/PRIVACY.md` (what the click does). One new string in nine languages. The cloud verifier judged it with the other sixteen at `cf3eca1`: 136 pairs, 136 approve, none to revise (the setting-description finding overruled earlier the same day was not raised this time).
 
 **What would reopen it:** the gentle reset failing in item 8's run, or a field report of the second button appearing every time: then the first click should be the close-all reset again, with its count.
+### 2026-12-09 — The second sitting: the gentle button and the automatic reset each cleared a real refusal
+
+**What ran:** run-list item 8, 16:01 to 16:36 CST, the dev build at `cf3eca1` on the owner's real data, one test account, two staged refusals (the budget). Record: `docs/cart-runs/2026-12-09-roblox-signin-reset/live-run.md`, second table.
+
+**The gentle reset, through the button.** With one of the owner's games open, Roblox refused the test account (403 on the redeem at 16:02:28.454, 53 bytes). The owner pressed "Reset Roblox's sign-in" at 16:09:17.451. RoRoRo ended only the refused client, renamed the file 525 ms later and launched again; the account joined its place at 16:09:22 and the game that was open never closed.
+
+**The automatic reset.** The owner turned the setting on from the line. With no game open, the next refusal (16:34:55.388) was recognised at 16:35:03.159, the reset started 14 ms later with no click, and the account joined its place at 16:35:07: 14.2 s from the launch.
+
+**A wrong warning, found.** After the gentle reset RoRoRo read Roblox's tray record, found it naming the client it had just ended, and logged that the relaunch "will likely crash at start" (#309). It did not, and the record read clean nine seconds later. A record naming a dead *windowed* client has now not crashed the next launch twice (14:46:13, 16:09:18); the one that did crash a launch (14:48:10) named a dead *tray* client. The warning does not tell them apart. It is log only, because the notice on screen waits for Roblox's log to confirm a crash. Not fixed in 1.43.1.
+
+**What is still tests only:** the second button after a gentle reset that did not clear it, and the latch. Not known: whether a tray client that loaded the refused sign-in, left alive across a gentle reset, brings the refusal back; none was present.
+
+**What would reopen it:** a start crash after a gentle reset in the field. Then the stale-record reading is right about windowed clients after all, and the gentle reset has to wait for the record to clear.
+
+### 2026-12-09 — The refused sign-in gets a balloon, and it does not go through the alert dispatcher
+
+**Why:** after pressing the button in the second sitting the owner asked whether the refusal needs its own notification, "so that the user knows where to look". It does. When this happens Roblox's own "Error Code: 403" box is in front, and the line with the fix is in RoRoRo's window behind it.
+
+**What was built (run-list item 9):** when the line asks for a click and RoRoRo's main window is not the window in front, `MainViewModel.ShowSignInRefusedToastOnce` shows one balloon through `ITrayService.ShowToast`, the drawn balloon alerts already use. Its title is the line's first sentence; its body is the line's second sentence and then "Click here to open RoRoRo, then press" with the button's own label filled in from `RobloxLine_SignInResetAction`. A click brings the main window forward on the refused account's row. One per run of refusals (re-armed by a launch that passes sign-in). None when the automatic reset is about to run, none when a reset's own relaunch is refused (the user just clicked in RoRoRo), none once resets are latched off (there is no button to point at).
+
+**The fork: a direct call, not a new alert kind.** Since v1.33 `AlertDispatcher` has been the one producer of an alert on screen, because it alone knows the destinations, the per-account mute and the quiet period (`OnePathToTheScreenFenceTests`). A new `AlertKind` would have inherited all three. It would also have needed a destinations list in the Discord config, a settings row, payloads for the webhook and phone legs, and with the phone leg a network change to disclose. That is a feature, and 1.43.1 is a point release for one bug. The balloon is also a different thing from an alert: it answers a launch made seconds ago, it is not news about an account nobody is watching. So it calls `ShowToast` directly, as the one-time language notice at startup already does, and keeps its own cadence.
+
+**What that costs, said plainly:** the per-account mute and the destination ticks do not reach it. A user who turned every desktop alert off still gets this balloon, once per refusal. Its sound follows the alert sound setting, because the balloon's show path plays it. A launch made by auto-rejoin or a plugin while nobody is at the PC shows it too; it stays eight seconds and the line stays after it.
+
+**What holds it:** `SignInToastTests.ShowToastHasExactlyThreeCallers` (the dispatcher, the language notice, this), so a fourth direct caller has to be decided. The same file holds the two strings to 63 and 255 characters in nine languages with the label filled in, and holds the balloon's words to the line's own in nine languages. Five breaks were made (shown with the window in front, shown every time, never re-armed, shown with the automatic reset, no account on it); each turned one test red. Suite 4,651 unit + 27 harness.
+
+**Wording:** no new claim. The title and the body's first sentence are the line's approved sentences, word for word, in every language; only "Click here to open RoRoRo, then press ..." is new. Two strings in nine languages, owed a verifier run on the pushed commit.
+
+**Not done:** a live look. Both of the sitting's refused sign-ins were spent before it was built. Not shown either when an automatic reset starts and then stops because a game opened in between.
+
+**What would reopen it:** a request to mute it, or to get it on a phone. Then it becomes an alert kind with a row in Settings, and the direct call goes.

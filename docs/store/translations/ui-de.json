@@ -1308,6 +1308,8 @@
   "RobloxLine_SignInResetAction_Close_many": "{0} Roblox-Fenster schließen und zurücksetzen",
   "RobloxLine_SignInResetAuto": "Roblox hat die Anmeldung auf diesem PC abgelehnt, daher wurde die gespeicherte Roblox-Anmeldung zurückgesetzt. {0} ist angemeldet.",
   "RobloxLine_SignInOptIn": "Beim nächsten Mal automatisch machen",
+  "SignInToast_Title": "Roblox hat die Anmeldung auf diesem PC abgelehnt (Fehler 403)",
+  "SignInToast_Body": "Das Zurücksetzen der gespeicherten Roblox-Anmeldung hat das schon einmal behoben. Klicke hier, um RoRoRo zu öffnen, und klicke dann auf „{0}“.",
   "SettingsPage_AutoResetRobloxSignIn": "Roblox-Anmeldung automatisch zurücksetzen, wenn kein Spiel offen ist.",
   "SettingsPage_AutoResetRobloxSignIn_Description": "Wenn Roblox die Anmeldung auf diesem PC ablehnt (Fehler 403) und kein Roblox-Fenster offen ist, schließt RoRoRo die Hintergrund-Clients von Roblox, legt die gespeicherte Anmeldedatei von Roblox beiseite und startet ohne Nachfrage erneut. Ist ein Spiel offen, fragt es zuerst."
 }

@@ -3960,4 +3960,10 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
   <data name="RobloxLine_SignInOptIn" xml:space="preserve">
     <value>Rób to automatycznie następnym razem</value>
   </data>
+  <data name="SignInToast_Title" xml:space="preserve">
+    <value>Roblox odrzucił logowanie na tym komputerze (błąd 403)</value>
+  </data>
+  <data name="SignInToast_Body" xml:space="preserve">
+    <value>Zresetowanie zapisanego logowania Roblox już to naprawiało. Kliknij tutaj, aby otworzyć RoRoRo, a potem kliknij "{0}".</value>
+  </data>
 </root>

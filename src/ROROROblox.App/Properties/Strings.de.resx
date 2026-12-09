@@ -3960,4 +3960,10 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   <data name="RobloxLine_SignInOptIn" xml:space="preserve">
     <value>Beim nächsten Mal automatisch machen</value>
   </data>
+  <data name="SignInToast_Title" xml:space="preserve">
+    <value>Roblox hat die Anmeldung auf diesem PC abgelehnt (Fehler 403)</value>
+  </data>
+  <data name="SignInToast_Body" xml:space="preserve">
+    <value>Das Zurücksetzen der gespeicherten Roblox-Anmeldung hat das schon einmal behoben. Klicke hier, um RoRoRo zu öffnen, und klicke dann auf „{0}“.</value>
+  </data>
 </root>

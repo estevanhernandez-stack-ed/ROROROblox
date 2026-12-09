@@ -14,9 +14,10 @@ Attended run, 2026-12-09. Branch `spec/1.43.1-signin-reset`, from `8efd77e`. Not
 | 5. Docs, disclosure and a whole green suite | done | this commit |
 | 6. A live run on the owner's word | ran 2026-12-09, record in `live-run.md` | the fix it led to is in the commit that adds `live-run.md` |
 | 7. The reset leaves the games open | done, class hold (the owner's ruling after item 6) | the commit that adds item 7 to the list |
-| 8. A live run of the gentle reset | not run; waits for the owner's word | |
+| 8. A live run of the gentle reset | ran 2026-12-09, 16:01 to 16:36: the button with a game open and the automatic reset, one real refusal each, both cleared; second table in `live-run.md` | the commit that adds item 9 |
+| 9. A balloon says where the fix is | done, class hold (the owner's yes after item 8) | the commit that adds item 9 |
 
-Suite on the branch's last tree: 4,616 unit + 27 harness passed, 0 failed (4,598 when this report was first written), 16 opt-in capture
+Suite on the branch's last tree: 4,651 unit + 27 harness passed, 0 failed (4,598 when this report was first written, 4,616 before item 9), 17 opt-in capture
 tests and 1 harness test skipped by design. Each build item was verified by breaking the code its
 acceptance line names and watching the test fail.
 
@@ -38,7 +39,10 @@ acceptance line names and watching the test fail.
 - The Settings checkbox's failure path shows a stock `MessageBox`, copied from the feeds switch.
 - The setting is read synchronously on the check's background thread.
 - A resx comment calls the Resetting line Info tone; the code draws it as Warning.
-- The automatic reset's path through the real UI dispatcher has no live run.
+- After a gentle reset RoRoRo logs a stale tray record for the relaunch: the record still names the refused client it just ended. Seen live 2026-12-09 16:09:18. The launch did not crash and nothing reaches the screen; the log line is wrong.
+- The balloon does not go through the alert dispatcher, so the per-account mute and the destination ticks do not reach it. Its sound does follow the alert sound setting.
+- The balloon is not shown when an automatic reset starts and then stops because a game opened in between.
+- The balloon, the second button after a failed gentle reset, and the latch have no live run.
 
 ## Where the reasoning is
 

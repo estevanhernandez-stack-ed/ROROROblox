@@ -1308,6 +1308,8 @@
   "RobloxLine_SignInResetAction_Close_many": "{0} Roblox penceresini kapat ve sıfırla",
   "RobloxLine_SignInResetAuto": "Roblox bu bilgisayarda girişi reddetti, bu yüzden kayıtlı girişi sıfırlandı. {0} giriş yaptı.",
   "RobloxLine_SignInOptIn": "Bir dahaki sefere bunu otomatik yap",
+  "SignInToast_Title": "Roblox bu bilgisayarda girişi reddetti (403 hatası)",
+  "SignInToast_Body": "Roblox'un kayıtlı girişini sıfırlamak bunu daha önce düzeltti. RoRoRo'yu açmak için buraya tıkla, ardından \"{0}\" düğmesine bas.",
   "SettingsPage_AutoResetRobloxSignIn": "Hiçbir oyun açık değilken Roblox girişini otomatik olarak sıfırla.",
   "SettingsPage_AutoResetRobloxSignIn_Description": "Roblox bu bilgisayarda girişi reddettiğinde (403 hatası) ve hiçbir Roblox penceresi açık olmadığında RoRoRo, Roblox'un arka plandaki istemcilerini kapatır, Roblox'un kayıtlı giriş dosyasını kenara alır ve sormadan yeniden başlatır. Açık bir oyun varsa önce sorar."
 }

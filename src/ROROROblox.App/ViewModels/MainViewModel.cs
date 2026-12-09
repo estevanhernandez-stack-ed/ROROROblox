@@ -6642,6 +6642,18 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>The clicked reset worked with the automatic setting off: the Info sentence carries "Do this automatically next time" (UI thread).</summary>
     private bool _signInOptInOffered;
 
+    /// <summary>
+    /// The refusal's balloon has been shown since the last launch that passed sign-in (UI thread). One refusal run is
+    /// one balloon: a second refused launch in the same run changes nothing the user has not already been told.
+    /// </summary>
+    private bool _signInToastShown;
+
+    /// <summary>
+    /// RoRoRo's main window is the window in front (UI thread; pushed by <c>MainWindow</c> on Activated and
+    /// Deactivated). False until the window says otherwise, which is the direction that shows the balloon.
+    /// </summary>
+    private bool _mainWindowActive;
+
     /// <summary>Wait after an attach before the one log read; the refusal is logged within about half a second of a client's start.</summary>
     internal static readonly TimeSpan SignInCheckDelayAfterAttach = TimeSpan.FromSeconds(10);
 
@@ -6866,6 +6878,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                         _signInAutoResetRan = false;
                         _signInGentleSpent = false;
                         _signInLastResetWasGentle = false;
+                        _signInToastShown = false;
                         _signInOptInOffered = !_signInResetWasAutomatic && !autoResetOn;
                         var name = Accounts.FirstOrDefault(a => a.Id == e.AccountId)?.RenderName ?? string.Empty;
                         _log.LogInformation("Sign-in reset worked: the relaunch of {AccountId} passed sign-in.", e.AccountId);
@@ -6886,6 +6899,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                     _signInAutoResetRan = false;
                     _signInGentleSpent = false;
                     _signInLastResetWasGentle = false;
+                    _signInToastShown = false;
                     ApplySignInState(SignInLineState.None, accountId: e.AccountId);
                 });
             }
@@ -6937,9 +6951,54 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                         "Sign-in reset will run automatically for {AccountId}: the setting is on and no Roblox game window is open.", e.AccountId);
                     SignInAutoResetTask = ResetSignInCoreAsync(automatic: true);
                 }
+                else if (_signInState == SignInLineState.Refused && !_signInResetBusy)
+                {
+                    // The line is asking for a click, and the window it is in is usually behind Roblox's own
+                    // "Error Code: 403" box. Say where the fix is, once.
+                    ShowSignInRefusedToastOnce(e.AccountId);
+                }
             }
         });
     }
+
+    /// <summary>
+    /// UI thread. The one balloon for a refused sign-in the line is asking the user to act on: it says what the
+    /// line says and names the button, and a click on it brings the main window forward on the refused account's
+    /// row. Not shown while RoRoRo's main window is the window in front (the line is already in view), and not
+    /// shown twice in one refusal run.
+    /// <para>
+    /// It does NOT go through <c>AlertDispatcher</c>, on purpose and with a cost. It is the answer to a launch
+    /// made seconds ago, not news about an account nobody is watching, so it has no destinations to route to and
+    /// its cadence is this method's own once-per-run flag. The cost: the per-account mute and the destination
+    /// ticks do not reach it. The sound does follow the alert sound setting, because the balloon's show path
+    /// plays it. <c>SignInToastTests.ShowToastHasExactlyThreeCallers</c> holds the count, so a
+    /// fourth caller has to answer the same question here.
+    /// </para>
+    /// </summary>
+    private void ShowSignInRefusedToastOnce(Guid accountId)
+    {
+        if (_signInToastShown || _mainWindowActive)
+        {
+            return;
+        }
+
+        _signInToastShown = true;
+        try
+        {
+            _tray.ShowToast(
+                Loc.Get("SignInToast_Title"),
+                Loc.Format("SignInToast_Body", Loc.Get("RobloxLine_SignInResetAction")),
+                accountId);
+            _log.LogInformation("Sign-in refusal: the balloon that points at the reset button was shown for {AccountId}.", accountId);
+        }
+        catch (Exception ex)
+        {
+            _log.LogDebug(ex, "The sign-in refusal balloon could not be shown; the line still says it.");
+        }
+    }
+
+    /// <summary>UI thread. Pushed by <c>MainWindow</c>: whether RoRoRo's main window is the window in front.</summary>
+    internal void SetMainWindowActive(bool active) => _mainWindowActive = active;
 
     /// <summary>UI thread. The reset's relaunch ended with no refusal on record and no sign-in seen: give the line back.</summary>
     private void EndSignInResetWithoutAnAnswer(Guid accountId, string why)

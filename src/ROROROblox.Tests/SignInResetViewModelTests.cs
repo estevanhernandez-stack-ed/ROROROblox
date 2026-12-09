@@ -34,9 +34,40 @@ public class SignInResetViewModelTests
         }
     }
 
+    /// <summary>A tray that keeps every balloon it was asked to show: title, body and the account a click would focus.</summary>
+    private sealed class RecordingTray : ITrayService
+    {
+        public List<(string Title, string Body, Guid? Account)> Toasts { get; } = [];
+        public void ShowToast(string title, string message, Guid? accountId = null)
+        {
+            lock (Toasts)
+            {
+                Toasts.Add((title, message, accountId));
+            }
+        }
+
+        public void Show() { }
+        public void UpdateStatus(MultiInstanceState state) { }
+        public void SetMemoryWarning(bool active) { }
+        public void Dispose() { }
+        public event EventHandler<MultiInstanceState>? StatusChanged { add { } remove { } }
+        public event EventHandler? RequestOpenMainWindow { add { } remove { } }
+        public event EventHandler? RequestToggleMutex { add { } remove { } }
+        public event EventHandler? RequestStopAllInstances { add { } remove { } }
+        public event EventHandler? RequestQuit { add { } remove { } }
+        public event EventHandler? RequestOpenDiagnostics { add { } remove { } }
+        public event EventHandler? RequestOpenLogs { add { } remove { } }
+        public event EventHandler? RequestOpenPreferences { add { } remove { } }
+        public event EventHandler? RequestOpenHistory { add { } remove { } }
+        public event EventHandler? RequestOpenPlugins { add { } remove { } }
+        public event EventHandler? RequestActivateMain { add { } remove { } }
+        public event EventHandler<Guid>? RequestFocusAccount { add { } remove { } }
+    }
+
     private sealed class Rig
     {
         public required MainViewModel Vm;
+        public required RecordingTray Tray;
         public required MainViewModelTests.RecordingSuccessLauncher Launcher;
         public required MainViewModelTests.FakeRobloxProcessTracker Tracker;
         public required AccountSummary Alt;
@@ -83,12 +114,13 @@ public class SignInResetViewModelTests
         var launcher = new MainViewModelTests.RecordingSuccessLauncher();
         var probe = new ListProbe();
         var settings = new MainViewModelTests.FakeAppSettings { AutoResetRobloxSignIn = autoReset };
-        var (vm, store, tracker, path) = MainViewModelTests.Build(launcher, uiDispatcher: new InlineUi(), runningProbe: probe, settings: settings);
+        var tray = new RecordingTray();
+        var (vm, store, tracker, path) = MainViewModelTests.Build(launcher, tray: tray, uiDispatcher: new InlineUi(), runningProbe: probe, settings: settings);
         var alt = new AccountSummary(await store.AddAsync("Alt", "", "c")) { RobloxUserId = 2 };
         var other = new AccountSummary(await store.AddAsync("Bob", "", "c")) { RobloxUserId = 3 };
         vm.Accounts.Add(alt);
         vm.Accounts.Add(other);
-        var rig = new Rig { Vm = vm, Launcher = launcher, Tracker = tracker, Alt = alt, Other = other, StorePath = path, Probe = probe, Settings = settings };
+        var rig = new Rig { Vm = vm, Tray = tray, Launcher = launcher, Tracker = tracker, Alt = alt, Other = other, StorePath = path, Probe = probe, Settings = settings };
         vm.SignInCheckDelay = _ => Task.CompletedTask;
         vm.SignInResetRelaunchDelay = _ => new TaskCompletionSource().Task;
         vm.RefusedSignInLogCheck = (_, _) => (rig.Refused, rig.Refused ? 53 : null);
@@ -907,6 +939,130 @@ public class SignInResetViewModelTests
             Assert.True(rig.Vm.SignInResetLatched);
             Assert.Equal(1, rig.Resets);
             Assert.Equal(2, rig.Launcher.Launches.Count);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    // --- the balloon that says where the fix is ---
+
+    [Fact]
+    public async Task ARefusalTheLineAsksAClickFor_ShowsOneBalloon_ThatNamesTheButton_AndCarriesTheRefusedAccount()
+    {
+        var rig = await BuildAsync();
+        try
+        {
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5));
+
+            var toast = Assert.Single(rig.Tray.Toasts);
+            Assert.Equal(Loc.Get("SignInToast_Title"), toast.Title);
+            Assert.Equal(Loc.Format("SignInToast_Body", Loc.Get("RobloxLine_SignInResetAction")), toast.Body);
+            // The button the balloon names is the button the line is showing, word for word.
+            Assert.Contains(rig.Vm.RobloxLine.Top!.ResetSignInLabel!, toast.Body);
+            // A click on the balloon brings the window forward on this account's row.
+            Assert.Equal(rig.Alt.Id, toast.Account);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    [Fact]
+    public async Task WhileRoRoRosWindowIsInFront_NoBalloonIsShown_AndTheNextRefusalBehindAnotherWindowStillGetsOne()
+    {
+        var rig = await BuildAsync();
+        try
+        {
+            rig.Vm.SetMainWindowActive(true);
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5));
+            Assert.Equal(SignInLineState.Refused, rig.Vm.SignInState); // the line says it, in the window in front
+            Assert.Empty(rig.Tray.Toasts);
+
+            // The one balloon was not spent on a moment it was not shown in.
+            rig.Vm.SetMainWindowActive(false);
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5), pid: 101);
+            Assert.Single(rig.Tray.Toasts);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    [Fact]
+    public async Task ASecondRefusalInTheSameRun_ShowsNoSecondBalloon_AndALaunchThatPassesSignInReArmsIt()
+    {
+        var rig = await BuildAsync();
+        try
+        {
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5));
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5), pid: 101);
+            await rig.Vm.LaunchAccountForPluginAsync(rig.Other, new LaunchTarget.Place(5)).WaitAsync(Limit);
+            await rig.AttachAndCheckAsync(rig.Other.Id, 102); // another account, refused too
+            Assert.Single(rig.Tray.Toasts);
+
+            rig.Refused = false;
+            await rig.Vm.LaunchAccountForPluginAsync(rig.Alt, new LaunchTarget.Place(5)).WaitAsync(Limit);
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 103); // a launch passes: the refusal is over
+            Assert.Equal(SignInLineState.None, rig.Vm.SignInState);
+
+            rig.Refused = true;
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5), pid: 104); // a new refusal, days later
+            Assert.Equal(2, rig.Tray.Toasts.Count);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    [Fact]
+    public async Task WhenTheAutomaticResetRuns_NoBalloonIsShown_BecauseNoClickIsAskedFor()
+    {
+        var rig = await BuildAsync(autoReset: true);
+        try
+        {
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5));
+            await rig.Vm.SignInAutoResetTask!.WaitAsync(Limit);
+            Assert.Equal(1, rig.Resets);
+
+            rig.Refused = false;
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 6000);
+            Assert.Equal(SignInLineState.Reset, rig.Vm.SignInState);
+
+            Assert.Empty(rig.Tray.Toasts);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    [Fact]
+    public async Task WithTheSettingOn_AndAGameOpen_TheLineAsksForAClick_SoTheBalloonIsShown()
+    {
+        var rig = await BuildAsync(autoReset: true);
+        try
+        {
+            rig.Probe.Players.Add(Windowed(300));
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5), pid: 100);
+
+            Assert.Null(rig.Vm.SignInAutoResetTask);
+            Assert.Single(rig.Tray.Toasts);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    [Fact]
+    public async Task ARefusalThatComesBackAfterAReset_ShowsNoSecondBalloon_NeitherForTheButtonThatClosesWindows_NorForTheEnd()
+    {
+        var rig = await BuildAsync();
+        try
+        {
+            rig.Probe.Players.AddRange([Windowed(100), Windowed(200)]);
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5), pid: 100);
+            Assert.Single(rig.Tray.Toasts);
+
+            await rig.Vm.ResetSignInAsync(); // the reset that leaves the game open
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 6000); // refused again: the button now closes windows
+            Assert.Equal(SignInLineState.Refused, rig.Vm.SignInState);
+            Assert.Single(rig.Tray.Toasts); // the user just clicked in RoRoRo; they are looking at it
+
+            await rig.Vm.ResetSignInAsync(); // the reset that closes them
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 6100); // refused again: the end, no button
+            Assert.Equal(SignInLineState.StillRefused, rig.Vm.SignInState);
+
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5), pid: 6200); // and a later launch, still refused
+            Assert.Equal(SignInLineState.StillRefused, rig.Vm.SignInState);
+            Assert.Single(rig.Tray.Toasts); // there is no button to point at
         }
         finally { Cleanup(rig); }
     }

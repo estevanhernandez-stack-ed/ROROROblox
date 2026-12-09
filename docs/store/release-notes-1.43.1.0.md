@@ -22,23 +22,33 @@
 >   reset that left a game open cleared the first.
 >
 > **The reset that leaves games open** (the owner's ruling, 2026-12-09, built the same day): with
->   a game window open the first click ends only the refused client. Its one live trial is the
->   by-hand reset above; the built path is tests only.
+>   a game window open the first click ends only the refused client. Two live trials: the
+>   by-hand reset above, and the built button, pressed by the owner at 16:09 on 12-09 with one
+>   of his games open. The game stayed and the account signed in 5 s after the click.
 >
-> **What is tests only:** the no-loop latch, the automatic setting, the built gentle reset, and
-> the second reset it falls back to. Suite on the branch: 4,616 unit + 27 harness, 0 failed.
+> **The automatic reset, once** (12-09, 16:35, the setting on, no game open): recognised, reset
+>   and signed in with no click, 14 s after the launch. Both are in the second table of
+>   `live-run.md`.
+>
+> **What is tests only:** the no-loop latch, the second reset the gentle one falls back to, and
+> the notification (built after that day's two refused sign-ins were spent). Suite on the
+> branch: 4,651 unit + 27 harness, 0 failed.
 >
 > **Changed after the owner approved the copy, for him to read again:** the first known issue
 > under "New in 1.43.1", which said the button had not met the error; and, for the gentle reset,
 > the first line of the short list, the paragraphs "One button clears it" and "If closing
-> everything", and the known issue "The reset that keeps your games open".
+> everything", and the known issue "The reset that keeps your games open". And, after the second
+> sitting and for the notification (12-09, evening): the third line of the short list, the
+> paragraph "A notification points at it", and the two known issues that count how often the
+> reset has worked.
 >
 > **Not done, and said so in the known issues:**
 > - A reset on the packaged build, and on the direct download.
 > - A second PC.
 >
-> **Translation verifier:** done. All seventeen new strings in eight languages, 136 pairs,
-> judged at `cf3eca1`: 136 approve.
+> **Translation verifier:** seventeen strings in eight languages, 136 pairs, judged at
+> `cf3eca1`: 136 approve. The notification's two strings (16 more pairs) are owed a run on the
+> pushed commit.
 >
 > **Still to write at release time:** the what's-new text and its eight sheet blocks, the
 > submission packet, the ledger line, and the full known-issues list carried from 1.43 (only the
@@ -56,6 +66,8 @@ says so and can clear it.
   stay open.
 - **New:** a setting, off until you turn it on, that runs that reset by itself when no game is
   open.
+- **New:** a notification by the tray says where the button is when RoRoRo is behind another
+  window.
 
 ## New
 
@@ -73,6 +85,12 @@ client first. Roblox makes a new file at its next sign-in. RoRoRo renames that f
 and your saved accounts in RoRoRo are not touched. The set-aside copy stays in
 `%LOCALAPPDATA%\Roblox\LocalStorage` as `RobloxCookies.dat.rororo-aside`; delete it whenever you
 like.
+
+**A notification points at it.** Roblox's error box sits in front, and the fix is in RoRoRo's
+window behind it. So when RoRoRo is not the window in front, one notification by the tray says
+Roblox refused the sign-in and names the button. Click it and RoRoRo comes forward. It resets
+nothing by itself, it shows once per refusal, and it uses the alert sound you picked. It is not
+one of the alerts in Settings, so muting an account does not silence it.
 
 **It can run by itself, if you say so.** After a reset that worked, the line offers "Do this
 automatically next time." The same switch is in Settings: "Reset Roblox's sign-in automatically
@@ -93,8 +111,9 @@ button does.
 
 **New in 1.43.1**
 
-**The reset has been proven on one PC.** Renaming the file by hand cleared the error twice, and
-RoRoRo's own button cleared it once, in a test that put the refused file back. If it does not
+**The reset has been proven on one PC.** Renaming the file by hand cleared the error twice.
+RoRoRo's own reset cleared it three times, in tests that put the refused file back: the button
+with no game open, the button with a game open, and the automatic setting. If it does not
 clear it for you, the line will say so; open an issue and attach a diagnostics bundle.
 
 **Why Roblox gets into this state is not known.** In two of the three times it was seen, the last
@@ -102,10 +121,10 @@ account signed in on the PC was one Roblox had been asking to prove it was human
 pattern, not a cause. RoRoRo now logs when Roblox's saved sign-in file was last written, at each
 launch, so the next time can be traced.
 
-**The reset that keeps your games open has worked once.** One test, by hand, with one game
-open. If it does not clear the error for you, the button offers the reset that closes every
-Roblox window, which has cleared it three times out of three. The automatic setting still only
-runs with no game open.
+**The reset that keeps your games open has worked twice.** Once by hand and once through the
+button, with one game open each time. If it does not clear the error for you, the button
+offers the reset that closes every Roblox window, which has cleared it four times out of
+four. The automatic setting still only runs with no game open.
 
 **The reset has not run on the Microsoft Store build.** A test from inside the Store package
 renamed a file in place the way the reset does. The first real reset on a Store install is the

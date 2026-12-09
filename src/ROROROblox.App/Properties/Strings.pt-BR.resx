@@ -3960,4 +3960,10 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
   <data name="RobloxLine_SignInOptIn" xml:space="preserve">
     <value>Fazer isso automaticamente da próxima vez</value>
   </data>
+  <data name="SignInToast_Title" xml:space="preserve">
+    <value>O Roblox recusou o login neste PC (erro 403)</value>
+  </data>
+  <data name="SignInToast_Body" xml:space="preserve">
+    <value>Redefinir o login salvo do Roblox já resolveu isso antes. Clique aqui para abrir o RoRoRo e depois clique em "{0}".</value>
+  </data>
 </root>

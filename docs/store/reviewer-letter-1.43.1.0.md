@@ -15,7 +15,10 @@
 > **Changed after the owner approved the copy, for him to read again** (2026-12-09, his ruling
 > that the reset leaves games open): the second NEW bullet in section 1, the "Ending processes"
 > paragraph in section 2, and two lines of section 3 (two calls end processes, not one; 17 new
-> strings, not 16).
+> strings, not 16). **And for the notification** (2026-12-09 evening, his yes): a second NEW
+> bullet in section 1 (the button's bullet is now the third), the "One notification"
+> paragraph in section 2, and two counts in section 3, measured again that evening on the
+> working tree (19 strings, not 17; 21 files, not 20).
 >
 > **Why the letter leads with what the app ends and renames.** A reviewer reading
 > `RobloxSignInReset.cs` sees code that ends other processes and renames a file in another
@@ -53,6 +56,10 @@ new capability, no new process start, no change to existing English text.
   it and says so in the line at the top of the main window. It recognises it
   by reading the log file the launched Roblox client wrote, the same kind of
   read v1.42.0.0 added for another notice.
+- NEW: when that line asks for a click and the app's main window is not the
+  window in front, the app shows one of its existing tray notifications. It
+  says the same thing and names the button. Clicking it brings the app's
+  window forward and does nothing else. It is shown once per refusal.
 - NEW: that line carries a button, "Reset Roblox's sign-in". On the click the
   app closes the one Roblox client whose sign-in was refused, renames one
   file in Roblox's data folder, and launches the account again. Game windows
@@ -101,6 +108,10 @@ for in a log. The app does not request that address; the Roblox client does.
 
 One new true/false value in the app's local settings file.
 
+One notification, through the app's existing tray notification
+(ITrayService.ShowToast, called from App/ViewModels/MainViewModel.cs), with
+fixed text from the resource files.
+
 No new process start: the launch after a reset is the ordinary launch.
 No new native import. No new registry access. No new network address.
 
@@ -123,9 +134,9 @@ Measured against the v1.43.0.0 tag on 2026-12-09, not assumed:
   - Registry and process starts: no added line of shipped source touches the
     registry or starts a process. Two added lines end processes: the
     StopAccount and StopAll calls described above.
-  - Text: 17 new English strings, each translated into the eight other
+  - Text: 19 new English strings, each translated into the eight other
     languages. No existing string changed.
-  - Shipped source: 20 files changed. Three are new (the three files named
+  - Shipped source: 21 files changed. Three are new (the three files named
     above), nine are the resource files.
 
 The app still launches the official Roblox client unmodified and injects into
