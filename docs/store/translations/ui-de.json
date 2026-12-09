@@ -1294,5 +1294,15 @@
   "Shell_Health_SignInAgain": "Neu anmelden",
   "Shell_Status_SignInAgain": "Roblox lehnt dieses Konto ab — neu anmelden",
   "RobloxLine_SignInRefused": "Roblox hat die Anmeldung auf diesem PC abgelehnt (Fehler 403). Das Zurücksetzen der gespeicherten Roblox-Anmeldung hat das schon behoben.",
-  "Shell_Status_SignInRefused": "Roblox hat die Anmeldung abgelehnt."
+  "Shell_Status_SignInRefused": "Roblox hat die Anmeldung abgelehnt.",
+  "RobloxLine_SignInResetting": "Die Roblox-Anmeldung wird zurückgesetzt.",
+  "RobloxLine_SignInReset": "Die Roblox-Anmeldung wurde zurückgesetzt. {0} ist angemeldet.",
+  "RobloxLine_SignInStillRefused": "Das Zurücksetzen hat es nicht behoben. Roblox lehnt die Anmeldung auf diesem PC weiterhin ab. Eine Neuinstallation von Roblox hat das schon behoben.",
+  "RobloxLine_SignInClientsStillRunning": "Ein Roblox-Fenster ist noch offen, daher wurde nichts zurückgesetzt. Schließe es und versuche es erneut.",
+  "RobloxLine_SignInFileBusy": "Die gespeicherte Anmeldedatei von Roblox ließ sich nicht verschieben, daher wurde nichts zurückgesetzt. Versuche es erneut.",
+  "RobloxLine_SignInResetAction": "Roblox-Anmeldung zurücksetzen",
+  "RobloxLine_SignInResetAction_Close_one": "{0} Roblox-Fenster schließen und zurücksetzen",
+  "RobloxLine_SignInResetAction_Close_other": "{0} Roblox-Fenster schließen und zurücksetzen",
+  "RobloxLine_SignInResetAction_Close_few": "{0} Roblox-Fenster schließen und zurücksetzen",
+  "RobloxLine_SignInResetAction_Close_many": "{0} Roblox-Fenster schließen und zurücksetzen"
 }

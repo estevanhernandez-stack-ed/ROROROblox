@@ -20,6 +20,8 @@ public sealed class RobloxNoticeViewModel
         ShowKnownIssueActions = notice.Kind == RobloxNoticeKind.KnownIssue;
         ShowStatusLink = notice.Kind == RobloxNoticeKind.Outage && notice.WithLink;
         ShowWhatChanged = notice.Kind == RobloxNoticeKind.Update && notice.WithLink;
+        ShowResetSignIn = notice.WithReset;
+        ResetSignInLabel = notice.ResetLabel;
         ShowMoreToggle = showMoreToggle;
     }
 
@@ -35,11 +37,17 @@ public sealed class RobloxNoticeViewModel
 
     public bool ShowWhatChanged { get; }
 
+    /// <summary>The reset button for Roblox's refused sign-in (1.43.1) belongs to this notice.</summary>
+    public bool ShowResetSignIn { get; }
+
+    /// <summary>The button's words, with the live count of Roblox windows the click closes.</summary>
+    public string ResetSignInLabel { get; }
+
     /// <summary>The "+N more" toggle belongs to this notice: it is the top one and something waits behind it.</summary>
     public bool ShowMoreToggle { get; }
 
     /// <summary>Something is drawn beside or, in compact mode, under the sentence.</summary>
-    public bool HasActions => ShowContestedActions || ShowKnownIssueActions || ShowStatusLink || ShowWhatChanged || ShowMoreToggle;
+    public bool HasActions => ShowContestedActions || ShowKnownIssueActions || ShowStatusLink || ShowWhatChanged || ShowResetSignIn || ShowMoreToggle;
 }
 
 /// <summary>

@@ -1294,5 +1294,15 @@
   "Shell_Health_SignInAgain": "Yeniden giriş yap",
   "Shell_Status_SignInAgain": "Roblox bu hesabı reddediyor — yeniden giriş yap",
   "RobloxLine_SignInRefused": "Roblox bu bilgisayarda girişi reddetti (403 hatası). Roblox'un kayıtlı girişini sıfırlamak bunu daha önce düzeltti.",
-  "Shell_Status_SignInRefused": "Roblox girişi reddetti."
+  "Shell_Status_SignInRefused": "Roblox girişi reddetti.",
+  "RobloxLine_SignInResetting": "Roblox girişi sıfırlanıyor.",
+  "RobloxLine_SignInReset": "Roblox girişi sıfırlandı. {0} giriş yaptı.",
+  "RobloxLine_SignInStillRefused": "Sıfırlama sorunu gidermedi. Roblox bu bilgisayarda girişi hâlâ reddediyor. Roblox'u yeniden yüklemek bunu daha önce düzeltti.",
+  "RobloxLine_SignInClientsStillRunning": "Bir Roblox penceresi hâlâ açık, bu yüzden hiçbir şey sıfırlanmadı. Kapat ve tekrar dene.",
+  "RobloxLine_SignInFileBusy": "Roblox'un kayıtlı giriş dosyası taşınamadı, bu yüzden hiçbir şey sıfırlanmadı. Tekrar dene.",
+  "RobloxLine_SignInResetAction": "Roblox girişini sıfırla",
+  "RobloxLine_SignInResetAction_Close_one": "{0} Roblox penceresini kapat ve sıfırla",
+  "RobloxLine_SignInResetAction_Close_other": "{0} Roblox penceresini kapat ve sıfırla",
+  "RobloxLine_SignInResetAction_Close_few": "{0} Roblox penceresini kapat ve sıfırla",
+  "RobloxLine_SignInResetAction_Close_many": "{0} Roblox penceresini kapat ve sıfırla"
 }

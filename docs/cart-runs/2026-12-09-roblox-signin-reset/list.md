@@ -15,7 +15,7 @@ Branch `spec/1.43.1-signin-reset`, attended. Spec: `docs/superpowers/specs/2026-
   Verify: the full suite. Remove the `status:403` half of the match and see the false-positive tests fail.
   Stop class: go
 
-- [ ] **2. One click resets Roblox's saved sign-in and launches again**
+- [x] **2. One click resets Roblox's saved sign-in and launches again**
   Spec ref: spec > Design 2 and 3. Depends on 1.
   What to build:
   **(a) The reset.** `src/ROROROblox.Core/Diagnostics/RobloxSignInReset.cs`: ends every client through `RobloxInstanceStopper.StopAll()`, polls the process probe for up to 15 s, and stops with a named result if any client remains. Then renames the file to `RobloxCookies.dat.rororo-aside` in place, replacing an older aside. It never opens the file. A missing file is success. A failed rename is a named result. Injectable clock, probe and file system seam.

@@ -125,7 +125,7 @@ public class NoFeedInLaunchPathFenceTests
 
         Assert.True(methods.Count >= 10, $"only {methods.Count} launch-named methods found; the scan is blind.");
         // The launch DOES touch the record (allowed): the scan reached the body where the dispatch is written down.
-        Assert.Contains("RecordSignInDispatch(summary.Id)", methods["LaunchAccountAsync"], StringComparison.Ordinal);
+        Assert.Contains("RecordSignInDispatch(summary.Id, target)", methods["LaunchAccountAsync"], StringComparison.Ordinal);
 
         var offenders = NamingTheSignInCheck(methods);
         Assert.True(offenders.Count == 0,

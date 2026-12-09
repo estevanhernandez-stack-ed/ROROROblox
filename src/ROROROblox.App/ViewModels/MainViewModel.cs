@@ -260,6 +260,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         _memoryWatchdog = memoryWatchdog;
         _instanceStopper = instanceStopper;
         _runningProbe = runningProbe;
+        InitSignInReset();
         _shellOpener = shellOpener;
         _tray = tray;
         _ui = uiDispatcher ?? new Threading.WpfUiDispatcher();
@@ -1992,10 +1993,19 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// state.
     /// </summary>
     private async Task<int> LaunchAccountAsync(AccountSummary? summary, LaunchTarget? overrideTarget = null,
-        FlaggedLaunchMode flaggedMode = FlaggedLaunchMode.Ask, bool fromAutoRejoin = false)
+        FlaggedLaunchMode flaggedMode = FlaggedLaunchMode.Ask, bool fromAutoRejoin = false, bool fromSignInReset = false)
     {
         if (summary is null)
         {
+            return 0;
+        }
+
+        if (!fromSignInReset && _signInState == SignInLineState.Resetting)
+        {
+            // Roblox's saved sign-in is being reset: every client is being ended and the file moved. A launch now
+            // would be ended with them, or sign in against the old file. The reset's own relaunch is exempt.
+            _log.LogInformation("Launch for {AccountId} not sent: Roblox's sign-in is being reset.", summary.Id);
+            summary.StatusText = Loc.Get("RobloxLine_SignInResetting");
             return 0;
         }
 
@@ -2096,7 +2106,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
             _log.LogInformation("Launch dispatch: id={Id} name={Name} robloxUserId={RobloxUserId} cookieFp={CookieFp}",
                 summary.Id, summary.DisplayName, summary.RobloxUserId, CookieFp(cookie));
-            RecordSignInDispatch(summary.Id);
+            RecordSignInDispatch(summary.Id, target);
 
             // Stamp identity into appStorage.json + defend it until the launched client
             // CONSUMES it (OnProcessAttached → NotifyConsumed → ~10s grace) rather than a
@@ -6558,13 +6568,22 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     //
     // A launched client whose own log shows a 403 on the ticket redeem was refused by Roblox, on this PC,
     // with the account's cookie fine (see RefusedSignIn). Nothing here is on a launch path: a dispatch only
-    // writes down when it happened and the stored sign-in file's metadata; the log is read from the attach
-    // and exit handlers, off the UI thread, once per launch.
+    // writes down when it happened, what it was launching and the stored sign-in file's metadata; the log is
+    // read from the attach and exit handlers, off the UI thread, once per launch.
+    //
+    // The reset (item 2) is one click on the Roblox line: end every client, set Roblox's saved sign-in aside,
+    // launch the refused account again through the ordinary path, and let the same check read that launch.
 
-    /// <summary>When a launch was dispatched and whether its log has been read; replaced by the account's next launch.</summary>
-    private sealed class SignInRecord(DateTimeOffset dispatchedAt)
+    /// <summary>When a launch was dispatched, what it was launching, and whether its log has been read; replaced by the account's next launch.</summary>
+    private sealed class SignInRecord(DateTimeOffset dispatchedAt, LaunchTarget? target = null, bool afterReset = false)
     {
         public DateTimeOffset DispatchedAt { get; } = dispatchedAt;
+
+        /// <summary>What the launch was joining, so a reset can launch the same thing again.</summary>
+        public LaunchTarget? Target { get; } = target;
+
+        /// <summary>This is the launch the reset made, so its check decides how the reset went.</summary>
+        public bool AfterReset { get; } = afterReset;
 
         private int _checked;
 
@@ -6574,7 +6593,32 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
     private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, SignInRecord> _signInLaunches = new();
 
-    private bool _signInRefused;
+    private int _signInStateRaw;
+
+    private SignInLineState _signInState
+    {
+        get => (SignInLineState)Volatile.Read(ref _signInStateRaw);
+        set => Volatile.Write(ref _signInStateRaw, (int)value);
+    }
+
+    // What the refused launch was (UI thread, set when the refusal is recognised).
+    private Guid _signInRefusedAccount;
+    private int _signInRefusedPid;
+    private LaunchTarget? _signInRefusedTarget;
+
+    /// <summary>Windowed Roblox clients the reset button would close, as the label last showed (UI thread).</summary>
+    private int _signInOpenGames;
+
+    /// <summary>The account the reset is launching again; its dispatch consumes this and marks its record.</summary>
+    private Guid? _signInResetRelaunchAccount;
+
+    /// <summary>A reset has been clicked and has not finished its own work (UI thread): a second click does nothing.</summary>
+    private bool _signInResetBusy;
+
+    /// <summary>A reset's relaunch was refused again: no reset is offered or run until a launch passes sign-in or the app restarts.</summary>
+    private bool _signInResetLatched;
+
+    private int _signInResetGeneration;
 
     /// <summary>Wait after an attach before the one log read; the refusal is logged within about half a second of a client's start.</summary>
     internal static readonly TimeSpan SignInCheckDelayAfterAttach = TimeSpan.FromSeconds(10);
@@ -6585,8 +6629,14 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>Slack before the dispatch when matching a log file's creation time.</summary>
     internal static readonly TimeSpan SignInLogSlack = TimeSpan.FromSeconds(5);
 
+    /// <summary>How long the reset waits for its relaunch to be read before it gives the line back.</summary>
+    internal static readonly TimeSpan SignInResetRelaunchWait = TimeSpan.FromSeconds(120);
+
     /// <summary>Waits before the post-attach read. Test seam: tests return a completed task so nothing sleeps.</summary>
     internal Func<TimeSpan, Task> SignInCheckDelay { get; set; } = Task.Delay;
+
+    /// <summary>Waits for the reset's relaunch to attach and be read. Test seam, like <see cref="SignInCheckDelay"/>.</summary>
+    internal Func<TimeSpan, Task> SignInResetRelaunchDelay { get; set; } = Task.Delay;
 
     /// <summary>
     /// Reads Roblox's logs created in [from, to] for the refusal; returns whether it was found and the body
@@ -6598,19 +6648,65 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>Roblox's client log folder for the sign-in read. The test host points it at an empty folder so no test reads the real one.</summary>
     internal static string SignInLogDirectory { get; set; } = StaleTrayHandoff.DefaultLogDirectory;
 
+    /// <summary>
+    /// The reset itself: ends every Roblox client, sets the saved sign-in aside. Test seam; production runs
+    /// <see cref="RobloxSignInReset"/> on this view model's stopper and probe. Off the UI thread.
+    /// </summary>
+    internal Func<Task<SignInResetResult>> SignInResetRun { get; set; } = null!;
+
     /// <summary>The last sign-in check, for tests to await. Null until an attach or short exit schedules one.</summary>
     internal Task? SignInCheckTask { get; private set; }
 
-    internal bool SignInRefusedShowing => _signInRefused;
+    /// <summary>The last recount of open games for the reset button, for tests to await.</summary>
+    internal Task? SignInOpenGamesTask { get; private set; }
 
-    /// <summary>Called at dispatch: notes the time and logs the stored file's metadata. Cannot throw, never awaits.</summary>
-    private void RecordSignInDispatch(Guid accountId)
+    /// <summary>The reset button's command: one click, one reset, one launch. See <see cref="ResetSignInAsync"/>.</summary>
+    public ICommand ResetSignInCommand { get; private set; } = null!;
+
+    /// <summary>Something about the refused sign-in is on the line (the reset's own Info sentence is not a refusal).</summary>
+    internal bool SignInRefusedShowing => _signInState is not (SignInLineState.None or SignInLineState.Reset);
+
+    internal SignInLineState SignInState => _signInState;
+
+    /// <summary>The reset has been latched off by a second refusal.</summary>
+    internal bool SignInResetLatched => _signInResetLatched;
+
+    /// <summary>Windowed Roblox clients the button's label currently counts.</summary>
+    internal int SignInOpenGames => _signInOpenGames;
+
+    private void InitSignInReset()
     {
-        _signInLaunches[accountId] = new SignInRecord(DateTimeOffset.UtcNow);
+        SignInResetRun = () => new RobloxSignInReset(_instanceStopper, _runningProbe, log: _log).ResetAsync();
+        ResetSignInCommand = new RelayCommand(ResetSignInAsync);
+    }
+
+    /// <summary>Called at dispatch: notes the time and the target, logs the stored file's metadata, and clears what the last launch left. Cannot throw, never awaits.</summary>
+    private void RecordSignInDispatch(Guid accountId, LaunchTarget target)
+    {
+        var afterReset = _signInResetRelaunchAccount == accountId;
+        if (afterReset)
+        {
+            _signInResetRelaunchAccount = null;
+        }
+
+        _signInLaunches[accountId] = new SignInRecord(DateTimeOffset.UtcNow, target, afterReset);
         var facts = StoredSignInFile.ReadFacts(StoredSignInFile.DefaultPath);
         _log.LogInformation(
             "Stored sign-in file at launch dispatch: id={Id} exists={Exists} length={Length} lastWriteUtc={LastWriteUtc:O}",
             accountId, facts.Exists, facts.Length, facts.LastWriteUtc);
+
+        // The reset's own sentence and the two "nothing was reset" sentences describe the last attempt; a new
+        // launch ends them. A refusal that stands is read again by this launch's check.
+        if (_signInState is SignInLineState.Reset or SignInLineState.ClientsStillRunning or SignInLineState.FileBusy)
+        {
+            _ui.Invoke(() =>
+            {
+                if (_signInState is SignInLineState.Reset or SignInLineState.ClientsStillRunning or SignInLineState.FileBusy)
+                {
+                    ApplySignInState(SignInLineState.None);
+                }
+            });
+        }
     }
 
     private void ScheduleSignInCheckAfterAttach(RobloxProcessEventArgs e)
@@ -6631,10 +6727,14 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
             RunSignInCheck(e, record, clearWhenNone: true);
         });
+
+        ScheduleSignInOpenGamesRefresh();
     }
 
     private void CheckSignInAtShortExit(RobloxProcessEventArgs e)
     {
+        ScheduleSignInOpenGamesRefresh();
+
         if (e.Superseded || e.Uptime is not { } up || up < TimeSpan.Zero || up >= SignInShortExit)
         {
             return;
@@ -6664,14 +6764,42 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         catch (Exception ex)
         {
             _log.LogDebug(ex, "Sign-in log check threw; treating it as no match.");
+            if (record.AfterReset)
+            {
+                _ui.Invoke(() => EndSignInResetWithoutAnAnswer(e.AccountId, "the check threw"));
+            }
+
             return;
         }
 
         if (!refused)
         {
-            if (clearWhenNone)
+            if (record.AfterReset)
             {
-                _ui.Invoke(() => SetSignInRefused(false, e.AccountId));
+                // The launch the reset made: signed in (attach check) or gone with no refusal in its log (exit check).
+                _ui.Invoke(() =>
+                {
+                    if (clearWhenNone)
+                    {
+                        _signInResetLatched = false;
+                        var name = Accounts.FirstOrDefault(a => a.Id == e.AccountId)?.RenderName ?? string.Empty;
+                        _log.LogInformation("Sign-in reset worked: the relaunch of {AccountId} passed sign-in.", e.AccountId);
+                        ApplySignInState(SignInLineState.Reset, name);
+                    }
+                    else
+                    {
+                        EndSignInResetWithoutAnAnswer(e.AccountId, "the client quit before it could be read as signed in");
+                    }
+                });
+            }
+            else if (clearWhenNone)
+            {
+                // A launch passed sign-in: the refusal is over, and a reset may be offered again.
+                _ui.Invoke(() =>
+                {
+                    _signInResetLatched = false;
+                    ApplySignInState(SignInLineState.None, accountId: e.AccountId);
+                });
             }
 
             return;
@@ -6681,33 +6809,251 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         _log.LogWarning(
             "Roblox refused the sign-in for account {AccountId} (pid {Pid}): the client's log shows a 403 on the ticket redeem, body {BodySize} bytes. Stored sign-in file: exists={Exists} length={Length} lastWriteUtc={LastWriteUtc:O}.",
             e.AccountId, e.Pid, bodySize?.ToString() ?? "unknown", facts.Exists, facts.Length, facts.LastWriteUtc);
-        _ui.Invoke(() => SetSignInRefused(true, e.AccountId));
+
+        // What the button will count: windowed clients, not the refused launch's own (it may sit behind Roblox's dialog).
+        var openGames = CountOpenGames(e.Pid);
+        _ui.Invoke(() =>
+        {
+            _signInRefusedAccount = e.AccountId;
+            _signInRefusedPid = e.Pid;
+            _signInRefusedTarget = record.Target;
+            _signInOpenGames = openGames;
+            if (record.AfterReset)
+            {
+                // The reset did not clear it: no more resets until a launch passes or the app restarts.
+                _signInResetLatched = true;
+                _log.LogWarning("Sign-in reset did not clear Roblox's refusal for {AccountId}; no further reset is offered.", e.AccountId);
+                ApplySignInState(SignInLineState.StillRefused, accountId: e.AccountId);
+            }
+            else
+            {
+                ApplySignInState(_signInResetLatched ? SignInLineState.StillRefused : SignInLineState.Refused, accountId: e.AccountId);
+            }
+        });
     }
 
-    /// <summary>UI thread. The notice and the account's row text move together.</summary>
-    private void SetSignInRefused(bool showing, Guid accountId)
+    /// <summary>UI thread. The reset's relaunch ended with no refusal on record and no sign-in seen: give the line back.</summary>
+    private void EndSignInResetWithoutAnAnswer(Guid accountId, string why)
     {
-        var summary = Accounts.FirstOrDefault(a => a.Id == accountId);
-        var rowText = Loc.Get("Shell_Status_SignInRefused");
-        if (showing)
-        {
-            if (summary is not null)
-            {
-                summary.StatusText = rowText;
-            }
-        }
-        else if (summary is not null && summary.StatusText == rowText)
-        {
-            summary.StatusText = string.Empty;
-        }
-
-        if (_signInRefused == showing)
+        if (_signInState != SignInLineState.Resetting)
         {
             return;
         }
 
-        _signInRefused = showing;
+        _log.LogWarning("Sign-in reset: no answer for the relaunch of {AccountId} ({Why}); clearing the notice.", accountId, why);
+        ApplySignInState(SignInLineState.None);
+    }
+
+    /// <summary>
+    /// Windowed Roblox clients now running, excluding <paramref name="excludePid"/> (the refused launch's own
+    /// client, which may still be alive behind Roblox's error dialog). From the process list, never presence:
+    /// a game a phone is in is not a window here. Windowless clients are tray clients and are not counted.
+    /// Off the UI thread; a probe failure counts as none.
+    /// </summary>
+    private int CountOpenGames(int excludePid)
+    {
+        try
+        {
+            return _runningProbe.GetRunningPlayers().Count(p => p.HasWindow && p.Pid != excludePid);
+        }
+        catch (Exception ex)
+        {
+            _log.LogDebug(ex, "Counting open Roblox windows for the sign-in reset failed; counting none.");
+            return 0;
+        }
+    }
+
+    /// <summary>Recounts the open games when the button is showing, so its label follows every attach and exit.</summary>
+    private void ScheduleSignInOpenGamesRefresh()
+    {
+        if (_signInState is not (SignInLineState.Refused or SignInLineState.ClientsStillRunning or SignInLineState.FileBusy))
+        {
+            return;
+        }
+
+        var excludePid = _signInRefusedPid;
+        SignInOpenGamesTask = Task.Run(() =>
+        {
+            var count = CountOpenGames(excludePid);
+            _ui.Invoke(() =>
+            {
+                if (count != _signInOpenGames && _signInState is SignInLineState.Refused or SignInLineState.ClientsStillRunning or SignInLineState.FileBusy)
+                {
+                    _signInOpenGames = count;
+                    RecomputeRobloxLine();
+                }
+            });
+        });
+    }
+
+    /// <summary>
+    /// UI thread. Moves the sign-in notice to <paramref name="state"/>: the notice and the refused account's row
+    /// text move together. <paramref name="accountId"/> is the account whose launch the state is about.
+    /// </summary>
+    private void ApplySignInState(SignInLineState state, string accountName = "", Guid? accountId = null)
+    {
+        var rowText = Loc.Get("Shell_Status_SignInRefused");
+        if (state != SignInLineState.Resetting)
+        {
+            // A launch refused while the reset ran said so on its row; the reset is over.
+            var resettingText = Loc.Get("RobloxLine_SignInResetting");
+            foreach (var row in Accounts.Where(a => a.StatusText == resettingText))
+            {
+                row.StatusText = string.Empty;
+            }
+        }
+
+        var refusedRow = Accounts.FirstOrDefault(a => a.Id == (accountId ?? _signInRefusedAccount));
+        switch (state)
+        {
+            case SignInLineState.Refused:
+            case SignInLineState.StillRefused:
+            case SignInLineState.ClientsStillRunning:
+            case SignInLineState.FileBusy:
+                if (refusedRow is not null && state is SignInLineState.Refused or SignInLineState.StillRefused)
+                {
+                    refusedRow.StatusText = rowText;
+                }
+
+                break;
+            case SignInLineState.None:
+            case SignInLineState.Reset:
+                foreach (var row in Accounts.Where(a => a.Id == _signInRefusedAccount || a.Id == accountId))
+                {
+                    if (row.StatusText == rowText)
+                    {
+                        row.StatusText = string.Empty;
+                    }
+                }
+
+                break;
+        }
+
+        _signInAccountName = accountName;
+        _signInState = state;
         RecomputeRobloxLine();
+    }
+
+    private string _signInAccountName = string.Empty;
+
+    /// <summary>
+    /// The reset button (1.43.1). One click: ends every Roblox client, sets Roblox's saved sign-in aside, launches the
+    /// refused account again with the target it had, and lets the sign-in check read that launch. The button names its
+    /// cost ("Close 3 Roblox windows and reset"), so the click is the consent and nothing asks again, unless more
+    /// windows are open than the label showed: then nothing is closed and the label is refreshed. One at a time;
+    /// after a reset whose relaunch was refused again, nothing runs until a launch passes sign-in or the app restarts.
+    /// UI thread.
+    /// </summary>
+    internal async Task ResetSignInAsync()
+    {
+        if (_signInResetBusy || _signInResetLatched
+            || _signInState is not (SignInLineState.Refused or SignInLineState.ClientsStillRunning or SignInLineState.FileBusy))
+        {
+            return;
+        }
+
+        _signInResetBusy = true;
+        try
+        {
+            var accountId = _signInRefusedAccount;
+            var target = _signInRefusedTarget;
+            var excludePid = _signInRefusedPid;
+
+            // The consent was the label's count. More windows now means the user did not agree to those.
+            var now = await Task.Run(() => CountOpenGames(excludePid)).ConfigureAwait(true);
+            if (now > _signInOpenGames)
+            {
+                _log.LogInformation("Sign-in reset not run: {Now} Roblox window(s) are open, the button said {Shown}. Label refreshed.", now, _signInOpenGames);
+                _signInOpenGames = now;
+                RecomputeRobloxLine();
+                return;
+            }
+
+            var generation = ++_signInResetGeneration;
+            _log.LogInformation("Sign-in reset started for {AccountId}; {Windows} Roblox window(s) will close.", accountId, now);
+            ApplySignInState(SignInLineState.Resetting);
+
+            // Stop all really does close them all at once: none of these exits is a drop-out to alert on.
+            ExpectCloseForAll();
+            ExpectCloseForAllObserved?.Invoke();
+
+            SignInResetResult result;
+            try
+            {
+                var run = SignInResetRun;
+                result = await Task.Run(() => run()).ConfigureAwait(true);
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning(ex, "Sign-in reset threw; nothing was reset.");
+                result = SignInResetResult.RenameFailed;
+            }
+
+            switch (result)
+            {
+                case SignInResetResult.ClientsStillRunning:
+                    ApplySignInState(SignInLineState.ClientsStillRunning);
+                    _signInOpenGames = await Task.Run(() => CountOpenGames(excludePid)).ConfigureAwait(true);
+                    RecomputeRobloxLine();
+                    return;
+                case SignInResetResult.RenameFailed:
+                    ApplySignInState(SignInLineState.FileBusy);
+                    _signInOpenGames = await Task.Run(() => CountOpenGames(excludePid)).ConfigureAwait(true);
+                    RecomputeRobloxLine();
+                    return;
+            }
+
+            var row = AccountsSnapshot.FirstOrDefault(a => a.Id == accountId);
+            if (row is null || target is null)
+            {
+                _log.LogWarning("Sign-in reset: the refused account {AccountId} is gone or its launch target is unknown; nothing to launch again.", accountId);
+                ApplySignInState(SignInLineState.None);
+                return;
+            }
+
+            // The relaunch goes through the one launch path: stamp, fresh tray client, everything. Its dispatch
+            // marks its record, and the ordinary post-attach check decides how the reset went.
+            _signInResetRelaunchAccount = accountId;
+            int launched;
+            try
+            {
+                launched = await LaunchAccountAsync(row, target, fromSignInReset: true).ConfigureAwait(true);
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning(ex, "Sign-in reset: the launch after the reset threw.");
+                launched = 0;
+            }
+
+            if (launched == 0)
+            {
+                _signInResetRelaunchAccount = null;
+                _log.LogWarning("Sign-in reset: the launch of {AccountId} after the reset did not start; clearing the notice.", accountId);
+                ApplySignInState(SignInLineState.None);
+                return;
+            }
+
+            // A relaunch that never attaches would leave "Resetting" up for good.
+            var wait = SignInResetRelaunchDelay;
+            _ = Task.Run(async () =>
+            {
+                try { await wait(SignInResetRelaunchWait).ConfigureAwait(false); }
+                catch (Exception ex) { _log.LogDebug(ex, "Sign-in reset relaunch wait threw."); return; }
+
+                _ui.Invoke(() =>
+                {
+                    if (_signInResetGeneration == generation && _signInState == SignInLineState.Resetting)
+                    {
+                        _log.LogWarning("Sign-in reset: the relaunch of {AccountId} was not read within {Seconds} s; clearing the notice.", accountId, (int)SignInResetRelaunchWait.TotalSeconds);
+                        ApplySignInState(SignInLineState.None);
+                    }
+                });
+            });
+        }
+        finally
+        {
+            _signInResetBusy = false;
+        }
     }
 
     /// <summary>UI thread. Runs on every input of the line: contested, known issues, hold banner, accounts, compact, feeds, culture.</summary>
@@ -6724,7 +7070,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             Compact: _isCompact,
             StaleHandoff: _staleHandoff,
             StaleHandoffNames: _staleHandoffNames,
-            SignInRefused: _signInRefused,
+            SignIn: _signInState,
+            SignInAccountName: _signInAccountName,
+            SignInOpenGames: _signInOpenGames,
             HandoffRefused: _handoffRefused,
             HandoffRefusedOwner: _handoffRefusedOwner)));
     }

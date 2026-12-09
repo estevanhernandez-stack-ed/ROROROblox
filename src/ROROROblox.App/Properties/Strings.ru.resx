@@ -3915,4 +3915,34 @@ RoRoRo спрашивает про обводку кнопок только дл
   <data name="SettingsPage_RobloxFeeds_Description" xml:space="preserve">
     <value>Проверяет страницу статуса Roblox и считывает, сколько людей в твоих сохранённых играх. Проверка статуса идёт на Status.io — сторонний сервис, который размещает эту страницу для Roblox. Ничего о тебе или твоих аккаунтах не отправляется.</value>
   </data>
+  <data name="RobloxLine_SignInResetting" xml:space="preserve">
+    <value>Идёт сброс входа Roblox.</value>
+  </data>
+  <data name="RobloxLine_SignInReset" xml:space="preserve">
+    <value>Вход Roblox сброшен. Выполнен вход: {0}.</value>
+  </data>
+  <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
+    <value>Сброс не помог. Roblox по-прежнему отклоняет вход на этом компьютере. Переустановка Roblox уже помогала.</value>
+  </data>
+  <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
+    <value>Окно Roblox всё ещё открыто, поэтому ничего не сброшено. Закройте его и повторите.</value>
+  </data>
+  <data name="RobloxLine_SignInFileBusy" xml:space="preserve">
+    <value>Не удалось переместить сохранённый файл входа Roblox, поэтому ничего не сброшено. Повторите попытку.</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction" xml:space="preserve">
+    <value>Сбросить вход Roblox</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_one" xml:space="preserve">
+    <value>Закрыть {0} окно Roblox и сбросить</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_other" xml:space="preserve">
+    <value>Закрыть {0} окон Roblox и сбросить</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_few" xml:space="preserve">
+    <value>Закрыть {0} окна Roblox и сбросить</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_many" xml:space="preserve">
+    <value>Закрыть {0} окон Roblox и сбросить</value>
+  </data>
 </root>

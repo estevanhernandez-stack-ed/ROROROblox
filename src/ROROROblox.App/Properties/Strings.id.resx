@@ -3915,4 +3915,34 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
   <data name="SettingsPage_RobloxFeeds_Description" xml:space="preserve">
     <value>Memeriksa halaman status Roblox dan membaca berapa banyak orang di game tersimpanmu. Pemeriksaan status dikirim ke Status.io, pihak ketiga yang menghosting halaman itu untuk Roblox. Tidak ada data tentang kamu atau akunmu yang dikirim.</value>
   </data>
+  <data name="RobloxLine_SignInResetting" xml:space="preserve">
+    <value>Mereset proses masuk Roblox.</value>
+  </data>
+  <data name="RobloxLine_SignInReset" xml:space="preserve">
+    <value>Proses masuk Roblox sudah direset. {0} sudah masuk.</value>
+  </data>
+  <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
+    <value>Reset tidak memperbaikinya. Roblox masih menolak proses masuk di PC ini. Menginstal ulang Roblox pernah memperbaikinya.</value>
+  </data>
+  <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
+    <value>Masih ada jendela Roblox yang terbuka, jadi tidak ada yang direset. Tutup dulu, lalu coba lagi.</value>
+  </data>
+  <data name="RobloxLine_SignInFileBusy" xml:space="preserve">
+    <value>File proses masuk tersimpan milik Roblox tidak bisa dipindahkan, jadi tidak ada yang direset. Coba lagi.</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction" xml:space="preserve">
+    <value>Reset proses masuk Roblox</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_one" xml:space="preserve">
+    <value>Tutup {0} jendela Roblox lalu reset</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_other" xml:space="preserve">
+    <value>Tutup {0} jendela Roblox lalu reset</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_few" xml:space="preserve">
+    <value>Tutup {0} jendela Roblox lalu reset</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_many" xml:space="preserve">
+    <value>Tutup {0} jendela Roblox lalu reset</value>
+  </data>
 </root>

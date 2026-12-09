@@ -3915,4 +3915,34 @@ Las alertas llegarán a ese servidor, y también a tu teléfono, siempre que ten
   <data name="SettingsPage_RobloxFeeds_Description" xml:space="preserve">
     <value>Consulta la página de estado de Roblox y lee cuánta gente hay en tus juegos guardados. La consulta del estado va a Status.io, un tercero que aloja la página para Roblox. No se envía nada sobre ti ni sobre tus cuentas.</value>
   </data>
+  <data name="RobloxLine_SignInResetting" xml:space="preserve">
+    <value>Restableciendo el inicio de sesión de Roblox.</value>
+  </data>
+  <data name="RobloxLine_SignInReset" xml:space="preserve">
+    <value>Se restableció el inicio de sesión de Roblox. {0} ha iniciado sesión.</value>
+  </data>
+  <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
+    <value>El restablecimiento no lo solucionó. Roblox sigue rechazando el inicio de sesión en este PC. Reinstalar Roblox ya lo ha solucionado antes.</value>
+  </data>
+  <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
+    <value>Hay una ventana de Roblox abierta, así que no se restableció nada. Ciérrala y vuelve a intentarlo.</value>
+  </data>
+  <data name="RobloxLine_SignInFileBusy" xml:space="preserve">
+    <value>No se pudo mover el archivo de inicio de sesión guardado de Roblox, así que no se restableció nada. Vuelve a intentarlo.</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction" xml:space="preserve">
+    <value>Restablecer el inicio de sesión de Roblox</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_one" xml:space="preserve">
+    <value>Cerrar {0} ventana de Roblox y restablecer</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_other" xml:space="preserve">
+    <value>Cerrar {0} ventanas de Roblox y restablecer</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_few" xml:space="preserve">
+    <value>Cerrar {0} ventanas de Roblox y restablecer</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_many" xml:space="preserve">
+    <value>Cerrar {0} ventanas de Roblox y restablecer</value>
+  </data>
 </root>

@@ -3915,4 +3915,34 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
   <data name="SettingsPage_RobloxFeeds_Description" xml:space="preserve">
     <value>Roblox'un durum sayfasına bakar ve kayıtlı oyunlarında kaç kişi olduğunu okur. Durum kontrolü, sayfayı Roblox için barındıran üçüncü taraf Status.io'ya gider. Senin ya da hesaplarınla ilgili hiçbir şey gönderilmez.</value>
   </data>
+  <data name="RobloxLine_SignInResetting" xml:space="preserve">
+    <value>Roblox girişi sıfırlanıyor.</value>
+  </data>
+  <data name="RobloxLine_SignInReset" xml:space="preserve">
+    <value>Roblox girişi sıfırlandı. {0} giriş yaptı.</value>
+  </data>
+  <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
+    <value>Sıfırlama sorunu gidermedi. Roblox bu bilgisayarda girişi hâlâ reddediyor. Roblox'u yeniden yüklemek bunu daha önce düzeltti.</value>
+  </data>
+  <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
+    <value>Bir Roblox penceresi hâlâ açık, bu yüzden hiçbir şey sıfırlanmadı. Kapat ve tekrar dene.</value>
+  </data>
+  <data name="RobloxLine_SignInFileBusy" xml:space="preserve">
+    <value>Roblox'un kayıtlı giriş dosyası taşınamadı, bu yüzden hiçbir şey sıfırlanmadı. Tekrar dene.</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction" xml:space="preserve">
+    <value>Roblox girişini sıfırla</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_one" xml:space="preserve">
+    <value>{0} Roblox penceresini kapat ve sıfırla</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_other" xml:space="preserve">
+    <value>{0} Roblox penceresini kapat ve sıfırla</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_few" xml:space="preserve">
+    <value>{0} Roblox penceresini kapat ve sıfırla</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_many" xml:space="preserve">
+    <value>{0} Roblox penceresini kapat ve sıfırla</value>
+  </data>
 </root>

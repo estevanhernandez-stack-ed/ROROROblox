@@ -3915,4 +3915,34 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
   <data name="SettingsPage_RobloxFeeds_Description" xml:space="preserve">
     <value>Consulta a página de status do Roblox e lê quantas pessoas estão nos seus jogos salvos. A consulta de status vai para o Status.io, um terceiro que hospeda a página para o Roblox. Nada sobre você ou suas contas é enviado.</value>
   </data>
+  <data name="RobloxLine_SignInResetting" xml:space="preserve">
+    <value>Redefinindo o login do Roblox.</value>
+  </data>
+  <data name="RobloxLine_SignInReset" xml:space="preserve">
+    <value>O login do Roblox foi redefinido. {0} está conectado.</value>
+  </data>
+  <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
+    <value>A redefinição não resolveu. O Roblox ainda recusa o login neste PC. Reinstalar o Roblox já resolveu isso antes.</value>
+  </data>
+  <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
+    <value>Uma janela do Roblox ainda está aberta, então nada foi redefinido. Feche-a e tente de novo.</value>
+  </data>
+  <data name="RobloxLine_SignInFileBusy" xml:space="preserve">
+    <value>Não foi possível mover o arquivo de login salvo do Roblox, então nada foi redefinido. Tente de novo.</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction" xml:space="preserve">
+    <value>Redefinir o login do Roblox</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_one" xml:space="preserve">
+    <value>Fechar {0} janela do Roblox e redefinir</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_other" xml:space="preserve">
+    <value>Fechar {0} janelas do Roblox e redefinir</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_few" xml:space="preserve">
+    <value>Fechar {0} janelas do Roblox e redefinir</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_many" xml:space="preserve">
+    <value>Fechar {0} janelas do Roblox e redefinir</value>
+  </data>
 </root>

@@ -76,7 +76,7 @@
                                     <Setter Property="Foreground" Value="{DynamicResource RowExpiredAccentBrush}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                                    <Setter Property="Grid.ColumnSpan" Value="8" />
+                                    <Setter Property="Grid.ColumnSpan" Value="9" />
                                 </DataTrigger>
                                 <MultiDataTrigger>
                                     <MultiDataTrigger.Conditions>
@@ -132,7 +132,15 @@
                         Command="{Binding DataContext.OpenRobloxReleaseNotesCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         Visibility="{Binding ShowWhatChanged, Converter={StaticResource BoolToVisibilityConverter}}"
                         Padding="10,4" Margin="8,0,0,0" FontSize="{DynamicResource BodyFontSize}" />
-                <ToggleButton Grid.Column="7"
+                <Button Grid.Column="7"
+                        Grid.Row="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource CompactRowConverter}}"
+                        Style="{StaticResource CtaButtonStyle}"
+                        Content="{Binding ResetSignInLabel, Mode=OneWay}"
+                        AutomationProperties.Name="{Binding ResetSignInLabel, Mode=OneWay}"
+                        Command="{Binding DataContext.ResetSignInCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        Visibility="{Binding ShowResetSignIn, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Padding="10,4" Margin="8,0,0,0" FontSize="{DynamicResource BodyFontSize}" />
+                <ToggleButton Grid.Column="8"
                               Grid.Row="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource CompactRowConverter}}"
                               Style="{StaticResource PanelExpanderToggleButtonStyle}"
                               Content="{Binding DataContext.RobloxLine.MoreLabel, RelativeSource={RelativeSource AncestorType=Window}}"

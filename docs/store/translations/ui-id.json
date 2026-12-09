@@ -1294,5 +1294,15 @@
   "Shell_Health_SignInAgain": "Masuk lagi",
   "Shell_Status_SignInAgain": "Roblox menolak akun ini — masuk lagi",
   "RobloxLine_SignInRefused": "Roblox menolak proses masuk di PC ini (Error 403). Mereset proses masuk tersimpan milik Roblox pernah memperbaikinya.",
-  "Shell_Status_SignInRefused": "Roblox menolak proses masuk."
+  "Shell_Status_SignInRefused": "Roblox menolak proses masuk.",
+  "RobloxLine_SignInResetting": "Mereset proses masuk Roblox.",
+  "RobloxLine_SignInReset": "Proses masuk Roblox sudah direset. {0} sudah masuk.",
+  "RobloxLine_SignInStillRefused": "Reset tidak memperbaikinya. Roblox masih menolak proses masuk di PC ini. Menginstal ulang Roblox pernah memperbaikinya.",
+  "RobloxLine_SignInClientsStillRunning": "Masih ada jendela Roblox yang terbuka, jadi tidak ada yang direset. Tutup dulu, lalu coba lagi.",
+  "RobloxLine_SignInFileBusy": "File proses masuk tersimpan milik Roblox tidak bisa dipindahkan, jadi tidak ada yang direset. Coba lagi.",
+  "RobloxLine_SignInResetAction": "Reset proses masuk Roblox",
+  "RobloxLine_SignInResetAction_Close_one": "Tutup {0} jendela Roblox lalu reset",
+  "RobloxLine_SignInResetAction_Close_other": "Tutup {0} jendela Roblox lalu reset",
+  "RobloxLine_SignInResetAction_Close_few": "Tutup {0} jendela Roblox lalu reset",
+  "RobloxLine_SignInResetAction_Close_many": "Tutup {0} jendela Roblox lalu reset"
 }

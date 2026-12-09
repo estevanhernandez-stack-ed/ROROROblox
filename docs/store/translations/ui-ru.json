@@ -1294,5 +1294,15 @@
   "Shell_Health_SignInAgain": "Войти заново",
   "Shell_Status_SignInAgain": "Roblox отклоняет этот аккаунт — войдите заново",
   "RobloxLine_SignInRefused": "Roblox отклонил вход на этом компьютере (ошибка 403). Сброс сохранённого входа Roblox уже помогал в таких случаях.",
-  "Shell_Status_SignInRefused": "Roblox отклонил вход."
+  "Shell_Status_SignInRefused": "Roblox отклонил вход.",
+  "RobloxLine_SignInResetting": "Идёт сброс входа Roblox.",
+  "RobloxLine_SignInReset": "Вход Roblox сброшен. Выполнен вход: {0}.",
+  "RobloxLine_SignInStillRefused": "Сброс не помог. Roblox по-прежнему отклоняет вход на этом компьютере. Переустановка Roblox уже помогала.",
+  "RobloxLine_SignInClientsStillRunning": "Окно Roblox всё ещё открыто, поэтому ничего не сброшено. Закройте его и повторите.",
+  "RobloxLine_SignInFileBusy": "Не удалось переместить сохранённый файл входа Roblox, поэтому ничего не сброшено. Повторите попытку.",
+  "RobloxLine_SignInResetAction": "Сбросить вход Roblox",
+  "RobloxLine_SignInResetAction_Close_one": "Закрыть {0} окно Roblox и сбросить",
+  "RobloxLine_SignInResetAction_Close_other": "Закрыть {0} окон Roblox и сбросить",
+  "RobloxLine_SignInResetAction_Close_few": "Закрыть {0} окна Roblox и сбросить",
+  "RobloxLine_SignInResetAction_Close_many": "Закрыть {0} окон Roblox и сбросить"
 }

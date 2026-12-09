@@ -1294,5 +1294,15 @@
   "Shell_Health_SignInAgain": "Zaloguj się ponownie",
   "Shell_Status_SignInAgain": "Roblox odrzuca to konto — zaloguj się ponownie",
   "RobloxLine_SignInRefused": "Roblox odrzucił logowanie na tym komputerze (błąd 403). Zresetowanie zapisanego logowania Roblox już to naprawiało.",
-  "Shell_Status_SignInRefused": "Roblox odrzucił logowanie."
+  "Shell_Status_SignInRefused": "Roblox odrzucił logowanie.",
+  "RobloxLine_SignInResetting": "Resetowanie logowania Roblox.",
+  "RobloxLine_SignInReset": "Logowanie Roblox zostało zresetowane. Zalogowano jako {0}.",
+  "RobloxLine_SignInStillRefused": "Reset tego nie naprawił. Roblox nadal odrzuca logowanie na tym komputerze. Ponowna instalacja Roblox już to naprawiała.",
+  "RobloxLine_SignInClientsStillRunning": "Okno Roblox jest nadal otwarte, więc nic nie zresetowano. Zamknij je i spróbuj ponownie.",
+  "RobloxLine_SignInFileBusy": "Nie udało się przenieść zapisanego pliku logowania Roblox, więc nic nie zresetowano. Spróbuj ponownie.",
+  "RobloxLine_SignInResetAction": "Zresetuj logowanie Roblox",
+  "RobloxLine_SignInResetAction_Close_one": "Zamknij {0} okno Roblox i zresetuj",
+  "RobloxLine_SignInResetAction_Close_other": "Zamknij {0} okien Roblox i zresetuj",
+  "RobloxLine_SignInResetAction_Close_few": "Zamknij {0} okna Roblox i zresetuj",
+  "RobloxLine_SignInResetAction_Close_many": "Zamknij {0} okien Roblox i zresetuj"
 }

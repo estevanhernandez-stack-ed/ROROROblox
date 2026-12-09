@@ -1294,5 +1294,15 @@
   "Shell_Health_SignInAgain": "Entrar de novo",
   "Shell_Status_SignInAgain": "O Roblox está recusando esta conta — entre de novo",
   "RobloxLine_SignInRefused": "O Roblox recusou o login neste PC (erro 403). Redefinir o login salvo do Roblox já resolveu isso antes.",
-  "Shell_Status_SignInRefused": "O Roblox recusou o login."
+  "Shell_Status_SignInRefused": "O Roblox recusou o login.",
+  "RobloxLine_SignInResetting": "Redefinindo o login do Roblox.",
+  "RobloxLine_SignInReset": "O login do Roblox foi redefinido. {0} está conectado.",
+  "RobloxLine_SignInStillRefused": "A redefinição não resolveu. O Roblox ainda recusa o login neste PC. Reinstalar o Roblox já resolveu isso antes.",
+  "RobloxLine_SignInClientsStillRunning": "Uma janela do Roblox ainda está aberta, então nada foi redefinido. Feche-a e tente de novo.",
+  "RobloxLine_SignInFileBusy": "Não foi possível mover o arquivo de login salvo do Roblox, então nada foi redefinido. Tente de novo.",
+  "RobloxLine_SignInResetAction": "Redefinir o login do Roblox",
+  "RobloxLine_SignInResetAction_Close_one": "Fechar {0} janela do Roblox e redefinir",
+  "RobloxLine_SignInResetAction_Close_other": "Fechar {0} janelas do Roblox e redefinir",
+  "RobloxLine_SignInResetAction_Close_few": "Fechar {0} janelas do Roblox e redefinir",
+  "RobloxLine_SignInResetAction_Close_many": "Fechar {0} janelas do Roblox e redefinir"
 }

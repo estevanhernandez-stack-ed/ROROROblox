@@ -1294,5 +1294,15 @@
   "Shell_Health_SignInAgain": "Inicia sesión de nuevo",
   "Shell_Status_SignInAgain": "Roblox rechaza esta cuenta: inicia sesión de nuevo",
   "RobloxLine_SignInRefused": "Roblox rechazó el inicio de sesión en este PC (Error 403). Restablecer el inicio de sesión guardado de Roblox ya lo ha solucionado antes.",
-  "Shell_Status_SignInRefused": "Roblox rechazó el inicio de sesión."
+  "Shell_Status_SignInRefused": "Roblox rechazó el inicio de sesión.",
+  "RobloxLine_SignInResetting": "Restableciendo el inicio de sesión de Roblox.",
+  "RobloxLine_SignInReset": "Se restableció el inicio de sesión de Roblox. {0} ha iniciado sesión.",
+  "RobloxLine_SignInStillRefused": "El restablecimiento no lo solucionó. Roblox sigue rechazando el inicio de sesión en este PC. Reinstalar Roblox ya lo ha solucionado antes.",
+  "RobloxLine_SignInClientsStillRunning": "Hay una ventana de Roblox abierta, así que no se restableció nada. Ciérrala y vuelve a intentarlo.",
+  "RobloxLine_SignInFileBusy": "No se pudo mover el archivo de inicio de sesión guardado de Roblox, así que no se restableció nada. Vuelve a intentarlo.",
+  "RobloxLine_SignInResetAction": "Restablecer el inicio de sesión de Roblox",
+  "RobloxLine_SignInResetAction_Close_one": "Cerrar {0} ventana de Roblox y restablecer",
+  "RobloxLine_SignInResetAction_Close_other": "Cerrar {0} ventanas de Roblox y restablecer",
+  "RobloxLine_SignInResetAction_Close_few": "Cerrar {0} ventanas de Roblox y restablecer",
+  "RobloxLine_SignInResetAction_Close_many": "Cerrar {0} ventanas de Roblox y restablecer"
 }
