@@ -12,7 +12,7 @@ Attended run, 2026-12-09. Branch `spec/1.43.1-signin-reset`, from `8efd77e`. Not
 | 3. The reset runs without asking when no game is open | done, class hold | `1afd200` |
 | 4. The new strings pass the translation verifier | done | `08a393e` (session-model read, eleven fixes), `6f0e3f9` (the English gained "before") |
 | 5. Docs, disclosure and a whole green suite | done | this commit |
-| 6. A live run on the owner's word | not started, class stop | |
+| 6. A live run on the owner's word | ran 2026-12-09, record in `live-run.md` | the fix it led to is in the commit that adds `live-run.md` |
 
 Suite on the branch's last tree: 4,598 unit + 27 harness passed, 0 failed, 16 opt-in capture
 tests and 1 harness test skipped by design. Each build item was verified by breaking the code its

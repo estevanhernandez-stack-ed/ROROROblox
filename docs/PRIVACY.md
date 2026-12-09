@@ -197,7 +197,7 @@ Roblox's own client sometimes refuses its sign-in on a PC and shows "Error Code:
 - **What it sends.** Nothing. No new address is contacted.
 - **If the reset does not clear it.** RoRoRo says so and does not repeat the reset on its own.
 
-One honest limit. Renaming that file has cleared the error twice, on one PC, done by hand (2026-12-07 and 2026-12-09). Why Roblox gets into that state is not known. RoRoRo's own button has not yet met the error, on this PC or another: it was tested against Roblox's real log lines and a stand-in file.
+One honest limit. Renaming that file has cleared the error twice, on one PC, done by hand (2026-12-07 and 2026-12-09). Why Roblox gets into that state is not known. RoRoRo's own button has cleared it once, on that same PC, in a staged run on 2026-12-09 that put the refused file back; it has not met the error on another PC or on a Store install.
 
 ---
 

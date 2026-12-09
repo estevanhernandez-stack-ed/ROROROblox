@@ -16,12 +16,18 @@
 >   file in place (12-09). The file and its folder were made minutes earlier under
 >   `%LOCALAPPDATA%` from an ordinary shell. Not RoRoRo's own process, not Roblox's file.
 >
-> **What is tests only:** everything RoRoRo itself does here. Recognition is tested against the
-> real log lines from 12-09; the reset, the no-loop latch and the automatic path are tested with
-> the process list and the file replaced. Suite on the branch: 4,598 unit + 27 harness, 0 failed.
+> **The built flow, in a staged run** (12-09, 14:44 to 14:55, the refused file put back by rename;
+>   record in `docs/cart-runs/2026-12-09-roblox-signin-reset/live-run.md`): two refused sign-ins,
+>   both recognised; the button's reset cleared the second and the relaunch signed in. A by-hand
+>   reset that left a game open cleared the first.
+>
+> **What is tests only:** the no-loop latch, the automatic setting, and the button with games
+> open. Suite on the branch: 4,599 unit + 27 harness, 0 failed.
+>
+> **Changed after the owner approved the copy, for him to read again:** the first known issue
+> under "New in 1.43.1", which said the button had not met the error.
 >
 > **Not done, and said so in the known issues:**
-> - The built flow against a real refusal (run-list item 6; needs the owner's word per step).
 > - A reset on the packaged build, and on the direct download.
 > - A second PC.
 > - The translation verifier on the sixteen new strings (read on the session model; the verifier
@@ -77,10 +83,9 @@ button does.
 
 **New in 1.43.1**
 
-**The reset has cleared the error twice, by hand, on one PC.** RoRoRo's own button has not yet met
-the error: it cannot be caused on purpose, so the button was tested against Roblox's real log lines
-and a stand-in file. If it does not clear it for you, the line will say so; open an issue and
-attach a diagnostics bundle.
+**The reset has been proven on one PC.** Renaming the file by hand cleared the error twice, and
+RoRoRo's own button cleared it once, in a test that put the refused file back. If it does not
+clear it for you, the line will say so; open an issue and attach a diagnostics bundle.
 
 **Why Roblox gets into this state is not known.** In two of the three times it was seen, the last
 account signed in on the PC was one Roblox had been asking to prove it was human. That is a

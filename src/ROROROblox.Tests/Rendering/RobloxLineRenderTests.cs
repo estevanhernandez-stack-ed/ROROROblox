@@ -381,6 +381,65 @@ public class RobloxLineRenderTests
         }
     }
 
+    /// <summary>
+    /// The live run of 2026-12-09 found the reset button drawn under "+1 more": the toggle sat in a ninth column the
+    /// grid did not define, so WPF put it in the eighth, the sign-in buttons' own. No other notice has a button there,
+    /// which is why every other scene with a toggle looked right, and the sign-in captures had no second notice. A
+    /// second notice behind the sign-in one is the case that fails.
+    /// </summary>
+    [WindowRenderFact]
+    public void TheSignInButtons_AreNotDrawnUnderTheMoreToggle_AtBothWidths()
+    {
+        static RobloxLineState WithOneBehind(SignInLineState state, bool offerOptIn, bool compact) =>
+            RobloxNoticeResolver.Resolve(new RobloxLineInputs(
+                ContestedText: "",
+                Status: RobloxStatusReading.None,
+                KnownIssueText: "A known issue",
+                DriftText: "",
+                Update: RobloxUpdateState.Unknown,
+                HoldBannerShowing: false,
+                HasMultipleAccounts: true,
+                Compact: compact,
+                SignIn: state,
+                SignInAccountName: "NovaFake",
+                SignInOpenGames: 1,
+                SignInOfferAutomatic: offerOptIn));
+
+        var cases = new (string Name, SignInLineState State, bool OfferOptIn)[]
+        {
+            ("refused, the reset button", SignInLineState.Refused, false),
+            ("reset worked, the opt-in button", SignInLineState.Reset, true),
+        };
+
+        foreach (var compact in new[] { false, true })
+        {
+            foreach (var (name, state, offerOptIn) in cases)
+            {
+                var (button, toggle) = ThemedWindowRender.Inspect(
+                    MainWindowOneAccountFitsTests.BuiltIn("brand"),
+                    $"Roblox line, sign-in {name}, one notice behind, compact={compact}",
+                    () => BuildScene(new LineScene { Synthetic = WithOneBehind(state, offerOptIn, compact) }, compact),
+                    content =>
+                    {
+                        Rect Box(FrameworkElement e) => e.TransformToAncestor(content).TransformBounds(new Rect(0, 0, e.ActualWidth, e.ActualHeight));
+                        var drawn = Visible<ButtonBase>(Strip(content));
+                        var toggles = drawn.OfType<ToggleButton>().ToArray();
+                        var actions = drawn.Where(b => b is not ToggleButton).ToArray();
+                        Assert.True(toggles.Length == 1, $"{name}, compact={compact}: expected the \"more\" toggle, found {toggles.Length}; the scene does not test the overlap");
+                        Assert.True(actions.Length == 1, $"{name}, compact={compact}: expected one sign-in button, found [{string.Join(", ", actions.Select(ButtonLabel))}]");
+                        return (Box(actions[0]), Box(toggles[0]));
+                    });
+
+                Assert.True(button.Width > 1 && button.Height > 1, $"{name}, compact={compact}: the sign-in button is {button.Width:F1} x {button.Height:F1}");
+                Assert.True(toggle.Width > 1 && toggle.Height > 1, $"{name}, compact={compact}: the toggle is {toggle.Width:F1} x {toggle.Height:F1}");
+                var overlap = Rect.Intersect(button, toggle);
+                Assert.True(
+                    overlap.IsEmpty || overlap.Width < 0.5 || overlap.Height < 0.5,
+                    $"{name}, compact={compact}: the sign-in button ({button}) and the \"more\" toggle ({toggle}) overlap by {overlap.Width:F1} x {overlap.Height:F1} DIP");
+            }
+        }
+    }
+
     [WindowRenderFact]
     public void TheNoticeArea_WithTheRealSentences_AtTheDefaultWidth_IsAsTallWithThreeTrueAsWithOne()
     {

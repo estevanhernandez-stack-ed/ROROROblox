@@ -50,9 +50,10 @@ Branch `spec/1.43.1-signin-reset`, attended. Spec: `docs/superpowers/specs/2026-
   Verify: the two commands in the header.
   Stop class: go
 
-- [ ] **6. A live run on the owner's word**
+- [x] **6. A live run on the owner's word**
   Spec ref: spec > What cannot be tested before release, and what can
   What to build: Not a build item. With every Roblox client closed and the owner's word for each step: put `RobloxCookies.dat.aside-20261209` back as `RobloxCookies.dat`, launch one account from a dev build on real data, and watch RoRoRo recognise the refusal, reset on the click, and sign the account in. Two refused sign-ins at most. If the restored file is no longer refused, say so and stop: the run then waits for the next real occurrence. After publication, one reset on the Store build confirms the rename from the package.
   Acceptance: Done when the report says which of these ran, with times from Roblox's log.
   Verify: Roblox's client log for each launch.
   Stop class: stop
+  State 2026-12-09: ran, 14:36 to 14:55 CST, record in `live-run.md`. Two refused sign-ins on one test account, both recognised. Ran: recognition (twice), a by-hand reset with a game left open (passed), the button's reset with no game open (passed, relaunch signed in). Did not run: the automatic setting, the button with games open, the Store build. Found and fixed: the reset button was drawn under "+1 more" when a second notice was true.

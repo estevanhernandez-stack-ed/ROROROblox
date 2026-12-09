@@ -63,6 +63,9 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
+                    <!-- The ninth column, for the "more" toggle. Until 2026-12-09 the grid defined eight, WPF put the
+                         toggle in the eighth, and it drew over the sign-in buttons whenever a second notice was true. -->
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Row="0" Grid.Column="0"
                            FontSize="{DynamicResource BodyFontSize}"

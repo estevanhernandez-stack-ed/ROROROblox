@@ -2293,3 +2293,26 @@ One swap. The direct download has not been run.
 **The finding left open, overruled:** the setting's description says "Roblox window" where the English says "Roblox game window" (flagged for Turkish in the first run, French and German in the second, approved for the rest both times). All eight languages say it that way. The button's own English says "Close 3 Roblox windows and reset", and what the code counts is clients with a window, whether or not each is in a game, so the shorter phrase is the closer one.
 
 **What would reopen it:** a reader in any of the eight languages who takes "no Roblox window is open" to include the background client.
+
+### 2026-12-09 — The staged live run: the built reset works on a real refusal, games need not close, and the button was hidden
+
+**Context:** until this afternoon everything RoRoRo does about the refused sign-in was tested against fixtures, and whether the reset has to close the games had no trials. The owner gave his word for a staged run (run-list item 6): the dev build on his real data, one test account, two refused sign-ins at most, the gentle order first and the button second. Full record with times: `docs/cart-runs/2026-12-09-roblox-signin-reset/live-run.md`.
+
+**Measured:**
+
+- **The refusal can be staged.** Putting the morning's refused file back by rename reproduced the 403 on the ticket redeem (53-byte body) each time, for an account that had just signed in again. The file carries the state.
+- **Recognition works.** Both refusals were logged 10 s after attach and the line and button read as designed ("Close 1 Roblox window and reset" with one other game open; "Reset Roblox's sign-in" with none).
+- **The button's reset works.** One press: client ended, file renamed to `.rororo-aside` 545 ms after the start, relaunch signed in, "Sign-in reset worked" 10.9 s after the start.
+- **Games do not have to close.** By hand: only the refused client ended, the file renamed, one game left open the whole time. The next launch signed in. One trial, and no background client was present for it.
+
+**Found and fixed: the button was drawn under "+1 more".** The notice template defined eight grid columns and put the "more" toggle in a ninth, so WPF placed the toggle in the eighth, the sign-in buttons' cell. With a second notice true (the owner's known-issues notice) the toggle covered the reset button completely. Every harness capture had the sign-in notice alone, so nothing showed it; the run pressed the button through UI Automation, which a person cannot do. The ninth column is now defined, and `TheSignInButtons_AreNotDrawnUnderTheMoreToggle_AtBothWidths` failed on the old layout with the two controls in the identical 198 by 24 rectangle.
+
+**My mistake, and the rule it confirms:** between the two halves I ended Roblox's tray client by hand with a game still open. The tray record then named a dead pid and the next launch died at start (0xC0000409), which is #309, the thing CLAUDE.md says ending the tray client does. It cost a launch and the owner's game (he gave his word to close it). RoRoRo's own clear handled the next tray client correctly a few minutes later.
+
+**Decision for 1.43.1:** the reset stays as built, ending every client. It is the order with the most trials (three of three, one of them through the button), and it cannot leave a stale tray record because nothing is left running.
+
+**Open, the owner's call:** a gentler reset that ends the refused client, renames the file, and asks to close games only if the refusal survives. The evidence for it is one trial. What it must not do is end a tray client by hand while a game stays open. It needs a spec and its own staged run; the refused specimen for that is `RobloxCookies.dat.rororo-aside` on the owner's PC.
+
+**A lead on the cause, not a finding:** RoRoRo's log shows Roblox refusing three saved accounts at the account level from about 23:30 the night before the PC-wide refusal appeared at boot. The 2026-12-07 entry noted a challenged account in two of three sightings.
+
+**What would reopen the decision:** a reset through the button that logs `Reset` and is followed by a refused relaunch; or a second trial of the gentle order that fails.
