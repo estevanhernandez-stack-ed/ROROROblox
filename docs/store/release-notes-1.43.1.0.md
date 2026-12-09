@@ -36,8 +36,9 @@
 > **Not done, and said so in the known issues:**
 > - A reset on the packaged build, and on the direct download.
 > - A second PC.
-> - The translation verifier on the one string the gentle reset added. The other sixteen are
->   done: 126 of 128 pairs approved at `6f0e3f9`.
+>
+> **Translation verifier:** done. All seventeen new strings in eight languages, 136 pairs,
+> judged at `cf3eca1`: 136 approve.
 >
 > **Still to write at release time:** the what's-new text and its eight sheet blocks, the
 > submission packet, the ledger line, and the full known-issues list carried from 1.43 (only the

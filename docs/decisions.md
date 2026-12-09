@@ -2335,6 +2335,6 @@ One swap. The direct download has not been run.
 
 **Tests:** the gentle reset never calls `StopAll` and leaves every other pid listed; no rename while the refused pid is listed; a refused relaunch after it does not latch; the close-all reset after it does. Making the click never gentle and making the gentle reset call `StopAll` failed thirteen tests. Suite 4,616 unit + 27 harness.
 
-**Copy the owner approved that changed for this:** the reviewer letter (section 1's second NEW bullet, section 2's "Ending processes", two lines of section 3), the release notes (four passages, listed in its banner), `docs/PRIVACY.md` (what the click does). One new string in nine languages, not yet through the verifier.
+**Copy the owner approved that changed for this:** the reviewer letter (section 1's second NEW bullet, section 2's "Ending processes", two lines of section 3), the release notes (four passages, listed in its banner), `docs/PRIVACY.md` (what the click does). One new string in nine languages. The cloud verifier judged it with the other sixteen at `cf3eca1`: 136 pairs, 136 approve, none to revise (the setting-description finding overruled earlier the same day was not raised this time).
 
 **What would reopen it:** the gentle reset failing in item 8's run, or a field report of the second button appearing every time: then the first click should be the close-all reset again, with its count.

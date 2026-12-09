@@ -68,7 +68,7 @@ Branch `spec/1.43.1-signin-reset`, attended. Spec: `docs/superpowers/specs/2026-
   Acceptance: Done when tests show the gentle reset never calling `StopAll` and leaving the other pids in the list; no rename while the refused pid is listed; the first click with a game open producing one gentle reset, no close-all, one launch; a refused relaunch after it not latching, saying so, and the next click closing every window; a refused relaunch after that latching; a gentle reset that set nothing aside not being spent; a launch that passes re-arming it.
   Verify: the full suite. Make the click never gentle, and make the gentle reset call `StopAll`: thirteen tests fail.
   Stop class: hold
-  State 2026-12-09: built. Suite 4,616 unit + 27 harness, 0 failed. Both breaks were made and thirteen tests failed. The one new string has no verifier verdict yet (item 4's method, from a pushed commit).
+  State 2026-12-09: built. Suite 4,616 unit + 27 harness, 0 failed. Both breaks were made and thirteen tests failed. The one new string went through the cloud verifier at `cf3eca1` with the other sixteen: 136 pairs judged, 136 approve, none to revise.
 
 - [ ] **8. A live run of the gentle reset, on the owner's word**
   Spec ref: `live-run.md` > What it does not show
