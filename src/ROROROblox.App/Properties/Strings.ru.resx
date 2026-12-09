@@ -3841,7 +3841,7 @@ RoRoRo спрашивает про обводку кнопок только дл
     <value>Этот запуск остановлен: Roblox открыл бы его как {0}. Сначала запусти {0} или закрой все окна Roblox.</value>
   </data>
   <data name="RobloxLine_SignInRefused" xml:space="preserve">
-    <value>Roblox отклонил вход на этом компьютере (ошибка 403). Сброс сохранённого входа Roblox уже помогал в таких случаях.</value>
+    <value>Roblox отклонил вход на этом ПК (ошибка 403). Сброс сохранённого входа Roblox уже помогал в таких случаях.</value>
   </data>
   <data name="Shell_Status_SignInRefused" xml:space="preserve">
     <value>Roblox отклонил вход.</value>
@@ -3919,7 +3919,7 @@ RoRoRo спрашивает про обводку кнопок только дл
     <value>Автоматически сбрасывать вход Roblox, когда нет открытых игр.</value>
   </data>
   <data name="SettingsPage_AutoResetRobloxSignIn_Description" xml:space="preserve">
-    <value>Если Roblox отклоняет вход на этом компьютере (ошибка 403) и нет ни одного открытого окна Roblox, RoRoRo закрывает фоновые клиенты Roblox, откладывает в сторону файл сохранённого входа Roblox и запускает снова без вопросов. Если игра открыта, сначала спрашивает.</value>
+    <value>Если Roblox отклоняет вход на этом ПК (ошибка 403) и нет ни одного открытого окна Roblox, RoRoRo закрывает фоновые клиенты Roblox, откладывает в сторону файл сохранённого входа Roblox и запускает снова без вопросов. Если игра открыта, сначала спрашивает.</value>
   </data>
   <data name="RobloxLine_SignInResetting" xml:space="preserve">
     <value>Идёт сброс входа Roblox.</value>
@@ -3928,13 +3928,13 @@ RoRoRo спрашивает про обводку кнопок только дл
     <value>Вход Roblox сброшен. Выполнен вход: {0}.</value>
   </data>
   <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
-    <value>Сброс не помог. Roblox по-прежнему отклоняет вход на этом компьютере. Переустановка Roblox уже помогала.</value>
+    <value>Сброс не помог. Roblox по-прежнему отклоняет вход на этом ПК. Переустановка Roblox уже помогала.</value>
   </data>
   <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
     <value>Окно Roblox всё ещё открыто, поэтому ничего не сброшено. Закройте его и повторите.</value>
   </data>
   <data name="RobloxLine_SignInFileBusy" xml:space="preserve">
-    <value>Не удалось переместить сохранённый файл входа Roblox, поэтому ничего не сброшено. Повторите попытку.</value>
+    <value>Не удалось переместить файл сохранённого входа Roblox, поэтому ничего не сброшено. Повторите попытку.</value>
   </data>
   <data name="RobloxLine_SignInResetAction" xml:space="preserve">
     <value>Сбросить вход Roblox</value>
@@ -3952,7 +3952,7 @@ RoRoRo спрашивает про обводку кнопок только дл
     <value>Закрыть {0} окон Roblox и сбросить</value>
   </data>
   <data name="RobloxLine_SignInResetAuto" xml:space="preserve">
-    <value>Roblox отклонил вход на этом компьютере, поэтому сохранённый вход Roblox был сброшен. Выполнен вход: {0}.</value>
+    <value>Roblox отклонил вход на этом ПК, поэтому сохранённый вход Roblox был сброшен. Выполнен вход: {0}.</value>
   </data>
   <data name="RobloxLine_SignInOptIn" xml:space="preserve">
     <value>Делать это автоматически в следующий раз</value>

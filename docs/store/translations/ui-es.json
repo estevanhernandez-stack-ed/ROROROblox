@@ -1293,12 +1293,12 @@
   "RobloxLine_HandoffRefused_Named": "Ese inicio se detuvo: Roblox lo habría abierto como {0}. Inicia {0} primero o cierra todas las ventanas de Roblox.",
   "Shell_Health_SignInAgain": "Inicia sesión de nuevo",
   "Shell_Status_SignInAgain": "Roblox rechaza esta cuenta: inicia sesión de nuevo",
-  "RobloxLine_SignInRefused": "Roblox rechazó el inicio de sesión en este PC (Error 403). Restablecer el inicio de sesión guardado de Roblox ya lo ha solucionado antes.",
+  "RobloxLine_SignInRefused": "Roblox rechazó el inicio de sesión en este PC (error 403). Restablecer el inicio de sesión guardado de Roblox ya lo ha solucionado antes.",
   "Shell_Status_SignInRefused": "Roblox rechazó el inicio de sesión.",
   "RobloxLine_SignInResetting": "Restableciendo el inicio de sesión de Roblox.",
   "RobloxLine_SignInReset": "Se restableció el inicio de sesión de Roblox. {0} ha iniciado sesión.",
   "RobloxLine_SignInStillRefused": "El restablecimiento no lo solucionó. Roblox sigue rechazando el inicio de sesión en este PC. Reinstalar Roblox ya lo ha solucionado antes.",
-  "RobloxLine_SignInClientsStillRunning": "Hay una ventana de Roblox abierta, así que no se restableció nada. Ciérrala y vuelve a intentarlo.",
+  "RobloxLine_SignInClientsStillRunning": "Aún hay una ventana de Roblox abierta, así que no se restableció nada. Ciérrala y vuelve a intentarlo.",
   "RobloxLine_SignInFileBusy": "No se pudo mover el archivo de inicio de sesión guardado de Roblox, así que no se restableció nada. Vuelve a intentarlo.",
   "RobloxLine_SignInResetAction": "Restablecer el inicio de sesión de Roblox",
   "RobloxLine_SignInResetAction_Close_one": "Cerrar {0} ventana de Roblox y restablecer",
@@ -1308,5 +1308,5 @@
   "RobloxLine_SignInResetAuto": "Roblox rechazó el inicio de sesión en este PC, así que se restableció su inicio de sesión guardado. {0} ha iniciado sesión.",
   "RobloxLine_SignInOptIn": "Hacerlo automáticamente la próxima vez",
   "SettingsPage_AutoResetRobloxSignIn": "Restablecer el inicio de sesión de Roblox automáticamente cuando no haya ningún juego abierto.",
-  "SettingsPage_AutoResetRobloxSignIn_Description": "Cuando Roblox rechaza el inicio de sesión en este PC (Error 403) y no hay ninguna ventana de Roblox abierta, RoRoRo cierra los clientes de Roblox en segundo plano, aparta el archivo de inicio de sesión guardado de Roblox y vuelve a iniciar sin preguntar. Con un juego abierto, pregunta primero."
+  "SettingsPage_AutoResetRobloxSignIn_Description": "Cuando Roblox rechaza el inicio de sesión en este PC (error 403) y no hay ninguna ventana de Roblox abierta, RoRoRo cierra los clientes de Roblox en segundo plano, aparta el archivo de inicio de sesión guardado de Roblox y vuelve a iniciar sin preguntar. Con un juego abierto, pregunta primero."
 }

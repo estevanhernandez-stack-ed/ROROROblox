@@ -3841,10 +3841,10 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
     <value>Peluncuran itu ditahan: Roblox akan membukanya sebagai {0}. Luncurkan {0} dulu, atau tutup semua jendela Roblox.</value>
   </data>
   <data name="RobloxLine_SignInRefused" xml:space="preserve">
-    <value>Roblox menolak proses masuk di PC ini (Error 403). Mereset proses masuk tersimpan milik Roblox pernah memperbaikinya.</value>
+    <value>Roblox menolak login di PC ini (Error 403). Mereset login tersimpan milik Roblox pernah memperbaikinya.</value>
   </data>
   <data name="Shell_Status_SignInRefused" xml:space="preserve">
-    <value>Roblox menolak proses masuk.</value>
+    <value>Roblox menolak login.</value>
   </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Apa yang berubah</value>
@@ -3916,28 +3916,28 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
     <value>Memeriksa halaman status Roblox dan membaca berapa banyak orang di game tersimpanmu. Pemeriksaan status dikirim ke Status.io, pihak ketiga yang menghosting halaman itu untuk Roblox. Tidak ada data tentang kamu atau akunmu yang dikirim.</value>
   </data>
   <data name="SettingsPage_AutoResetRobloxSignIn" xml:space="preserve">
-    <value>Reset proses masuk Roblox secara otomatis saat tidak ada game yang terbuka.</value>
+    <value>Reset login Roblox secara otomatis saat tidak ada game yang terbuka.</value>
   </data>
   <data name="SettingsPage_AutoResetRobloxSignIn_Description" xml:space="preserve">
-    <value>Saat Roblox menolak proses masuk di PC ini (Error 403) dan tidak ada jendela Roblox yang terbuka, RoRoRo menutup klien Roblox di latar belakang, menyisihkan file proses masuk tersimpan milik Roblox, lalu meluncurkan lagi tanpa bertanya. Jika ada game yang terbuka, RoRoRo bertanya dulu.</value>
+    <value>Saat Roblox menolak login di PC ini (Error 403) dan tidak ada jendela Roblox yang terbuka, RoRoRo menutup klien Roblox di latar belakang, menyisihkan file login tersimpan milik Roblox, lalu meluncurkan lagi tanpa bertanya. Kalau ada game yang terbuka, RoRoRo bertanya dulu.</value>
   </data>
   <data name="RobloxLine_SignInResetting" xml:space="preserve">
-    <value>Mereset proses masuk Roblox.</value>
+    <value>Mereset login Roblox.</value>
   </data>
   <data name="RobloxLine_SignInReset" xml:space="preserve">
-    <value>Proses masuk Roblox sudah direset. {0} sudah masuk.</value>
+    <value>Login Roblox sudah direset. {0} sudah masuk.</value>
   </data>
   <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
-    <value>Reset tidak memperbaikinya. Roblox masih menolak proses masuk di PC ini. Menginstal ulang Roblox pernah memperbaikinya.</value>
+    <value>Reset tidak memperbaikinya. Roblox masih menolak login di PC ini. Menginstal ulang Roblox pernah memperbaikinya.</value>
   </data>
   <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
     <value>Masih ada jendela Roblox yang terbuka, jadi tidak ada yang direset. Tutup dulu, lalu coba lagi.</value>
   </data>
   <data name="RobloxLine_SignInFileBusy" xml:space="preserve">
-    <value>File proses masuk tersimpan milik Roblox tidak bisa dipindahkan, jadi tidak ada yang direset. Coba lagi.</value>
+    <value>File login tersimpan milik Roblox tidak bisa dipindahkan, jadi tidak ada yang direset. Coba lagi.</value>
   </data>
   <data name="RobloxLine_SignInResetAction" xml:space="preserve">
-    <value>Reset proses masuk Roblox</value>
+    <value>Reset login Roblox</value>
   </data>
   <data name="RobloxLine_SignInResetAction_Close_one" xml:space="preserve">
     <value>Tutup {0} jendela Roblox lalu reset</value>
@@ -3952,7 +3952,7 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
     <value>Tutup {0} jendela Roblox lalu reset</value>
   </data>
   <data name="RobloxLine_SignInResetAuto" xml:space="preserve">
-    <value>Roblox menolak proses masuk di PC ini, jadi proses masuk tersimpannya direset. {0} sudah masuk.</value>
+    <value>Roblox menolak login di PC ini, jadi login tersimpannya direset. {0} sudah masuk.</value>
   </data>
   <data name="RobloxLine_SignInOptIn" xml:space="preserve">
     <value>Lakukan otomatis lain kali</value>

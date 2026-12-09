@@ -3841,7 +3841,7 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
     <value>Dieser Start wurde angehalten: Roblox hätte ihn als {0} geöffnet. Starte zuerst {0} oder schließ alle Roblox-Fenster.</value>
   </data>
   <data name="RobloxLine_SignInRefused" xml:space="preserve">
-    <value>Roblox hat die Anmeldung auf diesem PC abgelehnt (Fehler 403). Das Zurücksetzen der gespeicherten Roblox-Anmeldung hat das schon behoben.</value>
+    <value>Roblox hat die Anmeldung auf diesem PC abgelehnt (Fehler 403). Das Zurücksetzen der gespeicherten Roblox-Anmeldung hat das schon einmal behoben.</value>
   </data>
   <data name="Shell_Status_SignInRefused" xml:space="preserve">
     <value>Roblox hat die Anmeldung abgelehnt.</value>
@@ -3928,7 +3928,7 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
     <value>Die Roblox-Anmeldung wurde zurückgesetzt. {0} ist angemeldet.</value>
   </data>
   <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
-    <value>Das Zurücksetzen hat es nicht behoben. Roblox lehnt die Anmeldung auf diesem PC weiterhin ab. Eine Neuinstallation von Roblox hat das schon behoben.</value>
+    <value>Das Zurücksetzen hat es nicht behoben. Roblox lehnt die Anmeldung auf diesem PC weiterhin ab. Eine Neuinstallation von Roblox hat das schon einmal behoben.</value>
   </data>
   <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
     <value>Ein Roblox-Fenster ist noch offen, daher wurde nichts zurückgesetzt. Schließe es und versuche es erneut.</value>

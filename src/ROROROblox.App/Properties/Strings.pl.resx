@@ -3934,7 +3934,7 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
     <value>Okno Roblox jest nadal otwarte, więc nic nie zresetowano. Zamknij je i spróbuj ponownie.</value>
   </data>
   <data name="RobloxLine_SignInFileBusy" xml:space="preserve">
-    <value>Nie udało się przenieść zapisanego pliku logowania Roblox, więc nic nie zresetowano. Spróbuj ponownie.</value>
+    <value>Nie udało się przenieść pliku zapisanego logowania Roblox, więc nic nie zresetowano. Spróbuj ponownie.</value>
   </data>
   <data name="RobloxLine_SignInResetAction" xml:space="preserve">
     <value>Zresetuj logowanie Roblox</value>

@@ -3841,7 +3841,7 @@ Les alertes arriveront sur ce serveur — sur votre téléphone aussi, tant que 
     <value>Ce lancement a été suspendu : Roblox l'aurait ouvert en tant que {0}. Lance d'abord {0}, ou ferme toutes les fenêtres Roblox.</value>
   </data>
   <data name="RobloxLine_SignInRefused" xml:space="preserve">
-    <value>Roblox a refusé la connexion sur ce PC (erreur 403). Réinitialiser la connexion enregistrée de Roblox a déjà réglé ce problème.</value>
+    <value>Roblox a refusé la connexion sur ce PC (erreur 403). Réinitialiser la connexion enregistrée de Roblox a déjà permis de régler ce problème.</value>
   </data>
   <data name="Shell_Status_SignInRefused" xml:space="preserve">
     <value>Roblox a refusé la connexion.</value>
@@ -3928,7 +3928,7 @@ Les alertes arriveront sur ce serveur — sur votre téléphone aussi, tant que 
     <value>La connexion de Roblox a été réinitialisée. {0} est connecté.</value>
   </data>
   <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
-    <value>La réinitialisation n'a rien changé. Roblox refuse toujours la connexion sur ce PC. Réinstaller Roblox a déjà réglé ce problème.</value>
+    <value>La réinitialisation n'a rien changé. Roblox refuse toujours la connexion sur ce PC. Réinstaller Roblox a déjà permis de régler ce problème.</value>
   </data>
   <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
     <value>Une fenêtre Roblox est encore ouverte, donc rien n'a été réinitialisé. Fermez-la, puis réessayez.</value>

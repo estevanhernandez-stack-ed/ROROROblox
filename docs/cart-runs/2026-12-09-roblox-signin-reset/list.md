@@ -41,6 +41,7 @@ Branch `spec/1.43.1-signin-reset`, attended. Spec: `docs/superpowers/specs/2026-
   Acceptance: Done when every new key in the eight cultures has a verifier verdict and no open fix, and `CultureKeyParityFenceTests` passes.
   Verify: the verifier's review status for the batch; the full suite.
   Stop class: go
+  State 2026-12-09: open. All 128 pairs were read on the session model and eleven wordings fixed (commit "fix(l10n): sign-in reset strings match each catalog's own terms"); the suite passes. The verifier has judged none: the local one ingested the batch and returned no verdicts, and the cloud one needs a pushed commit, which waits for the owner's word. Close this item after that pass.
 
 - [ ] **5. Docs, disclosure and a whole green suite**
   Spec ref: CLAUDE.md > Decisions, Hard rules; `docs/PRIVACY.md`; `docs/features.md`

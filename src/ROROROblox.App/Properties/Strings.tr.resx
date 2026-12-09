@@ -3931,10 +3931,10 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
     <value>Sıfırlama sorunu gidermedi. Roblox bu bilgisayarda girişi hâlâ reddediyor. Roblox'u yeniden yüklemek bunu daha önce düzeltti.</value>
   </data>
   <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
-    <value>Bir Roblox penceresi hâlâ açık, bu yüzden hiçbir şey sıfırlanmadı. Kapat ve tekrar dene.</value>
+    <value>Bir Roblox penceresi hâlâ açık, bu yüzden hiçbir şey sıfırlanmadı. Kapat ve yeniden dene.</value>
   </data>
   <data name="RobloxLine_SignInFileBusy" xml:space="preserve">
-    <value>Roblox'un kayıtlı giriş dosyası taşınamadı, bu yüzden hiçbir şey sıfırlanmadı. Tekrar dene.</value>
+    <value>Roblox'un kayıtlı giriş dosyası taşınamadı, bu yüzden hiçbir şey sıfırlanmadı. Yeniden dene.</value>
   </data>
   <data name="RobloxLine_SignInResetAction" xml:space="preserve">
     <value>Roblox girişini sıfırla</value>
