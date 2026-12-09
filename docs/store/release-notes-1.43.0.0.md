@@ -1,5 +1,11 @@
 # RoRoRo v1.43.0.0: release notes
 
+> **SHIPPED 2026-12-08 on both channels.** The public Store catalog served 1.43.0.0 at 21:46 CST;
+> the GitHub release went Latest at 22:33 CST with everything below the `---` as its notes. One
+> paragraph changed between the two, approved by the owner that evening: the known issue on which
+> build the fresh background client has run, after the Store build ran it once (packet section 8).
+> The rest of this banner is the state on 2026-12-07, before the submission, and is kept as written.
+>
 > **PREPARED 2026-12-07, NOT SHIPPED.** Copy approved by the owner and version stamped the same
 > day; no tag, no Store submission yet. Everything below the `---` is the GitHub release's notes, held until the public
 > catalog serves 1.43.0.0. Written from `git diff v1.42.2.0..a2a1c88` (PRs #328 to #332, #334, #335).
@@ -160,10 +166,13 @@ every launch Roblox hands to its background client.** That includes relaunching 
 just closed, and a rejoin RoRoRo starts for you while other games are open. A launch with no other
 game open is not affected.
 
-**The fresh background client has run on a development build of 1.43, not the packaged one.** Two
-launches on 2026-12-07: Roblox switched over at 3.3 and 3.7 seconds, RoRoRo was following the game
-at 8.8 and 9.4 seconds, both joined as the account launched, neither was asked for a human check.
-The Store build and the direct download of 1.43 run the same code and have not been run.
+**The fresh background client has run on the Store build of 1.43 once, and on a development build
+twice.** Store build, 2026-12-08, one game open and a background client another account's game
+had left: Roblox switched over at 3.3 seconds, RoRoRo was following the game at 8.4 seconds, it
+joined as the account launched and was not asked for a human check. Development build, the day
+before, two launches: 3.3 and 3.7 seconds, 8.8 and 9.4 seconds, the same result. Relaunching the
+account whose own game left the background client has run on the development build only. The
+direct download runs the same code and has not been run.
 
 **What a handed-off launch shows when Roblox asks for its human check.** On 1.42.2, the account
 whose game left the background client was shown the check under another account's name twice on

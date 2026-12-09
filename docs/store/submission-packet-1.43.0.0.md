@@ -1,5 +1,8 @@
 # Submission packet — v1.43.0.0
 
+> **SHIPPED 2026-12-08 on both channels (section 8).** What follows was written before the
+> submission and is kept as the record of that state.
+>
 > **STAMPED AND BUILT 2026-12-07, NOT SHIPPED.** Source: main at `41d44e1` (the merge of the
 > release docs, PR #336; its `src/` is the tree of `a2a1c88`, the merge of PR #335), stamped
 > 1.43.0.0 on `chore/release-1.43`. Three packages built (section 7). No tag, no Store write.
@@ -28,6 +31,11 @@
    a new language counts as a change to the experiment, and whether the listing console can create
    a listing language through the API at all. The careful route is text-only listings for both and
    a look at the Partner Center page before anything is written.
+   **ANSWERED 2026-12-07: full listings with ten screenshots each, created through the API.** The
+   owner first said text-only; Microsoft requires a description and at least one screenshot per
+   listing, so that route does not exist. His ruling on the two that do: "We need to go ahead and
+   do the screenshots." The API created both languages, the ten existing listings' images were
+   not written, and nothing flagged the new ones (`docs/decisions.md`, 2026-12-08).
 4. **The merge word** for this branch's PR (given 2026-12-07, PR #336 merged as `41d44e1`), then
    **the ship word** (given the same day for the version stamp and the builds: "go ahead, stamp and
    build"). Still Este's: the merge of the stamp, the tag, **the Store-write word**, and the commit
@@ -164,9 +172,57 @@ PR 626Labs-LLC.github.io#334 (still open when read on 2026-12-07).
     (thumbprint `8232F92D...`, the same as `dev-cert.pfx` and as every release's attached
     `dev-cert.cer`; subject equals the manifest's publisher),
     SHA-256 `F325021A0D8540DEB089216EF629352AF425D36F2A284266096982D85200EA27`.
-  - Not done: no package was installed or run. The packaged-build check is owed before the GitHub
-    release is published, as for 1.42.2.
+  - Not done at build time: no package was installed or run. The packaged-build check ran on
+    2026-12-08 before the GitHub release was published (section 8).
 
 ## 8. Shipped
 
-Not shipped.
+- **Store:** submission `1152921505702631379`, written and committed through the Store API from
+  the listing console's master engine. Committed at 19:24 CST 2026-12-07 on the owner's word
+  ("commit it"), `CommitStarted` for about four minutes, in certification at 19:29. The owner
+  reported the pass and his publish click at about 21:37 CST on 2026-12-08; a poll of the public
+  catalog first read 1.43.0.0, x64 and arm64, at 21:46:55 CST. About 26 h 22 min from commit.
+- **What the submission held:** text for twelve listings (the ten existing ones plus Turkish and
+  Indonesian, created by the API); twenty new screenshots, ten per new language, with captions;
+  both packages. One ZIP, 225,968,451 bytes, 22 entries. No Packages page and no listing page were
+  opened. The ten existing listings' images and the seven trailers were not written and compared
+  identical to the published submission before the commit (the variant B experiment).
+- **Notes for certification:** posted from Chrome on the owner's word, on the product-level
+  Additional Testing Info page (the API reads that field as 0 characters). The saved text matched
+  `reviewer-letter-1.43.0.0.paste.txt` by SHA-256 after a reload (4,641 characters).
+- **Read on the public catalog after publish:** the English product name is the name-test value,
+  unchanged. Turkish and Indonesian serve their own description and ten screenshots each, under the
+  name "RoRoRo": a listing with no product name of its own takes the package's `DisplayName`.
+  Whether they get a longer reserved name is not decided.
+- **Tag:** `v1.43.0.0` on `2c88a6a`, the merge of #337 (the version stamp). `release.yml` run
+  47942204425 green; `ci.yml` run 47940950850 green on `main` at the same commit.
+- **The packaged check, 2026-12-08, Store build 1.43.0.0 on the owner's PC,** launches asked for
+  through the plugin host with accounts he named. Roblox client 0.750, which had updated from 0.749
+  that morning.
+  - 22:08:35 and 22:09:21: two accounts launched, each confirmed on the PC from Roblox's log
+    ("Connection accepted") and its window title.
+  - 22:11:42: the first stopped after three minutes in game. It left tray client 45364, which
+    Roblox's record named, with the second account's game still open.
+  - 22:12:19.880, a third account: stamp at 19.885, Roblox's record naming fresh tray client 32888
+    at 23.189 (3.3 s), the old one ended only then, the log reading "started fresh for this launch
+    in place of pid 45364", adoption at 28.315 (8.4 s). Roblox's join line carries that account's
+    own user id; its log holds no refused join and no 403.
+  One swap. Not run on the packaged build: relaunching the account whose own game left the tray
+  client (dev build only, 2026-12-07). The direct download has not been run.
+- **GitHub release:** published as Latest 2026-12-09 04:33:03 UTC (2026-12-08 22:33 CST) on the
+  owner's word ("approved, publish it"), titled "RoRoRo v1.43.0.0 — Live on the Microsoft Store",
+  13 assets, including `RORORO-Sideload-x64-1.43.0.0.msix` (112,756,386 bytes, SHA-256
+  `F325021A0D8540DEB089216EF629352AF425D36F2A284266096982D85200EA27`, signer
+  `8232F92D70CE24B9EF2CCEB4B458F8C26D94AB87`) and `dev-cert.cer` (832 bytes, exported from that
+  package's signature). The body is the release notes below their `---`.
+  `releases/latest/download/RORORO-win-Setup.exe` redirected to the v1.43.0.0 asset and
+  `releases.win.json` named 1.43.0 right after. It followed the catalog by about 46 minutes, held
+  for the packaged check.
+- **Changed in the GitHub notes after the Store copy was locked,** approved by the owner
+  2026-12-08: the known issue on which build the fresh background client has run, now the Store
+  build once and a development build twice.
+- **Listing console:** its PR #62 (create a listing language, limit media per listing, carry
+  published names) and PR #63 (the create flag off the two rows once published) are merged.
+  `[media] listings` stays on the two new languages until the experiment ends on 2027-02-20.
+- **Still owed live:** a real Store update landing with games open on the fixed build; "Clear
+  strays" with games open; a Roblox update day's runs; a native read of Turkish or Indonesian.
