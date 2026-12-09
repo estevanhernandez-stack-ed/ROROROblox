@@ -46,9 +46,10 @@
 > - A reset on the packaged build, and on the direct download.
 > - A second PC.
 >
-> **Translation verifier:** seventeen strings in eight languages, 136 pairs, judged at
-> `cf3eca1`: 136 approve. The notification's two strings (16 more pairs) are owed a run on the
-> pushed commit.
+> **Translation verifier:** nineteen strings in eight languages, 152 pairs, judged at
+> `d1c60b3`: 151 approve, 1 to revise. The notification's two strings are 16 of 16 approve.
+> The one flag is the finding overruled on 2026-12-09, this time raised for Indonesian: the
+> setting's description says "Roblox window" where the English says "Roblox game window".
 >
 > **Still to write at release time:** the what's-new text and its eight sheet blocks, the
 > submission packet, the ledger line, and the full known-issues list carried from 1.43 (only the

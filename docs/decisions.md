@@ -2369,3 +2369,15 @@ One swap. The direct download has not been run.
 **Not done:** a live look. Both of the sitting's refused sign-ins were spent before it was built. Not shown either when an automatic reset starts and then stops because a game opened in between.
 
 **What would reopen it:** a request to mute it, or to get it on a phone. Then it becomes an alert kind with a row in Settings, and the direct call goes.
+
+### 2026-12-09 — The verifier on the balloon's two strings: 16 of 16, and the old finding moved to Indonesian
+
+**Context:** the balloon added two strings in eight languages, and a new commit resets every pair, so the cloud verifier judged all nineteen sign-in strings again at `d1c60b3` (152 pairs, three rounds).
+
+**Result:** 151 approve, 1 to revise. `SignInToast_Title` and `SignInToast_Body` are approved in all eight languages. The one flag is on `SettingsPage_AutoResetRobloxSignIn_Description` in Indonesian: "jendela Roblox" where the English says "Roblox game window".
+
+**Decision:** overruled, for the reason in the earlier entry of this date. It is the same finding, and it has now been raised for Turkish (first run), French and German (second), nobody (third) and Indonesian (fourth), on a string that has not changed in any language since before the first run (`1afd200`). All eight languages say "Roblox window", which is what the code counts.
+
+**What it says about the tool:** one unchanged string drew a different verdict in four runs. A single approve on a pair is weaker than it looks, and a flag that moves between languages on identical wording is the verifier's variance, not the translation's.
+
+**What would reopen it:** the same as before, a reader who takes "no Roblox window is open" to include the background client. Making the English say "Roblox window" would end the flag; that is copy the owner approved, so it waits for his word.
