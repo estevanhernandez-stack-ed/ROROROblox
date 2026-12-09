@@ -3840,6 +3840,12 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
   <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
     <value>Bu başlatma durduruldu: Roblox onu şu kullanıcı olarak açacaktı: {0}. Önce {0} hesabını başlat ya da tüm Roblox pencerelerini kapat.</value>
   </data>
+  <data name="RobloxLine_SignInRefused" xml:space="preserve">
+    <value>Roblox bu bilgisayarda girişi reddetti (403 hatası). Roblox'un kayıtlı girişini sıfırlamak bunu daha önce düzeltti.</value>
+  </data>
+  <data name="Shell_Status_SignInRefused" xml:space="preserve">
+    <value>Roblox girişi reddetti.</value>
+  </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Neler değişti</value>
   </data>

@@ -3840,6 +3840,12 @@ Las alertas llegarán a ese servidor, y también a tu teléfono, siempre que ten
   <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
     <value>Ese inicio se detuvo: Roblox lo habría abierto como {0}. Inicia {0} primero o cierra todas las ventanas de Roblox.</value>
   </data>
+  <data name="RobloxLine_SignInRefused" xml:space="preserve">
+    <value>Roblox rechazó el inicio de sesión en este PC (Error 403). Restablecer el inicio de sesión guardado de Roblox ya lo ha solucionado antes.</value>
+  </data>
+  <data name="Shell_Status_SignInRefused" xml:space="preserve">
+    <value>Roblox rechazó el inicio de sesión.</value>
+  </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Qué ha cambiado</value>
   </data>

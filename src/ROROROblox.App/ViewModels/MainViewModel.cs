@@ -2096,6 +2096,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
             _log.LogInformation("Launch dispatch: id={Id} name={Name} robloxUserId={RobloxUserId} cookieFp={CookieFp}",
                 summary.Id, summary.DisplayName, summary.RobloxUserId, CookieFp(cookie));
+            RecordSignInDispatch(summary.Id);
 
             // Stamp identity into appStorage.json + defend it until the launched client
             // CONSUMES it (OnProcessAttached → NotifyConsumed → ~10s grace) rather than a
@@ -3789,6 +3790,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
     private void OnProcessAttached(object? sender, RobloxProcessEventArgs e)
     {
+        ScheduleSignInCheckAfterAttach(e);
+
         // The launched client is up and can now read the stamped identity for captcha
         // branding. Tell its defender to wind down after the post-attach grace (v1.6.0
         // item 9). Normal path: attach in ~1-2s → defends ~12s total (attach + grace),
@@ -3897,6 +3900,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
         RecordClientExit(e);
         CheckForStaleHandoff(e);
+        CheckSignInAtShortExit(e);
         CheckForTrayHandoff(e);
 
         // The history end-stamp rides the same both-signals rule as LastClosedAtUtc above (fired
@@ -6550,6 +6554,162 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         RecomputeRobloxLine();
     }
 
+    // === Roblox's refused sign-in (1.43.1) ===
+    //
+    // A launched client whose own log shows a 403 on the ticket redeem was refused by Roblox, on this PC,
+    // with the account's cookie fine (see RefusedSignIn). Nothing here is on a launch path: a dispatch only
+    // writes down when it happened and the stored sign-in file's metadata; the log is read from the attach
+    // and exit handlers, off the UI thread, once per launch.
+
+    /// <summary>When a launch was dispatched and whether its log has been read; replaced by the account's next launch.</summary>
+    private sealed class SignInRecord(DateTimeOffset dispatchedAt)
+    {
+        public DateTimeOffset DispatchedAt { get; } = dispatchedAt;
+
+        private int _checked;
+
+        /// <summary>True for the first caller only: each launch is read once.</summary>
+        public bool TryClaim() => Interlocked.Exchange(ref _checked, 1) == 0;
+    }
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, SignInRecord> _signInLaunches = new();
+
+    private bool _signInRefused;
+
+    /// <summary>Wait after an attach before the one log read; the refusal is logged within about half a second of a client's start.</summary>
+    internal static readonly TimeSpan SignInCheckDelayAfterAttach = TimeSpan.FromSeconds(10);
+
+    /// <summary>A client that quit sooner than this is read at exit when its attach check has not run.</summary>
+    internal static readonly TimeSpan SignInShortExit = TimeSpan.FromSeconds(60);
+
+    /// <summary>Slack before the dispatch when matching a log file's creation time.</summary>
+    internal static readonly TimeSpan SignInLogSlack = TimeSpan.FromSeconds(5);
+
+    /// <summary>Waits before the post-attach read. Test seam: tests return a completed task so nothing sleeps.</summary>
+    internal Func<TimeSpan, Task> SignInCheckDelay { get; set; } = Task.Delay;
+
+    /// <summary>
+    /// Reads Roblox's logs created in [from, to] for the refusal; returns whether it was found and the body
+    /// size on the matched line. Test seam; production reads Roblox's log folder. Off the UI thread.
+    /// </summary>
+    internal Func<DateTimeOffset, DateTimeOffset, (bool Refused, int? BodySize)> RefusedSignInLogCheck { get; set; } =
+        (from, to) => (RefusedSignIn.FindRefusedBodySize(SignInLogDirectory, from, to, out var size), size);
+
+    /// <summary>Roblox's client log folder for the sign-in read. The test host points it at an empty folder so no test reads the real one.</summary>
+    internal static string SignInLogDirectory { get; set; } = StaleTrayHandoff.DefaultLogDirectory;
+
+    /// <summary>The last sign-in check, for tests to await. Null until an attach or short exit schedules one.</summary>
+    internal Task? SignInCheckTask { get; private set; }
+
+    internal bool SignInRefusedShowing => _signInRefused;
+
+    /// <summary>Called at dispatch: notes the time and logs the stored file's metadata. Cannot throw, never awaits.</summary>
+    private void RecordSignInDispatch(Guid accountId)
+    {
+        _signInLaunches[accountId] = new SignInRecord(DateTimeOffset.UtcNow);
+        var facts = StoredSignInFile.ReadFacts(StoredSignInFile.DefaultPath);
+        _log.LogInformation(
+            "Stored sign-in file at launch dispatch: id={Id} exists={Exists} length={Length} lastWriteUtc={LastWriteUtc:O}",
+            accountId, facts.Exists, facts.Length, facts.LastWriteUtc);
+    }
+
+    private void ScheduleSignInCheckAfterAttach(RobloxProcessEventArgs e)
+    {
+        var record = _signInLaunches.GetOrAdd(e.AccountId, _ => new SignInRecord(e.OccurredAtUtc - TimeSpan.FromSeconds(30)));
+        var delay = SignInCheckDelay;
+        SignInCheckTask = Task.Run(async () =>
+        {
+            try
+            {
+                await delay(SignInCheckDelayAfterAttach).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                _log.LogDebug(ex, "Sign-in check delay threw; skipping the check.");
+                return;
+            }
+
+            RunSignInCheck(e, record, clearWhenNone: true);
+        });
+    }
+
+    private void CheckSignInAtShortExit(RobloxProcessEventArgs e)
+    {
+        if (e.Superseded || e.Uptime is not { } up || up < TimeSpan.Zero || up >= SignInShortExit)
+        {
+            return;
+        }
+
+        if (!_signInLaunches.TryGetValue(e.AccountId, out var record))
+        {
+            return;
+        }
+
+        SignInCheckTask = Task.Run(() => RunSignInCheck(e, record, clearWhenNone: false));
+    }
+
+    private void RunSignInCheck(RobloxProcessEventArgs e, SignInRecord record, bool clearWhenNone)
+    {
+        if (!record.TryClaim())
+        {
+            return;
+        }
+
+        bool refused;
+        int? bodySize;
+        try
+        {
+            (refused, bodySize) = RefusedSignInLogCheck(record.DispatchedAt - SignInLogSlack, DateTimeOffset.UtcNow);
+        }
+        catch (Exception ex)
+        {
+            _log.LogDebug(ex, "Sign-in log check threw; treating it as no match.");
+            return;
+        }
+
+        if (!refused)
+        {
+            if (clearWhenNone)
+            {
+                _ui.Invoke(() => SetSignInRefused(false, e.AccountId));
+            }
+
+            return;
+        }
+
+        var facts = StoredSignInFile.ReadFacts(StoredSignInFile.DefaultPath);
+        _log.LogWarning(
+            "Roblox refused the sign-in for account {AccountId} (pid {Pid}): the client's log shows a 403 on the ticket redeem, body {BodySize} bytes. Stored sign-in file: exists={Exists} length={Length} lastWriteUtc={LastWriteUtc:O}.",
+            e.AccountId, e.Pid, bodySize?.ToString() ?? "unknown", facts.Exists, facts.Length, facts.LastWriteUtc);
+        _ui.Invoke(() => SetSignInRefused(true, e.AccountId));
+    }
+
+    /// <summary>UI thread. The notice and the account's row text move together.</summary>
+    private void SetSignInRefused(bool showing, Guid accountId)
+    {
+        var summary = Accounts.FirstOrDefault(a => a.Id == accountId);
+        var rowText = Loc.Get("Shell_Status_SignInRefused");
+        if (showing)
+        {
+            if (summary is not null)
+            {
+                summary.StatusText = rowText;
+            }
+        }
+        else if (summary is not null && summary.StatusText == rowText)
+        {
+            summary.StatusText = string.Empty;
+        }
+
+        if (_signInRefused == showing)
+        {
+            return;
+        }
+
+        _signInRefused = showing;
+        RecomputeRobloxLine();
+    }
+
     /// <summary>UI thread. Runs on every input of the line: contested, known issues, hold banner, accounts, compact, feeds, culture.</summary>
     private void RecomputeRobloxLine()
     {
@@ -6564,6 +6724,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             Compact: _isCompact,
             StaleHandoff: _staleHandoff,
             StaleHandoffNames: _staleHandoffNames,
+            SignInRefused: _signInRefused,
             HandoffRefused: _handoffRefused,
             HandoffRefusedOwner: _handoffRefusedOwner)));
     }

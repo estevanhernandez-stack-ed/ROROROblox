@@ -1292,5 +1292,7 @@
   "RobloxLine_HandoffRefused": "Dieser Start wurde angehalten: Roblox hätte ihn als anderer Nutzer geöffnet. Schließ alle Roblox-Fenster und starte dann erneut.",
   "RobloxLine_HandoffRefused_Named": "Dieser Start wurde angehalten: Roblox hätte ihn als {0} geöffnet. Starte zuerst {0} oder schließ alle Roblox-Fenster.",
   "Shell_Health_SignInAgain": "Neu anmelden",
-  "Shell_Status_SignInAgain": "Roblox lehnt dieses Konto ab — neu anmelden"
+  "Shell_Status_SignInAgain": "Roblox lehnt dieses Konto ab — neu anmelden",
+  "RobloxLine_SignInRefused": "Roblox hat die Anmeldung auf diesem PC abgelehnt (Fehler 403). Das Zurücksetzen der gespeicherten Roblox-Anmeldung hat das schon behoben.",
+  "Shell_Status_SignInRefused": "Roblox hat die Anmeldung abgelehnt."
 }

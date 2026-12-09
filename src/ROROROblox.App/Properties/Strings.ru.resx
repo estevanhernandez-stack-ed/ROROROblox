@@ -3840,6 +3840,12 @@ RoRoRo спрашивает про обводку кнопок только дл
   <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
     <value>Этот запуск остановлен: Roblox открыл бы его как {0}. Сначала запусти {0} или закрой все окна Roblox.</value>
   </data>
+  <data name="RobloxLine_SignInRefused" xml:space="preserve">
+    <value>Roblox отклонил вход на этом компьютере (ошибка 403). Сброс сохранённого входа Roblox уже помогал в таких случаях.</value>
+  </data>
+  <data name="Shell_Status_SignInRefused" xml:space="preserve">
+    <value>Roblox отклонил вход.</value>
+  </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Что изменилось</value>
   </data>

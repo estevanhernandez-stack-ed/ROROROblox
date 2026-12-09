@@ -111,6 +111,44 @@ public sealed class RobloxNoticeResolverTests : IDisposable
     }
 
     [Fact]
+    public void ASignInRefused_IsSecond_AfterStaleHandoff_AndBeforeHandoffRefused()
+    {
+        var all = Everything() with { StaleHandoff = true, SignInRefused = true, HandoffRefused = true };
+        var state = RobloxNoticeResolver.Resolve(all);
+
+        Assert.Equal(
+            [RobloxNoticeKind.StaleHandoff, RobloxNoticeKind.SignInRefused, RobloxNoticeKind.HandoffRefused, RobloxNoticeKind.Contested],
+            new[] { state.Top!.Kind }.Concat(state.More.Take(3).Select(n => n.Kind)).ToArray());
+
+        var refusedFirst = RobloxNoticeResolver.Resolve(Everything() with { SignInRefused = true, HandoffRefused = true });
+        Assert.Equal(RobloxNoticeKind.SignInRefused, refusedFirst.Top!.Kind);
+        Assert.Equal(RobloxNoticeKind.HandoffRefused, refusedFirst.More[0].Kind);
+    }
+
+    [Fact]
+    public void ASignInRefused_BeatsEverythingElse_AsAWarningWithNoLink()
+    {
+        var state = RobloxNoticeResolver.Resolve(Everything() with { SignInRefused = true });
+
+        Assert.Equal(RobloxNoticeKind.SignInRefused, state.Top!.Kind);
+        Assert.Equal(RobloxNoticeTone.Warning, state.Top.Tone);
+        Assert.False(state.Top.WithLink);
+        Assert.Equal(
+            "Roblox refused the sign-in on this PC (Error 403). Resetting Roblox's saved sign-in has fixed this.",
+            state.Top.Text);
+        Assert.Equal(RobloxNoticeKind.Contested, state.More[0].Kind);
+    }
+
+    [Fact]
+    public void TheEnum_DeclaresSignInRefusedRightAfterStaleHandoff()
+    {
+        var names = Enum.GetNames<RobloxNoticeKind>();
+
+        Assert.Equal("StaleHandoff", names[0]);
+        Assert.Equal("SignInRefused", names[1]);
+    }
+
+    [Fact]
     public void AStaleHandoffAlone_IsTheOnlyNotice()
     {
         var state = RobloxNoticeResolver.Resolve(Quiet() with { StaleHandoff = true });
@@ -280,16 +318,16 @@ public sealed class RobloxNoticeResolverTests : IDisposable
     }
 
     [Fact]
-    public void TheTwentyOneSentencesCarryNoneOfTheForbiddenWords()
+    public void TheTwentyTwoSentencesCarryNoneOfTheForbiddenWords()
     {
         var values = RobloxLineValues();
 
-        // Twenty-one keys (the stale handoff joined on 2026-11-30, #309, and its named form the same night;
+        // Twenty-two keys (the refused sign-in joined on 2026-12-09, 1.43.1, and its line says nothing about the account on purpose; the stale handoff joined on 2026-11-30, #309, and its named form the same night;
         // the held launch and its named form on 2026-12-03, 1.42.1), two of them plural families
         // (one/other/few/many) in the catalog.
         var bases = values.Keys.Select(k => Regex.Replace(k, "_(one|other|few|many)$", "")).Distinct().ToList();
-        Assert.Equal(21, bases.Count);
-        Assert.Equal(27, values.Count);
+        Assert.Equal(22, bases.Count);
+        Assert.Equal(28, values.Count);
 
         foreach (var (key, value) in values)
         {

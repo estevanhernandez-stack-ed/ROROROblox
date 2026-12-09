@@ -1292,5 +1292,7 @@
   "RobloxLine_HandoffRefused": "To uruchomienie zostało wstrzymane: Roblox otworzyłby je jako inny użytkownik. Zamknij wszystkie okna Roblox i uruchom ponownie.",
   "RobloxLine_HandoffRefused_Named": "To uruchomienie zostało wstrzymane: Roblox otworzyłby je jako {0}. Najpierw uruchom {0} albo zamknij wszystkie okna Roblox.",
   "Shell_Health_SignInAgain": "Zaloguj się ponownie",
-  "Shell_Status_SignInAgain": "Roblox odrzuca to konto — zaloguj się ponownie"
+  "Shell_Status_SignInAgain": "Roblox odrzuca to konto — zaloguj się ponownie",
+  "RobloxLine_SignInRefused": "Roblox odrzucił logowanie na tym komputerze (błąd 403). Zresetowanie zapisanego logowania Roblox już to naprawiało.",
+  "Shell_Status_SignInRefused": "Roblox odrzucił logowanie."
 }

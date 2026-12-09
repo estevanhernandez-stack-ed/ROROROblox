@@ -1292,5 +1292,7 @@
   "RobloxLine_HandoffRefused": "Этот запуск остановлен: Roblox открыл бы его как другой пользователь. Закрой все окна Roblox и запусти снова.",
   "RobloxLine_HandoffRefused_Named": "Этот запуск остановлен: Roblox открыл бы его как {0}. Сначала запусти {0} или закрой все окна Roblox.",
   "Shell_Health_SignInAgain": "Войти заново",
-  "Shell_Status_SignInAgain": "Roblox отклоняет этот аккаунт — войдите заново"
+  "Shell_Status_SignInAgain": "Roblox отклоняет этот аккаунт — войдите заново",
+  "RobloxLine_SignInRefused": "Roblox отклонил вход на этом компьютере (ошибка 403). Сброс сохранённого входа Roblox уже помогал в таких случаях.",
+  "Shell_Status_SignInRefused": "Roblox отклонил вход."
 }

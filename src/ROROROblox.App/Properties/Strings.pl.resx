@@ -3840,6 +3840,12 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
   <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
     <value>To uruchomienie zostało wstrzymane: Roblox otworzyłby je jako {0}. Najpierw uruchom {0} albo zamknij wszystkie okna Roblox.</value>
   </data>
+  <data name="RobloxLine_SignInRefused" xml:space="preserve">
+    <value>Roblox odrzucił logowanie na tym komputerze (błąd 403). Zresetowanie zapisanego logowania Roblox już to naprawiało.</value>
+  </data>
+  <data name="Shell_Status_SignInRefused" xml:space="preserve">
+    <value>Roblox odrzucił logowanie.</value>
+  </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Co się zmieniło</value>
   </data>

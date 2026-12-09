@@ -1292,5 +1292,7 @@
   "RobloxLine_HandoffRefused": "Ese inicio se detuvo: Roblox lo habría abierto como otro usuario. Cierra todas las ventanas de Roblox y vuelve a iniciarlo.",
   "RobloxLine_HandoffRefused_Named": "Ese inicio se detuvo: Roblox lo habría abierto como {0}. Inicia {0} primero o cierra todas las ventanas de Roblox.",
   "Shell_Health_SignInAgain": "Inicia sesión de nuevo",
-  "Shell_Status_SignInAgain": "Roblox rechaza esta cuenta: inicia sesión de nuevo"
+  "Shell_Status_SignInAgain": "Roblox rechaza esta cuenta: inicia sesión de nuevo",
+  "RobloxLine_SignInRefused": "Roblox rechazó el inicio de sesión en este PC (Error 403). Restablecer el inicio de sesión guardado de Roblox ya lo ha solucionado antes.",
+  "Shell_Status_SignInRefused": "Roblox rechazó el inicio de sesión."
 }

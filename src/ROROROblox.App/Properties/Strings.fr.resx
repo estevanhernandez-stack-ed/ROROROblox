@@ -3840,6 +3840,12 @@ Les alertes arriveront sur ce serveur — sur votre téléphone aussi, tant que 
   <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
     <value>Ce lancement a été suspendu : Roblox l'aurait ouvert en tant que {0}. Lance d'abord {0}, ou ferme toutes les fenêtres Roblox.</value>
   </data>
+  <data name="RobloxLine_SignInRefused" xml:space="preserve">
+    <value>Roblox a refusé la connexion sur ce PC (erreur 403). Réinitialiser la connexion enregistrée de Roblox a déjà réglé ce problème.</value>
+  </data>
+  <data name="Shell_Status_SignInRefused" xml:space="preserve">
+    <value>Roblox a refusé la connexion.</value>
+  </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Ce qui a changé</value>
   </data>

@@ -1292,5 +1292,7 @@
   "RobloxLine_HandoffRefused": "Esse início foi suspenso: o Roblox teria aberto como outro usuário. Feche todas as janelas do Roblox e inicie de novo.",
   "RobloxLine_HandoffRefused_Named": "Esse início foi suspenso: o Roblox teria aberto como {0}. Inicie {0} primeiro ou feche todas as janelas do Roblox.",
   "Shell_Health_SignInAgain": "Entrar de novo",
-  "Shell_Status_SignInAgain": "O Roblox está recusando esta conta — entre de novo"
+  "Shell_Status_SignInAgain": "O Roblox está recusando esta conta — entre de novo",
+  "RobloxLine_SignInRefused": "O Roblox recusou o login neste PC (erro 403). Redefinir o login salvo do Roblox já resolveu isso antes.",
+  "Shell_Status_SignInRefused": "O Roblox recusou o login."
 }

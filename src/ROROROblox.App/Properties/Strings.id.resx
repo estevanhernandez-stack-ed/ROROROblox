@@ -3840,6 +3840,12 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
   <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
     <value>Peluncuran itu ditahan: Roblox akan membukanya sebagai {0}. Luncurkan {0} dulu, atau tutup semua jendela Roblox.</value>
   </data>
+  <data name="RobloxLine_SignInRefused" xml:space="preserve">
+    <value>Roblox menolak proses masuk di PC ini (Error 403). Mereset proses masuk tersimpan milik Roblox pernah memperbaikinya.</value>
+  </data>
+  <data name="Shell_Status_SignInRefused" xml:space="preserve">
+    <value>Roblox menolak proses masuk.</value>
+  </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Apa yang berubah</value>
   </data>

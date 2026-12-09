@@ -5,7 +5,7 @@ using ROROROblox.Core.Feeds;
 namespace ROROROblox.App.Notices;
 
 /// <summary>Declaration order is the precedence: the first notice that is true is drawn, the rest wait behind "more".</summary>
-internal enum RobloxNoticeKind { StaleHandoff, HandoffRefused, Contested, Outage, KnownIssue, Drift, Update }
+internal enum RobloxNoticeKind { StaleHandoff, SignInRefused, HandoffRefused, Contested, Outage, KnownIssue, Drift, Update }
 
 /// <summary>A stale handoff, contested, outage and drift are warnings; a known issue and an update are plain statements (ruled A1, 2026-11-26).</summary>
 public enum RobloxNoticeTone { Warning, Info }
@@ -16,6 +16,7 @@ public enum RobloxNoticeTone { Warning, Info }
 /// <param name="HoldBannerShowing"><c>MainViewModel.RobloxUpdating</c>: the hold banner already says the update is being installed.</param>
 /// <param name="StaleHandoff">The last launch died at start on Roblox's stale tray handoff (#309); cleared by the next launch or when no client is left.</param>
 /// <param name="StaleHandoffNames">The accounts whose clients hold the stale record, joined; empty when RoRoRo cannot name every one.</param>
+/// <param name="SignInRefused">Roblox answered 403 to the last launched client's sign-in (the redeem of its ticket), on this PC and not about one account (1.43.1); cleared by a launch whose log shows no refusal.</param>
 /// <param name="HandoffRefused">RoRoRo held the last launch because Roblox would have run it in a tray client that started before the launch's own identity stamp, and it could not be replaced (1.42.1, 1.42.2); cleared by the next launch.</param>
 /// <param name="HandoffRefusedOwner">The account whose launch is already on its way into that tray client; empty otherwise. Until 2026-12-06 it also named the account whose game left the tray client, which does not say whose name it carries.</param>
 internal sealed record RobloxLineInputs(
@@ -29,6 +30,7 @@ internal sealed record RobloxLineInputs(
     bool Compact,
     bool StaleHandoff = false,
     string StaleHandoffNames = "",
+    bool SignInRefused = false,
     bool HandoffRefused = false,
     string HandoffRefusedOwner = "");
 
@@ -61,6 +63,12 @@ internal static class RobloxNoticeResolver
                 ? Loc.Format("RobloxLine_StaleHandoff_Named", inputs.StaleHandoffNames)
                 : Loc.Get("RobloxLine_StaleHandoff");
             notices.Add(new(RobloxNoticeKind.StaleHandoff, text, RobloxNoticeTone.Warning, WithLink: false));
+        }
+
+        if (inputs.SignInRefused)
+        {
+            // Second: every launch is refused until the stored sign-in is reset, whatever else is true.
+            notices.Add(new(RobloxNoticeKind.SignInRefused, Loc.Get("RobloxLine_SignInRefused"), RobloxNoticeTone.Warning, WithLink: false));
         }
 
         if (inputs.HandoffRefused)

@@ -2,7 +2,7 @@
 
 Branch `spec/1.43.1-signin-reset`, attended. Spec: `docs/superpowers/specs/2026-12-09-roblox-signin-reset-design.md`. No worker launches the app or a Roblox client. The full suite (`dotnet build ROROROblox.slnx -c Release`, then `dotnet test ROROROblox.slnx -c Release --no-build`) runs before every commit. Workers do not commit. Nothing is pushed without the owner's word.
 
-- [ ] **1. A refused sign-in is recognised and said**
+- [x] **1. A refused sign-in is recognised and said**
   Spec ref: spec > Design 1, 2 and 5
   What to build:
   **(a) The detector.** `src/ROROROblox.Core/Diagnostics/RefusedSignIn.cs`, static, the shape of `StaleTrayHandoff.cs` beside it: `LogShowsRefusedRedeem(string?)` (one line holding both `authentication-ticket/redeem` and `status:403`), `AnyLogShowsRefusedRedeem(logDirectory, fromUtc, toUtc)` (Player logs created in the window, read shared, capped at 64 KB, never throws), and a metadata-only read of the stored sign-in file (exists, length, last-write) at `%LOCALAPPDATA%\Roblox\LocalStorage\RobloxCookies.dat`. The log folder comes from `StaleTrayHandoff.DefaultLogDirectory`. The `LocalStorage` path is one new Roblox-folder site: add the file to `RobloxFolderSites` in `AppDataRootFenceTests` in the same commit.

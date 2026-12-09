@@ -1292,5 +1292,7 @@
   "RobloxLine_HandoffRefused": "Peluncuran itu ditahan: Roblox akan membukanya sebagai pengguna lain. Tutup semua jendela Roblox, lalu luncurkan lagi.",
   "RobloxLine_HandoffRefused_Named": "Peluncuran itu ditahan: Roblox akan membukanya sebagai {0}. Luncurkan {0} dulu, atau tutup semua jendela Roblox.",
   "Shell_Health_SignInAgain": "Masuk lagi",
-  "Shell_Status_SignInAgain": "Roblox menolak akun ini — masuk lagi"
+  "Shell_Status_SignInAgain": "Roblox menolak akun ini — masuk lagi",
+  "RobloxLine_SignInRefused": "Roblox menolak proses masuk di PC ini (Error 403). Mereset proses masuk tersimpan milik Roblox pernah memperbaikinya.",
+  "Shell_Status_SignInRefused": "Roblox menolak proses masuk."
 }

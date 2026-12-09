@@ -3840,6 +3840,12 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
   <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
     <value>Esse início foi suspenso: o Roblox teria aberto como {0}. Inicie {0} primeiro ou feche todas as janelas do Roblox.</value>
   </data>
+  <data name="RobloxLine_SignInRefused" xml:space="preserve">
+    <value>O Roblox recusou o login neste PC (erro 403). Redefinir o login salvo do Roblox já resolveu isso antes.</value>
+  </data>
+  <data name="Shell_Status_SignInRefused" xml:space="preserve">
+    <value>O Roblox recusou o login.</value>
+  </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>O que mudou</value>
   </data>
