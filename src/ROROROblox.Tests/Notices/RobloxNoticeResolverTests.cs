@@ -134,13 +134,13 @@ public sealed class RobloxNoticeResolverTests : IDisposable
         Assert.Equal(RobloxNoticeTone.Warning, state.Top.Tone);
         Assert.False(state.Top.WithLink);
         Assert.Equal(
-            "Roblox refused the sign-in on this PC (Error 403). Resetting Roblox's saved sign-in has fixed this.",
+            "Roblox refused the sign-in on this PC (Error 403). Resetting Roblox's saved sign-in has fixed this before.",
             state.Top.Text);
         Assert.Equal(RobloxNoticeKind.Contested, state.More[0].Kind);
     }
 
     [Theory]
-    [InlineData("Refused", "Roblox refused the sign-in on this PC (Error 403). Resetting Roblox's saved sign-in has fixed this.", RobloxNoticeTone.Warning, true)]
+    [InlineData("Refused", "Roblox refused the sign-in on this PC (Error 403). Resetting Roblox's saved sign-in has fixed this before.", RobloxNoticeTone.Warning, true)]
     [InlineData("Resetting", "Resetting Roblox's sign-in.", RobloxNoticeTone.Warning, false)]
     [InlineData("Reset", "Roblox's sign-in was reset. Alt is signed in.", RobloxNoticeTone.Info, false)]
     [InlineData("StillRefused", "The reset did not clear it. Roblox still refuses the sign-in on this PC. Reinstalling Roblox has fixed that before.", RobloxNoticeTone.Warning, false)]
