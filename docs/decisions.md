@@ -2257,3 +2257,25 @@ One swap. The direct download has not been run.
 **Decision:** no packaged-build code path. `File.Move` on the real path is used in every build.
 
 **What would reopen it:** a Store-build reset that logs `Reset` while `RobloxCookies.dat` keeps its old last-write time (the per-launch file facts would show it).
+
+### 2026-12-09 — A running game does not hold Roblox's saved sign-in file open (measured); the reset still closes every client
+
+**Context:** the owner read the 1.43.1 copy and asked whether the reset has to close the games, or only Roblox's background client. The reset as built ends every Roblox client, because both cures by hand did (2026-12-07, 2026-12-09).
+
+**Measured, 13:40 CST, one real game open for six hours** (pid 34444, started 07:27:43, the launch that followed the morning's cure):
+
+- **Nobody holds `RobloxCookies.dat` open.** The Windows Restart Manager lists zero processes for it. The same call lists the game client as the one holder of its own log file, so the probe does see holders.
+- **The game wrote the file once.** Created 07:27:45, last written 07:27:47, four seconds into the client's life, and not since.
+- **A refused client writes it too.** The file set aside that morning was last written 07:15:58, inside the window of refused launches (07:12:44 to the cure at 07:27).
+
+**What that shows:** a rename is not blocked by a running game, and a game in play does not put the file back.
+
+**What it does not show:**
+
+- Whether a rename with any client still running clears the refusal. There are no trials: both cures ended everything first.
+- Whether a client writes the file when it exits.
+- Whether the background client, which loaded its sign-in before the rename, would refuse a launch Roblox hands to it. That is the same shape as the tray handoff rule (a client keeps what it loaded at start), which is the reason to expect the background client has to go even if the games do not.
+
+**State:** 1.43.1 stays as built, ending every client, the one order with trials (two of two). The cost is on the click only: the button counts the windows it will close, and the automatic setting never runs with a game open.
+
+**What would change it:** a staged refusal (run-list item 6) cleared with a game left open, ending only the windowless clients. Then the reset ends the background client first and asks to close games only if the refusal survives.
