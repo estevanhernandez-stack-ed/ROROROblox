@@ -160,6 +160,43 @@ public sealed class RobloxNoticeResolverTests : IDisposable
     }
 
     [Fact]
+    public void TheAutomaticResetSentence_NamesWhy_AndNeverCarriesTheOptIn()
+    {
+        var auto = RobloxNoticeResolver.Resolve(Quiet() with
+        {
+            SignIn = SignInLineState.Reset, SignInAccountName = "Alt", SignInResetAutomatic = true, SignInOfferAutomatic = true,
+        }).Top!;
+
+        Assert.Equal("Roblox refused the sign-in on this PC, so its saved sign-in was reset. Alt is signed in.", auto.Text);
+        Assert.Equal(RobloxNoticeTone.Info, auto.Tone);
+        Assert.False(auto.WithOptIn);
+        Assert.False(new RobloxNoticeViewModel(auto).HasActions);
+    }
+
+    [Fact]
+    public void TheOptIn_ShowsOnlyOnTheClickedResetsSentence_WhenOffered()
+    {
+        var offered = RobloxNoticeResolver.Resolve(Quiet() with
+        {
+            SignIn = SignInLineState.Reset, SignInAccountName = "Alt", SignInOfferAutomatic = true,
+        }).Top!;
+        Assert.Equal("Roblox's sign-in was reset. Alt is signed in.", offered.Text);
+        Assert.True(offered.WithOptIn);
+        Assert.Equal("Do this automatically next time", offered.OptInLabel);
+        var vm = new RobloxNoticeViewModel(offered);
+        Assert.True(vm.ShowOptInSignIn);
+        Assert.True(vm.HasActions);
+        Assert.False(vm.ShowResetSignIn);
+
+        foreach (var state in Enum.GetValues<SignInLineState>().Where(s => s != SignInLineState.Reset && s != SignInLineState.None))
+        {
+            Assert.False(RobloxNoticeResolver.Resolve(Quiet() with { SignIn = state, SignInOfferAutomatic = true }).Top!.WithOptIn, state.ToString());
+        }
+
+        Assert.False(RobloxNoticeResolver.Resolve(Quiet() with { SignIn = SignInLineState.Reset, SignInAccountName = "Alt" }).Top!.WithOptIn);
+    }
+
+    [Fact]
     public void TheResetButton_ShowsForExactlyThreeStates()
     {
         var shown = Enum.GetValues<SignInLineState>()
@@ -364,17 +401,18 @@ public sealed class RobloxNoticeResolverTests : IDisposable
     }
 
     [Fact]
-    public void TheTwentyNineSentencesCarryNoneOfTheForbiddenWords()
+    public void TheThirtyOneSentencesCarryNoneOfTheForbiddenWords()
     {
         var values = RobloxLineValues();
 
-        // Twenty-nine keys (the sign-in reset joined on 2026-12-09, 1.43.1: five sentences, the button and its
+        // Thirty-one keys (the automatic reset's sentence and the opt-in button joined on 2026-12-09, 1.43.1, item 3; neither
+        // says "account" or names RoRoRo). Before that, twenty-nine keys (the sign-in reset joined on 2026-12-09, 1.43.1: five sentences, the button and its
         // plural family; the line still never says the word "account" nor names RoRoRo). Before that, twenty-two keys (the refused sign-in joined on 2026-12-09, 1.43.1, and its line says nothing about the account on purpose; the stale handoff joined on 2026-11-30, #309, and its named form the same night;
         // the held launch and its named form on 2026-12-03, 1.42.1), two of them plural families
         // (one/other/few/many) in the catalog.
         var bases = values.Keys.Select(k => Regex.Replace(k, "_(one|other|few|many)$", "")).Distinct().ToList();
-        Assert.Equal(29, bases.Count);
-        Assert.Equal(38, values.Count);
+        Assert.Equal(31, bases.Count);
+        Assert.Equal(40, values.Count);
 
         foreach (var (key, value) in values)
         {

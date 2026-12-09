@@ -3915,6 +3915,12 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   <data name="SettingsPage_RobloxFeeds_Description" xml:space="preserve">
     <value>Prüft die Statusseite von Roblox und liest, wie viele Leute in deinen gespeicherten Spielen sind. Die Statusprüfung geht an Status.io, einen Drittanbieter, der die Seite für Roblox hostet. Es werden keine Informationen über dich oder deine Konten gesendet.</value>
   </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn" xml:space="preserve">
+    <value>Roblox-Anmeldung automatisch zurücksetzen, wenn kein Spiel offen ist.</value>
+  </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn_Description" xml:space="preserve">
+    <value>Wenn Roblox die Anmeldung auf diesem PC ablehnt (Fehler 403) und kein Roblox-Fenster offen ist, schließt RoRoRo die Hintergrund-Clients von Roblox, legt die gespeicherte Anmeldedatei von Roblox beiseite und startet ohne Nachfrage erneut. Ist ein Spiel offen, fragt es zuerst.</value>
+  </data>
   <data name="RobloxLine_SignInResetting" xml:space="preserve">
     <value>Die Roblox-Anmeldung wird zurückgesetzt.</value>
   </data>
@@ -3944,5 +3950,11 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   </data>
   <data name="RobloxLine_SignInResetAction_Close_many" xml:space="preserve">
     <value>{0} Roblox-Fenster schließen und zurücksetzen</value>
+  </data>
+  <data name="RobloxLine_SignInResetAuto" xml:space="preserve">
+    <value>Roblox hat die Anmeldung auf diesem PC abgelehnt, daher wurde die gespeicherte Roblox-Anmeldung zurückgesetzt. {0} ist angemeldet.</value>
+  </data>
+  <data name="RobloxLine_SignInOptIn" xml:space="preserve">
+    <value>Beim nächsten Mal automatisch machen</value>
   </data>
 </root>

@@ -1304,5 +1304,9 @@
   "RobloxLine_SignInResetAction_Close_one": "Tutup {0} jendela Roblox lalu reset",
   "RobloxLine_SignInResetAction_Close_other": "Tutup {0} jendela Roblox lalu reset",
   "RobloxLine_SignInResetAction_Close_few": "Tutup {0} jendela Roblox lalu reset",
-  "RobloxLine_SignInResetAction_Close_many": "Tutup {0} jendela Roblox lalu reset"
+  "RobloxLine_SignInResetAction_Close_many": "Tutup {0} jendela Roblox lalu reset",
+  "RobloxLine_SignInResetAuto": "Roblox menolak proses masuk di PC ini, jadi proses masuk tersimpannya direset. {0} sudah masuk.",
+  "RobloxLine_SignInOptIn": "Lakukan otomatis lain kali",
+  "SettingsPage_AutoResetRobloxSignIn": "Reset proses masuk Roblox secara otomatis saat tidak ada game yang terbuka.",
+  "SettingsPage_AutoResetRobloxSignIn_Description": "Saat Roblox menolak proses masuk di PC ini (Error 403) dan tidak ada jendela Roblox yang terbuka, RoRoRo menutup klien Roblox di latar belakang, menyisihkan file proses masuk tersimpan milik Roblox, lalu meluncurkan lagi tanpa bertanya. Jika ada game yang terbuka, RoRoRo bertanya dulu."
 }

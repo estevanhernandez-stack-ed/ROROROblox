@@ -27,7 +27,7 @@ Branch `spec/1.43.1-signin-reset`, attended. Spec: `docs/superpowers/specs/2026-
   Verify: the full suite. Remove the still-running guard and see its test fail; remove the no-loop latch and see its test fail.
   Stop class: hold
 
-- [ ] **3. The reset runs without asking when no game is open**
+- [x] **3. The reset runs without asking when no game is open**
   Spec ref: spec > Design 4; the owner's "maybe" (dashboard `GHjdDiJe8hL1QdGkBhrZ`). Depends on 2.
   What to build: A setting `AutoResetRobloxSignIn`, default false: a default parameter on `SettingsBlob` in `Core/AppSettings.cs`, an `IAppSettings` member, the four private fakes (`MainViewModelTests`, `RobloxLauncherTests`, `StreamerIdentityProviderTests`, `Discord/DiscordTestHarness`), and a Settings control so `SettingsReachabilityTests` passes. The Info notice after a successful clicked reset carries a button, "Do this automatically next time", that turns it on. With it on, a recognised refusal runs item 2's flow without a click when every running Roblox client is windowless or is the refused launch's own client, and at most once per app session until a launch passes. With any other windowed client running, nothing runs and item 2's button shows. Strings as item 1(e).
   Size M.

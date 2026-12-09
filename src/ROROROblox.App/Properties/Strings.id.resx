@@ -3915,6 +3915,12 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
   <data name="SettingsPage_RobloxFeeds_Description" xml:space="preserve">
     <value>Memeriksa halaman status Roblox dan membaca berapa banyak orang di game tersimpanmu. Pemeriksaan status dikirim ke Status.io, pihak ketiga yang menghosting halaman itu untuk Roblox. Tidak ada data tentang kamu atau akunmu yang dikirim.</value>
   </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn" xml:space="preserve">
+    <value>Reset proses masuk Roblox secara otomatis saat tidak ada game yang terbuka.</value>
+  </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn_Description" xml:space="preserve">
+    <value>Saat Roblox menolak proses masuk di PC ini (Error 403) dan tidak ada jendela Roblox yang terbuka, RoRoRo menutup klien Roblox di latar belakang, menyisihkan file proses masuk tersimpan milik Roblox, lalu meluncurkan lagi tanpa bertanya. Jika ada game yang terbuka, RoRoRo bertanya dulu.</value>
+  </data>
   <data name="RobloxLine_SignInResetting" xml:space="preserve">
     <value>Mereset proses masuk Roblox.</value>
   </data>
@@ -3944,5 +3950,11 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
   </data>
   <data name="RobloxLine_SignInResetAction_Close_many" xml:space="preserve">
     <value>Tutup {0} jendela Roblox lalu reset</value>
+  </data>
+  <data name="RobloxLine_SignInResetAuto" xml:space="preserve">
+    <value>Roblox menolak proses masuk di PC ini, jadi proses masuk tersimpannya direset. {0} sudah masuk.</value>
+  </data>
+  <data name="RobloxLine_SignInOptIn" xml:space="preserve">
+    <value>Lakukan otomatis lain kali</value>
   </data>
 </root>

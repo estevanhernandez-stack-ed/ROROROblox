@@ -1304,5 +1304,9 @@
   "RobloxLine_SignInResetAction_Close_one": "Zamknij {0} okno Roblox i zresetuj",
   "RobloxLine_SignInResetAction_Close_other": "Zamknij {0} okien Roblox i zresetuj",
   "RobloxLine_SignInResetAction_Close_few": "Zamknij {0} okna Roblox i zresetuj",
-  "RobloxLine_SignInResetAction_Close_many": "Zamknij {0} okien Roblox i zresetuj"
+  "RobloxLine_SignInResetAction_Close_many": "Zamknij {0} okien Roblox i zresetuj",
+  "RobloxLine_SignInResetAuto": "Roblox odrzucił logowanie na tym komputerze, więc jego zapisane logowanie zostało zresetowane. Zalogowano jako {0}.",
+  "RobloxLine_SignInOptIn": "Rób to automatycznie następnym razem",
+  "SettingsPage_AutoResetRobloxSignIn": "Resetuj logowanie Roblox automatycznie, gdy żadna gra nie jest otwarta.",
+  "SettingsPage_AutoResetRobloxSignIn_Description": "Gdy Roblox odrzuca logowanie na tym komputerze (błąd 403) i żadne okno Roblox nie jest otwarte, RoRoRo zamyka klienty Roblox działające w tle, odkłada na bok plik zapisanego logowania Roblox i uruchamia ponownie bez pytania. Przy otwartej grze najpierw pyta."
 }

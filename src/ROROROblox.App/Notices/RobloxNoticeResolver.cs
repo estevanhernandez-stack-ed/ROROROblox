@@ -40,6 +40,8 @@ public enum RobloxNoticeTone { Warning, Info }
 /// <param name="StaleHandoffNames">The accounts whose clients hold the stale record, joined; empty when RoRoRo cannot name every one.</param>
 /// <param name="SignIn">Roblox answered 403 to the last launched client's sign-in (the redeem of its ticket), on this PC and not about one account (1.43.1), and what became of the reset since; None is cleared by a launch whose log shows no refusal.</param>
 /// <param name="SignInAccountName">The display name the <see cref="SignInLineState.Reset"/> sentence names.</param>
+/// <param name="SignInResetAutomatic">The reset the <see cref="SignInLineState.Reset"/> sentence reports ran without a click, so the sentence says why.</param>
+/// <param name="SignInOfferAutomatic">The <see cref="SignInLineState.Reset"/> sentence carries "Do this automatically next time" (a clicked reset worked and the setting is off).</param>
 /// <param name="SignInOpenGames">How many Roblox windows the reset button would close (windowed clients, not the refused launch's own); picks the button's words.</param>
 /// <param name="HandoffRefused">RoRoRo held the last launch because Roblox would have run it in a tray client that started before the launch's own identity stamp, and it could not be replaced (1.42.1, 1.42.2); cleared by the next launch.</param>
 /// <param name="HandoffRefusedOwner">The account whose launch is already on its way into that tray client; empty otherwise. Until 2026-12-06 it also named the account whose game left the tray client, which does not say whose name it carries.</param>
@@ -58,11 +60,14 @@ internal sealed record RobloxLineInputs(
     bool HandoffRefused = false,
     string HandoffRefusedOwner = "",
     string SignInAccountName = "",
-    int SignInOpenGames = 0);
+    int SignInOpenGames = 0,
+    bool SignInResetAutomatic = false,
+    bool SignInOfferAutomatic = false);
 
 /// <param name="WithLink">The notice carries a link out: the status page for an outage, the release notes for a newer update.</param>
+/// <param name="WithOptIn">The notice carries "Do this automatically next time" (1.43.1); <paramref name="OptInLabel"/> is its words.</param>
 /// <param name="WithReset">The notice carries the reset button (1.43.1); <paramref name="ResetLabel"/> is its live words.</param>
-internal sealed record RobloxNotice(RobloxNoticeKind Kind, string Text, RobloxNoticeTone Tone, bool WithLink, bool WithReset = false, string ResetLabel = "");
+internal sealed record RobloxNotice(RobloxNoticeKind Kind, string Text, RobloxNoticeTone Tone, bool WithLink, bool WithReset = false, string ResetLabel = "", bool WithOptIn = false, string OptInLabel = "");
 
 internal sealed record RobloxLineState(RobloxNotice? Top, IReadOnlyList<RobloxNotice> More)
 {
@@ -149,7 +154,7 @@ internal static class RobloxNoticeResolver
         var (text, tone) = inputs.SignIn switch
         {
             SignInLineState.Resetting => (Loc.Get("RobloxLine_SignInResetting"), RobloxNoticeTone.Warning),
-            SignInLineState.Reset => (Loc.Format("RobloxLine_SignInReset", inputs.SignInAccountName), RobloxNoticeTone.Info),
+            SignInLineState.Reset => (Loc.Format(inputs.SignInResetAutomatic ? "RobloxLine_SignInResetAuto" : "RobloxLine_SignInReset", inputs.SignInAccountName), RobloxNoticeTone.Info),
             SignInLineState.StillRefused => (Loc.Get("RobloxLine_SignInStillRefused"), RobloxNoticeTone.Warning),
             SignInLineState.ClientsStillRunning => (Loc.Get("RobloxLine_SignInClientsStillRunning"), RobloxNoticeTone.Warning),
             SignInLineState.FileBusy => (Loc.Get("RobloxLine_SignInFileBusy"), RobloxNoticeTone.Warning),
@@ -163,7 +168,9 @@ internal static class RobloxNoticeResolver
             : inputs.SignInOpenGames > 0
                 ? Loc.Plural("RobloxLine_SignInResetAction_Close", inputs.SignInOpenGames)
                 : Loc.Get("RobloxLine_SignInResetAction");
-        return new(RobloxNoticeKind.SignInRefused, text, tone, WithLink: false, WithReset: withReset, ResetLabel: label);
+        var withOptIn = inputs.SignIn == SignInLineState.Reset && inputs.SignInOfferAutomatic && !inputs.SignInResetAutomatic;
+        return new(RobloxNoticeKind.SignInRefused, text, tone, WithLink: false, WithReset: withReset, ResetLabel: label,
+            WithOptIn: withOptIn, OptInLabel: withOptIn ? Loc.Get("RobloxLine_SignInOptIn") : string.Empty);
     }
 
     private static string StatusText(RobloxStatusReading status, RobloxStatusRow worst)

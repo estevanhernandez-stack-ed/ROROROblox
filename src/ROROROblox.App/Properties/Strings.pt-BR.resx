@@ -3915,6 +3915,12 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
   <data name="SettingsPage_RobloxFeeds_Description" xml:space="preserve">
     <value>Consulta a página de status do Roblox e lê quantas pessoas estão nos seus jogos salvos. A consulta de status vai para o Status.io, um terceiro que hospeda a página para o Roblox. Nada sobre você ou suas contas é enviado.</value>
   </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn" xml:space="preserve">
+    <value>Redefinir o login do Roblox automaticamente quando nenhum jogo estiver aberto.</value>
+  </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn_Description" xml:space="preserve">
+    <value>Quando o Roblox recusa o login neste PC (erro 403) e nenhuma janela do Roblox está aberta, o RoRoRo fecha os clientes do Roblox em segundo plano, separa o arquivo de login salvo do Roblox e inicia de novo sem perguntar. Com um jogo aberto, ele pergunta primeiro.</value>
+  </data>
   <data name="RobloxLine_SignInResetting" xml:space="preserve">
     <value>Redefinindo o login do Roblox.</value>
   </data>
@@ -3944,5 +3950,11 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
   </data>
   <data name="RobloxLine_SignInResetAction_Close_many" xml:space="preserve">
     <value>Fechar {0} janelas do Roblox e redefinir</value>
+  </data>
+  <data name="RobloxLine_SignInResetAuto" xml:space="preserve">
+    <value>O Roblox recusou o login neste PC, então o login salvo dele foi redefinido. {0} está conectado.</value>
+  </data>
+  <data name="RobloxLine_SignInOptIn" xml:space="preserve">
+    <value>Fazer isso automaticamente da próxima vez</value>
   </data>
 </root>

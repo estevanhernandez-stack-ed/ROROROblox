@@ -396,6 +396,7 @@ internal partial class SettingsPage : UserControl, IDisposable
 
             SetToggle(AlwaysShowRecycleToggle, await _settings.GetAlwaysShowRecycleAsync());
             SetToggle(RobloxFeedsEnabledToggle, await _settings.GetRobloxFeedsEnabledAsync());
+            SetToggle(AutoResetRobloxSignInToggle, await _settings.GetAutoResetRobloxSignInAsync());
             SetToggle(AutoForceStopToggle, await _settings.GetAutoForceStopAsync());
 
             // The metric-alert opt-in, painted HERE with the other settings.json-backed toggles
@@ -887,6 +888,25 @@ internal partial class SettingsPage : UserControl, IDisposable
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
             SetToggle(AlwaysShowRecycleToggle, await _settings.GetAlwaysShowRecycleAsync());
+        }
+    }
+
+    private async void OnAutoResetRobloxSignInToggle(object sender, RoutedEventArgs e)
+    {
+        if (_suppressClickHandlers || PaintingToggles) return;
+        var wanted = AutoResetRobloxSignInToggle.IsChecked == true;
+        try
+        {
+            await _settings.SetAutoResetRobloxSignInAsync(wanted);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(Window.GetWindow(this),
+                Loc.Format("Shell_Pref_CouldntSavePreference", ex.Message),
+                Loc.Get("Shell_Pref_Title"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            SetToggle(AutoResetRobloxSignInToggle, await _settings.GetAutoResetRobloxSignInAsync());
         }
     }
 

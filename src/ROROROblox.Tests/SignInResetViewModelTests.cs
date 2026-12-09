@@ -24,7 +24,14 @@ public class SignInResetViewModelTests
     {
         public List<RobloxProcessInfo> Players { get; } = [];
         public IReadOnlyList<int> GetRunningPlayerPids() => Players.Select(p => p.Pid).ToList();
-        public IReadOnlyList<RobloxProcessInfo> GetRunningPlayers() => Players.ToList();
+        public int Reads;
+        public Action<int>? OnRead;
+        public IReadOnlyList<RobloxProcessInfo> GetRunningPlayers()
+        {
+            var snapshot = Players.ToList();
+            OnRead?.Invoke(Interlocked.Increment(ref Reads));
+            return snapshot;
+        }
     }
 
     private sealed class Rig
@@ -36,6 +43,7 @@ public class SignInResetViewModelTests
         public required AccountSummary Other;
         public required string StorePath;
         public required ListProbe Probe;
+        public required MainViewModelTests.FakeAppSettings Settings;
         public int Resets;
         public SignInResetResult ResetResult = SignInResetResult.Reset;
         public TaskCompletionSource? ResetGate;
@@ -66,16 +74,17 @@ public class SignInResetViewModelTests
         }
     }
 
-    private static async Task<Rig> BuildAsync()
+    private static async Task<Rig> BuildAsync(bool autoReset = false)
     {
         var launcher = new MainViewModelTests.RecordingSuccessLauncher();
         var probe = new ListProbe();
-        var (vm, store, tracker, path) = MainViewModelTests.Build(launcher, uiDispatcher: new InlineUi(), runningProbe: probe);
+        var settings = new MainViewModelTests.FakeAppSettings { AutoResetRobloxSignIn = autoReset };
+        var (vm, store, tracker, path) = MainViewModelTests.Build(launcher, uiDispatcher: new InlineUi(), runningProbe: probe, settings: settings);
         var alt = new AccountSummary(await store.AddAsync("Alt", "", "c")) { RobloxUserId = 2 };
         var other = new AccountSummary(await store.AddAsync("Bob", "", "c")) { RobloxUserId = 3 };
         vm.Accounts.Add(alt);
         vm.Accounts.Add(other);
-        var rig = new Rig { Vm = vm, Launcher = launcher, Tracker = tracker, Alt = alt, Other = other, StorePath = path, Probe = probe };
+        var rig = new Rig { Vm = vm, Launcher = launcher, Tracker = tracker, Alt = alt, Other = other, StorePath = path, Probe = probe, Settings = settings };
         vm.SignInCheckDelay = _ => Task.CompletedTask;
         vm.SignInResetRelaunchDelay = _ => new TaskCompletionSource().Task;
         vm.RefusedSignInLogCheck = (_, _) => (rig.Refused, rig.Refused ? 53 : null);
@@ -449,6 +458,235 @@ public class SignInResetViewModelTests
             Assert.Equal(1, rig.Resets);
             Assert.Single(rig.Launcher.Launches);
             Assert.Equal(SignInLineState.None, rig.Vm.SignInState);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    // --- the opt-in button (item 3) ---
+
+    [Fact]
+    public async Task AClickedReset_ThatWorked_WithTheSettingOff_OffersTheOptInButton_AndAClickTurnsTheSettingOn()
+    {
+        var rig = await BuildAsync();
+        try
+        {
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5));
+            await rig.Vm.ResetSignInAsync();
+            rig.Refused = false;
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 6000);
+
+            var top = rig.Vm.RobloxLine.Top!;
+            Assert.Equal(SignInLineState.Reset, rig.Vm.SignInState);
+            Assert.Equal(Loc.Format("RobloxLine_SignInReset", "Alt"), top.Text);
+            Assert.True(top.ShowOptInSignIn);
+            Assert.True(top.HasActions);
+            Assert.Equal(Loc.Get("RobloxLine_SignInOptIn"), top.OptInSignInLabel);
+            Assert.False(rig.Settings.AutoResetRobloxSignIn);
+
+            rig.Vm.EnableAutoResetSignInCommand.Execute(null);
+            await rig.WaitForAsync(() => rig.Settings.AutoResetRobloxSignIn);
+            await rig.WaitForAsync(() => !rig.Vm.RobloxLine.Top!.ShowOptInSignIn);
+
+            // The sentence stays; the button is gone.
+            Assert.Equal(Loc.Format("RobloxLine_SignInReset", "Alt"), rig.Vm.RobloxLine.Top!.Text);
+            Assert.Equal(SignInLineState.Reset, rig.Vm.SignInState);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    [Fact]
+    public async Task AClickedReset_ThatWorked_WithTheSettingAlreadyOn_OffersNoOptIn()
+    {
+        var rig = await BuildAsync(autoReset: true);
+        try
+        {
+            rig.Probe.Players.Add(Windowed(300)); // a game is open, so the click (not the automatic path) does the reset
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5));
+            Assert.Equal(0, rig.Resets);
+            await rig.Vm.ResetSignInAsync();
+            rig.Refused = false;
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 6000);
+
+            Assert.Equal(SignInLineState.Reset, rig.Vm.SignInState);
+            Assert.Equal(Loc.Format("RobloxLine_SignInReset", "Alt"), rig.Vm.RobloxLine.Top!.Text);
+            Assert.False(rig.Vm.RobloxLine.Top.ShowOptInSignIn);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    [Fact]
+    public async Task TheOptInButton_GoesAtTheNextLaunchDispatch_WithTheSentence()
+    {
+        var rig = await BuildAsync();
+        try
+        {
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5));
+            await rig.Vm.ResetSignInAsync();
+            rig.Refused = false;
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 6000);
+            Assert.True(rig.Vm.RobloxLine.Top!.ShowOptInSignIn);
+
+            await rig.Vm.LaunchAccountForPluginAsync(rig.Other, new LaunchTarget.Place(7)).WaitAsync(Limit);
+
+            Assert.Null(rig.Vm.RobloxLine.Top);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    // --- the automatic path (item 3) ---
+
+    [Fact]
+    public async Task WithTheSettingOff_ARecognisedRefusal_RunsNoReset_AndShowsRefusedWithTheButton()
+    {
+        var rig = await BuildAsync(autoReset: false);
+        try
+        {
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5));
+
+            Assert.Equal(0, rig.Resets);
+            Assert.Single(rig.Launcher.Launches);
+            Assert.Null(rig.Vm.SignInAutoResetTask);
+            Assert.Equal(SignInLineState.Refused, rig.Vm.SignInState);
+            Assert.True(rig.Vm.RobloxLine.Top!.ShowResetSignIn);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    [Fact]
+    public async Task WithTheSettingOn_AndAnotherGamesWindowOpen_NothingRunsAutomatically_AndRefusedShowsTheButton()
+    {
+        var rig = await BuildAsync(autoReset: true);
+        try
+        {
+            rig.Probe.Players.Add(Windowed(300)); // another game, not the refused client
+
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5), pid: 100);
+
+            Assert.Equal(0, rig.Resets);
+            Assert.Single(rig.Launcher.Launches);
+            Assert.Null(rig.Vm.SignInAutoResetTask);
+            Assert.Equal(SignInLineState.Refused, rig.Vm.SignInState);
+            Assert.True(rig.Vm.RobloxLine.Top!.ShowResetSignIn);
+            Assert.Equal(1, rig.Vm.SignInOpenGames);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    [Fact]
+    public async Task WithTheSettingOn_AndNoGameOpen_ExactlyOneResetAndOneRelaunchRun_WithNoClick_AndThePassingRelaunchGivesTheAutomaticSentence()
+    {
+        var rig = await BuildAsync(autoReset: true);
+        try
+        {
+            rig.Probe.Players.AddRange([Windowed(100), Windowless(400)]); // the refused client's own, and a tray client
+            var target = new LaunchTarget.Place(8888);
+
+            await rig.RefuseALaunchAsync(target, pid: 100);
+            await rig.Vm.SignInAutoResetTask!.WaitAsync(Limit);
+
+            Assert.Equal(1, rig.Resets);
+            Assert.Equal(2, rig.Launcher.Launches.Count);
+            Assert.Equal(target, rig.Launcher.Launches[1]);
+            Assert.Equal(SignInLineState.Resetting, rig.Vm.SignInState);
+
+            rig.Refused = false;
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 6000);
+
+            Assert.Equal(SignInLineState.Reset, rig.Vm.SignInState);
+            Assert.Equal(Loc.Format("RobloxLine_SignInResetAuto", "Alt"), rig.Vm.RobloxLine.Top!.Text);
+            Assert.Equal(RobloxNoticeTone.Info, rig.Vm.RobloxLine.Top.Tone);
+            Assert.False(rig.Vm.RobloxLine.Top.ShowOptInSignIn); // never after an automatic reset
+            Assert.False(rig.Vm.RobloxLine.Top.ShowResetSignIn);
+            Assert.Equal(1, rig.Resets);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    [Fact]
+    public async Task AfterAnAutomaticReset_ASecondRefusalBeforeAnyLaunchPasses_RunsNoSecondAutomaticReset_AndALaunchThatPassesReArmsIt()
+    {
+        var rig = await BuildAsync(autoReset: true);
+        try
+        {
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5));
+            await rig.Vm.SignInAutoResetTask!.WaitAsync(Limit);
+            Assert.Equal(1, rig.Resets);
+
+            // The relaunch's client quits before it could be read: the reset gives the line back, the latch is NOT set.
+            rig.Refused = false;
+            rig.Tracker.RaiseExited(new RobloxProcessEventArgs(rig.Alt.Id, 6000) { ExitCode = 0, Uptime = TimeSpan.FromSeconds(3) });
+            await rig.WaitForAsync(() => rig.Vm.SignInState == SignInLineState.None);
+            Assert.False(rig.Vm.SignInResetLatched);
+
+            // Roblox refuses a fresh launch: the flag, not the latch, holds the second automatic reset back.
+            rig.Refused = true;
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5), pid: 6100);
+            Assert.Equal(1, rig.Resets);
+            Assert.Equal(SignInLineState.Refused, rig.Vm.SignInState);
+            Assert.True(rig.Vm.RobloxLine.Top!.ShowResetSignIn);
+
+            // A launch that passes sign-in re-arms it.
+            rig.Refused = false;
+            await rig.Vm.LaunchAccountForPluginAsync(rig.Alt, new LaunchTarget.Place(5)).WaitAsync(Limit);
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 6200);
+            Assert.Equal(SignInLineState.None, rig.Vm.SignInState);
+
+            rig.Refused = true;
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5), pid: 6300);
+            await rig.Vm.SignInAutoResetTask!.WaitAsync(Limit);
+            Assert.Equal(2, rig.Resets);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    [Fact]
+    public async Task AGameThatOpensBetweenTheRecognitionAndTheAutomaticResetsStart_StopsIt_AndLeavesRefusedWithTheButton()
+    {
+        var rig = await BuildAsync(autoReset: true);
+        try
+        {
+            // Read 1 is the recognition's count (none open); a game opens right after it, so read 2, at the reset's start, finds one.
+            await rig.Vm.LaunchAccountForPluginAsync(rig.Alt, new LaunchTarget.Place(5)).WaitAsync(Limit);
+            var armed = false;
+            var opened = false;
+            rig.Vm.RefusedSignInLogCheck = (_, _) => { armed = true; return (true, 53); };
+            rig.Probe.OnRead = _ =>
+            {
+                // The first count after the log was read is the recognition's; the game opens right after it.
+                if (armed && !opened)
+                {
+                    opened = true;
+                    rig.Probe.Players.Add(Windowed(300));
+                }
+            };
+
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 100);
+            await rig.Vm.SignInAutoResetTask!.WaitAsync(Limit);
+
+            Assert.Equal(0, rig.Resets);
+            Assert.Single(rig.Launcher.Launches);
+            Assert.Equal(SignInLineState.Refused, rig.Vm.SignInState);
+            Assert.True(rig.Vm.RobloxLine.Top!.ShowResetSignIn);
+            Assert.Equal(Loc.Plural("RobloxLine_SignInResetAction_Close", 1), rig.Vm.RobloxLine.Top.ResetSignInLabel);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    [Fact]
+    public async Task TheResetsOwnRelaunchBeingRefused_NeverRunsAnAutomaticResetAgain()
+    {
+        var rig = await BuildAsync(autoReset: true);
+        try
+        {
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5));
+            await rig.Vm.SignInAutoResetTask!.WaitAsync(Limit);
+
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 6000); // still refused
+
+            Assert.Equal(SignInLineState.StillRefused, rig.Vm.SignInState);
+            Assert.True(rig.Vm.SignInResetLatched);
+            Assert.Equal(1, rig.Resets);
+            Assert.Equal(2, rig.Launcher.Launches.Count);
         }
         finally { Cleanup(rig); }
     }

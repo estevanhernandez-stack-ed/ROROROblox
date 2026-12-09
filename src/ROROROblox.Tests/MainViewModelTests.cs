@@ -1925,6 +1925,10 @@ public class MainViewModelTests
         public Task SetAlwaysShowRecycleAsync(bool always) => throw new NotImplementedException();
         public Task<bool> GetRobloxFeedsEnabledAsync() => Task.FromResult(true);
         public Task SetRobloxFeedsEnabledAsync(bool enabled) => throw new NotImplementedException();
+        /// <summary>Settable so the sign-in reset's automatic path and its opt-in button can be driven (1.43.1).</summary>
+        public bool AutoResetRobloxSignIn { get; set; }
+        public Task<bool> GetAutoResetRobloxSignInAsync() => Task.FromResult(AutoResetRobloxSignIn);
+        public Task SetAutoResetRobloxSignInAsync(bool enabled) { AutoResetRobloxSignIn = enabled; return Task.CompletedTask; }
         public Task SetCarefulSquadLaunchAsync(bool careful) => throw new NotImplementedException();
         public Task<bool> GetStreamerModeAsync() => throw new NotImplementedException();
         public Task SetStreamerModeAsync(bool enabled) => throw new NotImplementedException();

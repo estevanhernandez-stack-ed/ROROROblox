@@ -6620,6 +6620,18 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
     private int _signInResetGeneration;
 
+    /// <summary>
+    /// An automatic reset has started since the last launch that passed sign-in (UI thread). Set where an automatic reset
+    /// starts, cleared only where <see cref="_signInResetLatched"/> is cleared. One automatic reset per refusal run.
+    /// </summary>
+    private bool _signInAutoResetRan;
+
+    /// <summary>The reset the line last reported (or is running) was automatic, so its sentence says why and no opt-in is offered (UI thread).</summary>
+    private bool _signInResetWasAutomatic;
+
+    /// <summary>The clicked reset worked with the automatic setting off: the Info sentence carries "Do this automatically next time" (UI thread).</summary>
+    private bool _signInOptInOffered;
+
     /// <summary>Wait after an attach before the one log read; the refusal is logged within about half a second of a client's start.</summary>
     internal static readonly TimeSpan SignInCheckDelayAfterAttach = TimeSpan.FromSeconds(10);
 
@@ -6678,6 +6690,53 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     {
         SignInResetRun = () => new RobloxSignInReset(_instanceStopper, _runningProbe, log: _log).ResetAsync();
         ResetSignInCommand = new RelayCommand(ResetSignInAsync);
+        EnableAutoResetSignInCommand = new RelayCommand(EnableAutoResetSignInAsync);
+    }
+
+    /// <summary>The Info sentence's button: turns the automatic reset on and removes itself. See <see cref="EnableAutoResetSignInAsync"/>.</summary>
+    public ICommand EnableAutoResetSignInCommand { get; private set; } = null!;
+
+    /// <summary>The last automatic reset, for tests to await. Null until one is started.</summary>
+    internal Task? SignInAutoResetTask { get; private set; }
+
+    /// <summary>Reads the automatic-reset setting. Off the UI thread; an unreadable setting is off.</summary>
+    private bool ReadAutoResetSignInSetting()
+    {
+        try
+        {
+            return _settings.GetAutoResetRobloxSignInAsync().GetAwaiter().GetResult();
+        }
+        catch (Exception ex)
+        {
+            _log.LogDebug(ex, "Reading the automatic sign-in reset setting failed; treating it as off.");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// "Do this automatically next time": writes the setting through <see cref="IAppSettings"/> and takes the button off the
+    /// line. The sentence stays until the next launch dispatch. A failed write leaves the button. UI thread.
+    /// </summary>
+    internal async Task EnableAutoResetSignInAsync()
+    {
+        if (!_signInOptInOffered)
+        {
+            return;
+        }
+
+        try
+        {
+            await _settings.SetAutoResetRobloxSignInAsync(true).ConfigureAwait(true);
+        }
+        catch (Exception ex)
+        {
+            _log.LogWarning(ex, "Saving the automatic sign-in reset setting failed; the button stays.");
+            return;
+        }
+
+        _log.LogInformation("The automatic Roblox sign-in reset was turned on from the line's button.");
+        _signInOptInOffered = false;
+        RecomputeRobloxLine();
     }
 
     /// <summary>Called at dispatch: notes the time and the target, logs the stored file's metadata, and clears what the last launch left. Cannot throw, never awaits.</summary>
@@ -6777,11 +6836,14 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             if (record.AfterReset)
             {
                 // The launch the reset made: signed in (attach check) or gone with no refusal in its log (exit check).
+                var autoResetOn = clearWhenNone && ReadAutoResetSignInSetting();
                 _ui.Invoke(() =>
                 {
                     if (clearWhenNone)
                     {
                         _signInResetLatched = false;
+                        _signInAutoResetRan = false;
+                        _signInOptInOffered = !_signInResetWasAutomatic && !autoResetOn;
                         var name = Accounts.FirstOrDefault(a => a.Id == e.AccountId)?.RenderName ?? string.Empty;
                         _log.LogInformation("Sign-in reset worked: the relaunch of {AccountId} passed sign-in.", e.AccountId);
                         ApplySignInState(SignInLineState.Reset, name);
@@ -6798,6 +6860,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 _ui.Invoke(() =>
                 {
                     _signInResetLatched = false;
+                    _signInAutoResetRan = false;
                     ApplySignInState(SignInLineState.None, accountId: e.AccountId);
                 });
             }
@@ -6812,6 +6875,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
         // What the button will count: windowed clients, not the refused launch's own (it may sit behind Roblox's dialog).
         var openGames = CountOpenGames(e.Pid);
+        var automaticOk = !record.AfterReset && openGames == 0 && ReadAutoResetSignInSetting();
         _ui.Invoke(() =>
         {
             _signInRefusedAccount = e.AccountId;
@@ -6828,6 +6892,16 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             else
             {
                 ApplySignInState(_signInResetLatched ? SignInLineState.StillRefused : SignInLineState.Refused, accountId: e.AccountId);
+
+                // The setting is on, no game window is open (counted just now from the process list), nothing has been
+                // reset since the last launch that passed sign-in: run what the button runs, without the click.
+                if (automaticOk && !_signInResetLatched && !_signInResetBusy && !_signInAutoResetRan
+                    && _signInState == SignInLineState.Refused)
+                {
+                    _log.LogInformation(
+                        "Sign-in reset will run automatically for {AccountId}: the setting is on and no Roblox game window is open.", e.AccountId);
+                    SignInAutoResetTask = ResetSignInCoreAsync(automatic: true);
+                }
             }
         });
     }
@@ -6929,6 +7003,11 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 break;
         }
 
+        if (state != SignInLineState.Reset)
+        {
+            _signInOptInOffered = false;
+        }
+
         _signInAccountName = accountName;
         _signInState = state;
         RecomputeRobloxLine();
@@ -6944,7 +7023,14 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// after a reset whose relaunch was refused again, nothing runs until a launch passes sign-in or the app restarts.
     /// UI thread.
     /// </summary>
-    internal async Task ResetSignInAsync()
+    internal Task ResetSignInAsync() => ResetSignInCoreAsync(automatic: false);
+
+    /// <summary>
+    /// The one reset, clicked or automatic. A click is guarded by the label's count of windows (more now than shown stops
+    /// it); the automatic run is guarded by there being none at all when it starts, so a game that opened since the
+    /// refusal was recognised stops it and leaves the notice with its button.
+    /// </summary>
+    private async Task ResetSignInCoreAsync(bool automatic)
     {
         if (_signInResetBusy || _signInResetLatched
             || _signInState is not (SignInLineState.Refused or SignInLineState.ClientsStillRunning or SignInLineState.FileBusy))
@@ -6961,7 +7047,15 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
             // The consent was the label's count. More windows now means the user did not agree to those.
             var now = await Task.Run(() => CountOpenGames(excludePid)).ConfigureAwait(true);
-            if (now > _signInOpenGames)
+            if (automatic && now > 0)
+            {
+                _log.LogInformation("Automatic sign-in reset not run: {Now} Roblox window(s) opened since the refusal was recognised. The button stays.", now);
+                _signInOpenGames = now;
+                RecomputeRobloxLine();
+                return;
+            }
+
+            if (!automatic && now > _signInOpenGames)
             {
                 _log.LogInformation("Sign-in reset not run: {Now} Roblox window(s) are open, the button said {Shown}. Label refreshed.", now, _signInOpenGames);
                 _signInOpenGames = now;
@@ -6970,7 +7064,14 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             }
 
             var generation = ++_signInResetGeneration;
-            _log.LogInformation("Sign-in reset started for {AccountId}; {Windows} Roblox window(s) will close.", accountId, now);
+            _signInResetWasAutomatic = automatic;
+            _signInOptInOffered = false;
+            if (automatic)
+            {
+                _signInAutoResetRan = true;
+            }
+
+            _log.LogInformation("Sign-in reset started for {AccountId}; {Windows} Roblox window(s) will close. Automatic: {Automatic}.", accountId, now, automatic);
             ApplySignInState(SignInLineState.Resetting);
 
             // Stop all really does close them all at once: none of these exits is a drop-out to alert on.
@@ -7072,6 +7173,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             StaleHandoffNames: _staleHandoffNames,
             SignIn: _signInState,
             SignInAccountName: _signInAccountName,
+            SignInResetAutomatic: _signInResetWasAutomatic,
+            SignInOfferAutomatic: _signInOptInOffered,
             SignInOpenGames: _signInOpenGames,
             HandoffRefused: _handoffRefused,
             HandoffRefusedOwner: _handoffRefusedOwner)));

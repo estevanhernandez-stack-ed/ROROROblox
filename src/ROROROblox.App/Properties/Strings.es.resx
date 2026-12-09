@@ -3915,6 +3915,12 @@ Las alertas llegarán a ese servidor, y también a tu teléfono, siempre que ten
   <data name="SettingsPage_RobloxFeeds_Description" xml:space="preserve">
     <value>Consulta la página de estado de Roblox y lee cuánta gente hay en tus juegos guardados. La consulta del estado va a Status.io, un tercero que aloja la página para Roblox. No se envía nada sobre ti ni sobre tus cuentas.</value>
   </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn" xml:space="preserve">
+    <value>Restablecer el inicio de sesión de Roblox automáticamente cuando no haya ningún juego abierto.</value>
+  </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn_Description" xml:space="preserve">
+    <value>Cuando Roblox rechaza el inicio de sesión en este PC (Error 403) y no hay ninguna ventana de Roblox abierta, RoRoRo cierra los clientes de Roblox en segundo plano, aparta el archivo de inicio de sesión guardado de Roblox y vuelve a iniciar sin preguntar. Con un juego abierto, pregunta primero.</value>
+  </data>
   <data name="RobloxLine_SignInResetting" xml:space="preserve">
     <value>Restableciendo el inicio de sesión de Roblox.</value>
   </data>
@@ -3944,5 +3950,11 @@ Las alertas llegarán a ese servidor, y también a tu teléfono, siempre que ten
   </data>
   <data name="RobloxLine_SignInResetAction_Close_many" xml:space="preserve">
     <value>Cerrar {0} ventanas de Roblox y restablecer</value>
+  </data>
+  <data name="RobloxLine_SignInResetAuto" xml:space="preserve">
+    <value>Roblox rechazó el inicio de sesión en este PC, así que se restableció su inicio de sesión guardado. {0} ha iniciado sesión.</value>
+  </data>
+  <data name="RobloxLine_SignInOptIn" xml:space="preserve">
+    <value>Hacerlo automáticamente la próxima vez</value>
   </data>
 </root>

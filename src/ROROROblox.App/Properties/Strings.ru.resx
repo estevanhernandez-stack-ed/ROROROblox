@@ -3915,6 +3915,12 @@ RoRoRo спрашивает про обводку кнопок только дл
   <data name="SettingsPage_RobloxFeeds_Description" xml:space="preserve">
     <value>Проверяет страницу статуса Roblox и считывает, сколько людей в твоих сохранённых играх. Проверка статуса идёт на Status.io — сторонний сервис, который размещает эту страницу для Roblox. Ничего о тебе или твоих аккаунтах не отправляется.</value>
   </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn" xml:space="preserve">
+    <value>Автоматически сбрасывать вход Roblox, когда нет открытых игр.</value>
+  </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn_Description" xml:space="preserve">
+    <value>Если Roblox отклоняет вход на этом компьютере (ошибка 403) и нет ни одного открытого окна Roblox, RoRoRo закрывает фоновые клиенты Roblox, откладывает в сторону файл сохранённого входа Roblox и запускает снова без вопросов. Если игра открыта, сначала спрашивает.</value>
+  </data>
   <data name="RobloxLine_SignInResetting" xml:space="preserve">
     <value>Идёт сброс входа Roblox.</value>
   </data>
@@ -3944,5 +3950,11 @@ RoRoRo спрашивает про обводку кнопок только дл
   </data>
   <data name="RobloxLine_SignInResetAction_Close_many" xml:space="preserve">
     <value>Закрыть {0} окон Roblox и сбросить</value>
+  </data>
+  <data name="RobloxLine_SignInResetAuto" xml:space="preserve">
+    <value>Roblox отклонил вход на этом компьютере, поэтому сохранённый вход Roblox был сброшен. Выполнен вход: {0}.</value>
+  </data>
+  <data name="RobloxLine_SignInOptIn" xml:space="preserve">
+    <value>Делать это автоматически в следующий раз</value>
   </data>
 </root>

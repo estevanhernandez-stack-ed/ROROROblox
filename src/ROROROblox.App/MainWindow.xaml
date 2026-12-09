@@ -140,6 +140,15 @@
                         Command="{Binding DataContext.ResetSignInCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         Visibility="{Binding ShowResetSignIn, Converter={StaticResource BoolToVisibilityConverter}}"
                         Padding="10,4" Margin="8,0,0,0" FontSize="{DynamicResource BodyFontSize}" />
+                <!-- Same cell as the reset button: the opt-in belongs to the Info sentence, the reset to the warnings, never both. -->
+                <Button Grid.Column="7"
+                        Grid.Row="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource CompactRowConverter}}"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Content="{Binding OptInSignInLabel, Mode=OneWay}"
+                        AutomationProperties.Name="{Binding OptInSignInLabel, Mode=OneWay}"
+                        Command="{Binding DataContext.EnableAutoResetSignInCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        Visibility="{Binding ShowOptInSignIn, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Padding="10,4" Margin="8,0,0,0" FontSize="{DynamicResource BodyFontSize}" />
                 <ToggleButton Grid.Column="8"
                               Grid.Row="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource CompactRowConverter}}"
                               Style="{StaticResource PanelExpanderToggleButtonStyle}"

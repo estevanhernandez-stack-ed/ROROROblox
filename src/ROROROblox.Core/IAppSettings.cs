@@ -115,6 +115,13 @@ public interface IAppSettings
     Task SetRobloxFeedsEnabledAsync(bool enabled);
 
     /// <summary>
+    /// True when RoRoRo may reset Roblox's saved sign-in without asking: only when Roblox refuses the sign-in
+    /// on this PC (Error 403) and no Roblox game window is open (1.43.1). Defaults to false.
+    /// </summary>
+    Task<bool> GetAutoResetRobloxSignInAsync();
+    Task SetAutoResetRobloxSignInAsync(bool enabled);
+
+    /// <summary>
     /// True when streamer mode is on — the account manager shows fake identities instead of real
     /// names/avatars. Sticky across launches (a streamer wants it reliably on). Defaults to false.
     /// </summary>

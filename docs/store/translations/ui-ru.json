@@ -1304,5 +1304,9 @@
   "RobloxLine_SignInResetAction_Close_one": "Закрыть {0} окно Roblox и сбросить",
   "RobloxLine_SignInResetAction_Close_other": "Закрыть {0} окон Roblox и сбросить",
   "RobloxLine_SignInResetAction_Close_few": "Закрыть {0} окна Roblox и сбросить",
-  "RobloxLine_SignInResetAction_Close_many": "Закрыть {0} окон Roblox и сбросить"
+  "RobloxLine_SignInResetAction_Close_many": "Закрыть {0} окон Roblox и сбросить",
+  "RobloxLine_SignInResetAuto": "Roblox отклонил вход на этом компьютере, поэтому сохранённый вход Roblox был сброшен. Выполнен вход: {0}.",
+  "RobloxLine_SignInOptIn": "Делать это автоматически в следующий раз",
+  "SettingsPage_AutoResetRobloxSignIn": "Автоматически сбрасывать вход Roblox, когда нет открытых игр.",
+  "SettingsPage_AutoResetRobloxSignIn_Description": "Если Roblox отклоняет вход на этом компьютере (ошибка 403) и нет ни одного открытого окна Roblox, RoRoRo закрывает фоновые клиенты Roblox, откладывает в сторону файл сохранённого входа Roblox и запускает снова без вопросов. Если игра открыта, сначала спрашивает."
 }

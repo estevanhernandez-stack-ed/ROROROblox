@@ -1304,5 +1304,9 @@
   "RobloxLine_SignInResetAction_Close_one": "Fechar {0} janela do Roblox e redefinir",
   "RobloxLine_SignInResetAction_Close_other": "Fechar {0} janelas do Roblox e redefinir",
   "RobloxLine_SignInResetAction_Close_few": "Fechar {0} janelas do Roblox e redefinir",
-  "RobloxLine_SignInResetAction_Close_many": "Fechar {0} janelas do Roblox e redefinir"
+  "RobloxLine_SignInResetAction_Close_many": "Fechar {0} janelas do Roblox e redefinir",
+  "RobloxLine_SignInResetAuto": "O Roblox recusou o login neste PC, então o login salvo dele foi redefinido. {0} está conectado.",
+  "RobloxLine_SignInOptIn": "Fazer isso automaticamente da próxima vez",
+  "SettingsPage_AutoResetRobloxSignIn": "Redefinir o login do Roblox automaticamente quando nenhum jogo estiver aberto.",
+  "SettingsPage_AutoResetRobloxSignIn_Description": "Quando o Roblox recusa o login neste PC (erro 403) e nenhuma janela do Roblox está aberta, o RoRoRo fecha os clientes do Roblox em segundo plano, separa o arquivo de login salvo do Roblox e inicia de novo sem perguntar. Com um jogo aberto, ele pergunta primeiro."
 }

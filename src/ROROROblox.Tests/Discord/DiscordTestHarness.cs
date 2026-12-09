@@ -351,6 +351,8 @@ internal static class DiscordTestHarness
         public Task SetAlwaysShowRecycleAsync(bool always) => throw new NotImplementedException();
         public Task<bool> GetRobloxFeedsEnabledAsync() => Task.FromResult(true);
         public Task SetRobloxFeedsEnabledAsync(bool enabled) => throw new NotImplementedException();
+        public Task<bool> GetAutoResetRobloxSignInAsync() => Task.FromResult(false);
+        public Task SetAutoResetRobloxSignInAsync(bool enabled) => throw new NotImplementedException();
         public Task SetCarefulSquadLaunchAsync(bool careful) => throw new NotImplementedException();
         public Task<bool> GetStreamerModeAsync() => throw new NotImplementedException();
         public Task SetStreamerModeAsync(bool enabled) => throw new NotImplementedException();

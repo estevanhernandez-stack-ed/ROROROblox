@@ -1304,5 +1304,9 @@
   "RobloxLine_SignInResetAction_Close_one": "Fermer {0} fenêtre Roblox et réinitialiser",
   "RobloxLine_SignInResetAction_Close_other": "Fermer {0} fenêtres Roblox et réinitialiser",
   "RobloxLine_SignInResetAction_Close_few": "Fermer {0} fenêtres Roblox et réinitialiser",
-  "RobloxLine_SignInResetAction_Close_many": "Fermer {0} fenêtres Roblox et réinitialiser"
+  "RobloxLine_SignInResetAction_Close_many": "Fermer {0} fenêtres Roblox et réinitialiser",
+  "RobloxLine_SignInResetAuto": "Roblox a refusé la connexion sur ce PC, donc sa connexion enregistrée a été réinitialisée. {0} est connecté.",
+  "RobloxLine_SignInOptIn": "Le faire automatiquement la prochaine fois",
+  "SettingsPage_AutoResetRobloxSignIn": "Réinitialiser automatiquement la connexion de Roblox quand aucun jeu n'est ouvert.",
+  "SettingsPage_AutoResetRobloxSignIn_Description": "Quand Roblox refuse la connexion sur ce PC (erreur 403) et qu'aucune fenêtre Roblox n'est ouverte, RoRoRo ferme les clients Roblox en arrière-plan, met de côté le fichier de connexion enregistré de Roblox et relance sans demander. Si un jeu est ouvert, il demande d'abord."
 }

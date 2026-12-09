@@ -3915,6 +3915,12 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
   <data name="SettingsPage_RobloxFeeds_Description" xml:space="preserve">
     <value>Roblox'un durum sayfasına bakar ve kayıtlı oyunlarında kaç kişi olduğunu okur. Durum kontrolü, sayfayı Roblox için barındıran üçüncü taraf Status.io'ya gider. Senin ya da hesaplarınla ilgili hiçbir şey gönderilmez.</value>
   </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn" xml:space="preserve">
+    <value>Hiçbir oyun açık değilken Roblox girişini otomatik olarak sıfırla.</value>
+  </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn_Description" xml:space="preserve">
+    <value>Roblox bu bilgisayarda girişi reddettiğinde (403 hatası) ve hiçbir Roblox penceresi açık olmadığında RoRoRo, Roblox'un arka plandaki istemcilerini kapatır, Roblox'un kayıtlı giriş dosyasını kenara alır ve sormadan yeniden başlatır. Açık bir oyun varsa önce sorar.</value>
+  </data>
   <data name="RobloxLine_SignInResetting" xml:space="preserve">
     <value>Roblox girişi sıfırlanıyor.</value>
   </data>
@@ -3944,5 +3950,11 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
   </data>
   <data name="RobloxLine_SignInResetAction_Close_many" xml:space="preserve">
     <value>{0} Roblox penceresini kapat ve sıfırla</value>
+  </data>
+  <data name="RobloxLine_SignInResetAuto" xml:space="preserve">
+    <value>Roblox bu bilgisayarda girişi reddetti, bu yüzden kayıtlı girişi sıfırlandı. {0} giriş yaptı.</value>
+  </data>
+  <data name="RobloxLine_SignInOptIn" xml:space="preserve">
+    <value>Bir dahaki sefere bunu otomatik yap</value>
   </data>
 </root>

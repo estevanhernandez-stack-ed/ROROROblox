@@ -3915,6 +3915,12 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
   <data name="SettingsPage_RobloxFeeds_Description" xml:space="preserve">
     <value>Sprawdza stronę statusu Roblox i odczytuje, ile osób jest w twoich zapisanych grach. Sprawdzenie statusu trafia do Status.io, podmiotu trzeciego, który hostuje tę stronę dla Roblox. Nic o tobie ani o twoich kontach nie jest wysyłane.</value>
   </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn" xml:space="preserve">
+    <value>Resetuj logowanie Roblox automatycznie, gdy żadna gra nie jest otwarta.</value>
+  </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn_Description" xml:space="preserve">
+    <value>Gdy Roblox odrzuca logowanie na tym komputerze (błąd 403) i żadne okno Roblox nie jest otwarte, RoRoRo zamyka klienty Roblox działające w tle, odkłada na bok plik zapisanego logowania Roblox i uruchamia ponownie bez pytania. Przy otwartej grze najpierw pyta.</value>
+  </data>
   <data name="RobloxLine_SignInResetting" xml:space="preserve">
     <value>Resetowanie logowania Roblox.</value>
   </data>
@@ -3944,5 +3950,11 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
   </data>
   <data name="RobloxLine_SignInResetAction_Close_many" xml:space="preserve">
     <value>Zamknij {0} okien Roblox i zresetuj</value>
+  </data>
+  <data name="RobloxLine_SignInResetAuto" xml:space="preserve">
+    <value>Roblox odrzucił logowanie na tym komputerze, więc jego zapisane logowanie zostało zresetowane. Zalogowano jako {0}.</value>
+  </data>
+  <data name="RobloxLine_SignInOptIn" xml:space="preserve">
+    <value>Rób to automatycznie następnym razem</value>
   </data>
 </root>
