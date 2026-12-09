@@ -1,8 +1,8 @@
 # RoRoRo v1.43.1.0: release notes
 
-> **DRAFT 2026-12-09. NOT APPROVED, NOT STAMPED, NOT SHIPPED.** The owner has not read this copy.
+> **COPY APPROVED by the owner 2026-12-09. NOT STAMPED, NOT SHIPPED.**
 > No version bump, no tag, no Store submission. Written from the branch `spec/1.43.1-signin-reset`
-> (four build commits on `8efd77e`), which is not merged and not pushed.
+> (four build commits on `8efd77e`), which is not merged.
 >
 > **What is measured, from Roblox's client log on the owner's PC, real accounts:**
 > - **The refusal, three times** (2026-12-02, 12-07, 12-09). On 12-09: Windows booted at 07:10:15
@@ -12,8 +12,9 @@
 > - **The rename, by hand, twice** (12-07 07:43, 12-09 07:27). Every Roblox process ended,
 >   `RobloxCookies.dat` renamed aside, one launch: sign-in accepted, Roblox wrote a new file two
 >   seconds later. No restart, no reinstall.
-> - **From inside the Store package's container**, a stand-in process renamed an existing file in
->   an existing real AppData folder in place (12-09). Not RoRoRo's own process.
+> - **From inside the Store package's container**, a stand-in process (`cmd.exe`) renamed a probe
+>   file in place (12-09). The file and its folder were made minutes earlier under
+>   `%LOCALAPPDATA%` from an ordinary shell. Not RoRoRo's own process, not Roblox's file.
 >
 > **What is tests only:** everything RoRoRo itself does here. Recognition is tested against the
 > real log lines from 12-09; the reset, the no-loop latch and the automatic path are tested with

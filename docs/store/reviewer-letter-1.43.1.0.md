@@ -1,6 +1,6 @@
 # Notes for certification — reviewer letter (v1.43.1.0)
 
-> **DRAFT 2026-12-09, NOT APPROVED, NOT SUBMITTED.** The owner has not read this copy. The
+> **COPY APPROVED by the owner 2026-12-09. NOT STAMPED, NOT SUBMITTED.** The
 > paste-ready text is `reviewer-letter-1.43.1.0.paste.txt`, from the greeting to
 > `support@626labs.dev`; the text below the `---` is the same bytes. **Partner Center only:**
 > `submit_write.py` never sends `notesForCertification`. The box is on the product-level
