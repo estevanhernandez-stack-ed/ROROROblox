@@ -35,13 +35,13 @@ Branch `spec/1.43.1-signin-reset`, attended. Spec: `docs/superpowers/specs/2026-
   Verify: the full suite. Make the open-game check always answer "none" and see its test fail.
   Stop class: hold
 
-- [ ] **4. The new strings pass the translation verifier**
+- [x] **4. The new strings pass the translation verifier**
   Spec ref: CLAUDE.md > the eight culture catalogs; `scripts/export-ui-translations.py`
   What to build: `python scripts/export-ui-translations.py`, slice `docs/store/ui-translations.json` to the keys items 1 to 3 added, ingest, review per language, and apply fixes to the `ui-<culture>.json` sources, then regenerate. Size S.
   Acceptance: Done when every new key in the eight cultures has a verifier verdict and no open fix, and `CultureKeyParityFenceTests` passes.
   Verify: the verifier's review status for the batch; the full suite.
   Stop class: go
-  State 2026-12-09: open. All 128 pairs were read on the session model and eleven wordings fixed (commit "fix(l10n): sign-in reset strings match each catalog's own terms"); the suite passes. The verifier has judged none: the local one ingested the batch and returned no verdicts, and the cloud one needs a pushed commit, which waits for the owner's word. Close this item after that pass.
+  State 2026-12-09: done. The cloud verifier judged all 128 pairs twice, each time from a pushed commit. At `2d612d4`: 123 approve, 5 revise. Four of the five flagged "before" as added to "Resetting Roblox's saved sign-in has fixed this."; all eight languages say it, on purpose, so the English gained the word (`6f0e3f9`) and the translations stayed. At `6f0e3f9`: 126 approve, 2 revise, and no flag on that line. The open flags (Turkish in the first run, French and German in the second) are one finding on one string: the setting's description says "Roblox window" where the English says "Roblox game window". Overruled: all eight languages say it that way, the button's own English says "Roblox windows", and a windowed client is what the code counts. Before that pass, all 128 pairs were read on the session model and eleven wordings fixed (`08a393e`). The local verifier judged nothing.
 
 - [x] **5. Docs, disclosure and a whole green suite**
   Spec ref: CLAUDE.md > Decisions, Hard rules; `docs/PRIVACY.md`; `docs/features.md`

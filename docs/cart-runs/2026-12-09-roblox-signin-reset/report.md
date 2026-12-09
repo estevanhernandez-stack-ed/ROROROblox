@@ -10,7 +10,7 @@ Attended run, 2026-12-09. Branch `spec/1.43.1-signin-reset`, from `8efd77e`. Not
 | 1. A refused sign-in is recognised and said | done | `28bb02d` |
 | 2. One click resets Roblox's saved sign-in and launches again | done, class hold | `b715e1a` |
 | 3. The reset runs without asking when no game is open | done, class hold | `1afd200` |
-| 4. The new strings pass the translation verifier | open | `08a393e` (session-model read, eleven fixes) |
+| 4. The new strings pass the translation verifier | done | `08a393e` (session-model read, eleven fixes), `6f0e3f9` (the English gained "before") |
 | 5. Docs, disclosure and a whole green suite | done | this commit |
 | 6. A live run on the owner's word | not started, class stop | |
 
@@ -20,8 +20,9 @@ acceptance line names and watching the test fail.
 
 ## What is open
 
-- **Item 4.** The local translation verifier ingested the 128 pairs and returned no verdicts. The
-  cloud verifier needs a pushed commit. Owed before a tag.
+- **Item 4 closed after this report was first written.** The branch was pushed on the owner's word
+  (PR #339) and the cloud verifier judged all 128 pairs: 126 approve, and one overruled finding
+  on one string. The run list's item 4 has the detail.
 - **Items 2 and 3 are class hold:** the owner walks through both before a merge. Captures of the
   line's four states are in `captures/`.
 - **Item 6.** Staging the refusal from `RobloxCookies.dat.aside-20261209` on a dev build, two

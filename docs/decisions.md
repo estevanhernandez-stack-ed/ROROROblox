@@ -2279,3 +2279,17 @@ One swap. The direct download has not been run.
 **State:** 1.43.1 stays as built, ending every client, the one order with trials (two of two). The cost is on the click only: the button counts the windows it will close, and the automatic setting never runs with a game open.
 
 **What would change it:** a staged refusal (run-list item 6) cleared with a game left open, ending only the windowless clients. Then the reset ends the background client first and asks to close games only if the refusal survives.
+
+### 2026-12-09 — The translation verifier on the sign-in reset strings: the English was the ambiguous one
+
+**Context:** sixteen new strings in eight languages (128 pairs). The local verifier judged nothing; the cloud one reads a pushed commit, and the branch was pushed on the owner's word (PR #339).
+
+**First run, at `2d612d4`:** 123 approve, 5 revise. Four of the five were one finding: German, Portuguese, Spanish and Turkish "add 'before'" to "Resetting Roblox's saved sign-in has fixed this." All eight translations say "before" or its like, and they are right: the line shows beside an error that is not fixed, and the sentence is about earlier times. Read without "before", it says the problem is already solved.
+
+**Decision:** the English changed, not the translations. The Roblox line now reads "Roblox refused the sign-in on this PC (Error 403). Resetting Roblox's saved sign-in has fixed this before." (`6f0e3f9`). The earlier entry of this date quotes the line without the last word; this entry is the current wording. The two refused-state captures were rendered again.
+
+**Second run, at `6f0e3f9`:** 126 approve, 2 revise, no flag on that line in any language.
+
+**The finding left open, overruled:** the setting's description says "Roblox window" where the English says "Roblox game window" (flagged for Turkish in the first run, French and German in the second, approved for the rest both times). All eight languages say it that way. The button's own English says "Close 3 Roblox windows and reset", and what the code counts is clients with a window, whether or not each is in a game, so the shorter phrase is the closer one.
+
+**What would reopen it:** a reader in any of the eight languages who takes "no Roblox window is open" to include the background client.
