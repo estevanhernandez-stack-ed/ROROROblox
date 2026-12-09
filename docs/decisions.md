@@ -2192,3 +2192,68 @@ One swap. The direct download has not been run.
 **Not known:** whether the experiment's page counts the two new languages' screenshots as a change. Nothing refused or flagged them.
 
 **What would reopen it:** the experiment page showing the new languages as a change to variant B; a later submission's clone dropping either listing; Microsoft moving Notes for certification back onto the submission.
+
+### 2026-12-09 — The 403 at sign-in, a third time: a restart does not clear it, the rename does again
+
+**Context:** the Store build of 1.43, the morning after it shipped. From 07:13 CST every launch of the owner's main account ended in Roblox's "Error Code: 403" dialog. Read-only evidence was taken before anything was touched.
+
+**What the logs put in order (CST):**
+
+- 12-08 22:39:36: the last sign-in of the evening, ItsJustEstePapa by Follow. Roblox answered `gamejoin.roblox.com/v1/play-with-user` with 403 and an 82-byte body twice (its human check) and the client never joined; it exited at 22:42.
+- 12-08 22:42 and 23:08: the last games close. The tray clients Roblox starts after them log no 403.
+- 12-09 07:10:15: Windows boots.
+- 07:12:44: Roblox's own login-start tray client logs 403 (54 bytes) on `clientsettings.roblox.com/v2/user-channel`. RoRoRo starts at 07:12:54, ten seconds later.
+- 07:13:25, 07:13:42, 07:15:50: three launches of estehernandez. Each client logs 403 (53 bytes) on `auth.roblox.com/v1/authentication-ticket/redeem`, 0.39 to 0.53 s into its life. Two quit on their own after 6 s and 16 s; the third sat behind Roblox's dialog.
+- In the same minute RoRoRo fetched that account's ticket and read its facts without error. Presence for three other accounts, ItsJustEstePapa among them, returned 403.
+
+**What that settles:** a restart does not clear the state (the owner recalled one doing so on 12-02; this one did not), and RoRoRo's launch does not cause it (Roblox's own client was refused before RoRoRo ran). The account is good; the refusal belongs to the Roblox client on this PC.
+
+**What RoRoRo said:** nothing. It logged three ordinary exits, `exit code 0`.
+
+**The test, a second time (07:27, on the owner's word):** every Roblox process ended (one tray client and its crash handler; no game was running), `RobloxCookies.dat` renamed aside, one launch of estehernandez from RoRoRo. "Received web login response" at 07:27:45.423, joined at 07:27:46.126, no refusal. Roblox wrote a new file at 07:27:47. Two of two, on two days.
+
+**Reading, still not proven:** in two of the three occurrences the last or longest-refused session in a Roblox client was a flagged account's (ELeonDog on 12-07, ItsJustEstePapa here). The state appeared between 23:08 and 07:12 with no client running, so whatever turns the stored sign-in into a refused one happens on Roblox's side.
+
+**Decision:** build the recognition and the reset into RoRoRo as 1.43.1 (the entry below).
+
+**What would reopen it:** a PC where the rename does not clear the refusal; a refused redeem that turns out to be about one account.
+
+### 2026-12-09 — 1.43.1: RoRoRo recognises the refused sign-in and resets Roblox's saved sign-in, on a click or behind an opt-in
+
+**Context:** the entry above. The owner asked for the app to fix the 403 itself, then added a direction he marked "maybe": after the one-click consent, allow the fix without consent, unless accounts are in. Spec `docs/superpowers/specs/2026-12-09-roblox-signin-reset-design.md`, run folder `docs/cart-runs/2026-12-09-roblox-signin-reset/`, branch `spec/1.43.1-signin-reset`. The owner approved the spec as drafted.
+
+**Decision, as built (items 1 to 3 of the run list):**
+
+- **Recognise it from Roblox's own log, never from an exit code.** A refused launch exits 0, or sits behind Roblox's dialog and does not exit at all. `RefusedSignIn` looks for one line holding both `authentication-ticket/redeem` and `status:403` in the `*_Player_*.log` files created in the launch's window (5 s before dispatch to now), read shared, at most 64 KB each. It is read 10 s after the client attaches and again at an exit under 60 s, once per launch. The three refused logs from 12-09 were 11 to 16 KB whole and carried the line 0.39 to 0.53 s in. Other 403s in the same logs (`user-channel` 54 bytes, `join-game` and `play-with-user` 82 bytes, `platform-chat-api` 141 bytes) are not this and do not match.
+- **Say it is this PC.** The Roblox line reads "Roblox refused the sign-in on this PC (Error 403). Resetting Roblox's saved sign-in has fixed this." The spec's sentence also said the account is fine. `RobloxNoticeResolverTests` bars the word "account" from every `RobloxLine_*` string, so the sentence dropped it and the fence stayed as it was. The same fence bars "RoRoRo", which reworded the could-not-move sentence.
+- **The reset is a rename and nothing else.** `RobloxSignInReset`: end every Roblox client (`StopAll`), wait up to 15 s for the process list to empty (a list that cannot be read counts as not empty), then `File.Move` `RobloxCookies.dat` to `RobloxCookies.dat.rororo-aside` with overwrite. The file is never opened, read, copied or deleted, and one aside is kept, not a pile. A client still running after the wait means nothing is renamed and the line says to close it.
+- **The button names its cost.** With game windows open the label is "Close N Roblox windows and reset", counted from the process list. Presence is not used: its InGame can be a phone. If more windows are open at the click than the label showed, the click does nothing and the label is redrawn.
+- **No loop.** After a reset the account is launched again and its log read again. Refused again: the line says the reset did not clear it and that reinstalling Roblox has, and every reset, clicked or automatic, is off until a launch passes sign-in.
+- **The owner's "maybe" is a setting, off by default.** `AutoResetRobloxSignIn`: with it on, a recognised refusal runs the same reset without the click when no windowed client other than the refused launch's own is running, at most once per run of refusals. The count is taken again when the reset starts. After a clicked reset that worked, the line offers "Do this automatically next time", which turns the setting on; an automatic reset says why it ran and offers nothing. Chosen over "automatic after the first consent" because one click on a button is not a standing permission to end processes later, and a setting can be seen and turned off.
+- **Record it.** `StoredSignInFile` reads whether the file exists, its size and its last-write time through `FileInfo`, and each launch logs them. The next occurrence then has the file's history without anyone opening it.
+- **No launch waits on any of it.** The check runs after attach and at exit, on a background thread; `NoFeedInLaunchPathFenceTests` gained a sign-in fence with a positive control. `StoredSignInFile.cs` is the twelfth Roblox-folder site on the `AppDataRootFenceTests` allow-list.
+
+**Translations (item 4):** the sixteen new strings were read in all eight languages on the session model and eleven wordings were changed to match each catalog's own terms (Indonesian said "proses masuk" where the catalog says "login"; German and French read as "already fixed" where the English means "has fixed this before"). The translation verifier has not judged them: the local one judges nothing, and the cloud one needs a pushed commit. **Owed before a tag.**
+
+**Not run:**
+
+- The built flow against a real refusal. The rename was done by hand twice (12-07, 12-09). The refused file from 12-09 is kept beside the live one as `RobloxCookies.dat.aside-20261209`; putting it back to stage the refusal is run-list item 6 and waits for the owner's word, two refused sign-ins at most.
+- The automatic reset's own path through the UI dispatcher: tests replace the dispatcher.
+- Anything on a packaged build (the entry below is a stand-in).
+- A second PC.
+
+**Nits carried, not fixed:** the opt-in button shares the reset button's grid cell; the Settings checkbox's failure path shows a stock `MessageBox`, copied from the feeds switch beside it; the setting is read synchronously on the check's background thread.
+
+**What would reopen it:** a refused redeem that is about one account and not the PC (the automatic path would then close background clients for nothing); a PC where the rename does not clear it; Roblox moving or renaming the stored sign-in file; a log where the line falls past 64 KB.
+
+### 2026-12-09 — A rename in Roblox's folder from inside the Store package happens in place (probe, a stand-in)
+
+**Context:** MSIX redirects a packaged app's writes into its own `LocalCache` when the AppData path does not already exist (2026-10-11 entry). The reset renames a file in `%LOCALAPPDATA%\Roblox\LocalStorage`, a folder the Roblox client made. If the Store build's rename landed on a redirected copy, the reset would report success and change nothing.
+
+**Probe:** `Invoke-CommandInDesktopPackage -PackageFamilyName 626LabsLLC.RoRoRoBlox_wz1chhb2h2v4a -AppId ROROROblox -Command cmd.exe -PreventBreakaway`, running one `ren` on a probe file. The probe folder and file were made under `%LOCALAPPDATA%` from an ordinary shell just before, so the path existed outside the package. The file was renamed in place, as listed from the ordinary shell afterwards, and no copy of the folder appeared under the package's `LocalCache`. Nothing under Roblox's or RoRoRo's folders was touched.
+
+**What it is and is not:** `cmd.exe` inside the package's container, not RoRoRo's own process, and a probe file in a folder made minutes earlier, not Roblox's file in Roblox's folder. It agrees with the rule already measured (an existing path is written in place). The Store build's first real reset, after publication, is the measurement; the release notes say so.
+
+**Decision:** no packaged-build code path. `File.Move` on the real path is used in every build.
+
+**What would reopen it:** a Store-build reset that logs `Reset` while `RobloxCookies.dat` keeps its old last-write time (the per-launch file facts would show it).

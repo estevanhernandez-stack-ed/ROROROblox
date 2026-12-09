@@ -43,7 +43,7 @@ Branch `spec/1.43.1-signin-reset`, attended. Spec: `docs/superpowers/specs/2026-
   Stop class: go
   State 2026-12-09: open. All 128 pairs were read on the session model and eleven wordings fixed (commit "fix(l10n): sign-in reset strings match each catalog's own terms"); the suite passes. The verifier has judged none: the local one ingested the batch and returned no verdicts, and the cloud one needs a pushed commit, which waits for the owner's word. Close this item after that pass.
 
-- [ ] **5. Docs, disclosure and a whole green suite**
+- [x] **5. Docs, disclosure and a whole green suite**
   Spec ref: CLAUDE.md > Decisions, Hard rules; `docs/PRIVACY.md`; `docs/features.md`
   What to build: `docs/PRIVACY.md` says RoRoRo may close Roblox clients and rename Roblox's saved sign-in file, never reads or copies it, and when it does so. `docs/store/reviewer-letter-1.43.1.0.md` and its `.paste.txt` disclose the same. `docs/features.md` gains the row. `docs/decisions.md` gains the three entries already on the dashboard (the 12-09 recurrence and what a restart showed; the second cure; the design and the automatic path) plus the packaged-rename probe. `CLAUDE.md` gains one hard-rule line. The known-issue paragraph in the 1.43 notes is carried into a 1.43.1 notes draft as fixed. Size S.
   Acceptance: Done when the build has 0 errors, the full suite passes, and the docs name what was run and what was not.
