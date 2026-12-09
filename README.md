@@ -38,11 +38,13 @@ Building your own? Start at [`docs/plugins/AUTHOR_GUIDE.md`](docs/plugins/AUTHOR
 
 ---
 
-## What's new in v1.42
+## What's new in v1.43 and v1.42
 
-The Store edition and the direct download are both on **v1.42.2.0** (2026-12-06). The [Releases page](https://github.com/estevanhernandez-stack-ed/ROROROblox/releases) carries the notes for every version.
+The Store edition and the direct download are both on **v1.43.0.0** (2026-12-08). The [Releases page](https://github.com/estevanhernandez-stack-ed/ROROROblox/releases) carries the notes for every version.
 
-**In 1.42.2: launch any account next.** 1.42.1 held a launch when the helper Roblox keeps in the background carried another account's name. RoRoRo now starts a fresh helper for the account you picked, and the launch goes through, about four seconds later than usual. If RoRoRo cannot set up the fresh helper, it still holds the launch and the line at the top of the window says so.
+**In 1.43: Turkish and Indonesian, and two launch fixes.** RoRoRo speaks nine languages now, the whole app, following Windows or your pick. Relaunching an account after its own game closed could show Roblox's human check under another account's name; every launch Roblox hands to its background helper now gets a fresh helper first, about four seconds slower. A Store update that landed while games were running could leave new launches crashing until you closed those games, and that is fixed too. Quit RoRoRo before updating from the Store all the same.
+
+**In 1.42.2: launch any account next.** 1.42.1 held a launch when the helper Roblox keeps in the background carried another account's name. RoRoRo now starts a fresh helper for the account you picked, and the launch goes through, about four seconds later than usual. If RoRoRo cannot set up the fresh helper, it still holds the launch and the line at the top of the window says so. 1.42.2 still let an account straight into the helper its own game had left; 1.43 gives that launch a fresh one too.
 
 **In 1.42.1: Roblox's human check no longer comes up under another account's name.** After you closed or stopped one account's game and launched a different account, Roblox could run the new launch in a helper it keeps in the background, and its "prove you're human" check then showed the wrong account's name. 1.42.1 held that launch until the right account went first; 1.42.2 gives it a fresh helper instead. An account Roblox keeps refusing now says "Sign in again", and Launch opens the sign-in.
 

@@ -2165,3 +2165,30 @@ One swap. The direct download has not been run.
 **Also seen that morning:** two of the four accounts launched after the cure drew Roblox's press-and-hold human check at the join step (`gamejoin.roblox.com/v1/join-game`, 403 with an 82-byte body), each under its own name. Cause not established. Nothing in RoRoRo can pass that check and nothing tried to.
 
 **What would reopen it:** the same dialog on a PC where renaming the file does not clear it; a third occurrence with no flagged account involved.
+
+### 2026-12-08 — 1.43 on the Store: two listing languages created through the API, with screenshots
+
+**Context:** 1.43 adds Turkish and Indonesian to the app, so the Store listing gains two languages. The packet's open item 3 proposed text-only listings for both, to stay clear of the variant B product page experiment (to 2027-02-20). The owner's first word was "text-only for tr and id".
+
+**What stopped that:** Microsoft's own page (read 2026-12-07) says a Store listing is complete only with a description and at least one screenshot, per language, uploaded separately. A text-only listing is not a thing Partner Center accepts. Put to the owner as two options, no tr/id listing or listings with screenshots, he chose the second: "We need to go ahead and do the screenshots. We need to finish it off."
+
+**Decision:**
+
+- **Turkish and Indonesian are full listings, ten screenshots each**, from `docs/store/screenshots/tr/` and `id/`. The ten existing listings' images and the seven trailers are not written at all, so the experiment's material is untouched. Compared after the writes: their `images` arrays and the trailers were identical, as JSON, to the published submission.
+- **The whole submission went through the Store API**, from the listing console's master engine: text for twelve listings, the twenty new screenshots and both packages in one ZIP (225,968,451 bytes). No Packages page, no listing page. It is the first RoRoRo release with no hand upload. The console gained three things for it (its PR #62): a row flag that lets `apply` create a listing language, a `[media] listings` limit that names which listings' screenshots are written, and published product names carried on every write.
+- **The reviewer letter is not on the submission.** Notes for certification live on a product-level page, Additional Testing Info, which the API reads as 0 characters. The owner asked for it to be posted from Chrome while he was away from the PC; the saved text matched `reviewer-letter-1.43.0.0.paste.txt` by hash after a reload.
+- **Committed 2026-12-07 19:24 CST on the owner's word ("commit it"); in certification at 19:29; the public catalog served 1.43.0.0, x64 and arm64, at 21:46:55 CST on 2026-12-08.** About 26 hours 22 minutes. Submission `1152921505702631379`.
+
+**Measured on the published listing:**
+
+- The English product name is still the name-test value. Before the commit the pending submission read the older reserved name, and one screenshot write had been built from that read; the text was re-written in place so the last write carried the published names. After the commit the submission read the name-test value again.
+- **A listing with no product name of its own publishes under the package's `DisplayName`.** The Turkish and Indonesian pages are titled "RoRoRo". Polish, Russian and Spanish show longer localized names because those were reserved and set by hand in Partner Center long ago; the API reads their name as null too.
+- Both new pages serve their own description and ten screenshots.
+
+**The packaged check and the GitHub release, 2026-12-08:** the owner chose to run the check and named the accounts. On the Store 1.43.0.0 build, with one game open and a tray client another account's game had left (Roblox's record named it), a third account's launch got a fresh tray client: the record named it 3.3 s after the stamp, the log read "started fresh for this launch in place of pid 45364", adoption came at 8.4 s, and Roblox's join line carried that account's own user id with no refused join in its log. One swap. An account's own relaunch was not run on the packaged build (dev build only, 2026-12-07): a staged check does not relaunch the account it just stopped, the rule adopted after 2026-12-06. The release notes' paragraph on which build the fresh client has run was rewritten with those numbers, the owner approved it, and the GitHub release went Latest at 22:33 CST on his word, 46 minutes after the catalog.
+
+**Not decided:** whether Turkish and Indonesian get a longer reserved name. That is a name reservation plus a hand-made follow-up submission, and the English name is under test.
+
+**Not known:** whether the experiment's page counts the two new languages' screenshots as a change. Nothing refused or flagged them.
+
+**What would reopen it:** the experiment page showing the new languages as a change to variant B; a later submission's clone dropping either listing; Microsoft moving Notes for certification back onto the submission.
