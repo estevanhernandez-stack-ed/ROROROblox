@@ -7,8 +7,9 @@
 > **PREPARED 2026-12-09 on `chore/release-1.43.1`, NOT SHIPPED.** Drafted from `git diff
 > v1.43.0.0..8691536` (PR #339) and the 2026-12-09 entries in `docs/decisions.md`. The translations
 > are hand-written from the English block; the listing verifier's result is recorded in
-> `submission-packet-1.43.1.0.md` section 7. Nobody who speaks these languages natively has read
-> them.
+> `submission-packet-1.43.1.0.md` section 7 (run at `221ecdd`: ten flags, all its rule 3 on the
+> tray's Quit label and on the error's name, all overruled; nothing on the three new bullets).
+> Nobody who speaks these languages natively has read them.
 >
 > **Written for someone on the v1.43.0 Store install.** One version's delta, three bullets: the
 > refused sign-in is recognised and one button resets it, the setting that runs the reset by itself,

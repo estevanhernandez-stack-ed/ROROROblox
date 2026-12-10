@@ -123,8 +123,17 @@ through 1.42 (hub issues #327 and #329 closed).
   it; the no-loop latch; any reset on a packaged build; a second PC.
 - **UI translations:** nineteen strings in eight languages, 152 pairs, through the cloud verifier
   at `d1c60b3`: 151 approve; the one flag overruled (`docs/decisions.md`, 2026-12-09).
-- **Listing verifier (What's new, eight languages):** owed on the pushed commit of this branch;
-  the result is added below when it has run.
+- **Listing verifier (What's new, eight languages):** run 2026-12-09 on
+  `listing-translations-1.43.1-delta.json` at `221ecdd`, one language per call, no cap violations.
+  All eight read "revise", ten issues in all, every one the verifier's rule 3 (UI names stay
+  English). Eight are the tray's Quit label in the quit paragraph, which is 1.43's published text:
+  each quoted word equals the shipped `Tray_Quit` string in that language (Quitter, Beenden,
+  Выйти, Sair, Zakończ, Salir, Çıkış, Keluar), read from the eight culture resx files on this
+  branch. Two (Spanish, Turkish) ask for the error to be quoted in English as "Error Code: 403";
+  the translations use the app's own words for it on purpose (section 3). All ten are overruled.
+  No issue was raised on the wording of the three new bullets in any language. No copy changed
+  after the run. The verifier's gate still reads 0 of 8 approved; no approval was recorded in
+  the tool.
 - **Plugin catalog drift check:** clean on 2026-12-09 (`scripts/check-plugin-catalog-drift.ps1`,
   exit 0): Ur Task 0.13.1, Ur OCR 0.4.0, Ur AFK 0.5.2, ur-mcp 0.5.0, Ur Score 0.7.0. `release.yml`
   runs the same check on the tag.
