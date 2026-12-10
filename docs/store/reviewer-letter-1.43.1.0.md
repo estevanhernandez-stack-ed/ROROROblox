@@ -1,6 +1,8 @@
 # Notes for certification — reviewer letter (v1.43.1.0)
 
-> **COPY APPROVED by the owner 2026-12-09. NOT STAMPED, NOT SUBMITTED.** The
+> **STAMPED 2026-12-09, NOT SUBMITTED.** The owner gave the release word that evening; the
+> passages listed below as changed after his approval go as written unless he says otherwise
+> before the letter is posted. **COPY APPROVED by the owner 2026-12-09.** The
 > paste-ready text is `reviewer-letter-1.43.1.0.paste.txt`, from the greeting to
 > `support@626labs.dev`; the text below the `---` is the same bytes. **Partner Center only:**
 > `submit_write.py` never sends `notesForCertification`. The box is on the product-level
@@ -9,8 +11,11 @@
 >
 > **Section 3 was measured on the branch `spec/1.43.1-signin-reset` against `v1.43.0.0` on
 > 2026-12-09**, before any version stamp, with `git diff v1.43.0.0..HEAD -- src` less the two test
-> projects, counting added lines. Measure it again on the stamped tree before the letter is
-> pasted: the stamp changes the csproj version and the manifest's Version attribute.
+> projects, counting added lines. **Measured again on the stamped tree of `chore/release-1.43.1`
+> that evening** (`submission-packet-1.43.1.0.md`, section 7): every count in section 3 is the
+> same. The stamp adds two changed files the letter already names (the csproj's version and the
+> manifest's Version attribute, one line each), so the tree shows 23 changed files where the
+> letter's 21 counts the ones that carry the change.
 >
 > **Changed after the owner approved the copy, for him to read again** (2026-12-09, his ruling
 > that the reset leaves games open): the second NEW bullet in section 1, the "Ending processes"
@@ -19,6 +24,11 @@
 > bullet in section 1 (the button's bullet is now the third), the "One notification"
 > paragraph in section 2, and two counts in section 3, measured again that evening on the
 > working tree (19 strings, not 17; 21 files, not 20).
+>
+> **Cut to fit the box, 2026-12-09.** The Additional Testing Information box takes 6,000
+> characters and the letter had grown to 6,191. Seven sentences or clauses that repeated something
+> said elsewhere in the letter came out; `submission-packet-1.43.1.0.md` section 4 lists them. It
+> is 5,803 characters now. No claim was added or changed.
 >
 > **Why the letter leads with what the app ends and renames.** A reviewer reading
 > `RobloxSignInReset.cs` sees code that ends other processes and renames a file in another
@@ -45,7 +55,7 @@ RoRoRo is a launcher that runs several Roblox clients side by side, each signed
 in as a different account the user saved. This is v1.43.1.0. Certification
 last saw v1.43.0.0, so this is one version's delta: the app recognises one
 failure of the official Roblox client and offers to clear it. No new host, no
-new capability, no new process start, no change to existing English text.
+new capability, no new process start.
 
 1. WHAT CHANGED
 
@@ -53,9 +63,7 @@ new capability, no new process start, no change to existing English text.
   and shows "Error Code: 403. An error was encountered during
   authentication." It does this for every account on that PC, whether the
   client was started from this app or from a browser. The app now recognises
-  it and says so in the line at the top of the main window. It recognises it
-  by reading the log file the launched Roblox client wrote, the same kind of
-  read v1.42.0.0 added for another notice.
+  it and says so in the line at the top of the main window.
 - NEW: when that line asks for a click and the app's main window is not the
   window in front, the app shows one of its existing tray notifications. It
   says the same thing and names the button. Clicking it brings the app's
@@ -72,8 +80,7 @@ new capability, no new process start, no change to existing English text.
   deletes it.
 - NEW: one setting, off by default: "Reset Roblox's sign-in automatically
   when no game is open." With it on, the same reset runs without the click,
-  and only while no Roblox game window is open. With a game window open the
-  app still waits for the click.
+  and only while no Roblox game window is open.
 - If the reset does not clear the refusal, the app says so and does not try
   again by itself.
 
@@ -93,14 +100,15 @@ setting above turned on, when no Roblox game window is open.
 One file rename outside the app's own folder. The same class renames
 %LOCALAPPDATA%\Roblox\LocalStorage\RobloxCookies.dat to
 RobloxCookies.dat.rororo-aside (File.Move with overwrite, so one set-aside
-copy is kept, not a pile). That file is the Roblox client's own stored
+copy is kept). That file is the Roblox client's own stored
 sign-in. No stream is ever opened on it.
 
 One metadata read. Core/Diagnostics/StoredSignInFile.cs reads whether that
 file exists, its size and its last-write time through FileInfo, and the app
 writes those three values to its local log at each launch.
 
-One log read. Core/Diagnostics/RefusedSignIn.cs opens the Roblox client's own
+One log read, of the kind v1.42.0.0 added for another notice.
+Core/Diagnostics/RefusedSignIn.cs opens the Roblox client's own
 log files in %LOCALAPPDATA%\Roblox\logs read-only, with shared access, and
 reads at most the first 64 KB of each, looking for one line that holds both
 "authentication-ticket/redeem" and "status:403". Those are words it looks
@@ -114,8 +122,6 @@ fixed text from the resource files.
 
 No new process start: the launch after a reset is the ordinary launch.
 No new native import. No new registry access. No new network address.
-
-The app never writes to a process, injects into nothing, and sends no input.
 
 3. NOTHING ELSE MOVED
 
@@ -136,8 +142,7 @@ Measured against the v1.43.0.0 tag on 2026-12-09, not assumed:
     StopAccount and StopAll calls described above.
   - Text: 19 new English strings, each translated into the eight other
     languages. No existing string changed.
-  - Shipped source: 21 files changed. Three are new (the three files named
-    above), nine are the resource files.
+  - Shipped source: 21 files changed, three of them new (named above).
 
 The app still launches the official Roblox client unmodified and injects into
 nothing. It is not affiliated with, endorsed by, or sponsored by Roblox
@@ -151,8 +156,7 @@ when no game is open." It is off on a fresh install.
 The notice and the button cannot be produced on demand. They appear only
 after the Roblox client itself refuses a sign-in with its "Error Code: 403"
 dialog, which is a state of the Roblox client on a PC and not something this
-app or a reviewer can cause. In ordinary use nothing on the main window
-changes from v1.43.0.0.
+app or a reviewer can cause.
 
 Thank you,
 626 Labs LLC

@@ -92,31 +92,26 @@ Problèmes Roblox connus — les problèmes côté Roblox, que faire, et la fonc
 Rejoindre à nouveau s'il décroche — un alt expulsé ou coincé hors du jeu est fermé et rejoint à nouveau tout seul, jamais votre compte principal
 ```
 
-## What's new in this version (v1.43.0.0, ≤1500 chars)
+## What's new in this version (v1.43.1.0, ≤1500 chars)
 
-> **Synced 2026-12-05** from `whats-new-1.42.2.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-09** from `whats-new-1.43.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.43.0.0
+v1.43.1.0
 
-Turc et indonésien, et deux corrections de lancement
+Une réinitialisation pour l'erreur 403 de Roblox à la connexion
 
-• Nouveau : RoRoRo parle désormais turc et indonésien. Toute
-  l'app, neuf langues en tout, selon Windows ou votre choix.
-• Corrigé : quand vous relanciez un compte après la fermeture
-  de son propre jeu, avec un autre jeu encore ouvert, Roblox
-  pouvait vous demander de prouver que vous êtes humain sous le
-  nom d'un autre compte. Chaque lancement que Roblox confie à
-  son assistant en arrière-plan reçoit désormais d'abord un
-  nouvel assistant. Ces lancements prennent environ quatre
-  secondes de plus.
-• Corrigé : une mise à jour du Store arrivée pendant que des
-  jeux tournaient pouvait faire planter les nouveaux lancements
-  jusqu'à la fermeture de ces jeux. Au redémarrage, RoRoRo
-  conserve désormais l'assistant sur lequel Roblox compte.
-• Corrigé : dans l'historique, la ligne d'un jeu où vous avez
-  suivi quelqu'un s'affiche dans la langue choisie, et une
-  ligne ne se coupe plus au milieu d'une durée.
+• Nouveau : le client de Roblox refuse parfois lui-même la
+  connexion pour tous les comptes d'un PC (erreur 403). RoRoRo
+  le dit désormais en haut de sa fenêtre, et un bouton
+  réinitialise la connexion enregistrée de Roblox puis relance.
+  Les jeux que vous avez ouverts restent ouverts.
+• Nouveau : un réglage, désactivé tant que vous ne l'activez
+  pas, lance cette réinitialisation tout seul quand aucun jeu
+  n'est ouvert.
+• Nouveau : quand RoRoRo est derrière une autre fenêtre, une
+  notification près de la zone de notification indique où se
+  trouve le bouton.
 
 Quittez RoRoRo avant de mettre à jour depuis le Store : clic
 droit sur l'icône de la zone de notification, puis « Quitter ».

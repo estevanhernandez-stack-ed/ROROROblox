@@ -92,31 +92,25 @@ Bekannte Roblox-Probleme — Probleme auf Roblox-Seite, was zu tun ist und welch
 Erneut beitreten, wenn es ausfällt — ein Alt, der gekickt wurde oder außerhalb des Spiels hängt, wird geschlossen und tritt von selbst erneut bei, nie dein Hauptkonto
 ```
 
-## What's new in this version (v1.43.0.0, ≤1500 chars)
+## What's new in this version (v1.43.1.0, ≤1500 chars)
 
-> **Synced 2026-12-05** from `whats-new-1.42.2.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-09** from `whats-new-1.43.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.43.0.0
+v1.43.1.0
 
-Türkisch und Indonesisch, und zwei Korrekturen beim Start
+Zurücksetzen bei Roblox-Fehler 403 bei der Anmeldung
 
-• Neu: RoRoRo spricht jetzt Türkisch und Indonesisch. Die ganze
-  App, insgesamt neun Sprachen, gemäß Windows oder deiner Wahl.
-• Behoben: Hast du ein Konto neu gestartet, nachdem sein eigenes
-  Spiel geschlossen war und ein anderes Spiel noch lief, konnte
-  Roblox beim Nachweis, dass du ein Mensch bist, den Namen
-  eines anderen Kontos zeigen. Jeder Start, den Roblox an
-  seinen Helfer im Hintergrund übergibt, bekommt jetzt zuerst
-  einen neuen Helfer. Diese Starts dauern etwa vier Sekunden
-  länger.
-• Behoben: Ein Store-Update, das bei laufenden Spielen eintraf,
-  konnte neue Starts abstürzen lassen, bis du diese Spiele
-  geschlossen hattest. Beim Neustart behält RoRoRo jetzt den
-  Helfer, auf den Roblox sich verlässt.
-• Behoben: Im Verlauf steht die Zeile eines Spiels, in das du
-  jemandem gefolgt bist, in der gewählten Sprache, und eine
-  Zeile bricht nicht mehr mitten in einer Dauer um.
+• Neu: Manchmal lehnt der Roblox-Client selbst die Anmeldung für
+  jedes Konto auf einem PC ab (Fehler 403). RoRoRo sagt das
+  jetzt oben in seinem Fenster, und eine Schaltfläche setzt die
+  gespeicherte Roblox-Anmeldung zurück und startet erneut.
+  Offene Spiele bleiben offen.
+• Neu: Eine Einstellung, die aus ist, bis du sie einschaltest,
+  führt dieses Zurücksetzen von selbst aus, wenn kein Spiel
+  offen ist.
+• Neu: Liegt RoRoRo hinter einem anderen Fenster, zeigt eine
+  Benachrichtigung am Infobereich, wo die Schaltfläche ist.
 
 Beende RoRoRo, bevor du aus dem Store aktualisierst: Rechtsklick
 auf das Symbol im Infobereich, dann „Beenden“. Ein Update, das
