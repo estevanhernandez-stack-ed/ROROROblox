@@ -2381,3 +2381,21 @@ One swap. The direct download has not been run.
 **What it says about the tool:** one unchanged string drew a different verdict in four runs. A single approve on a pair is weaker than it looks, and a flag that moves between languages on identical wording is the verifier's variance, not the translation's.
 
 **What would reopen it:** the same as before, a reader who takes "no Roblox window is open" to include the background client. Making the English say "Roblox window" would end the flag; that is copy the owner approved, so it waits for his word.
+
+### 2026-12-09 — 1.43.1 release prep: what the release word covered, the listing stays, the letter is cut to fit
+
+**Context:** PR #339 merged as `8691536` at 20:47 CST on the owner's word. At 21:05 he said "go ahead with the 1.43.1 release". Open at that moment: his re-read of copy that changed after he approved it (reviewer letter, release notes, `docs/PRIVACY.md`), which he had been told twice gated the release.
+
+**Decisions:**
+- **The release word is read as covering** the version stamp, the three builds, the release branch's merge, the tag, and the Store writes that stop short of the commit. Posting the reviewer letter and the commit to certification are asked for by name, as on every release.
+- **The changed copy goes as written.** He gave the release word without asking for a change. The banners of the three files say so, and say that it stands unless he says otherwise before the letter is posted and the GitHub release is published.
+- **The listing is audited and unchanged.** A reset for a rare failure of the Roblox client is not a listing claim, the 20 feature entries are full, and nothing the long description says is made wrong by it: the reset ends Roblox processes (as Stop and Recycle do) and renames one file in Roblox's data folder (RoRoRo has written Roblox's settings files since v1.2), and neither alters a running process. The submission writes What's new and nothing else on the listings.
+- **What's new says what the button does, not that it clears the error.** One PC so far. English quotes Roblox's dialog; the eight translations use the app's own words for the error in that language, because Roblox's translated dialog was not read.
+- **The reviewer letter is cut from 6,191 to 5,803 characters.** The Additional Testing Info box takes 6,000 and the letter had outgrown it across three rounds of additions. Seven repeated sentences or clauses came out; no claim changed. That is a change to approved copy made for a hard limit, and it is listed for him in the packet.
+- **The hosted privacy page gets a handoff** (`docs/store/hub-privacy-1.43.1.0.md`): two passages. The live section is current through 1.42.
+
+**Measured for the packet:** three packages built from `8691536` plus the stamp; each manifest reads 1.43.1.0, nine languages, `runFullTrust` only. On the stamped tree the letter's section 3 holds: 0 input or native matches, 0 registry, no web address, 23 changed files of which two are the stamp.
+
+**Found while preparing it:** a box limit nobody had checked the letter against since it was 4,640 characters in 1.43. The paste step would have truncated it or refused it.
+
+**What would reopen it:** the owner reading the changed copy or the What's new and wanting a change (the verifier runs again for any language touched); a reviewer question about the reset, which would argue for putting a cut sentence back and cutting elsewhere.

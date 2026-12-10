@@ -92,30 +92,25 @@ Problemas conocidos de Roblox — problemas del lado de Roblox, qué hacer y la 
 Volver a unirse si se desconecta: un alt expulsado o atascado fuera del juego se cierra y vuelve a unirse solo, nunca tu cuenta principal
 ```
 
-## What's new in this version (v1.43.0.0, ≤1500 chars)
+## What's new in this version (v1.43.1.0, ≤1500 chars)
 
-> **Synced 2026-12-05** from `whats-new-1.42.2.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-09** from `whats-new-1.43.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.43.0.0
+v1.43.1.0
 
-Turco e indonesio, y dos correcciones de inicio
+Restablecimiento para el error 403 de Roblox al iniciar sesión
 
-• Nuevo: RoRoRo ahora habla turco e indonesio. Toda la app,
-  nueve idiomas en total, según Windows o tu elección.
-• Corregido: cuando volvías a iniciar una cuenta después de que
-  su propio juego se cerrara, con otro juego aún abierto,
-  Roblox podía pedirte demostrar que eres humano con el nombre
-  de otra cuenta. Ahora cada inicio que Roblox entrega a su
-  ayudante en segundo plano recibe antes un ayudante nuevo.
-  Esos inicios tardan unos cuatro segundos más.
-• Corregido: una actualización de la Store que llegaba con
-  juegos abiertos podía hacer que los nuevos inicios fallaran
-  hasta que cerrabas esos juegos. Ahora, al reiniciarse, RoRoRo
-  conserva el ayudante con el que cuenta Roblox.
-• Corregido: en el historial, la fila de un juego al que
-  seguiste a alguien aparece en el idioma elegido, y una línea
-  ya no se corta en medio de una duración.
+• Nuevo: a veces el propio cliente de Roblox rechaza el inicio
+  de sesión de todas las cuentas de un PC (error 403). Ahora
+  RoRoRo lo dice en la parte superior de su ventana, y un botón
+  restablece el inicio de sesión guardado de Roblox y vuelve a
+  iniciar. Los juegos que tienes abiertos siguen abiertos.
+• Nuevo: un ajuste, desactivado hasta que lo actives, hace ese
+  restablecimiento por sí solo cuando no hay ningún juego
+  abierto.
+• Nuevo: cuando RoRoRo está detrás de otra ventana, una
+  notificación junto a la bandeja indica dónde está el botón.
 
 Sal de RoRoRo antes de actualizar desde la Store: haz clic
 derecho en el icono de la bandeja y elige «Salir». Una

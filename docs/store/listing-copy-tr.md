@@ -73,29 +73,24 @@ Bilinen Roblox sorunları: Roblox tarafındaki sorunlar, ne yapmalı ve yardımc
 Düşerse yeniden katıl: oyunun dışına atılan ya da takılan bir alt hesap kapatılır ve kendiliğinden yeniden katılır, ana hesabın asla
 ```
 
-## What's new in this version (v1.43.0.0, ≤1500 chars)
+## What's new in this version (v1.43.1.0, ≤1500 chars)
+
+> **Synced 2026-12-09** from `whats-new-1.43.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.43.0.0
+v1.43.1.0
 
-Türkçe ve Endonezyaca, ve iki başlatma düzeltmesi
+Girişte Roblox'un 403 hatası için sıfırlama
 
-• Yeni: RoRoRo artık Türkçe ve Endonezyaca konuşuyor.
-  Uygulamanın tamamı, toplam dokuz dil, Windows'u ya da senin
-  seçimini izler.
-• Düzeltildi: bir hesabı, kendi oyunu kapandıktan sonra ve
-  başka bir oyun hâlâ açıkken yeniden başlattığında, Roblox
-  insan olduğunu kanıtlamanı başka bir hesabın adıyla
-  isteyebiliyordu. Roblox'un arka plandaki yardımcısına
-  verdiği her başlatma artık önce yeni bir yardımcı alıyor. Bu
-  başlatmalar yaklaşık dört saniye daha uzun sürüyor.
-• Düzeltildi: oyunlar açıkken gelen bir Store güncellemesi, sen
-  o oyunları kapatana kadar yeni başlatmaların çökmesine yol
-  açabiliyordu. RoRoRo artık yeniden başlarken Roblox'un
-  güvendiği yardımcıyı koruyor.
-• Düzeltildi: geçmişte, birini izleyerek girdiğin bir oyunun
-  satırı seçtiğin dilde görünüyor ve bir satır artık bir
-  sürenin ortasından bölünmüyor.
+• Yeni: Roblox'un kendi istemcisi bazen bir bilgisayardaki tüm
+  hesaplar için girişi reddediyor (403 hatası). RoRoRo artık
+  bunu penceresinin üstünde söylüyor ve tek bir düğme Roblox'un
+  kayıtlı girişini sıfırlayıp yeniden başlatıyor. Açık oyunların
+  açık kalıyor.
+• Yeni: sen açana kadar kapalı olan bir ayar, hiçbir oyun açık
+  değilken bu sıfırlamayı kendiliğinden yapıyor.
+• Yeni: RoRoRo başka bir pencerenin arkasındayken, tepsinin
+  yanındaki bir bildirim düğmenin nerede olduğunu söylüyor.
 
 Store'dan güncellemeden önce RoRoRo'dan çık: tepsi simgesine
 sağ tıkla ve Çıkış'ı seç. RoRoRo çalışırken gelen bir güncelleme

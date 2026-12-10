@@ -73,29 +73,25 @@ Masalah Roblox yang diketahui: masalah di sisi Roblox, cara mengatasinya, dan fi
 Gabung lagi kalau terputus: alt yang tertendang atau tersangkut di luar game ditutup dan bergabung lagi sendiri, tidak pernah akun utama
 ```
 
-## What's new in this version (v1.43.0.0, ≤1500 chars)
+## What's new in this version (v1.43.1.0, ≤1500 chars)
+
+> **Synced 2026-12-09** from `whats-new-1.43.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.43.0.0
+v1.43.1.0
 
-Bahasa Turki dan Indonesia, dan dua perbaikan peluncuran
+Reset untuk Error 403 Roblox saat login
 
-• Baru: RoRoRo sekarang berbahasa Turki dan Indonesia. Seluruh
-  app, total sembilan bahasa, ikut Windows atau pilihanmu.
-• Diperbaiki: saat kamu meluncurkan ulang sebuah akun setelah
-  game-nya sendiri ditutup, sementara game lain masih berjalan,
-  Roblox bisa meminta bukti bahwa kamu manusia dengan nama akun
-  lain. Setiap peluncuran yang diserahkan Roblox ke helper di
-  latar belakang sekarang mendapat helper baru lebih dulu.
-  Peluncuran itu butuh sekitar empat detik lebih lama.
-• Diperbaiki: pembaruan Store yang masuk saat game sedang
-  berjalan bisa membuat peluncuran baru crash sampai kamu
-  menutup game itu. Saat memulai ulang, RoRoRo sekarang
-  mempertahankan helper yang diandalkan Roblox.
-• Diperbaiki: di riwayat, baris untuk game yang kamu masuki
-  dengan mengikuti seseorang tampil dalam bahasa yang kamu
-  pilih, dan sebuah baris tidak lagi terpotong di tengah
-  durasi.
+• Baru: klien Roblox sendiri kadang menolak login untuk semua
+  akun di sebuah PC (Error 403). RoRoRo sekarang
+  memberitahukannya di bagian atas jendelanya, dan satu tombol
+  mereset login tersimpan milik Roblox lalu meluncurkan lagi.
+  Game yang sedang kamu buka tetap terbuka.
+• Baru: sebuah pengaturan, mati sampai kamu menyalakannya,
+  menjalankan reset itu sendiri saat tidak ada game yang
+  terbuka.
+• Baru: saat RoRoRo berada di belakang jendela lain, sebuah
+  notifikasi di dekat baki sistem menunjukkan letak tombolnya.
 
 Keluar dari RoRoRo sebelum memperbarui dari Store: klik kanan
 ikon baki sistem dan pilih Keluar. Pembaruan yang masuk saat

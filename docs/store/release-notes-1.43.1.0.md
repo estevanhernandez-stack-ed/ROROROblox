@@ -1,8 +1,15 @@
 # RoRoRo v1.43.1.0: release notes
 
-> **COPY APPROVED by the owner 2026-12-09. NOT STAMPED, NOT SHIPPED.**
-> No version bump, no tag, no Store submission. Written from the branch `spec/1.43.1-signin-reset`
-> (four build commits on `8efd77e`), which is not merged.
+> **STAMPED AND BUILT 2026-12-09, NOT SHIPPED.** PR #339 merged as `8691536` that evening and the
+> owner gave the release word ("go ahead with the 1.43.1 release"). The version is stamped on
+> `chore/release-1.43.1` and three packages are built (`submission-packet-1.43.1.0.md`, section 7).
+> No tag and no Store write when this was written. Everything below the `---` is the GitHub
+> release's notes, held until the public catalog serves 1.43.1.0.
+>
+> **COPY APPROVED by the owner 2026-12-09**, then changed in the places listed further down. He was
+> told twice that reading those again gated the release, and gave the release word without asking
+> for a change. They ship as written unless he says otherwise before the GitHub release is
+> published.
 >
 > **What is measured, from Roblox's client log on the owner's PC, real accounts:**
 > - **The refusal, three times** (2026-12-02, 12-07, 12-09). On 12-09: Windows booted at 07:10:15
@@ -51,24 +58,39 @@
 > The one flag is the finding overruled on 2026-12-09, this time raised for Indonesian: the
 > setting's description says "Roblox window" where the English says "Roblox game window".
 >
-> **Still to write at release time:** the what's-new text and its eight sheet blocks, the
-> submission packet, the ledger line, and the full known-issues list carried from 1.43 (only the
-> entries that change are below).
+> **Written at release time, 2026-12-09:** `whats-new-1.43.1.0.md` and its eight sheet blocks, the
+> submission packet and the ledger line. In this file: the title and download line, the short list
+> in the fenced form the Discord post needs with the two standing lines (quit before a Store
+> update, nothing else moved), the pointer to the human-check page, and "Other channels". All of
+> that is 1.43's structure with no new claim.
+>
+> **Known issues were read against this diff, not carried over unread.** Shipped files changed
+> since v1.43.0.0 (`git diff --stat v1.43.0.0 -- src ':!src/ROROROblox.Tests'
+> ':!src/ROROROblox.PluginTestHarness'` on the stamped tree: 23 files, +1,814 / -10): three new
+> files for the sign-in check, the reset and the file's size and date; `MainViewModel.cs`; the
+> Roblox line and its window; the Settings page; the setting itself; nine resource files; and the
+> two version lines. Nothing in it touches the tray handoff, the startup clean-up, History or the
+> translations' existing strings, so every entry in the 1.42.0, 1.42.1, 1.42.2 and 1.43 lists stands
+> as published except the "Error Code: 403" entry, which moves to Gone.
 
 ---
+
+# RoRoRo v1.43.1.0: Live on the Microsoft Store
+
+**Download:** [RORORO-win-Setup.exe](https://github.com/estevanhernandez-stack-ed/ROROROblox/releases/latest/download/RORORO-win-Setup.exe)
 
 RoRoRo 1.43.1 does one thing: when Roblox's own client refuses the sign-in on your PC, RoRoRo
 says so and can clear it.
 
 ## Short list, for the GitHub release and the Discord post
 
-- **New:** "Error Code: 403" on every launch is recognised. RoRoRo tells you it is Roblox on this
-  PC, and one button resets Roblox's saved sign-in and launches again. Games you have open
-  stay open.
-- **New:** a setting, off until you turn it on, that runs that reset by itself when no game is
-  open.
-- **New:** a notification by the tray says where the button is when RoRoRo is behind another
-  window.
+```
+• New: Roblox's "Error Code: 403" on every launch is recognised. RoRoRo tells you it is Roblox on this PC, and one button resets Roblox's saved sign-in and launches again. Games you have open stay open.
+• New: a setting, off until you turn it on, runs that reset by itself when no game is open.
+• New: a notification by the tray says where the button is when RoRoRo is behind another window.
+• Still true: quit RoRoRo before updating from the Store (right-click the tray icon, then Quit).
+• Nothing else moved. Accounts, themes, plugins, history and every other setting carry over untouched.
+```
 
 ## New
 
@@ -102,7 +124,19 @@ only while no Roblox game window is open. With a game open it still waits for yo
 does not reset again on its own.
 Reinstalling Roblox cleared it the one time the smaller fix was not tried.
 
+## If Roblox keeps asking an account to prove it's human
+
+Nothing in this release changes that, and nothing in RoRoRo can pass the check for you. What got
+our accounts back, step by step:
+[When Roblox keeps asking an account to prove it's human](https://estevanhernandez-stack-ed.github.io/ROROROblox/support/roblox-human-check/).
+
 ## Known issues
+
+Everything in the [v1.42.0.0 list](https://github.com/estevanhernandez-stack-ed/ROROROblox/releases/tag/v1.42.0.0),
+the [v1.42.1.0 list](https://github.com/estevanhernandez-stack-ed/ROROROblox/releases/tag/v1.42.1.0),
+the [v1.42.2.0 list](https://github.com/estevanhernandez-stack-ed/ROROROblox/releases/tag/v1.42.2.0)
+and the [v1.43.0.0 list](https://github.com/estevanhernandez-stack-ed/ROROROblox/releases/tag/v1.43.0.0)
+still stands, except the items below.
 
 **Gone in 1.43.1**
 
@@ -146,6 +180,19 @@ in the file. The privacy policy has the details.
 
 **Updating from the Store:** quit RoRoRo first (right-click the tray icon, then Quit). An update that
 lands while RoRoRo is running can fail to install.
+
+## Other channels
+
+Also on the [Microsoft Store](https://apps.microsoft.com/detail/9NMJCS390KWB). The Store build
+updates itself through the Store.
+
+A signed sideload MSIX ships with each release for anyone who prefers it. The dev certificate did not
+rotate this release, so nobody needs to re-import anything.
+
+**If you only ever installed from the Store,** your saved accounts and settings live inside the app's
+own package folder, and uninstalling RoRoRo removes them. If you've ever run the direct download on
+that PC, they live in `%LOCALAPPDATA%\ROROROblox` and survive an uninstall. The privacy policy
+explains how to tell which one you have.
 
 ## Issues, ideas
 
