@@ -309,6 +309,8 @@ public class StreamerIdentityProviderTests
         public Task SetAlwaysShowRecycleAsync(bool always) => throw new NotImplementedException();
         public Task<bool> GetRobloxFeedsEnabledAsync() => Task.FromResult(true);
         public Task SetRobloxFeedsEnabledAsync(bool enabled) => throw new NotImplementedException();
+        public Task<bool> GetAutoResetRobloxSignInAsync() => Task.FromResult(false);
+        public Task SetAutoResetRobloxSignInAsync(bool enabled) => throw new NotImplementedException();
         public Task SetCarefulSquadLaunchAsync(bool c) => throw new NotImplementedException();
         public Task<bool> GetMemoryWatchdogEnabledAsync() => throw new NotImplementedException();
         public Task SetMemoryWatchdogEnabledAsync(bool e) => throw new NotImplementedException();

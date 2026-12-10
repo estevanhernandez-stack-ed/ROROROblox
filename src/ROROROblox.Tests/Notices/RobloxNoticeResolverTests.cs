@@ -111,6 +111,153 @@ public sealed class RobloxNoticeResolverTests : IDisposable
     }
 
     [Fact]
+    public void ASignInRefused_IsSecond_AfterStaleHandoff_AndBeforeHandoffRefused()
+    {
+        var all = Everything() with { StaleHandoff = true, SignIn = SignInLineState.Refused, HandoffRefused = true };
+        var state = RobloxNoticeResolver.Resolve(all);
+
+        Assert.Equal(
+            [RobloxNoticeKind.StaleHandoff, RobloxNoticeKind.SignInRefused, RobloxNoticeKind.HandoffRefused, RobloxNoticeKind.Contested],
+            new[] { state.Top!.Kind }.Concat(state.More.Take(3).Select(n => n.Kind)).ToArray());
+
+        var refusedFirst = RobloxNoticeResolver.Resolve(Everything() with { SignIn = SignInLineState.Refused, HandoffRefused = true });
+        Assert.Equal(RobloxNoticeKind.SignInRefused, refusedFirst.Top!.Kind);
+        Assert.Equal(RobloxNoticeKind.HandoffRefused, refusedFirst.More[0].Kind);
+    }
+
+    [Fact]
+    public void ASignInRefused_BeatsEverythingElse_AsAWarningWithNoLink()
+    {
+        var state = RobloxNoticeResolver.Resolve(Everything() with { SignIn = SignInLineState.Refused });
+
+        Assert.Equal(RobloxNoticeKind.SignInRefused, state.Top!.Kind);
+        Assert.Equal(RobloxNoticeTone.Warning, state.Top.Tone);
+        Assert.False(state.Top.WithLink);
+        Assert.Equal(
+            "Roblox refused the sign-in on this PC (Error 403). Resetting Roblox's saved sign-in has fixed this before.",
+            state.Top.Text);
+        Assert.Equal(RobloxNoticeKind.Contested, state.More[0].Kind);
+    }
+
+    [Theory]
+    [InlineData("Refused", "Roblox refused the sign-in on this PC (Error 403). Resetting Roblox's saved sign-in has fixed this before.", RobloxNoticeTone.Warning, true)]
+    [InlineData("Resetting", "Resetting Roblox's sign-in.", RobloxNoticeTone.Warning, false)]
+    [InlineData("Reset", "Roblox's sign-in was reset. Alt is signed in.", RobloxNoticeTone.Info, false)]
+    [InlineData("StillRefused", "The reset did not clear it. Roblox still refuses the sign-in on this PC. Reinstalling Roblox has fixed that before.", RobloxNoticeTone.Warning, false)]
+    [InlineData("ClientsStillRunning", "A Roblox window is still open, so nothing was reset. Close it, then try again.", RobloxNoticeTone.Warning, true)]
+    [InlineData("FileBusy", "Roblox's saved sign-in file could not be moved, so nothing was reset. Try again.", RobloxNoticeTone.Warning, true)]
+    public void EachSignInState_HasItsSentenceItsToneAndItsButton(string stateName, string sentence, RobloxNoticeTone tone, bool button)
+    {
+        var state = Enum.Parse<SignInLineState>(stateName);
+        var state2 = RobloxNoticeResolver.Resolve(Everything() with { SignIn = state, SignInAccountName = "Alt" });
+
+        Assert.Equal(RobloxNoticeKind.SignInRefused, state2.Top!.Kind);
+        Assert.Equal(sentence, state2.Top.Text);
+        Assert.Equal(tone, state2.Top.Tone);
+        Assert.Equal(button, state2.Top.WithReset);
+        Assert.Equal(button, new RobloxNoticeViewModel(state2.Top).ShowResetSignIn);
+        Assert.Equal(button, new RobloxNoticeViewModel(state2.Top).HasActions);
+    }
+
+    [Fact]
+    public void TheAutomaticResetSentence_NamesWhy_AndNeverCarriesTheOptIn()
+    {
+        var auto = RobloxNoticeResolver.Resolve(Quiet() with
+        {
+            SignIn = SignInLineState.Reset, SignInAccountName = "Alt", SignInResetAutomatic = true, SignInOfferAutomatic = true,
+        }).Top!;
+
+        Assert.Equal("Roblox refused the sign-in on this PC, so its saved sign-in was reset. Alt is signed in.", auto.Text);
+        Assert.Equal(RobloxNoticeTone.Info, auto.Tone);
+        Assert.False(auto.WithOptIn);
+        Assert.False(new RobloxNoticeViewModel(auto).HasActions);
+    }
+
+    [Fact]
+    public void TheOptIn_ShowsOnlyOnTheClickedResetsSentence_WhenOffered()
+    {
+        var offered = RobloxNoticeResolver.Resolve(Quiet() with
+        {
+            SignIn = SignInLineState.Reset, SignInAccountName = "Alt", SignInOfferAutomatic = true,
+        }).Top!;
+        Assert.Equal("Roblox's sign-in was reset. Alt is signed in.", offered.Text);
+        Assert.True(offered.WithOptIn);
+        Assert.Equal("Do this automatically next time", offered.OptInLabel);
+        var vm = new RobloxNoticeViewModel(offered);
+        Assert.True(vm.ShowOptInSignIn);
+        Assert.True(vm.HasActions);
+        Assert.False(vm.ShowResetSignIn);
+
+        foreach (var state in Enum.GetValues<SignInLineState>().Where(s => s != SignInLineState.Reset && s != SignInLineState.None))
+        {
+            Assert.False(RobloxNoticeResolver.Resolve(Quiet() with { SignIn = state, SignInOfferAutomatic = true }).Top!.WithOptIn, state.ToString());
+        }
+
+        Assert.False(RobloxNoticeResolver.Resolve(Quiet() with { SignIn = SignInLineState.Reset, SignInAccountName = "Alt" }).Top!.WithOptIn);
+    }
+
+    [Fact]
+    public void TheResetButton_ShowsForExactlyThreeStates()
+    {
+        var shown = Enum.GetValues<SignInLineState>()
+            .Where(s => RobloxNoticeResolver.Resolve(Quiet() with { SignIn = s }).Top?.WithReset == true)
+            .ToArray();
+
+        Assert.Equal(
+            [SignInLineState.Refused, SignInLineState.ClientsStillRunning, SignInLineState.FileBusy],
+            shown);
+        Assert.Null(RobloxNoticeResolver.Resolve(Quiet() with { SignIn = SignInLineState.None }).Top);
+    }
+
+    [Theory]
+    [InlineData(0, "Reset Roblox's sign-in")]
+    [InlineData(1, "Close 1 Roblox window and reset")]
+    [InlineData(2, "Close 2 Roblox windows and reset")]
+    [InlineData(5, "Close 5 Roblox windows and reset")]
+    public void TheResetButtonsWords_CarryTheLiveCountWithItsPluralForm_OnceTheClickWillCloseThem(int open, string label)
+    {
+        var top = RobloxNoticeResolver.Resolve(Quiet() with { SignIn = SignInLineState.Refused, SignInOpenGames = open, SignInGentleSpent = true }).Top!;
+
+        Assert.Equal(label, top.ResetLabel);
+        Assert.Equal(label, new RobloxNoticeViewModel(top).ResetSignInLabel);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(5)]
+    public void BeforeTheGentleResetIsSpent_TheButtonNeverSpeaksOfClosingWindows_HoweverManyAreOpen(int open)
+    {
+        foreach (var state in new[] { SignInLineState.Refused, SignInLineState.ClientsStillRunning, SignInLineState.FileBusy })
+        {
+            var top = RobloxNoticeResolver.Resolve(Quiet() with { SignIn = state, SignInOpenGames = open }).Top!;
+
+            Assert.Equal("Reset Roblox's sign-in", top.ResetLabel);
+        }
+    }
+
+    [Fact]
+    public void OnceTheGentleResetIsSpent_TheRefusedSentenceSaysTheResetDidNotClearItWithWindowsOpen()
+    {
+        var before = RobloxNoticeResolver.Resolve(Quiet() with { SignIn = SignInLineState.Refused, SignInOpenGames = 2 }).Top!;
+        var after = RobloxNoticeResolver.Resolve(Quiet() with { SignIn = SignInLineState.Refused, SignInOpenGames = 2, SignInGentleSpent = true }).Top!;
+
+        Assert.Equal("Roblox refused the sign-in on this PC (Error 403). Resetting Roblox's saved sign-in has fixed this before.", before.Text);
+        Assert.Equal("The reset did not clear it with Roblox windows open. Closing every Roblox window and resetting has fixed this before.", after.Text);
+        Assert.True(after.WithReset);
+        Assert.Equal(RobloxNoticeTone.Warning, after.Tone);
+    }
+
+    [Fact]
+    public void TheEnum_DeclaresSignInRefusedRightAfterStaleHandoff()
+    {
+        var names = Enum.GetNames<RobloxNoticeKind>();
+
+        Assert.Equal("StaleHandoff", names[0]);
+        Assert.Equal("SignInRefused", names[1]);
+    }
+
+    [Fact]
     public void AStaleHandoffAlone_IsTheOnlyNotice()
     {
         var state = RobloxNoticeResolver.Resolve(Quiet() with { StaleHandoff = true });
@@ -280,16 +427,19 @@ public sealed class RobloxNoticeResolverTests : IDisposable
     }
 
     [Fact]
-    public void TheTwentyOneSentencesCarryNoneOfTheForbiddenWords()
+    public void TheThirtyTwoSentencesCarryNoneOfTheForbiddenWords()
     {
         var values = RobloxLineValues();
 
-        // Twenty-one keys (the stale handoff joined on 2026-11-30, #309, and its named form the same night;
+        // Thirty-two keys (the sentence for a reset that left the games open and did not clear it joined on 2026-12-09, 1.43.1,
+        // the owner's gentle-reset ruling). Before that, thirty-one keys (the automatic reset's sentence and the opt-in button joined on 2026-12-09, 1.43.1, item 3; neither
+        // says "account" or names RoRoRo). Before that, twenty-nine keys (the sign-in reset joined on 2026-12-09, 1.43.1: five sentences, the button and its
+        // plural family; the line still never says the word "account" nor names RoRoRo). Before that, twenty-two keys (the refused sign-in joined on 2026-12-09, 1.43.1, and its line says nothing about the account on purpose; the stale handoff joined on 2026-11-30, #309, and its named form the same night;
         // the held launch and its named form on 2026-12-03, 1.42.1), two of them plural families
         // (one/other/few/many) in the catalog.
         var bases = values.Keys.Select(k => Regex.Replace(k, "_(one|other|few|many)$", "")).Distinct().ToList();
-        Assert.Equal(21, bases.Count);
-        Assert.Equal(27, values.Count);
+        Assert.Equal(32, bases.Count);
+        Assert.Equal(41, values.Count);
 
         foreach (var (key, value) in values)
         {
@@ -306,7 +456,7 @@ public sealed class RobloxNoticeResolverTests : IDisposable
     {
         var values = RobloxLineValues();
 
-        foreach (var family in new[] { "RobloxLine_Status_AndMore", "RobloxLine_More_Name" })
+        foreach (var family in new[] { "RobloxLine_Status_AndMore", "RobloxLine_More_Name", "RobloxLine_SignInResetAction_Close" })
         {
             foreach (var category in new[] { "one", "other", "few", "many" })
             {

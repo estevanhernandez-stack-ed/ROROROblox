@@ -3840,6 +3840,12 @@ Les alertes arriveront sur ce serveur — sur votre téléphone aussi, tant que 
   <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
     <value>Ce lancement a été suspendu : Roblox l'aurait ouvert en tant que {0}. Lance d'abord {0}, ou ferme toutes les fenêtres Roblox.</value>
   </data>
+  <data name="RobloxLine_SignInRefused" xml:space="preserve">
+    <value>Roblox a refusé la connexion sur ce PC (erreur 403). Réinitialiser la connexion enregistrée de Roblox a déjà permis de régler ce problème.</value>
+  </data>
+  <data name="Shell_Status_SignInRefused" xml:space="preserve">
+    <value>Roblox a refusé la connexion.</value>
+  </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Ce qui a changé</value>
   </data>
@@ -3908,5 +3914,56 @@ Les alertes arriveront sur ce serveur — sur votre téléphone aussi, tant que 
   </data>
   <data name="SettingsPage_RobloxFeeds_Description" xml:space="preserve">
     <value>Consulte la page d'état de Roblox et lit combien de personnes sont dans tes jeux enregistrés. La vérification de l'état passe par Status.io, un tiers qui héberge la page pour Roblox. Rien sur toi ni sur tes comptes n'est envoyé.</value>
+  </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn" xml:space="preserve">
+    <value>Réinitialiser automatiquement la connexion de Roblox quand aucun jeu n'est ouvert.</value>
+  </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn_Description" xml:space="preserve">
+    <value>Quand Roblox refuse la connexion sur ce PC (erreur 403) et qu'aucune fenêtre Roblox n'est ouverte, RoRoRo ferme les clients Roblox en arrière-plan, met de côté le fichier de connexion enregistré de Roblox et relance sans demander. Si un jeu est ouvert, il demande d'abord.</value>
+  </data>
+  <data name="RobloxLine_SignInResetting" xml:space="preserve">
+    <value>Réinitialisation de la connexion de Roblox.</value>
+  </data>
+  <data name="RobloxLine_SignInReset" xml:space="preserve">
+    <value>La connexion de Roblox a été réinitialisée. {0} est connecté.</value>
+  </data>
+  <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
+    <value>La réinitialisation n'a rien changé. Roblox refuse toujours la connexion sur ce PC. Réinstaller Roblox a déjà permis de régler ce problème.</value>
+  </data>
+  <data name="RobloxLine_SignInStillRefusedGamesOpen" xml:space="preserve">
+    <value>La réinitialisation n'a rien changé avec des fenêtres Roblox ouvertes. Fermer toutes les fenêtres Roblox et réinitialiser a déjà permis de régler ce problème.</value>
+  </data>
+  <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
+    <value>Une fenêtre Roblox est encore ouverte, donc rien n'a été réinitialisé. Fermez-la, puis réessayez.</value>
+  </data>
+  <data name="RobloxLine_SignInFileBusy" xml:space="preserve">
+    <value>Le fichier de connexion enregistré de Roblox n'a pas pu être déplacé, donc rien n'a été réinitialisé. Réessayez.</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction" xml:space="preserve">
+    <value>Réinitialiser la connexion de Roblox</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_one" xml:space="preserve">
+    <value>Fermer {0} fenêtre Roblox et réinitialiser</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_other" xml:space="preserve">
+    <value>Fermer {0} fenêtres Roblox et réinitialiser</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_few" xml:space="preserve">
+    <value>Fermer {0} fenêtres Roblox et réinitialiser</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_many" xml:space="preserve">
+    <value>Fermer {0} fenêtres Roblox et réinitialiser</value>
+  </data>
+  <data name="RobloxLine_SignInResetAuto" xml:space="preserve">
+    <value>Roblox a refusé la connexion sur ce PC, donc sa connexion enregistrée a été réinitialisée. {0} est connecté.</value>
+  </data>
+  <data name="RobloxLine_SignInOptIn" xml:space="preserve">
+    <value>Le faire automatiquement la prochaine fois</value>
+  </data>
+  <data name="SignInToast_Title" xml:space="preserve">
+    <value>Roblox a refusé la connexion sur ce PC (erreur 403)</value>
+  </data>
+  <data name="SignInToast_Body" xml:space="preserve">
+    <value>Réinitialiser la connexion enregistrée de Roblox a déjà permis de régler ce problème. Cliquez ici pour ouvrir RoRoRo, puis cliquez sur « {0} ».</value>
   </data>
 </root>

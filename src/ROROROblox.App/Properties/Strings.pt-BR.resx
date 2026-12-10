@@ -3840,6 +3840,12 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
   <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
     <value>Esse início foi suspenso: o Roblox teria aberto como {0}. Inicie {0} primeiro ou feche todas as janelas do Roblox.</value>
   </data>
+  <data name="RobloxLine_SignInRefused" xml:space="preserve">
+    <value>O Roblox recusou o login neste PC (erro 403). Redefinir o login salvo do Roblox já resolveu isso antes.</value>
+  </data>
+  <data name="Shell_Status_SignInRefused" xml:space="preserve">
+    <value>O Roblox recusou o login.</value>
+  </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>O que mudou</value>
   </data>
@@ -3908,5 +3914,56 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
   </data>
   <data name="SettingsPage_RobloxFeeds_Description" xml:space="preserve">
     <value>Consulta a página de status do Roblox e lê quantas pessoas estão nos seus jogos salvos. A consulta de status vai para o Status.io, um terceiro que hospeda a página para o Roblox. Nada sobre você ou suas contas é enviado.</value>
+  </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn" xml:space="preserve">
+    <value>Redefinir o login do Roblox automaticamente quando nenhum jogo estiver aberto.</value>
+  </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn_Description" xml:space="preserve">
+    <value>Quando o Roblox recusa o login neste PC (erro 403) e nenhuma janela do Roblox está aberta, o RoRoRo fecha os clientes do Roblox em segundo plano, separa o arquivo de login salvo do Roblox e inicia de novo sem perguntar. Com um jogo aberto, ele pergunta primeiro.</value>
+  </data>
+  <data name="RobloxLine_SignInResetting" xml:space="preserve">
+    <value>Redefinindo o login do Roblox.</value>
+  </data>
+  <data name="RobloxLine_SignInReset" xml:space="preserve">
+    <value>O login do Roblox foi redefinido. {0} está conectado.</value>
+  </data>
+  <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
+    <value>A redefinição não resolveu. O Roblox ainda recusa o login neste PC. Reinstalar o Roblox já resolveu isso antes.</value>
+  </data>
+  <data name="RobloxLine_SignInStillRefusedGamesOpen" xml:space="preserve">
+    <value>A redefinição não resolveu com janelas do Roblox abertas. Fechar todas as janelas do Roblox e redefinir já resolveu isso antes.</value>
+  </data>
+  <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
+    <value>Uma janela do Roblox ainda está aberta, então nada foi redefinido. Feche-a e tente de novo.</value>
+  </data>
+  <data name="RobloxLine_SignInFileBusy" xml:space="preserve">
+    <value>Não foi possível mover o arquivo de login salvo do Roblox, então nada foi redefinido. Tente de novo.</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction" xml:space="preserve">
+    <value>Redefinir o login do Roblox</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_one" xml:space="preserve">
+    <value>Fechar {0} janela do Roblox e redefinir</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_other" xml:space="preserve">
+    <value>Fechar {0} janelas do Roblox e redefinir</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_few" xml:space="preserve">
+    <value>Fechar {0} janelas do Roblox e redefinir</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_many" xml:space="preserve">
+    <value>Fechar {0} janelas do Roblox e redefinir</value>
+  </data>
+  <data name="RobloxLine_SignInResetAuto" xml:space="preserve">
+    <value>O Roblox recusou o login neste PC, então o login salvo dele foi redefinido. {0} está conectado.</value>
+  </data>
+  <data name="RobloxLine_SignInOptIn" xml:space="preserve">
+    <value>Fazer isso automaticamente da próxima vez</value>
+  </data>
+  <data name="SignInToast_Title" xml:space="preserve">
+    <value>O Roblox recusou o login neste PC (erro 403)</value>
+  </data>
+  <data name="SignInToast_Body" xml:space="preserve">
+    <value>Redefinir o login salvo do Roblox já resolveu isso antes. Clique aqui para abrir o RoRoRo e depois clique em "{0}".</value>
   </data>
 </root>

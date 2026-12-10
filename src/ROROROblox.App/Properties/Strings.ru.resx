@@ -3840,6 +3840,12 @@ RoRoRo спрашивает про обводку кнопок только дл
   <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
     <value>Этот запуск остановлен: Roblox открыл бы его как {0}. Сначала запусти {0} или закрой все окна Roblox.</value>
   </data>
+  <data name="RobloxLine_SignInRefused" xml:space="preserve">
+    <value>Roblox отклонил вход на этом ПК (ошибка 403). Сброс сохранённого входа Roblox уже помогал в таких случаях.</value>
+  </data>
+  <data name="Shell_Status_SignInRefused" xml:space="preserve">
+    <value>Roblox отклонил вход.</value>
+  </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Что изменилось</value>
   </data>
@@ -3908,5 +3914,56 @@ RoRoRo спрашивает про обводку кнопок только дл
   </data>
   <data name="SettingsPage_RobloxFeeds_Description" xml:space="preserve">
     <value>Проверяет страницу статуса Roblox и считывает, сколько людей в твоих сохранённых играх. Проверка статуса идёт на Status.io — сторонний сервис, который размещает эту страницу для Roblox. Ничего о тебе или твоих аккаунтах не отправляется.</value>
+  </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn" xml:space="preserve">
+    <value>Автоматически сбрасывать вход Roblox, когда нет открытых игр.</value>
+  </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn_Description" xml:space="preserve">
+    <value>Если Roblox отклоняет вход на этом ПК (ошибка 403) и нет ни одного открытого окна Roblox, RoRoRo закрывает фоновые клиенты Roblox, откладывает в сторону файл сохранённого входа Roblox и запускает снова без вопросов. Если игра открыта, сначала спрашивает.</value>
+  </data>
+  <data name="RobloxLine_SignInResetting" xml:space="preserve">
+    <value>Идёт сброс входа Roblox.</value>
+  </data>
+  <data name="RobloxLine_SignInReset" xml:space="preserve">
+    <value>Вход Roblox сброшен. Выполнен вход: {0}.</value>
+  </data>
+  <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
+    <value>Сброс не помог. Roblox по-прежнему отклоняет вход на этом ПК. Переустановка Roblox уже помогала.</value>
+  </data>
+  <data name="RobloxLine_SignInStillRefusedGamesOpen" xml:space="preserve">
+    <value>Сброс не помог при открытых окнах Roblox. Закрытие всех окон Roblox и сброс уже помогали.</value>
+  </data>
+  <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
+    <value>Окно Roblox всё ещё открыто, поэтому ничего не сброшено. Закройте его и повторите.</value>
+  </data>
+  <data name="RobloxLine_SignInFileBusy" xml:space="preserve">
+    <value>Не удалось переместить файл сохранённого входа Roblox, поэтому ничего не сброшено. Повторите попытку.</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction" xml:space="preserve">
+    <value>Сбросить вход Roblox</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_one" xml:space="preserve">
+    <value>Закрыть {0} окно Roblox и сбросить</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_other" xml:space="preserve">
+    <value>Закрыть {0} окон Roblox и сбросить</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_few" xml:space="preserve">
+    <value>Закрыть {0} окна Roblox и сбросить</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_many" xml:space="preserve">
+    <value>Закрыть {0} окон Roblox и сбросить</value>
+  </data>
+  <data name="RobloxLine_SignInResetAuto" xml:space="preserve">
+    <value>Roblox отклонил вход на этом ПК, поэтому сохранённый вход Roblox был сброшен. Выполнен вход: {0}.</value>
+  </data>
+  <data name="RobloxLine_SignInOptIn" xml:space="preserve">
+    <value>Делать это автоматически в следующий раз</value>
+  </data>
+  <data name="SignInToast_Title" xml:space="preserve">
+    <value>Roblox отклонил вход на этом ПК (ошибка 403)</value>
+  </data>
+  <data name="SignInToast_Body" xml:space="preserve">
+    <value>Сброс сохранённого входа Roblox уже помогал в таких случаях. Нажмите здесь, чтобы открыть RoRoRo, затем нажмите «{0}».</value>
   </data>
 </root>

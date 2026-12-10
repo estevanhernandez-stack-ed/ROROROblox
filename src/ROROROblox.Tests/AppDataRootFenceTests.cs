@@ -9,7 +9,7 @@ namespace ROROROblox.Tests;
 /// <para>
 /// Before the move, 33 call sites in <c>ROROROblox.App</c> and <c>ROROROblox.Core</c> resolved
 /// <c>SpecialFolder.LocalApplicationData</c> themselves: 23 to build a path under
-/// <c>ROROROblox</c> (RoRoRo's own data) and 11 for the Roblox client's folders
+/// <c>ROROROblox</c> (RoRoRo's own data) and 12 for the Roblox client's folders
 /// (<c>%LOCALAPPDATA%\Roblox\...</c>, <c>%LOCALAPPDATA%\Packages</c>). A data-folder override only
 /// works if the 23 cannot multiply, so the rule is a source fence: the API may appear in the helper
 /// and in the exact, counted list of Roblox-folder sites below, and nowhere else.
@@ -31,6 +31,7 @@ public class AppDataRootFenceTests
         ["src/ROROROblox.Core/ClientAppSettingsWriter.cs"] = 2,
         ["src/ROROROblox.Core/Diagnostics/DiagnosticsCollector.cs"] = 1,
         ["src/ROROROblox.Core/Diagnostics/StaleTrayHandoff.cs"] = 1,
+        ["src/ROROROblox.Core/Diagnostics/StoredSignInFile.cs"] = 1,
         ["src/ROROROblox.Core/GlobalBasicSettingsProbe.cs"] = 1,
         ["src/ROROROblox.Core/GlobalBasicSettingsWriter.cs"] = 1,
         ["src/ROROROblox.Core/RobloxCompatChecker.cs"] = 2,
@@ -113,7 +114,7 @@ public class AppDataRootFenceTests
             $"{kv.Key}: allow-listed for {kv.Value} but found none. The Roblox-folder site moved or was removed; update RobloxFolderSites."));
 
         Assert.True(problems.Count == 0, string.Join("\n", problems));
-        Assert.Equal(11, actual.Values.Sum());
+        Assert.Equal(12, actual.Values.Sum());
         Assert.Equal(RobloxFolderSites.Values.Sum(), actual.Values.Sum());
     }
 

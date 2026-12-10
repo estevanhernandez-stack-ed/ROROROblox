@@ -103,6 +103,67 @@ public class NoFeedInLaunchPathFenceTests
         }
     }
 
+    // The refused-sign-in read (1.43.1) is fired from the attach and exit handlers and never from a launch.
+    // A launch method may write down that it happened (RecordSignInDispatch) and read the stored file's
+    // metadata; it may not name the detector or the check seam.
+    private static readonly string[] SignInCheckNames =
+    {
+        "RefusedSignIn", "RefusedSignInLogCheck", "SignInCheckDelay", "SignInCheckTask", "ScheduleSignInCheckAfterAttach", "CheckSignInAtShortExit", "RunSignInCheck",
+    };
+
+    private static List<string> NamingTheSignInCheck(IEnumerable<KeyValuePair<string, string>> methods) =>
+        methods
+            .Where(kv => SignInCheckNames.Any(n => kv.Value.Contains(n, StringComparison.Ordinal)))
+            .Select(kv => kv.Key)
+            .ToList();
+
+    [Fact]
+    public void NoLaunchMethodOfTheViewModel_NamesTheRefusedSignInCheck()
+    {
+        var code = Code("ROROROblox.App", "ViewModels", "MainViewModel.cs");
+        var methods = LaunchMethods(code);
+
+        Assert.True(methods.Count >= 10, $"only {methods.Count} launch-named methods found; the scan is blind.");
+        // The launch DOES touch the record (allowed): the scan reached the body where the dispatch is written down.
+        Assert.Contains("RecordSignInDispatch(summary.Id, target)", methods["LaunchAccountAsync"], StringComparison.Ordinal);
+
+        var offenders = NamingTheSignInCheck(methods);
+        Assert.True(offenders.Count == 0,
+            $"A launch method names the refused-sign-in check: {string.Join(", ", offenders)}. The check runs from "
+            + "OnProcessAttached and OnProcessExited only; a launch never waits on a log read.");
+
+        // Positive control: the non-launch handlers DO name it, so the names above are the right ones.
+        Assert.Contains("ScheduleSignInCheckAfterAttach", code, StringComparison.Ordinal);
+        Assert.Contains("RefusedSignInLogCheck", code, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RobloxLauncher_NamesNeitherTheRefusedSignInDetectorNorItsSeam()
+    {
+        var code = Code("ROROROblox.Core", "RobloxLauncher.cs");
+
+        foreach (var name in SignInCheckNames)
+        {
+            Assert.DoesNotContain(name, code, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void TheSignInFence_CanFail()
+    {
+        // A launch-shaped method that calls the check must be caught by the same scan.
+        const string poisoned =
+            "    private async Task LaunchPoisonedAsync()\n    {\n        var x = RefusedSignIn.AnyLogShowsRefusedRedeem(d, a, b);\n    }\n";
+        var methods = LaunchMethods(poisoned);
+
+        Assert.Contains("LaunchPoisonedAsync", methods.Keys);
+        Assert.Equal(new[] { "LaunchPoisonedAsync" }, NamingTheSignInCheck(methods).ToArray());
+
+        const string seam =
+            "    internal Task LaunchOtherAsync() => Task.Run(() => RefusedSignInLogCheck(a, b));\n";
+        Assert.Equal(new[] { "LaunchOtherAsync" }, NamingTheSignInCheck(LaunchMethods(seam)).ToArray());
+    }
+
     [Theory]
     [InlineData("await RobloxFeeds.SomethingAsync();")]
     [InlineData("var x = await _robloxFeeds!.ReadAsync().ConfigureAwait(true);")]

@@ -760,6 +760,24 @@ public sealed class AppSettings : IAppSettings, IDisposable
         finally { _gate.Release(); }
     }
 
+    public async Task<bool> GetAutoResetRobloxSignInAsync()
+    {
+        await _gate.WaitAsync().ConfigureAwait(false);
+        try { return (await LoadAsync().ConfigureAwait(false)).AutoResetRobloxSignIn; }
+        finally { _gate.Release(); }
+    }
+
+    public async Task SetAutoResetRobloxSignInAsync(bool enabled)
+    {
+        await _gate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            var s = await LoadAsync().ConfigureAwait(false);
+            await SaveAsync(s with { AutoResetRobloxSignIn = enabled }).ConfigureAwait(false);
+        }
+        finally { _gate.Release(); }
+    }
+
     private sealed record SettingsBlob(
         int Version,
         bool LaunchMainOnStartup = false,
@@ -791,5 +809,6 @@ public sealed class AppSettings : IAppSettings, IDisposable
         string AlertSound = "Chime",
         string LibraryView = "grid",
         string LibraryFilters = "",
-        bool RobloxFeedsEnabled = true);
+        bool RobloxFeedsEnabled = true,
+        bool AutoResetRobloxSignIn = false);
 }

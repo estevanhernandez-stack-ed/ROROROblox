@@ -63,6 +63,9 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
+                    <!-- The ninth column, for the "more" toggle. Until 2026-12-09 the grid defined eight, WPF put the
+                         toggle in the eighth, and it drew over the sign-in buttons whenever a second notice was true. -->
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Row="0" Grid.Column="0"
                            FontSize="{DynamicResource BodyFontSize}"
@@ -76,7 +79,7 @@
                                     <Setter Property="Foreground" Value="{DynamicResource RowExpiredAccentBrush}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                                    <Setter Property="Grid.ColumnSpan" Value="8" />
+                                    <Setter Property="Grid.ColumnSpan" Value="9" />
                                 </DataTrigger>
                                 <MultiDataTrigger>
                                     <MultiDataTrigger.Conditions>
@@ -132,7 +135,24 @@
                         Command="{Binding DataContext.OpenRobloxReleaseNotesCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         Visibility="{Binding ShowWhatChanged, Converter={StaticResource BoolToVisibilityConverter}}"
                         Padding="10,4" Margin="8,0,0,0" FontSize="{DynamicResource BodyFontSize}" />
-                <ToggleButton Grid.Column="7"
+                <Button Grid.Column="7"
+                        Grid.Row="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource CompactRowConverter}}"
+                        Style="{StaticResource CtaButtonStyle}"
+                        Content="{Binding ResetSignInLabel, Mode=OneWay}"
+                        AutomationProperties.Name="{Binding ResetSignInLabel, Mode=OneWay}"
+                        Command="{Binding DataContext.ResetSignInCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        Visibility="{Binding ShowResetSignIn, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Padding="10,4" Margin="8,0,0,0" FontSize="{DynamicResource BodyFontSize}" />
+                <!-- Same cell as the reset button: the opt-in belongs to the Info sentence, the reset to the warnings, never both. -->
+                <Button Grid.Column="7"
+                        Grid.Row="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource CompactRowConverter}}"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Content="{Binding OptInSignInLabel, Mode=OneWay}"
+                        AutomationProperties.Name="{Binding OptInSignInLabel, Mode=OneWay}"
+                        Command="{Binding DataContext.EnableAutoResetSignInCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        Visibility="{Binding ShowOptInSignIn, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Padding="10,4" Margin="8,0,0,0" FontSize="{DynamicResource BodyFontSize}" />
+                <ToggleButton Grid.Column="8"
                               Grid.Row="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource CompactRowConverter}}"
                               Style="{StaticResource PanelExpanderToggleButtonStyle}"
                               Content="{Binding DataContext.RobloxLine.MoreLabel, RelativeSource={RelativeSource AncestorType=Window}}"

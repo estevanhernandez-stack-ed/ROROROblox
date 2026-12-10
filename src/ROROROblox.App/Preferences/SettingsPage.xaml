@@ -240,6 +240,22 @@
                                            Text="{loc:Loc SettingsPage_RobloxFeeds_Description}" />
                             </StackPanel>
 
+                            <!-- 1.43.1 - Roblox's refused sign-in: reset it without asking when no game is open. Off by default; same row shape. -->
+                            <StackPanel Margin="0,14,0,0">
+                                <CheckBox x:Name="AutoResetRobloxSignInToggle"
+                                          Foreground="{DynamicResource WhiteBrush}"
+                                          FontSize="{DynamicResource HeadingFontSize}"
+                                          FontWeight="SemiBold"
+                                          Checked="OnAutoResetRobloxSignInToggle" Unchecked="OnAutoResetRobloxSignInToggle">
+                                    <TextBlock Text="{loc:Loc SettingsPage_AutoResetRobloxSignIn}" TextWrapping="Wrap" />
+                                </CheckBox>
+                                <TextBlock FontSize="{DynamicResource BodyFontSize}"
+                                           Foreground="{DynamicResource MutedTextBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="22,4,0,0"
+                                           Text="{loc:Loc SettingsPage_AutoResetRobloxSignIn_Description}" />
+                            </StackPanel>
+
                             <!-- F-111 / F-109. Stop now asks the client to close the way its own X does,
                                  then waits ten seconds before forcing. An in-game Roblox answers by
                                  raising its own confirm INSIDE the game, which RoRoRo cannot see or

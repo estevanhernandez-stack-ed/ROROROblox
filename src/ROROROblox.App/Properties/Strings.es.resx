@@ -3840,6 +3840,12 @@ Las alertas llegarán a ese servidor, y también a tu teléfono, siempre que ten
   <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
     <value>Ese inicio se detuvo: Roblox lo habría abierto como {0}. Inicia {0} primero o cierra todas las ventanas de Roblox.</value>
   </data>
+  <data name="RobloxLine_SignInRefused" xml:space="preserve">
+    <value>Roblox rechazó el inicio de sesión en este PC (error 403). Restablecer el inicio de sesión guardado de Roblox ya lo ha solucionado antes.</value>
+  </data>
+  <data name="Shell_Status_SignInRefused" xml:space="preserve">
+    <value>Roblox rechazó el inicio de sesión.</value>
+  </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Qué ha cambiado</value>
   </data>
@@ -3908,5 +3914,56 @@ Las alertas llegarán a ese servidor, y también a tu teléfono, siempre que ten
   </data>
   <data name="SettingsPage_RobloxFeeds_Description" xml:space="preserve">
     <value>Consulta la página de estado de Roblox y lee cuánta gente hay en tus juegos guardados. La consulta del estado va a Status.io, un tercero que aloja la página para Roblox. No se envía nada sobre ti ni sobre tus cuentas.</value>
+  </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn" xml:space="preserve">
+    <value>Restablecer el inicio de sesión de Roblox automáticamente cuando no haya ningún juego abierto.</value>
+  </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn_Description" xml:space="preserve">
+    <value>Cuando Roblox rechaza el inicio de sesión en este PC (error 403) y no hay ninguna ventana de Roblox abierta, RoRoRo cierra los clientes de Roblox en segundo plano, aparta el archivo de inicio de sesión guardado de Roblox y vuelve a iniciar sin preguntar. Con un juego abierto, pregunta primero.</value>
+  </data>
+  <data name="RobloxLine_SignInResetting" xml:space="preserve">
+    <value>Restableciendo el inicio de sesión de Roblox.</value>
+  </data>
+  <data name="RobloxLine_SignInReset" xml:space="preserve">
+    <value>Se restableció el inicio de sesión de Roblox. {0} ha iniciado sesión.</value>
+  </data>
+  <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
+    <value>El restablecimiento no lo solucionó. Roblox sigue rechazando el inicio de sesión en este PC. Reinstalar Roblox ya lo ha solucionado antes.</value>
+  </data>
+  <data name="RobloxLine_SignInStillRefusedGamesOpen" xml:space="preserve">
+    <value>El restablecimiento no lo solucionó con ventanas de Roblox abiertas. Cerrar todas las ventanas de Roblox y restablecer ya lo ha solucionado antes.</value>
+  </data>
+  <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
+    <value>Aún hay una ventana de Roblox abierta, así que no se restableció nada. Ciérrala y vuelve a intentarlo.</value>
+  </data>
+  <data name="RobloxLine_SignInFileBusy" xml:space="preserve">
+    <value>No se pudo mover el archivo de inicio de sesión guardado de Roblox, así que no se restableció nada. Vuelve a intentarlo.</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction" xml:space="preserve">
+    <value>Restablecer el inicio de sesión de Roblox</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_one" xml:space="preserve">
+    <value>Cerrar {0} ventana de Roblox y restablecer</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_other" xml:space="preserve">
+    <value>Cerrar {0} ventanas de Roblox y restablecer</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_few" xml:space="preserve">
+    <value>Cerrar {0} ventanas de Roblox y restablecer</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_many" xml:space="preserve">
+    <value>Cerrar {0} ventanas de Roblox y restablecer</value>
+  </data>
+  <data name="RobloxLine_SignInResetAuto" xml:space="preserve">
+    <value>Roblox rechazó el inicio de sesión en este PC, así que se restableció su inicio de sesión guardado. {0} ha iniciado sesión.</value>
+  </data>
+  <data name="RobloxLine_SignInOptIn" xml:space="preserve">
+    <value>Hacerlo automáticamente la próxima vez</value>
+  </data>
+  <data name="SignInToast_Title" xml:space="preserve">
+    <value>Roblox rechazó el inicio de sesión en este PC (error 403)</value>
+  </data>
+  <data name="SignInToast_Body" xml:space="preserve">
+    <value>Restablecer el inicio de sesión guardado de Roblox ya lo ha solucionado antes. Haz clic aquí para abrir RoRoRo y luego pulsa "{0}".</value>
   </data>
 </root>

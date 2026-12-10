@@ -3840,6 +3840,12 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   <data name="RobloxLine_HandoffRefused_Named" xml:space="preserve">
     <value>Dieser Start wurde angehalten: Roblox hätte ihn als {0} geöffnet. Starte zuerst {0} oder schließ alle Roblox-Fenster.</value>
   </data>
+  <data name="RobloxLine_SignInRefused" xml:space="preserve">
+    <value>Roblox hat die Anmeldung auf diesem PC abgelehnt (Fehler 403). Das Zurücksetzen der gespeicherten Roblox-Anmeldung hat das schon einmal behoben.</value>
+  </data>
+  <data name="Shell_Status_SignInRefused" xml:space="preserve">
+    <value>Roblox hat die Anmeldung abgelehnt.</value>
+  </data>
   <data name="RobloxLine_WhatChanged" xml:space="preserve">
     <value>Was sich geändert hat</value>
   </data>
@@ -3908,5 +3914,56 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   </data>
   <data name="SettingsPage_RobloxFeeds_Description" xml:space="preserve">
     <value>Prüft die Statusseite von Roblox und liest, wie viele Leute in deinen gespeicherten Spielen sind. Die Statusprüfung geht an Status.io, einen Drittanbieter, der die Seite für Roblox hostet. Es werden keine Informationen über dich oder deine Konten gesendet.</value>
+  </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn" xml:space="preserve">
+    <value>Roblox-Anmeldung automatisch zurücksetzen, wenn kein Spiel offen ist.</value>
+  </data>
+  <data name="SettingsPage_AutoResetRobloxSignIn_Description" xml:space="preserve">
+    <value>Wenn Roblox die Anmeldung auf diesem PC ablehnt (Fehler 403) und kein Roblox-Fenster offen ist, schließt RoRoRo die Hintergrund-Clients von Roblox, legt die gespeicherte Anmeldedatei von Roblox beiseite und startet ohne Nachfrage erneut. Ist ein Spiel offen, fragt es zuerst.</value>
+  </data>
+  <data name="RobloxLine_SignInResetting" xml:space="preserve">
+    <value>Die Roblox-Anmeldung wird zurückgesetzt.</value>
+  </data>
+  <data name="RobloxLine_SignInReset" xml:space="preserve">
+    <value>Die Roblox-Anmeldung wurde zurückgesetzt. {0} ist angemeldet.</value>
+  </data>
+  <data name="RobloxLine_SignInStillRefused" xml:space="preserve">
+    <value>Das Zurücksetzen hat es nicht behoben. Roblox lehnt die Anmeldung auf diesem PC weiterhin ab. Eine Neuinstallation von Roblox hat das schon einmal behoben.</value>
+  </data>
+  <data name="RobloxLine_SignInStillRefusedGamesOpen" xml:space="preserve">
+    <value>Das Zurücksetzen hat es bei offenen Roblox-Fenstern nicht behoben. Alle Roblox-Fenster zu schließen und zurückzusetzen hat das schon einmal behoben.</value>
+  </data>
+  <data name="RobloxLine_SignInClientsStillRunning" xml:space="preserve">
+    <value>Ein Roblox-Fenster ist noch offen, daher wurde nichts zurückgesetzt. Schließe es und versuche es erneut.</value>
+  </data>
+  <data name="RobloxLine_SignInFileBusy" xml:space="preserve">
+    <value>Die gespeicherte Anmeldedatei von Roblox ließ sich nicht verschieben, daher wurde nichts zurückgesetzt. Versuche es erneut.</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction" xml:space="preserve">
+    <value>Roblox-Anmeldung zurücksetzen</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_one" xml:space="preserve">
+    <value>{0} Roblox-Fenster schließen und zurücksetzen</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_other" xml:space="preserve">
+    <value>{0} Roblox-Fenster schließen und zurücksetzen</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_few" xml:space="preserve">
+    <value>{0} Roblox-Fenster schließen und zurücksetzen</value>
+  </data>
+  <data name="RobloxLine_SignInResetAction_Close_many" xml:space="preserve">
+    <value>{0} Roblox-Fenster schließen und zurücksetzen</value>
+  </data>
+  <data name="RobloxLine_SignInResetAuto" xml:space="preserve">
+    <value>Roblox hat die Anmeldung auf diesem PC abgelehnt, daher wurde die gespeicherte Roblox-Anmeldung zurückgesetzt. {0} ist angemeldet.</value>
+  </data>
+  <data name="RobloxLine_SignInOptIn" xml:space="preserve">
+    <value>Beim nächsten Mal automatisch machen</value>
+  </data>
+  <data name="SignInToast_Title" xml:space="preserve">
+    <value>Roblox hat die Anmeldung auf diesem PC abgelehnt (Fehler 403)</value>
+  </data>
+  <data name="SignInToast_Body" xml:space="preserve">
+    <value>Das Zurücksetzen der gespeicherten Roblox-Anmeldung hat das schon einmal behoben. Klicke hier, um RoRoRo zu öffnen, und klicke dann auf „{0}“.</value>
   </data>
 </root>

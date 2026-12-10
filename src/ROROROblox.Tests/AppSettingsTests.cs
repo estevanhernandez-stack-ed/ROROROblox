@@ -402,6 +402,21 @@ public class AppSettingsTests : IDisposable
     }
 
     [Fact]
+    public async Task AutoResetRobloxSignIn_DefaultsFalse_AndRoundTripsOnAcrossInstances()
+    {
+        {
+            using var first = new AppSettings(_filePath);
+            Assert.False(await first.GetAutoResetRobloxSignInAsync());
+
+            await first.SetAutoResetRobloxSignInAsync(true);
+            Assert.True(await first.GetAutoResetRobloxSignInAsync());
+        }
+
+        using var second = new AppSettings(_filePath);
+        Assert.True(await second.GetAutoResetRobloxSignInAsync());
+    }
+
+    [Fact]
     public async Task RobloxFeedsEnabled_AV140SettingsFileWithNoSuchKey_ReadsTrue()
     {
         // On for upgrades: a v1.40 file never wrote the key, and the new reads must not start off for
