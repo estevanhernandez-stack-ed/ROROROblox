@@ -1,7 +1,7 @@
 # Design: a release smoke gate
 
-Read `evidence.md` first. Where this page says "should", the run list has an item that measures it
-before anything depends on it.
+Read `evidence.md` first, then `known-answers.md`: one measured run of the shipped 1.44.0.0 package
+(2026-12-11) that confirmed most of this page and changed four things, marked **measured** below.
 
 ## 1. One command, three answers
 
@@ -39,7 +39,7 @@ not name the test folder, it ends the process it started and exits 1 before any 
 
 | Pass | Profile | Network | What only this pass shows |
 |---|---|---|---|
-| A, first run | Empty test folder | On | Welcome on a clean profile; the signed compat feed read with the shipped key; the anonymous feeds start. The same requests any user's first start makes, and no account exists to carry a cookie. |
+| A, first run | Empty test folder | On | The first-run Welcome is up, as a modal under the main window, and closes (**measured**: a listing of root windows misses it); the signed compat feed read with the shipped key (`source="RemoteConfig"`); the anonymous feeds start. The same requests any user's first start makes, and no account exists to carry a cookie. The walk on this pass skips the two routes that need a lived-in profile. |
 | B, lived-in | Seeded: made-up accounts, fake cookies, a saved game, history rows | Cut | The main window with rows; every routed surface; the nine languages. Nothing leaves the machine. |
 
 The cut is a dead local proxy handed to the child process only, and it is proved, not trusted: the
@@ -53,13 +53,13 @@ failing (run list item 7).
 | # | Check | Reads |
 |---|---|---|
 | 1 | Manifest is the stamp | identity `626LabsLLC.RoRoRoBlox`, version, architecture, `runFullTrust` and nothing else, the nine languages |
-| 2 | It started | a main window within the time measured in item 1, plus margin |
+| 2 | It started | a main window within 15 s (**measured**: 2.8 s and 2.4 s) |
 | 3 | Test-data mode is on | window title; the Warning naming the folder |
-| 4 | The binary's version is the stamp | `ROROROblox starting (v…)`; the exe's file version; the About page read through UI Automation |
+| 4 | The binary's version is the stamp | `ROROROblox starting (v…)`, which carries three parts (**measured**: `v1.44.0`); the exe's file version, four parts; the About page read through UI Automation; and the commit in the product version is the tag's commit (**measured**: 1.44's names an ancestor 26 files behind, because the packages were built before the release commit) |
 | 5 | The log is clean | no Error or Critical line; every Warning matches `scripts/smoke/log-allowlist.json` |
-| 6 | Every routed surface opens and closes | `capture-ui.ps1 -Verify` over `docs/ui-routes.json`; a deny-list hit aborts |
+| 6 | Every routed surface opens and closes, and a person could have reached it | `capture-ui.ps1 -Verify` over `docs/ui-routes.json`; a deny-list hit aborts. Before each surface, a census of every window at any depth must show the main window alone (**measured**: UI Automation drives through a modal, so 12 surfaces read OK behind the first-run Welcome). After a failed surface, dialogs are unwound from the top, one enabled window at a time |
 | 7 | Nine languages | for each culture: switch through the picker, read three controls back and compare to that culture's own resx value at this commit; one culture is also applied through a restart, because a saved language takes a different path than a live switch |
-| 8 | It exits cleanly | an outside close (a posted `WM_CLOSE`, what `taskkill` without `/F` sends); the process ends within the measured time; `ROROROblox exiting (code 0).`; `last-exit.json` reads clean; a second start does not report a crash; no RoRoRo or plugin process is left |
+| 8 | It exits cleanly | an outside close (a posted `WM_CLOSE`, what `taskkill` without `/F` sends); the process ends within 10 s (**measured**: 0.5 s, twice); `ROROROblox exiting (code 0).`; `last-exit.json` reads clean; a second start does not report a crash; no RoRoRo or plugin process is left |
 | 9 | Nothing real changed | path, length and write time of the real RoRoRo data folder and the two registry values, before and after: zero differences. With no Roblox client up, the same for Roblox's `LocalStorage` and `logs` folders (a running client writes there itself). The Roblox clients before and after: a windowed client that ended, or a windowless one that ended while a game was open, fails the run and goes to the owner. A lone windowless client ended by the start is the app's designed takeover, and is reported, not failed |
 
 The script stops only the process ids it started.
