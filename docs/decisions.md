@@ -2419,3 +2419,20 @@ One swap. The direct download has not been run.
 **Not known:** the real certification time. Whether the reset works on a Store install or on a second PC.
 
 **What would reopen it:** a field report of the reset failing on a Store install; the owner wanting the publish click back as his own, which is one word.
+
+### 2026-12-10 — A forward roadmap: reliability and rehearsal ahead of new surface
+
+**Context:** The owner's portfolio sweep filed "Draft future feature roadmap (cross-pollinated)" on every launched project the evening 1.43.1 shipped. RoRoRo had boards (growth, stability, ready-for-100k), a May competitive matrix and seventeen open tasks, and no single file saying what comes next. [`roadmap.md`](roadmap.md) is that file.
+
+**Decisions:**
+- **Now is five items, and none of them is a new surface:** say why an account did not land; be ready for the day Roblox breaks and reachable when it does; plugins that announce their own updates; a rehearsal lane; measure the idle cost. The numbers argue for it: 141 Store installs a day with no help, 10,390 installs holding 487 daily users, about 20 devices a day reporting a crash or hang with no name.
+- **The "why did it not land" cluster is scoped on Roblox's client log, not on the API's 403.** Three tasks waited since August on an unproven equivalence. 1.43.1's method (one validated log line) replaces the guess. It never relaunches into a human check.
+- **A rehearsal lane is a Now item, not housekeeping.** Every release since 1.41 left a list of things seen only in tests. The pieces exist in sibling projects (a Windows Sandbox kit, scripted UI walks, a testers program), and Dunder runs Windows 11 Pro, so the October note that ruled Sandbox out no longer holds here.
+- **Arrange windows and find a server are Next,** the two features that match the listing's own picture and the one gap the competitive matrix and the owner's kid named independently.
+- **The owner ratified Now the same evening: "all five, that order."** Nothing was filed before he read the list, because the ranking is his. Four items are new dashboard tasks and the third is the existing plugin-update task, renamed; each is titled "Roadmap Now N".
+
+**Measured:** the Store readout of 2026-12-10 (the table in the roadmap). The retention spread by market is unchanged from 2026-11-10: about 5.9 active user-days per acquisition in Thailand and the Philippines against about 1.0 in Brazil, Poland, the UK and Germany. The readout script had printed one row per market instead of the sum; fixed in the same change.
+
+**Not known:** why those four markets keep so few users. Whether a dev-signed build of a higher version installs over the Store build (the sideload rule was measured on equal versions). Whether a Roblox client runs inside Windows Sandbox. The cross-project sweep's reach was uneven; its limits are written at the foot of the roadmap.
+
+**What would reopen it:** the owner reordering Now; a Roblox change that breaks multi-instance, which puts item 2 first; the listing experiment's result on 2027-02-20.

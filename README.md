@@ -250,6 +250,8 @@ powershell -ExecutionPolicy Bypass -File scripts/build-msix.ps1 -Sideload -CertP
 
 ## Roadmap
 
+The forward plan, as Now / Next / Later with the reasons, lives in [`docs/roadmap.md`](docs/roadmap.md) (2026-12-10). The lists below are the early history.
+
 **Shipped**
 - [x] Multi-instance via singleton-mutex hold
 - [x] DPAPI-encrypted account vault
