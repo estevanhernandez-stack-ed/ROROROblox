@@ -151,9 +151,10 @@ possibly Microsoft's.
 > before GitHub Latest; the release playbook has the phase (4b). The isolated lane was built the
 > same day, both ways: `.github/workflows/smoke-lane.yml` builds and installs the Store package on
 > x64 and arm64 runners, and `scripts/smoke/sandbox-lane.ps1` installs the signed sideload package
-> in Windows Sandbox. Whether it joins the release rule is the owner's call. Still open, and part
-> of that run instead of this section: the Velopack Setup in a lane, and a stand-in for a
-> release's new surface. The nine languages joined the smoke the same day. **One line below is wrong:** the dev connector's UI tools drive Ur Task's
+> in Windows Sandbox. Whether it joins the release rule is the owner's call. A release's new surface is
+> rehearsed there too: `sandbox-lane.ps1 -Rehearsal` showed 1.44's human-check row on the shipped
+> package with a stand-in client, the same day. Still open, and part of that run instead of this
+> section: the Velopack Setup in a lane. The nine languages joined the smoke the same day. **One line below is wrong:** the dev connector's UI tools drive Ur Task's
 > windows, not RoRoRo's. RoRoRo's UI driver is `scripts/capture-ui.ps1` with `docs/ui-routes.json`,
 > and walks on a test data folder now exist, inside the smoke. Run folder:
 > `docs/cart-runs/2026-12-11-release-smoke-gate/`.

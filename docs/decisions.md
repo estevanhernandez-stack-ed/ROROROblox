@@ -2645,3 +2645,25 @@ One swap. The direct download has not been run.
 **Not known:** a package signed by the Store; a link opened through a registered protocol (the registration is read, nothing is launched through it); the installed pass's clean-up after an early stop on a machine that is not thrown away.
 
 **What would reopen it:** the owner ruling that runner-built packages ship (the gate then needs the runner's reports beside this PC's); a runner image without an interactive session, the Windows SDK or developer-mode registration; Windows moving where it keeps a package's protocol associations or its startup-task state.
+
+### 2026-12-11 — A release's new surface is rehearsed on the installed package with a stand-in client, in the sandbox only
+
+**Context:** 1.44's row for a human check shows only after Roblox stops a real client. It shipped without any automated run having seen it. The spec gave three levels: the view code in the test host (already done by the capture tests), the shipped package with a stand-in, and, only on the owner's ruling, a log-folder override in the product. The owner's answer on the override was no until he had seen the spike.
+
+**Decided:**
+
+- **Level two works, so no override goes into the product.** The shipped 1.44.0.0 sideload package, installed in Windows Sandbox, attached to a process named `RobloxPlayerBeta` whose window was titled as RoRoRo titles an account's, bound a client log written into the sandbox's own Roblox log folder, and showed the row. Nothing in the product was changed.
+- **The stand-in is compiled inside the sandbox**, from source, by the Windows PowerShell that machine has. No file named as a Roblox client is ever made on the owner's PC, and the stand-in refuses to start where Roblox is installed.
+- **The made-up profile is started only where there is no network.** `rehearse.ps1` refuses on any gateway, as well as on a Roblox folder, a RoRoRo package or data folder, or a running client. That rules out a GitHub runner, and is meant to: the profile carries made-up cookies.
+- **A rehearsal is a file, not code:** a fixture cut from a real log, a made-up account, the words only this surface puts on a row, a control (the log up to just before the event, which must leave the row silent), and steps with the sentences the row must then show. The first is `scripts/smoke/rehearsals/1.44-human-check.json`.
+- **The reader counts only what is on screen, in the account's own row.** The raw UI Automation view lists collapsed controls; the first control run read one as shown. Anything from the surface on another row is a failure. Silence is taken only after RoRoRo logs that it bound the log, and has to last longer than one of its reads.
+- **The sentences are held to the shipped strings** by the script's self-test, which CI runs.
+- **Offered, not required.** It runs as `sandbox-lane.ps1 -Rehearsal`, after the installed pass, with its own report. The gate before a Store commit does not read it.
+
+**Rejected:** a log-folder override honoured on a test-data run (test-reachable code in the shipped binary, and not needed); a rehearsal row inside `smoke-release.ps1` (the gate is on main and guarding releases; this stays beside it until the owner rules the lanes in); cutting the network on a runner with a firewall rule so rehearsals could run there (unmeasured, and a rule that fails open would send the made-up cookies out).
+
+**Measured:** the two rows read back with the shipped sentences on the shipped 1.44 bytes; the control silent for 46 s after the bind; through the lane on a package built from `883864a3`, exit 0 in 294 s; a rehearsal broken on purpose failed. Numbers in the run folder's `known-answers.md`.
+
+**Not known:** a rehearsal on arm64 or a Store package; whether Roblox's real log for the next surface can be cut to marker lines the same way; the row in any language but English.
+
+**What would reopen it:** RoRoRo matching a client by more than its process name and window title (the stand-in would stop attaching, and the rehearsal says so as "could not run", not as a pass); Roblox changing the client log's line format; the owner ruling that rehearsals join the release rule, which needs the gate to read `<package>.rehearsal.json`.

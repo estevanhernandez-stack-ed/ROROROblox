@@ -1,0 +1,39 @@
+{
+  "name": "1.44: a human check, then a disconnect after it went unanswered",
+  "since": "1.44.0.0",
+  "what": "The row for an account whose client Roblox stopped at a human check (Roadmap Now 1). The fixture is a real session of 2026-12-09: nine joins, a refused teleport, the check drawn 2.2 s later, and a disconnect with code 278 4 min 53 s after that. Lines 65 and 84 are 403s on another path, which must say nothing: the control ends on one.",
+  "fixture": "src/ROROROblox.Tests/Fixtures/ClientLogs/a-check-mid-session-then-278.log",
+  "account": "SmokeAltOne",
+  "userId": 9000000000002,
+  "onlyThisSurface": [
+    "Human check",
+    "Stopped at a human check",
+    "Clear it in the Roblox app",
+    "Roblox refused this",
+    "Roblox disconnected this client",
+    "The human check went unanswered",
+    "Roblox lost the connection",
+    "The window is still open",
+    "Launch this account by following"
+  ],
+  "control": { "through": 84 },
+  "steps": [
+    {
+      "through": 89,
+      "expect": [
+        "Human check",
+        "Clear it in the Roblox app on your phone.",
+        "Launch this account by following from now on"
+      ]
+    },
+    {
+      "through": 102,
+      "expect": [
+        "Human check",
+        "Roblox disconnected this client (278).",
+        "The human check went unanswered.",
+        "The window is still open."
+      ]
+    }
+  ]
+}

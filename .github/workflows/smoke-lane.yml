@@ -79,7 +79,7 @@ jobs:
       - name: Self-tests of the smoke scripts
         shell: pwsh
         run: |
-          foreach ($script in 'smoke-release', 'smoke-gate', 'capture-ui', 'smoke/sandbox-lane') {
+          foreach ($script in 'smoke-release', 'smoke-gate', 'capture-ui', 'smoke/sandbox-lane', 'smoke/rehearse') {
             pwsh -NoProfile -File "scripts/$script.ps1" -SelfTest
             if ($LASTEXITCODE -ne 0) { throw "scripts/$script.ps1 -SelfTest failed" }
           }
