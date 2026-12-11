@@ -1,6 +1,6 @@
 # Submission packet — v1.44.0.0
 
-> **PREPARED 2026-12-11, NOT SHIPPED.** Source: `spec/now1-say-why-not-landed`, Roadmap Now 1 on top
+> **SUBMITTED 2026-12-11, IN CERTIFICATION, NOT PUBLISHED.** Section 8 has the state. Prepared the same day. Source: `spec/now1-say-why-not-landed`, Roadmap Now 1 on top
 > of v1.43.1.0 (live on both channels since 2026-12-10). One change: RoRoRo reads Roblox's client
 > log while a client it started runs, says on the account's row why the account did not land, and
 > stops launching that account by itself while Roblox's human check stands in front of it.
@@ -143,8 +143,20 @@ through 1.43.1 (hub issue #349 closed).
     with "с" ("{0} с истёкшей сессией", "{0} с ограничением"), and the clause reads as one of a
     list.
   - No approval was recorded in the tool.
-- **Listing verifier (What's new, eight languages):** not run when this was committed: the cloud
-  verifier reads a pushed commit. Its result is added below, in the commit after.
+- **Listing verifier (What's new, eight languages):** run at `2db5db75` before the merge, one
+  language per call, no timeouts. **8 of 8 revise, 13 findings, every one overruled; no copy
+  changed.** All 13 are one complaint (rule 3, untranslated tokens): the tray's Quit label and the
+  word Launch should stay English "because the app interface is in English". It is not: the app
+  is localized in all eight languages. Checked against the catalogs: each quoted Quit word equals
+  the shipped `Tray_Quit` in its language (Quitter, Beenden, Выйти, Sair, Zakończ, Salir, Çıkış,
+  Keluar) and sits in the quit paragraph carried from 1.43; the Launch wording is a verb, not a
+  quoted label, and shares the root of the shipped button (Lancer, Starten, Iniciar, Uruchom,
+  Başlat, Luncurkan). No finding touched "human check" or what a new bullet means.
+- **French `Shell_Landing_FollowOffer`, judged again at `2db5db75`:** revise again, minor, marked
+  not appliable by the tool ("en suivant" has no object). Its suggested wording, "en le faisant
+  suivre", means "by making it follow". Kept as "Désormais, lancer ce compte en suivant": the
+  English has no object either, and the shipped badge reads "Rejoint en suivant". The other 13
+  French strings were approved again.
 - **Plugin catalog drift check** (`scripts/check-plugin-catalog-drift.ps1`, 2026-12-11): five
   entries (ur-task 0.13.1, ur-ocr 0.4.0, ur-afk 0.5.2, ur-mcp 0.5.0, ur-score 0.7.0), catalog, tag
   and manifest agree for each.
@@ -164,3 +176,33 @@ through 1.43.1 (hub issue #349 closed).
   No package was installed or run: the Store packages are unsigned until the Store signs them,
   and the sideload package cannot be installed beside the Store build on this PC (same identity).
   The packaged build has not been started by anyone.
+
+## 8. Submitted, in certification, held
+
+- **Source:** PR #343 merged as `c2b32e8f` on 2026-12-11 after its own CI and then `main`'s CI
+  were green (guards, x64, arm64). `v1.44.0.0` is tagged on that commit, whose tree is the tree
+  the packages were built from (`git diff` empty). The tag is lightweight where 1.43.1's was
+  annotated; `release.yml` reads neither, and re-tagging would have drafted a second release.
+- **Store:** submission `1152921505702675969`, created from the published `1152921505702661723`,
+  written and committed through the Store API from the listing console (pinned to `c2b32e8`).
+  `plan` showed twelve changed fields, all `releaseNotes`. `media` wrote no image; the two
+  1.43.1 packages went out and the two 1.44 packages in, one ZIP, 219,223,048 bytes, 27 blocks of
+  8 MiB. Captions already matched. `verify --media` was clean before and after the notes.
+  `targetPublishMode` read `Manual` before the commit. Committed about 02:07 CST;
+  `CommitStarted` for about five minutes, `PreProcessing` from 02:12:58, `Certification` by
+  02:19 with both packages `Uploaded` (x64 and arm64, 1.44.0.0) and no errors.
+- **Notes for certification:** saved on the product-level Additional Testing Information page
+  from Chrome, already signed in, no account picker. After a reload the box held 5,147
+  characters with the SHA-256 of `reviewer-letter-1.44.0.0.paste.txt` at the tag
+  (`25bb63c7…37ab99c2`). It replaced the 1.43.1 letter (5,804 characters). The submission's
+  Store listing page was not opened.
+- **Held:** nobody clicks **Publish now** without the owner's word. When the submission reads
+  `Release` with `Manual` it is certified and waiting.
+- **GitHub:** `release.yml` drafted `v1.44.0.0` from the tag. The sideload package and
+  `dev-cert.cer` are attached (the certificate's thumbprint equals the package's signer,
+  `8232F92D…94AB87`) and the notes are set. It is a draft; 1.43.1.0 is still Latest.
+- **Live pages:** GitHub Pages rebuilt from the merge. The privacy page carries the new section
+  and the human-check help page carries "What RoRoRo shows (1.44 and newer)", both read
+  2026-12-11. The app that shows those things is not published yet.
+- **Not done:** the hosted privacy page on 626labs.dev (`hub-privacy-1.44.0.0.md`; hub issue #359, filed with a hold on it); the ledger's
+  current-version line and `CLAUDE.md`'s, which change when it is live; the clan post.
