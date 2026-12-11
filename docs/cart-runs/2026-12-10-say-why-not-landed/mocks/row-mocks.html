@@ -86,6 +86,7 @@
 <body>
 
 <h1>The row says why an account did not land</h1>
+<p class="lede"><b>Corrected 2026-12-11, after the build.</b> These frames assumed about 290 px for the status line at 900 px. Measured in the real window it is 170 px when a row is alone and about 52 px once the batch toggle shares the line, which is any window with more than one account. So the build goes further than B: the status line is a short label ("Stopped at a human check", "Disconnected by Roblox (278)") and the facts line says everything, in whole sentences, for all five states. Built on the four recommended picks (B, O1, G2, C2), which the owner has not ruled on. The built rows, captured from the real window with made-up names, are in <code>compare/</code> beside this file.</p>
 <p class="lede">Roadmap Now 1, list item 4. Static frames, nothing clickable. Account names are made up. The name and status
 cells and the facts line follow <code>MainWindow.xaml</code>; the actions column is approximated, since nothing in it changes.
 Every frame is the 900 px window, the narrowest the app declares, because that is where a long sentence gets cut.</p>

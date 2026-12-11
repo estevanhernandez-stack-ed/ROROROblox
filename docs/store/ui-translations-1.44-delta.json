@@ -1,0 +1,217 @@
+{
+  "product": "RoRoRo",
+  "storeId": "9NMJCS390KWB",
+  "dataset": "app-ui-strings",
+  "sourceLanguage": "en",
+  "languages": [
+    "fr",
+    "de",
+    "ru",
+    "pt-br",
+    "pl",
+    "es",
+    "tr",
+    "id"
+  ],
+  "sourceCommit": "1.44-say-why-not-landed-delta",
+  "generatedUtc": "2026-12-11T07:21:30+00:00",
+  "sourceOfTruth": "src/ROROROblox.App/Properties/Strings.resx (en) + docs/store/translations/ui-<culture>.json — corrections are edits to the ui-<culture>.json, then re-run gen-culture-resx.py and this script",
+  "fields": [
+    {
+      "field": "Shell_Status_CheckWaiting",
+      "en": "Stopped at a human check",
+      "translations": {
+        "fr": "Arrêté à une vérification humaine",
+        "de": "Hängt an einer Bot-Prüfung",
+        "ru": "Остановлен на проверке на робота",
+        "pt-br": "Parada em uma verificação humana",
+        "pl": "Zatrzymane na weryfikacji człowieka",
+        "es": "Detenida en una verificación humana",
+        "tr": "İnsan doğrulamasında durdu",
+        "id": "Terhenti di verifikasi manusia"
+      }
+    },
+    {
+      "field": "Shell_Status_JoinRefused",
+      "en": "Roblox refused this join",
+      "translations": {
+        "fr": "Roblox a refusé l'entrée en jeu",
+        "de": "Roblox hat den Beitritt abgelehnt",
+        "ru": "Roblox отклонил подключение",
+        "pt-br": "O Roblox recusou a entrada no jogo",
+        "pl": "Roblox odrzucił próbę dołączenia",
+        "es": "Roblox rechazó la entrada al juego",
+        "tr": "Roblox katılma isteğini reddetti",
+        "id": "Roblox menolak upaya bergabung"
+      }
+    },
+    {
+      "field": "Shell_Status_ConnectionLost",
+      "en": "Lost connection to the game",
+      "translations": {
+        "fr": "Connexion au jeu perdue",
+        "de": "Verbindung zum Spiel verloren",
+        "ru": "Соединение с игрой потеряно",
+        "pt-br": "Conexão com o jogo perdida",
+        "pl": "Utracono połączenie z grą",
+        "es": "Se perdió la conexión con el juego",
+        "tr": "Oyun bağlantısı koptu",
+        "id": "Koneksi ke game terputus"
+      }
+    },
+    {
+      "field": "Shell_Status_Dropped",
+      "en": "Disconnected by Roblox ({0})",
+      "translations": {
+        "fr": "Déconnecté par Roblox ({0})",
+        "de": "Von Roblox getrennt ({0})",
+        "ru": "Отключён Roblox ({0})",
+        "pt-br": "Desconectada pelo Roblox ({0})",
+        "pl": "Rozłączone przez Roblox ({0})",
+        "es": "Desconectada por Roblox ({0})",
+        "tr": "Roblox bağlantıyı kesti ({0})",
+        "id": "Diputus oleh Roblox ({0})"
+      }
+    },
+    {
+      "field": "Shell_Status_WindowStillOpen",
+      "en": "The window is still open.",
+      "translations": {
+        "fr": "La fenêtre est toujours ouverte.",
+        "de": "Das Fenster ist noch offen.",
+        "ru": "Окно всё ещё открыто.",
+        "pt-br": "A janela ainda está aberta.",
+        "pl": "Okno jest nadal otwarte.",
+        "es": "La ventana sigue abierta.",
+        "tr": "Pencere hâlâ açık.",
+        "id": "Jendelanya masih terbuka."
+      }
+    },
+    {
+      "field": "Shell_Landing_ClearOnPhone",
+      "en": "Clear it in the Roblox app on your phone.",
+      "translations": {
+        "fr": "Passez-la dans l'application Roblox sur votre téléphone.",
+        "de": "Löse sie in der Roblox-App auf deinem Handy.",
+        "ru": "Пройдите её в приложении Roblox на телефоне.",
+        "pt-br": "Resolva no app do Roblox no seu celular.",
+        "pl": "Przejdź ją w aplikacji Roblox na telefonie.",
+        "es": "Resuélvela en la app de Roblox en tu teléfono.",
+        "tr": "Telefonundaki Roblox uygulamasından tamamla.",
+        "id": "Selesaikan di aplikasi Roblox di ponselmu."
+      }
+    },
+    {
+      "field": "Shell_Landing_JoinRefused",
+      "en": "Roblox refused this client's attempt to join a game.",
+      "translations": {
+        "fr": "Roblox a refusé la tentative de ce client de rejoindre un jeu.",
+        "de": "Roblox hat den Beitrittsversuch dieses Clients abgelehnt.",
+        "ru": "Roblox отклонил попытку этого клиента подключиться к игре.",
+        "pt-br": "O Roblox recusou a tentativa deste cliente de entrar em um jogo.",
+        "pl": "Roblox odrzucił próbę dołączenia tego klienta do gry.",
+        "es": "Roblox rechazó el intento de este cliente de unirse a un juego.",
+        "tr": "Roblox bu istemcinin oyuna katılma isteğini reddetti.",
+        "id": "Roblox menolak upaya klien ini untuk bergabung ke game."
+      }
+    },
+    {
+      "field": "Shell_Landing_Dropped",
+      "en": "Roblox disconnected this client ({0}).",
+      "translations": {
+        "fr": "Roblox a déconnecté ce client ({0}).",
+        "de": "Roblox hat diesen Client getrennt ({0}).",
+        "ru": "Roblox отключил этот клиент ({0}).",
+        "pt-br": "O Roblox desconectou este cliente ({0}).",
+        "pl": "Roblox rozłączył tego klienta ({0}).",
+        "es": "Roblox desconectó este cliente ({0}).",
+        "tr": "Roblox bu istemcinin bağlantısını kesti ({0}).",
+        "id": "Roblox memutus koneksi klien ini ({0})."
+      }
+    },
+    {
+      "field": "Shell_Landing_ConnectionLost",
+      "en": "Roblox lost the connection to the game server.",
+      "translations": {
+        "fr": "Roblox a perdu la connexion au serveur de jeu.",
+        "de": "Roblox hat die Verbindung zum Spielserver verloren.",
+        "ru": "Roblox потерял соединение с игровым сервером.",
+        "pt-br": "O Roblox perdeu a conexão com o servidor do jogo.",
+        "pl": "Roblox utracił połączenie z serwerem gry.",
+        "es": "Roblox perdió la conexión con el servidor del juego.",
+        "tr": "Roblox oyun sunucusuyla bağlantıyı kaybetti.",
+        "id": "Roblox kehilangan koneksi ke server game."
+      }
+    },
+    {
+      "field": "Shell_Landing_CheckUnanswered",
+      "en": "The human check went unanswered.",
+      "translations": {
+        "fr": "La vérification humaine est restée sans réponse.",
+        "de": "Die Bot-Prüfung blieb unbeantwortet.",
+        "ru": "Проверка на робота осталась без ответа.",
+        "pt-br": "A verificação humana ficou sem resposta.",
+        "pl": "Weryfikacja człowieka pozostała bez odpowiedzi.",
+        "es": "La verificación humana quedó sin responder.",
+        "tr": "İnsan doğrulaması yanıtsız kaldı.",
+        "id": "Verifikasi manusia tidak dijawab."
+      }
+    },
+    {
+      "field": "Shell_Landing_FollowOffer",
+      "en": "Launch this account by following from now on",
+      "translations": {
+        "fr": "Lancer ce compte en suivant à partir de maintenant",
+        "de": "Dieses Konto ab jetzt per Folgen starten",
+        "ru": "Отныне запускать этот аккаунт следом",
+        "pt-br": "Iniciar esta conta seguindo de agora em diante",
+        "pl": "Od teraz uruchamiaj to konto przez znajomego",
+        "es": "Iniciar esta cuenta siguiendo a partir de ahora",
+        "tr": "Bundan sonra bu hesabı takip ederek başlat",
+        "id": "Mulai sekarang, luncurkan akun ini dengan mengikuti"
+      }
+    },
+    {
+      "field": "Shell_Launch_Clause_CheckPending",
+      "en": "{0} at a human check",
+      "translations": {
+        "fr": "{0} en attente de vérification humaine",
+        "de": "{0} mit offener Bot-Prüfung",
+        "ru": "{0} с проверкой на робота",
+        "pt-br": "{0} com verificação humana pendente",
+        "pl": "{0} z oczekującą weryfikacją człowieka",
+        "es": "{0} con verificación humana pendiente",
+        "tr": "{0} insan doğrulamasında",
+        "id": "{0} menunggu verifikasi manusia"
+      }
+    },
+    {
+      "field": "Shell_Health_HumanCheck",
+      "en": "Human check",
+      "translations": {
+        "fr": "Vérification humaine",
+        "de": "Bot-Prüfung",
+        "ru": "Проверка на робота",
+        "pt-br": "Verificação humana",
+        "pl": "Weryfikacja człowieka",
+        "es": "Verificación humana",
+        "tr": "İnsan doğrulaması",
+        "id": "Verifikasi manusia"
+      }
+    },
+    {
+      "field": "Shell_Health_Action_HowToClear",
+      "en": "How to clear it",
+      "translations": {
+        "fr": "Comment la passer",
+        "de": "So löst du sie",
+        "ru": "Как её пройти",
+        "pt-br": "Como resolver",
+        "pl": "Jak ją przejść",
+        "es": "Cómo resolverla",
+        "tr": "Nasıl tamamlanır",
+        "id": "Cara menyelesaikannya"
+      }
+    }
+  ]
+}

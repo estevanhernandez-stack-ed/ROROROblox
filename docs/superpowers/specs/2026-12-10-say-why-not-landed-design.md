@@ -60,6 +60,26 @@ Roadmap Now 1, ratified 2026-12-10. Evidence:
 >
 > The plugin surface has launch and no recycle, so there was no plugin recycle to refuse. A person's Recycle
 > click is a person's click, and goes through like Launch.
+>
+> **2026-12-11, later still.** Design 4 (the row) and Design 7 (the offer) are built, on the mock's four
+> recommended picks (B, O1, G2, C2). The owner had not picked when he asked for the release; the picks are
+> the builder's reading, and the Store submission is held unpublished for his review. Four places where the
+> code, not the body, is what holds:
+>
+> 13. **The status line is a label and the facts line is the whole account.** Design 4 puts one sentence on
+>    the status line. Measured in the real window at 900 px: 170 px when the row is alone, 51 to 53 px once
+>    the batch toggle shares the line (any window with more than one account). The mock's 290 px was wrong.
+>    So the status line reads "Stopped at a human check", "Disconnected by Roblox (278)", "Roblox refused
+>    this join" or "Lost connection to the game", and the facts line carries whole sentences for all five
+>    states, each its own string.
+> 14. **The Human check badge sits between Needs verification and Limited** and is set only when the log
+>    named a check: one on screen, or a disconnect after one. A refused join with no check drawn holds
+>    automatic launches and has no badge.
+> 15. **History keeps a word and a code, written when the state changes,** not only at the exit: the row is
+>    found through the account's latest session, so the exit's last read still reaches it. A join clears the
+>    word; a client that only closed leaves it.
+> 16. **The offer is spent by the click and by nothing else,** and comes back at a check that follows a join.
+>    There is no dismiss control. Setting and unsetting the mark by its own toggle is not an answer to it.
 
 ## The problem
 
