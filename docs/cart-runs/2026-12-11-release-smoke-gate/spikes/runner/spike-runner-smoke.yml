@@ -1,0 +1,202 @@
+# THROWAWAY. Run-list item 8 of docs/cart-runs/2026-12-11-release-smoke-gate: can a GitHub
+# runner show the window and drive it? Lives on the spike/runner-smoke branch only and is never
+# merged. A workflow that is not on the default branch cannot be started by hand, so the trigger
+# is a push to this one branch.
+name: spike-runner-smoke
+
+on:
+  push:
+    branches: [spike/runner-smoke]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  SMOKE_VERSION: '1.44.0.0'
+
+jobs:
+  smoke:
+    name: build the Store package and smoke it (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-latest, arch: x64 }
+          - { runner: windows-11-arm, arch: arm64 }
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: What this runner is
+        shell: pwsh
+        run: |
+          "pwsh $($PSVersionTable.PSVersion) on $([Runtime.InteropServices.RuntimeInformation]::OSArchitecture), process $([Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture)"
+          "os: $((Get-CimInstance Win32_OperatingSystem).Caption) $([Environment]::OSVersion.Version)"
+          "user interactive: $([Environment]::UserInteractive); session id: $((Get-Process -Id $PID).SessionId); user: $env:USERNAME"
+          "explorer running: $(@(Get-Process explorer -ErrorAction SilentlyContinue).Count)"
+          try {
+            Add-Type -AssemblyName System.Windows.Forms
+            "screen: $([System.Windows.Forms.Screen]::PrimaryScreen.Bounds)"
+          } catch { "screen: could not be read ($($_.Exception.Message))" }
+          $kits = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
+          "makeappx: $(@(Get-ChildItem $kits -Recurse -Filter makeappx.exe -ErrorAction SilentlyContinue | ForEach-Object FullName) -join '; ')"
+          "windows powershell: $(powershell -NoProfile -Command '$PSVersionTable.PSVersion.ToString()')"
+          "RoRoRo real data folder exists: $(Test-Path (Join-Path $env:LOCALAPPDATA 'ROROROblox'))"
+          "Roblox folder exists: $(Test-Path (Join-Path $env:LOCALAPPDATA 'Roblox'))"
+
+      - name: Build the Store package (as the playbook does)
+        shell: powershell
+        run: |
+          powershell -ExecutionPolicy Bypass -File scripts/finalize-store-build.ps1 -Version $env:SMOKE_VERSION -IdentityName 626LabsLLC.RoRoRoBlox -PublisherCN "CN=177BCE59-0966-4975-9962-10E36652141F" -PublisherDisplayName "626Labs LLC" -Architecture ${{ matrix.arch }}
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem dist -Filter *.msix | ForEach-Object { "{0}  {1:N1} MB  {2}" -f $_.Name, ($_.Length / 1MB), (Get-FileHash $_.FullName -Algorithm SHA256).Hash }
+          git status --short
+
+      - name: Self-tests of the smoke scripts
+        shell: pwsh
+        run: |
+          pwsh -NoProfile -File scripts/smoke-release.ps1 -SelfTest
+          pwsh -NoProfile -File scripts/smoke-gate.ps1 -SelfTest
+          pwsh -NoProfile -File scripts/capture-ui.ps1 -SelfTest
+
+      - name: Smoke
+        id: smoke
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force spike-out | Out-Null
+          $package = "dist/RORORO-Store-${{ matrix.arch }}-$env:SMOKE_VERSION.msix"
+          $started = Get-Date
+          pwsh -NoProfile -File scripts/smoke-release.ps1 -Package $package -Version $env:SMOKE_VERSION -Tag HEAD -RequireTagCommit -KeepWork 2>&1 | Tee-Object -FilePath spike-out/smoke-console.txt
+          $code = $LASTEXITCODE
+          "smoke exit $code after $([int]((Get-Date) - $started).TotalSeconds) s" | Tee-Object -FilePath spike-out/smoke-exit.txt
+          "exit=$code" >> $env:GITHUB_OUTPUT
+          exit 0
+
+      # Second question, same spike: can the runner register the package and start it by its
+      # identity? This is the row every report lists as not run ("Installed package").
+      - name: Installed-package probe
+        if: always()
+        continue-on-error: true
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = Get-ChildItem dist -Filter "RORORO-Store-${{ matrix.arch }}-$env:SMOKE_VERSION.msix" | Select-Object -First 1
+          $kits = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
+          $makeappx = Get-ChildItem $kits -Directory | Where-Object { $_.Name -match '^10\.' } | Sort-Object Name -Descending |
+            ForEach-Object { Join-Path $_.FullName 'x64\makeappx.exe' } | Where-Object { Test-Path $_ } | Select-Object -First 1
+          $payload = Join-Path $env:RUNNER_TEMP 'installed-payload'
+          & $makeappx unpack /p $package.FullName /d $payload /o | Out-Null
+          "unpacked to $payload (makeappx exit $LASTEXITCODE)"
+
+          reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /v AllowDevelopmentWithoutDevLicense /t REG_DWORD /d 1 /f | Out-Null
+          "developer mode switch set (reg exit $LASTEXITCODE)"
+
+          $realFolder = Join-Path $env:LOCALAPPDATA 'ROROROblox'
+          "real data folder before: $(Test-Path $realFolder)"
+
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          Add-AppxPackage -Register (Join-Path $payload 'AppxManifest.xml')
+          "registered in $([int]$sw.Elapsed.TotalSeconds) s"
+          $pkg = Get-AppxPackage -Name 626LabsLLC.RoRoRoBlox
+          if (-not $pkg) { throw 'the package is not registered after Add-AppxPackage -Register' }
+          "identity: $($pkg.Name) $($pkg.Version) $($pkg.Architecture); family $($pkg.PackageFamilyName); signature $($pkg.SignatureKind); development mode $($pkg.IsDevelopmentMode)"
+          "install location: $($pkg.InstallLocation)"
+
+          [xml]$manifest = Get-Content (Join-Path $payload 'AppxManifest.xml')
+          $appId = $manifest.Package.Applications.Application.Id
+          "application id: $appId"
+          $ext = 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\PackageRepository\Extensions'
+          foreach ($kind in 'windows.protocol', 'windows.startupTask') {
+            $key = Join-Path $ext $kind
+            if (Test-Path $key) { "$kind entries: $(@(Get-ChildItem $key -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'RoRoRo|rororo|roblox' } | ForEach-Object { $_.PSChildName } | Select-Object -Unique) -join '; ')" }
+            else { "${kind}: no key at $key" }
+          }
+          foreach ($scheme in 'rororo', 'roblox-rororo', 'rororoblox') {
+            "HKCU\Software\Classes\${scheme}: $(Test-Path "HKCU:\Software\Classes\$scheme")"
+          }
+          "protocols in the manifest: $((@($manifest.GetElementsByTagName('uap10:Protocol')) + @($manifest.GetElementsByTagName('uap:Protocol')) | ForEach-Object { $_.Name }) -join ', ')"
+
+          $sw.Restart()
+          Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!$appId"
+          $proc = $null
+          while ($sw.Elapsed.TotalSeconds -lt 45) {
+            $proc = Get-Process ROROROblox.App -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+            if ($proc) { break }
+            Start-Sleep -Milliseconds 300
+          }
+          if (-not $proc) {
+            "no window after 45 s; processes: $(@(Get-Process ROROROblox.App -ErrorAction SilentlyContinue | ForEach-Object { $_.Id }) -join ', ')"
+          } else {
+            "started by identity: window '$($proc.MainWindowTitle)' in $([math]::Round($sw.Elapsed.TotalSeconds, 1)) s; process $($proc.Id) at $($proc.Path)"
+          }
+          Start-Sleep -Seconds 8
+
+          $redirected = Join-Path $env:LOCALAPPDATA "Packages\$($pkg.PackageFamilyName)\LocalCache\Local\ROROROblox"
+          "real data folder after: $(Test-Path $realFolder); files: $(@(Get-ChildItem $realFolder -Recurse -File -ErrorAction SilentlyContinue).Count)"
+          "package data folder: $(Test-Path $redirected); files: $(@(Get-ChildItem $redirected -Recurse -File -ErrorAction SilentlyContinue).Count)"
+          foreach ($folder in $realFolder, $redirected) {
+            Get-ChildItem $folder -Recurse -File -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object {
+              "--- $($_.FullName)"
+              $stream = [IO.File]::Open($_.FullName, 'Open', 'Read', 'ReadWrite'); $reader = New-Object IO.StreamReader($stream)
+              $lines = $reader.ReadToEnd() -split "`n"; $reader.Dispose(); $stream.Dispose()
+              $lines | Select-Object -First 25
+              New-Item -ItemType Directory -Force spike-out/installed | Out-Null
+              Set-Content -Path (Join-Path spike-out/installed $_.Name) -Value $lines
+            }
+          }
+
+          Get-Process ROROROblox.App -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep -Seconds 2
+          Remove-AppxPackage -Package $pkg.PackageFullName
+          "removed; still registered: $([bool](Get-AppxPackage -Name 626LabsLLC.RoRoRoBlox))"
+          "package data folder after removal: $(Test-Path $redirected)"
+
+      - name: Gate
+        if: always()
+        shell: pwsh
+        run: |
+          pwsh -NoProfile -File scripts/smoke-gate.ps1 -Version $env:SMOKE_VERSION 2>&1 | Tee-Object -FilePath spike-out/gate-console.txt
+          "gate exit $LASTEXITCODE" | Tee-Object -FilePath spike-out/gate-exit.txt
+          exit 0
+
+      - name: Collect the reports and the app's logs
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force spike-out/reports, spike-out/logs | Out-Null
+          if (Test-Path dist/smoke) { Copy-Item dist/smoke/* spike-out/reports -Recurse -Force }
+          $n = 0
+          Get-ChildItem ([IO.Path]::GetTempPath()) -Directory -Filter 'rororo-smoke-*' -ErrorAction SilentlyContinue | ForEach-Object {
+            Get-ChildItem $_.FullName -Recurse -File -Include *.log, last-exit.json -ErrorAction SilentlyContinue |
+              Where-Object { $_.Length -lt 5MB -and $_.FullName -notmatch '\\payload\\' } | ForEach-Object {
+                $n++
+                Copy-Item $_.FullName (Join-Path spike-out/logs ("{0:D2}-{1}-{2}" -f $n, $_.Directory.Name, $_.Name)) -Force
+              }
+          }
+          "collected $n log file(s)"
+          Get-ChildItem spike-out -Recurse -File | ForEach-Object { "{0}  {1} bytes" -f $_.FullName, $_.Length }
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spike-runner-smoke-${{ matrix.arch }}
+          path: spike-out/
+          retention-days: 14
+
+      - name: The answer
+        if: always()
+        shell: pwsh
+        run: |
+          if ('${{ steps.smoke.outputs.exit }}' -ne '0') { Write-Host "::error::the smoke did not pass on ${{ matrix.runner }} (exit '${{ steps.smoke.outputs.exit }}')"; exit 1 }
+          "the smoke passed on ${{ matrix.runner }}"

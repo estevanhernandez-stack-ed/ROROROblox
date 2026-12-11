@@ -122,11 +122,11 @@ $breaks = @(
     }
     [pscustomobject]@{
         Name = 'unreadable-store'; Kind = 'patched'
-        What = 'the seeded saved-games file gains a row that is not a game; the app reads the whole file as empty and says nothing'
+        What = 'the seeded saved-games file is cut short and is no longer JSON; the app reads it as empty'
         Version = $null; Flags = @(); Remove = @(); Decoy = $false
         Patches = @(, @(
                 '        Add-Check ''Seeded profile'' ''pass'' ($seedRun.LastLine.Replace($dataSeeded, ''a new test folder''))',
-                '        Add-Check ''Seeded profile'' ''pass'' ($seedRun.LastLine.Replace($dataSeeded, ''a new test folder'')); $favPath = Join-Path $dataSeeded ''favorites.json''; $favText = Get-Content -LiteralPath $favPath -Raw; $favCut = $favText.LastIndexOf('']''); Set-Content -LiteralPath $favPath -Value ($favText.Substring(0, $favCut) + '', 42 '' + $favText.Substring($favCut)) -NoNewline -Encoding utf8'))
+                '        Add-Check ''Seeded profile'' ''pass'' ($seedRun.LastLine.Replace($dataSeeded, ''a new test folder'')); $favPath = Join-Path $dataSeeded ''favorites.json''; $favText = Get-Content -LiteralPath $favPath -Raw; $favCut = $favText.LastIndexOf('']''); Set-Content -LiteralPath $favPath -Value $favText.Substring(0, $favCut) -NoNewline -Encoding utf8'))
         MustFail = @('Seeded rows'); Evidence = 'Smoke Saved Game'
     }
     [pscustomobject]@{

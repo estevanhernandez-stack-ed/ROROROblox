@@ -175,7 +175,7 @@ added after it and run alone. Every row is from the third run unless it says oth
 | The first instance ended by force, not closed | Clean exit, Second start | "exit code -1; ... last-exit.json: 'running'"; the next start logs "Previous session ended: unknown" |
 | A file written into the folder the run must leave alone (a decoy stands in for the real one) | Real data folder | "1 difference(s): added: ...written-during-the-run.txt" |
 | The seeded `favorites.json` gains a `null` row | Seeded log | "[WRN] ...FavoriteGameStore favorites.json had 1 unusable row(s); they were dropped and the rest kept." |
-| The seeded `favorites.json` gains a row that is not an object (`42`) | Seeded rows | "not on the main window: Smoke Saved Game" |
+| The seeded `favorites.json` is cut short and is no longer JSON (until that afternoon: gains a row that is not an object, `42`) | Seeded rows | "not on the main window: Smoke Saved Game" |
 | The seeded `accounts.dat` overwritten with words | Seeded log | "[WRN] ...AccountStore accounts.dat was unreadable; recovered 5 account(s) from accounts.dat.bak." |
 | `accounts.dat` and `accounts.dat.bak` both overwritten | Seeded start, Seeded rows, About page version, Seeded walk, Seeded log | "windows: MainWindow, 'Saved accounts can't be unlocked'"; all eight names missing |
 | This user denied read on the seeded `accounts.dat` (run alone, after the third run) | Seeded rows, Seeded walk, Seeded log | "[ERR] ...MainViewModel Loading the saved accounts failed (UnauthorizedAccessException)"; the walk: "23 export-accounts: ... left open after its close: ShellWindow, 'Nothing to export'" |
@@ -193,6 +193,11 @@ What the two that got through the first time taught:
   reads the same empty list and saves it over the file. The favorites cases in
   `StoreWrongShapeTests` and `StoreSalvageTests` are a `null` row and a row with no name; neither
   uses a row that is not an object. Whether the other stores share the gap was not looked at.
+  **Fixed the same afternoon on its own branch (PR #347):** the private-server and history stores
+  shared it, and all three now read their list row by row, so a junk row costs that row and is
+  named in a warning. A build with that fix keeps the saved game when `42` is added, so this
+  break changed to a file cut short, which reads as empty before the fix and after it. Run again
+  on the package built from `bb5f8296`: caught on Seeded rows.
 - **A damaged vault is recovered from its backup.** The break expected missing rows; the app
   read `accounts.dat.bak`, showed all five and warned. That is the 1.39 fix working on shipped
   bytes. The break now expects the warning, and a second break damages both files.
@@ -366,6 +371,108 @@ real data folder at 1,679 files and 0 differences. The gate on that package and 
 pass`, exit 0. This is a Store x64 package only; no sideload package was built for it, and the
 reports went to a scratch folder so the two filed for 1.44 stay as they were.
 
+## The runner spike (item 8), 2026-12-11
+
+A throwaway workflow on the `spike/runner-smoke` branch, never merged (kept as
+`spikes/runner/spike-runner-smoke.yml`). A workflow that is not on the default branch cannot be
+started by hand, so its trigger was a push to that one branch. It went further than the item
+asked: each runner built the Store package for its own architecture with
+`finalize-store-build.ps1`, then ran the whole of `smoke-release.ps1` on it with
+`-Tag HEAD -RequireTagCommit`, then the gate.
+
+| Question | `windows-latest` (x64) | `windows-11-arm` (arm64) |
+|---|---|---|
+| Does a window appear, and does UI Automation resolve it | yes: main window in 5.4 s | yes: main window in 4.7 s |
+| The whole smoke | exit 0, 26 checks passed, 1 not run, in 133 s | exit 0, 26 checks passed, 1 not run, in 199 s |
+| The walk, the languages | 15 of 15, 16 of 16, 27 of 27 with the restart in Russian | the same |
+| The gate | pass | pass |
+| PowerShell 7 | 7.6.10 | 7.6.10 |
+| The session | interactive, session 2, Explorer running, 1024x768 | the same |
+| `makeappx` | SDK 10.0.26100 | SDK 10.0.22621 and 10.0.26100; the x64 tool ran |
+| The job, start to end | 4 min 27 s | 6 min 59 s |
+
+Runs: [48859565423](https://github.com/estevanhernandez-stack-ed/ROROROblox/actions/runs/48859565423)
+(the smoke) and
+[48861249472](https://github.com/estevanhernandez-stack-ed/ROROROblox/actions/runs/48861249472)
+(the smoke again, plus the probe below; 238 s and 195 s). **This is the first time an arm64
+build of RoRoRo was started by anyone.** It is a package built on the runner from the spike
+branch, not the arm64 package that shipped as 1.44.
+
+**A second question, same spike: can a runner start the package by its identity?** Yes, on both.
+The package was unpacked, developer mode was switched on in the registry, and
+`Add-AppxPackage -Register AppxManifest.xml` took 1 to 2 s. Windows listed
+`626LabsLLC.RoRoRoBlox 1.44.0.0` with the family name `626LabsLLC.RoRoRoBlox_wz1chhb2h2v4a`
+(the Store install's own), unsigned, in development mode. Started through
+`shell:AppsFolder\<family>!ROROROblox`, a window came up in 2.4 s (x64) and 2.5 s (arm64). Its
+nine first-run files went to the package's own folder
+(`…\Packages\<family>\LocalCache\Local\ROROROblox`) and the real folder was never created,
+which is the 2026-10-11 measurement again on a clean machine. `HKCU\Software\Classes\roblox-rororo`
+existed after registration. Removing the package removed its data folder.
+
+What the runner did not show:
+
+- Four rows prove nothing there, because a clean machine has nothing to disturb: the real data
+  folder (0 files), the registry values (0 and 1), Roblox clients and Roblox's folder (0 files).
+- The network cut heard 7 hosts where this PC hears 8 (`clientsettingscdn.roblox.com` is missing).
+  Not examined; a machine with no Roblox installed is the likely reason and it is not shown.
+- The probe read the process's main-window title as empty on both runners, and the Sandbox did
+  the same, so the probe's "window" is a window handle and a start line in the log, not a title.
+- A report's time is the runner's local time: UTC on one, Pacific on the other.
+- The installed-package probe registers an unpacked payload. It does not install a signed
+  package, and it did not walk the app or read the two extension registrations beyond the one
+  registry key.
+
+**What it would take to get the Store packages there (question 6).** Two ways, and the spike only
+tried the first. (a) The runner builds them, as it did here: the packages that go to Partner
+Center are then the runner's, downloaded from the run with their reports, and the gate matches
+them by hash as it does now. (b) The packages are built on this PC and sent up (a draft-release
+asset or an artifact), and the runner starts those bytes. The sideload package is the catch in
+(a): it is signed with the dev certificate, which lives on this PC and nowhere in GitHub.
+
+## The Sandbox spike (item 9), 2026-12-11
+
+Windows Sandbox was already enabled on this PC (Windows 11 Pro), with the `wsb` command line. The
+kit is `spikes/sandbox/`: a `.wsb` with the kit folder read-only, a results folder writable,
+networking off, and a logon command. No download was needed: the kit's PowerShell 7 is a copy of
+the one installed here.
+
+| Question | Answer |
+|---|---|
+| Did it run without a click | yes, from two commands: `wsb start --config …`, then `wsb connect --id …`. Start alone is headless: no window, no logon session, and the logon command waits. A command can be run as System without a session, but nothing renders there |
+| How long | 102 s from start to the last line of the report |
+| Was the sideload package installed for real | yes: `RORORO-Sideload-x64-1.44.0.0.msix` (the shipped one) in 4 s, signature kind Developer, under `C:\Program Files\WindowsApps`, with its certificate in `LocalMachine\TrustedPeople` inside the sandbox only |
+| Did the window render | yes, in 4.1 s; the screenshot shows the Welcome over the main window and the language notice |
+| Did the walk resolve | yes: the Welcome was closed by its own close, then 14 of 15 surfaces OK in 52 s. The one failure is `25 import-accounts`, whose automation id is newer than 1.44, the same result the shipped bytes give on this PC |
+| Where the data landed | the package's own folder (7 files); the real folder was never created |
+| Can an unpacked Store payload be registered there | yes: the shipped 1.44 Store x64 payload, with developer mode switched on, registered in 1 s and started in 4.1 s |
+| The log with no network | 69 lines, no warning, no error |
+
+Two things the first attempt found:
+
+- **The `dev-cert.cer` at the repo root is not the certificate that signed the shipped sideload
+  package.** The first install failed with `0x800B0109`. The package's signer has the thumbprint
+  `8232F92D…` and expires 2029-05-14; the stray `.cer` has `4D745C22…` and expires 2029-08-12.
+  Same subject, another key. The kit now reads the public certificate out of the package's own
+  signature (`Get-AuthenticodeSignature`), which cannot be the wrong one. The `.cer` is
+  untracked, so nobody outside this PC has it.
+- The sideload package and the Store payload share one identity, so the kit removes the first
+  before it registers the second.
+
+Not shown by the Sandbox: arm64 (the host is x64); the Velopack Setup; a walk of the registered
+Store payload; the languages or the seeded pass inside it (the smoke script itself was not run
+there, since it unpacks with `makeappx` and a sandbox has no SDK). The RBX15 kit the roadmap
+cites is still not in the local clone, whose last commit is 2026-10-18, before the kit's date.
+
+## What the two spikes say about the lane (item 10), not decided
+
+- **The runner can carry the Store packages**, both architectures, on a clean machine every time,
+  in five to seven minutes, with nothing running on the owner's PC. It needs the packages to be
+  there (question 6).
+- **The Sandbox can carry what must be installed signed**: the sideload package today, the
+  Velopack Setup by the same route. x64 only, and it opens a window on this PC's desktop.
+- Either can fill the "Installed package" row: the runner by registering the payload, the
+  Sandbox by a real install.
+
 ## Not measured by this run
 
 - **A start beside a game window.** No game was open, so ruling 3's real question (does a start
@@ -375,7 +482,9 @@ reports went to a scratch folder so the two filed for 1.44 stay as they were.
   controls: the check proves the right satellite loaded, not that every string is translated.
 - The seeded pass with the proxy unset. Not run on purpose: it would send the made-up cookies to
   Roblox.
-- arm64, and any installed package.
+- The arm64 package that shipped as 1.44, and the shipped packages as the Store installs them. (An
+  arm64 build made on a runner was started and passed; a registered payload and a sideload
+  install were started in the spikes above.)
 - Whether a connector process attached to the test instance (item 9).
 
 ## Left on the machine

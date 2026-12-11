@@ -2587,3 +2587,20 @@ One swap. The direct download has not been run.
 **Measured:** the 12:42 report fails the gate by name. Four changes to the rule each failed the gate's self-test.
 
 **What would reopen it:** a lane that builds from a tag instead of `HEAD` (the ref changes, the rule does not); a second check that a release must prove and a plain run only notes.
+
+### 2026-12-11 — Both isolated lanes hold: a runner passes the whole smoke on x64 and arm64, and Windows Sandbox installs and walks the sideload package
+
+**Context:** run-list items 8 and 9 of the release smoke gate, started on the owner's word the same afternoon. The question behind both: where do the packages get started when it should not be on the owner's PC, and who starts arm64 and an installed package, which no lane had.
+
+**Measured:**
+
+- **GitHub runners.** `windows-latest` and `windows-11-arm` each built the Store package for its own architecture and passed the whole smoke with `-Tag HEAD -RequireTagCommit` (26 checks, 1 not run) and the gate, in 133 s and 199 s. The session is interactive, UI Automation resolves, PowerShell 7 is present. A registered payload started by its identity on both, with its data in the package's own folder. First start of any arm64 build.
+- **Windows Sandbox.** Two commands and no click (`wsb start`, `wsb connect`), 102 s: the shipped sideload package installed with its certificate trusted inside the sandbox only, the window rendered, 14 of 15 surfaces walked (the fifteenth is newer than 1.44), and the unpacked Store payload registered and started. Networking off.
+
+**Choices made in the spikes:** the runner spike ran the real smoke on a real package, not only the capture walk the item named, because a pass there settles more than a window does. Its trigger was a push to a throwaway branch, since a workflow off the default branch cannot be started by hand. The Sandbox kit copies the installed PowerShell 7, so nothing was downloaded, and reads the signing certificate out of the package itself after the repo-root `dev-cert.cer` turned out to be another key.
+
+**Not decided (the owner's):** how Store packages reach a runner (it builds the release packages, or this PC sends them up); which lane carries what in item 10. The measurements point at the runner for the Store packages on both architectures and the Sandbox for what must be installed signed (the sideload package, the Velopack Setup), since the dev certificate lives on this PC and not in GitHub.
+
+**Not known:** anything about the arm64 package that shipped as 1.44; a signed install on a runner; the Velopack Setup anywhere; whether a Roblox client runs in either place.
+
+**What would reopen it:** runner images losing the interactive session or the SDK; `wsb connect` needing a click on another Windows build.

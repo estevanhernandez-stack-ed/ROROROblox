@@ -68,19 +68,21 @@ Stop classes: **go** needs nothing more than the word to start the list. **hold*
 
 ## Part two: the isolated lane (items 8 to 11)
 
-- [ ] **8. Spike: can a GitHub runner show the window and drive it?**
+- [x] **8. Spike: can a GitHub runner show the window and drive it?**
   Spec ref: `design.md` > 4; `brief.md` rulings 1, 4 and 6
   What to build: a throwaway workflow on a branch, manual trigger only: on `windows-latest` and `windows-11-arm`, build the app, start it on a test folder, run `capture-ui.ps1 -Verify`, upload the log and report. One hour, then a written answer in `known-answers.md`: does a window appear, does UI Automation resolve it, does PowerShell 7 exist, how long it takes, and what it would take to get the Store packages there (a temporary draft-release asset, or a rebuild).
   Acceptance: Done when the answer is written with the run links, yes or no per runner.
   Verify: the runs.
   Stop class: **hold**. It pushes a branch and runs Actions minutes; pushing is the owner's word.
+  Done 2026-12-11 on the owner's word. Yes on both runners, and more than the item asked: each built its own Store package and passed the whole smoke (26 checks, the nine languages included) and the gate, x64 in 133 s and arm64 in 199 s. PowerShell 7 is there (7.6.10). A registered package was also started by its identity on both. The trigger was a push to the spike branch, not a manual one: a workflow off the default branch cannot be started by hand. Runs 48859565423 and 48861249472; table and limits in `known-answers.md`. Question 6 has two answers on the table (the runner builds the release packages, or this PC sends them up) and is the owner's.
 
-- [ ] **9. Spike: can Windows Sandbox run the kit unattended?**
+- [x] **9. Spike: can Windows Sandbox run the kit unattended?**
   Spec ref: `design.md` > 4; Roadmap Now 4
   What to build: a `.wsb` with a read-only mapped folder (one package, the kit, a portable PowerShell 7) and a writable results folder, networking off, a logon command that installs the sideload package with the dev certificate trusted inside the sandbox only, starts the app, runs the walk and writes the report. One hour, then a written answer: did it run without a click, did the window render, did the walk resolve, can an unpacked Store payload be registered there. Also look for the RBX15 kit the roadmap cites, which was not found in the local clone.
   Acceptance: Done when the answer is written with the report it produced, or with the point where it stopped.
   Verify: the report file in the results folder.
   Stop class: **hold**. It opens a Sandbox window on the owner's desktop and needs his word. Getting a portable PowerShell is a download and needs his word too.
+  Done 2026-12-11 on the owner's word. Yes to all four: no click (`wsb start`, then `wsb connect`; start alone is headless and the logon command waits for a session), 102 s, the shipped sideload package installed for real and its window rendered, 14 of 15 surfaces walked (the fifteenth is an id newer than 1.44), and the unpacked Store payload registered and started. Nothing was downloaded: the kit's PowerShell 7 is a copy of the installed one. The first attempt failed on trust and found that the repo-root `dev-cert.cer` is not the certificate that signed the shipped sideload package; the kit reads the certificate from the package's signature now. The RBX15 kit was not found. Kit in `spikes/sandbox/`, table in `known-answers.md`.
 
 - [ ] **10. Build the isolated lane on the spike that held**
   Spec ref: `design.md` > 4. Depends on 3, 4, 6 and on 8 or 9.
