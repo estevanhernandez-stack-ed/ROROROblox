@@ -2604,3 +2604,21 @@ One swap. The direct download has not been run.
 **Not known:** anything about the arm64 package that shipped as 1.44; a signed install on a runner; the Velopack Setup anywhere; whether a Roblox client runs in either place.
 
 **What would reopen it:** runner images losing the interactive session or the SDK; `wsb connect` needing a click on another Windows build.
+
+### 2026-12-11 — A list store is read row by row: one junk row costs that row, not the file
+
+**Context:** a staged break in the release smoke put a row that is not an object (`42`) into `favorites.json`, and Saved games came up empty with no log line. `FavoriteGameStore.LoadAsync` read the whole file in one typed pass; `JsonSerializer` throws on the first row of the wrong type, and the `catch (JsonException)` returned an empty list. The next add or remove would have saved that empty list over the file. The row checks added in the stability work (`StoreShape.GoodRows`) only see rows that survive the typed read: a null row, or a row with a missing name. `PrivateServerStore` and `SessionHistoryStore` had the same read and the same hole; 31 new test cases failed on main across the three.
+
+**Decided:**
+
+- **`StoreShape.ReadListFile`** parses the file once as a document and reads each row on its own. A row that is not an object, or that holds a field of the wrong type, is dropped and counted, and the rest are kept. The three list stores use it.
+- **A file that is not JSON still reads as empty, and now says so once** (`{File} could not be read as JSON`), with the file name and never the path or the content. It was silent.
+- **A list that is not a list** (`"favorites": 42`, a root that is an array) is the wrong-shape warning the missing list already had.
+- **A leading byte order mark is not damage.** Windows PowerShell's `Set-Content -Encoding UTF8` writes one, and it made the whole file unreadable.
+- **A `version` of the wrong type does not cost the rows;** a whole-number version is written back as it was read.
+
+**Not changed:** a file that is not JSON at all is still replaced by the next save. Keeping a copy aside first is a new file in the data folder and a separate decision. The map-shaped stores (session stats, streamer identities, the icon cache, consent) were not examined for the same hole.
+
+**Measured:** 31 cases red before, green after; 12 changes to the fix each failed a test. On the smoke branch (PR #346) the `unreadable-store` break stages this exact row and expects the old silent result, so that break changes to a file that is not JSON.
+
+**What would reopen it:** a fourth list store written with a typed whole-file read; a field whose wrong type should cost less than the row.

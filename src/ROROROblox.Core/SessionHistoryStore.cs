@@ -221,27 +221,23 @@ public sealed class SessionHistoryStore : ISessionHistoryStore, IDisposable
             return new SessionsBlob(Version: 1, Sessions: []);
         }
 
-        try
+        // Row by row (StoreShape.ReadListFile): one row of the wrong type used to throw out of a typed
+        // read of the whole file and empty the History with no log line.
+        var read = StoreShape.ReadListFile<LaunchSession>(bytes, "sessions", JsonOptions);
+        switch (read.State)
         {
-            var blob = JsonSerializer.Deserialize<SessionsBlob>(bytes, JsonOptions);
-            if (blob?.Sessions is null)
-            {
+            case ListFileState.Unreadable:
+                _shape.ReportUnreadable(_filePath, "empty");
+                return new SessionsBlob(Version: 1, Sessions: []);
+            case ListFileState.NoList:
                 _shape.Report(_filePath, "empty");
                 return new SessionsBlob(Version: 1, Sessions: []);
-            }
-            // One bad row (null, or no account name) costs that row, not the whole History.
-            var good = StoreShape.GoodRows(blob.Sessions, out var dropped, s => s.AccountDisplayName is not null);
-            if (dropped == 0)
-            {
-                return blob;
-            }
-            _shape.ReportDropped(_filePath, dropped);
-            return new SessionsBlob(Version: 1, Sessions: good);
         }
-        catch (JsonException)
-        {
-            return new SessionsBlob(Version: 1, Sessions: []);
-        }
+
+        // One bad row (unreadable, null, or no account name) costs that row, not the whole History.
+        var good = StoreShape.GoodRows(read.Rows, out var refused, s => s.AccountDisplayName is not null);
+        _shape.ReportDropped(_filePath, read.Dropped + refused);
+        return new SessionsBlob(Version: read.Version ?? 1, Sessions: good);
     }
 
     private async Task SaveAsync(SessionsBlob blob)

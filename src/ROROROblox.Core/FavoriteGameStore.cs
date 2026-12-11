@@ -275,29 +275,25 @@ public sealed class FavoriteGameStore : IFavoriteGameStore, IDisposable
             return new FavoritesBlob(Version: 1, Favorites: []);
         }
 
-        try
+        // Row by row, not one typed pass over the file: a row that is not an object, or one with a
+        // field of the wrong type, used to throw here and take every saved game with it (2026-12-11).
+        var read = StoreShape.ReadListFile<FavoriteGame>(bytes, "favorites", JsonOptions);
+        switch (read.State)
         {
-            var blob = JsonSerializer.Deserialize<FavoritesBlob>(bytes, JsonOptions);
-            if (blob?.Favorites is null)
-            {
-                // The literal null or a missing list: no rows to keep.
+            case ListFileState.Unreadable:
+                // Not JSON. Empty rather than fail; the user can re-add. Said once, where it used to be silent.
+                _shape.ReportUnreadable(_filePath, "empty");
+                return new FavoritesBlob(Version: 1, Favorites: []);
+            case ListFileState.NoList:
+                // The literal null, a missing list, or a list that is not a list: no rows to keep.
                 _shape.Report(_filePath, "empty");
                 return new FavoritesBlob(Version: 1, Favorites: []);
-            }
-            // One bad row (null, or no name) costs that row, not the file.
-            var good = StoreShape.GoodRows(blob.Favorites, out var dropped, f => f.Name is not null);
-            if (dropped == 0)
-            {
-                return blob;
-            }
-            _shape.ReportDropped(_filePath, dropped);
-            return blob with { Favorites = good };
         }
-        catch (JsonException)
-        {
-            // Corrupt favorites file -- return empty rather than fail. User can re-add.
-            return new FavoritesBlob(Version: 1, Favorites: []);
-        }
+
+        // One bad row (unreadable, null, or no name) costs that row, not the file.
+        var good = StoreShape.GoodRows(read.Rows, out var refused, f => f.Name is not null);
+        _shape.ReportDropped(_filePath, read.Dropped + refused);
+        return new FavoritesBlob(Version: read.Version ?? 1, Favorites: good);
     }
 
     private async Task SaveAsync(FavoritesBlob blob)
