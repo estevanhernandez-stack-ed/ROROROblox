@@ -32,6 +32,10 @@
     <!-- The endpoint probe (tools/EndpointProbe). Referenced so its redaction and its "never prints a
          cookie" guarantee are under the unit suite, not just a manual grep. Same direction as above. -->
     <ProjectReference Include="..\..\tools\EndpointProbe\EndpointProbe.csproj" />
+    <!-- The release smoke's seeder (tools/SmokeSeed). Referenced so its refusals (a folder that is not
+         empty, the real data folder) and the made-up profile it writes are under the unit suite. Same
+         direction as above: tests -> tool -> Core. -->
+    <ProjectReference Include="..\..\tools\SmokeSeed\SmokeSeed.csproj" />
   </ItemGroup>
 
   <!-- Modal XAML copied next to the test binary so ModalDefaultButtonSafetyTests can assert that

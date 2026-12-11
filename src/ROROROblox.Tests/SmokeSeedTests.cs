@@ -1,0 +1,174 @@
+using System.IO;
+using System.Text.RegularExpressions;
+using ROROROblox.App.About;
+using ROROROblox.App.Localization;
+using ROROROblox.Core;
+using ROROROblox.SmokeSeed;
+
+namespace ROROROblox.Tests;
+
+/// <summary>
+/// The release smoke's seeder (tools/SmokeSeed): a made-up profile written through the app's own
+/// stores, and the refusals that keep it out of any folder that is not an empty test folder.
+/// </summary>
+public class SmokeSeedTests : IDisposable
+{
+    private readonly string _root;
+    private readonly string _target;
+    private readonly string _real;
+    private static readonly DateTimeOffset Now = new(2026, 12, 11, 15, 0, 0, TimeSpan.Zero);
+
+    public SmokeSeedTests()
+    {
+        _root = Path.Combine(Path.GetTempPath(), $"ROROROblox-smokeseed-{Guid.NewGuid():N}");
+        _target = Path.Combine(_root, "target");
+        _real = Path.Combine(_root, "stand-in-for-the-real-folder");
+        Directory.CreateDirectory(_target);
+        Directory.CreateDirectory(_real);
+    }
+
+    public void Dispose()
+    {
+        try { Directory.Delete(_root, recursive: true); } catch { /* best effort */ }
+    }
+
+    [Fact]
+    public async Task SeededAccounts_LoadThroughAccountStore_WithFiveRowsAndTheirSetup()
+    {
+        var result = await SmokeSeeder.SeedAsync(_target, _real, Now);
+        Assert.True(result.Ok, result.Message);
+
+        var store = new AccountStore(Path.Combine(_target, SmokeSeeder.AccountsFile));
+        var rows = await store.ListAsync();
+
+        Assert.Equal(5, rows.Count);
+        Assert.Equal(SmokeSeeder.Accounts.Select(a => a.Name), rows.OrderBy(r => r.SortOrder).Select(r => r.DisplayName));
+        Assert.Single(rows, r => r.IsMain);
+        Assert.Equal("SmokeMain", rows.Single(r => r.IsMain).DisplayName);
+        Assert.All(rows, r => Assert.True(r.RobloxUserId > 9_000_000_000_000, "a seeded user id sits above any id Roblox has assigned"));
+
+        var noted = rows.Single(r => r.DisplayName == "SmokeAltOne");
+        Assert.Equal("Made-up note for the smoke run.", noted.Note);
+        Assert.Equal("#17d4fa", noted.CaptionColorHex);
+        Assert.Equal("Second alt", rows.Single(r => r.DisplayName == "SmokeAltTwo").LocalName);
+        Assert.Equal(new[] { "farm", "trade" }, rows.Single(r => r.DisplayName == "SmokeAltThree").Tags);
+        Assert.False(rows.Single(r => r.DisplayName == "SmokeAltFour").IsSelected);
+
+        // The cookie that comes back is the made-up word that went in, not something cookie-shaped.
+        Assert.Equal("smoke-made-up-cookie-1", await store.RetrieveCookieAsync(rows.Single(r => r.IsMain).Id));
+    }
+
+    [Fact]
+    public async Task SeededGameAndHistory_LoadThroughTheirStores()
+    {
+        Assert.True((await SmokeSeeder.SeedAsync(_target, _real, Now)).Ok);
+
+        var games = await new FavoriteGameStore(Path.Combine(_target, SmokeSeeder.FavoritesFile)).ListAsync();
+        var game = Assert.Single(games);
+        Assert.Equal(SmokeSeeder.GameName, game.Name);
+        Assert.Equal(SmokeSeeder.GamePlaceId, game.PlaceId);
+
+        var history = await new SessionHistoryStore(Path.Combine(_target, SmokeSeeder.HistoryFile)).ListAsync();
+        Assert.Equal(SmokeSeeder.HistoryRows, history.Count);
+        Assert.All(history, s => Assert.NotNull(s.EndedAtUtc));
+        Assert.All(history, s => Assert.True(s.LaunchedAtUtc < Now));
+    }
+
+    [Fact]
+    public async Task SeededProfile_HoldsBothFirstRunMarkers_UnderTheAppsOwnNames()
+    {
+        Assert.True((await SmokeSeeder.SeedAsync(_target, _real, Now)).Ok);
+
+        Assert.True(File.Exists(Path.Combine(_target, SmokeSeeder.WelcomeMarker)));
+        Assert.True(File.Exists(Path.Combine(_target, SmokeSeeder.LanguageNoticeMarker)));
+        // The seeder references Core only, so it spells these names itself. Pin them to the app's.
+        Assert.Equal(SmokeSeeder.WelcomeMarker, Path.GetFileName(WelcomeWindow.SentinelPath));
+        Assert.Equal(SmokeSeeder.LanguageNoticeMarker, Path.GetFileName(LanguageNoticeSentinel.SentinelPath));
+        Assert.Equal(SmokeSeeder.AccountsFile, Path.GetFileName(AccountStore.DefaultPath()));
+        Assert.Equal(SmokeSeeder.FavoritesFile, Path.GetFileName(FavoriteGameStore.DefaultPath()));
+        Assert.Equal(SmokeSeeder.HistoryFile, Path.GetFileName(SessionHistoryStore.DefaultPath()));
+    }
+
+    [Fact]
+    public async Task NonEmptyFolder_IsRefused_AndNothingIsWritten()
+    {
+        var existing = Path.Combine(_target, "someone-elses-file.txt");
+        await File.WriteAllTextAsync(existing, "keep me");
+
+        var result = await SmokeSeeder.SeedAsync(_target, _real, Now);
+
+        Assert.False(result.Ok);
+        Assert.Contains("is not empty", result.Message);
+        Assert.Equal(new[] { existing }, Directory.GetFileSystemEntries(_target));
+        Assert.Equal("keep me", await File.ReadAllTextAsync(existing));
+    }
+
+    [Fact]
+    public async Task TheRealDataFolder_IsRefused_ItselfInsideItAndAroundIt()
+    {
+        var inside = Path.Combine(_real, "sub");
+        Directory.CreateDirectory(inside);
+
+        foreach (var folder in new[] { _real, _real + Path.DirectorySeparatorChar, _real.ToUpperInvariant(), inside, _root })
+        {
+            var result = await SmokeSeeder.SeedAsync(folder, _real, Now);
+            Assert.False(result.Ok, $"'{folder}' was seeded");
+            Assert.Contains("real data folder", result.Message);
+        }
+
+        Assert.Empty(Directory.GetFileSystemEntries(inside));
+        Assert.Equal(new[] { inside }, Directory.GetFileSystemEntries(_real));
+        Assert.Empty(Directory.GetFileSystemEntries(_target));
+    }
+
+    [Fact]
+    public void AFolderWhoseNameOnlyStartsLikeTheRealOne_IsNotTakenForIt()
+    {
+        var lookalike = _real + "-test";
+        Directory.CreateDirectory(lookalike);
+
+        Assert.Null(SmokeSeeder.RefusalFor(lookalike, _real));
+    }
+
+    [Theory]
+    [InlineData(null, "Give one folder")]
+    [InlineData("", "Give one folder")]
+    [InlineData("relative\\folder", "not a full path")]
+    public void NoFolderOrARelativeOne_IsRefused(string? folder, string expected)
+    {
+        Assert.Contains(expected, SmokeSeeder.RefusalFor(folder, _real));
+    }
+
+    [Fact]
+    public async Task AFolderThatDoesNotExist_IsRefused_AndNotCreated()
+    {
+        var missing = Path.Combine(_root, "typo");
+
+        var result = await SmokeSeeder.SeedAsync(missing, _real, Now);
+
+        Assert.False(result.Ok);
+        Assert.Contains("does not exist", result.Message);
+        Assert.False(Directory.Exists(missing));
+    }
+
+    [Fact]
+    public async Task NothingSeeded_LooksLikeASecretOrAPersonsPath()
+    {
+        Assert.True((await SmokeSeeder.SeedAsync(_target, _real, Now)).Ok);
+
+        // The shapes the commit guard scans for: Roblox's cookie warning prefix, and a user-profile path.
+        var cookieShape = new Regex(@"WARNING:-DO-NOT-SHARE-THIS|ROBLOSECURITY", RegexOptions.IgnoreCase);
+        var seeded = SmokeSeeder.Accounts.Select(a => a.Cookie)
+            .Append(await File.ReadAllTextAsync(Path.Combine(_target, SmokeSeeder.FavoritesFile)))
+            .Append(await File.ReadAllTextAsync(Path.Combine(_target, SmokeSeeder.HistoryFile)))
+            .ToList();
+
+        Assert.All(seeded, text => Assert.DoesNotMatch(cookieShape, text));
+        Assert.All(SmokeSeeder.Accounts, a => Assert.StartsWith("smoke-made-up-cookie-", a.Cookie));
+        Assert.All(seeded, text => Assert.DoesNotContain(@":\Users\", text, StringComparison.OrdinalIgnoreCase));
+        // Every picture address points at a host that can never resolve.
+        var urls = Regex.Matches(string.Join('\n', seeded), @"https?://[^""\s\\]+").Select(m => m.Value).ToList();
+        Assert.NotEmpty(urls);
+        Assert.All(urls, u => Assert.Equal("smoke.invalid", new Uri(u).Host));
+    }
+}
