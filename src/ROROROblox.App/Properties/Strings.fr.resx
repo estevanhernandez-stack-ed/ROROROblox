@@ -1837,7 +1837,7 @@
     <value>La vérification humaine est restée sans réponse.</value>
   </data>
   <data name="Shell_Landing_FollowOffer" xml:space="preserve">
-    <value>Lancer ce compte en suivant à partir de maintenant</value>
+    <value>Désormais, lancer ce compte en suivant</value>
   </data>
   <data name="Shell_Status_InGame" xml:space="preserve">
     <value>Dans un jeu</value>

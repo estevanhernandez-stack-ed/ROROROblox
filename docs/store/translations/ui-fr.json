@@ -1306,7 +1306,7 @@
   "Shell_Landing_Dropped": "Roblox a déconnecté ce client ({0}).",
   "Shell_Landing_ConnectionLost": "Roblox a perdu la connexion au serveur de jeu.",
   "Shell_Landing_CheckUnanswered": "La vérification humaine est restée sans réponse.",
-  "Shell_Landing_FollowOffer": "Lancer ce compte en suivant à partir de maintenant",
+  "Shell_Landing_FollowOffer": "Désormais, lancer ce compte en suivant",
   "RobloxLine_SignInRefused": "Roblox a refusé la connexion sur ce PC (erreur 403). Réinitialiser la connexion enregistrée de Roblox a déjà permis de régler ce problème.",
   "Shell_Status_SignInRefused": "Roblox a refusé la connexion.",
   "RobloxLine_SignInResetting": "Réinitialisation de la connexion de Roblox.",

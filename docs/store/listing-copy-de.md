@@ -92,25 +92,33 @@ Bekannte Roblox-Probleme — Probleme auf Roblox-Seite, was zu tun ist und welch
 Erneut beitreten, wenn es ausfällt — ein Alt, der gekickt wurde oder außerhalb des Spiels hängt, wird geschlossen und tritt von selbst erneut bei, nie dein Hauptkonto
 ```
 
-## What's new in this version (v1.43.1.0, ≤1500 chars)
+## What's new in this version (v1.44.0.0, ≤1500 chars)
 
-> **Synced 2026-12-09** from `whats-new-1.43.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-11** from `whats-new-1.44.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.43.1.0
+v1.44.0.0
 
-Zurücksetzen bei Roblox-Fehler 403 bei der Anmeldung
+RoRoRo sagt jetzt, warum ein Konto nicht angekommen ist
 
-• Neu: Manchmal lehnt der Roblox-Client selbst die Anmeldung für
-  jedes Konto auf einem PC ab (Fehler 403). RoRoRo sagt das
-  jetzt oben in seinem Fenster, und eine Schaltfläche setzt die
-  gespeicherte Roblox-Anmeldung zurück und startet erneut.
-  Offene Spiele bleiben offen.
-• Neu: Eine Einstellung, die aus ist, bis du sie einschaltest,
-  führt dieses Zurücksetzen von selbst aus, wenn kein Spiel
-  offen ist.
-• Neu: Liegt RoRoRo hinter einem anderen Fenster, zeigt eine
-  Benachrichtigung am Infobereich, wo die Schaltfläche ist.
+• Neu: Hält Roblox ein Konto an seiner Bot-Prüfung an, steht
+  das in der Zeile des Kontos, solange das Fenster noch offen
+  ist, und auch, wo du sie löst: in der Roblox-App auf deinem
+  Handy.
+• Neu: Trennt Roblox ein Konto, zeigt die Zeile den Code von
+  Roblox und sagt, ob vorher eine Bot-Prüfung unbeantwortet
+  blieb. Der Verlauf behält das.
+• Neu: Die Benachrichtigung für ein Konto, das rausgeflogen
+  ist, nennt jetzt den Grund und kommt, sobald die Prüfung
+  erscheint, nicht erst, wenn das Fenster zugeht.
+• Neu: Solange ein Konto an einer Prüfung hängt, startet
+  RoRoRo es nicht von selbst: nicht der automatische
+  Wiedereinstieg, nicht der Start aller Konten, kein Plugin.
+  Dein eigener Klick zum Starten geht weiter durch.
+
+RoRoRo liest das aus der Logdatei von Roblox auf deinem PC und
+sendet nichts Neues irgendwohin. Es drückt und tippt nie im
+Roblox-Fenster. Die Prüfung löst du selbst.
 
 Beende RoRoRo, bevor du aus dem Store aktualisierst: Rechtsklick
 auf das Symbol im Infobereich, dann „Beenden“. Ein Update, das

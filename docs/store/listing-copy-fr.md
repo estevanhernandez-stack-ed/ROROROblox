@@ -92,26 +92,35 @@ Problèmes Roblox connus — les problèmes côté Roblox, que faire, et la fonc
 Rejoindre à nouveau s'il décroche — un alt expulsé ou coincé hors du jeu est fermé et rejoint à nouveau tout seul, jamais votre compte principal
 ```
 
-## What's new in this version (v1.43.1.0, ≤1500 chars)
+## What's new in this version (v1.44.0.0, ≤1500 chars)
 
-> **Synced 2026-12-09** from `whats-new-1.43.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-11** from `whats-new-1.44.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.43.1.0
+v1.44.0.0
 
-Une réinitialisation pour l'erreur 403 de Roblox à la connexion
+RoRoRo dit maintenant pourquoi un compte n'est pas arrivé
 
-• Nouveau : le client de Roblox refuse parfois lui-même la
-  connexion pour tous les comptes d'un PC (erreur 403). RoRoRo
-  le dit désormais en haut de sa fenêtre, et un bouton
-  réinitialise la connexion enregistrée de Roblox puis relance.
-  Les jeux que vous avez ouverts restent ouverts.
-• Nouveau : un réglage, désactivé tant que vous ne l'activez
-  pas, lance cette réinitialisation tout seul quand aucun jeu
-  n'est ouvert.
-• Nouveau : quand RoRoRo est derrière une autre fenêtre, une
-  notification près de la zone de notification indique où se
-  trouve le bouton.
+• Nouveau : quand Roblox arrête un compte à sa vérification
+  humaine, la ligne du compte le dit tant que la fenêtre est
+  encore ouverte, et dit où la passer : dans l'application
+  Roblox sur votre téléphone.
+• Nouveau : quand Roblox déconnecte un compte, la ligne
+  affiche le code de Roblox et dit si une vérification
+  humaine est restée sans réponse avant. L'historique le
+  garde.
+• Nouveau : l'alerte pour un compte qui a décroché dit
+  désormais pourquoi, et elle part quand la vérification
+  apparaît, pas quand la fenêtre finit par se fermer.
+• Nouveau : tant qu'un compte est arrêté à une vérification,
+  RoRoRo ne le lance pas tout seul : ni la reconnexion
+  automatique, ni le lancement de tous les comptes, ni un
+  plugin. Votre propre clic pour le lancer passe toujours.
+
+RoRoRo lit cela dans le fichier journal de Roblox sur votre
+PC et n'envoie rien de nouveau nulle part. Il n'appuie ni ne
+tape jamais dans la fenêtre Roblox. La vérification, c'est à
+vous de la passer.
 
 Quittez RoRoRo avant de mettre à jour depuis le Store : clic
 droit sur l'icône de la zone de notification, puis « Quitter ».

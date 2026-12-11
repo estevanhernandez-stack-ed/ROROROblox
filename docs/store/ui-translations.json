@@ -13,8 +13,8 @@
     "tr",
     "id"
   ],
-  "sourceCommit": "dee31d2f",
-  "generatedUtc": "2026-12-11T07:21:30+00:00",
+  "sourceCommit": "5a07e6b6",
+  "generatedUtc": "2026-12-11T07:35:43+00:00",
   "sourceOfTruth": "src/ROROROblox.App/Properties/Strings.resx (en) + docs/store/translations/ui-<culture>.json — corrections are edits to the ui-<culture>.json, then re-run gen-culture-resx.py and this script",
   "fields": [
     {
@@ -8533,7 +8533,7 @@
       "field": "Shell_Landing_FollowOffer",
       "en": "Launch this account by following from now on",
       "translations": {
-        "fr": "Lancer ce compte en suivant à partir de maintenant",
+        "fr": "Désormais, lancer ce compte en suivant",
         "de": "Dieses Konto ab jetzt per Folgen starten",
         "ru": "Отныне запускать этот аккаунт следом",
         "pt-br": "Iniciar esta conta seguindo de agora em diante",

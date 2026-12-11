@@ -68,19 +68,21 @@ Branch `spec/now1-say-why-not-landed`, attended. Spec: `docs/superpowers/specs/2
   Stop class: go
   Built 2026-12-11 (`dee31d2f`), form O1 (a small secondary button on the facts line). Shown under the Human check badge to an unmarked alt, never to the main. The click goes through the existing toggle and only ever sets. **Once:** the click spends the offer, before the mark is written, so a failed write still takes it off the row; it comes back at a check that follows a join. The mark's own toggle does not spend it, and there is no dismiss control (the mock assumed none). Six broken guarantees: five failed a test, the sixth (spending does not tell the row) had none and has one now.
 
-- [ ] **9. The new strings pass the translation verifier**
+- [x] **9. The new strings pass the translation verifier**
   Spec ref: CLAUDE.md > the eight culture catalogs; `scripts/export-ui-translations.py`
   What to build: `python scripts/export-ui-translations.py`, slice `docs/store/ui-translations.json` to the keys items 5, 7 and 8 added, ingest from a pushed commit, review per language, apply fixes to the `ui-<culture>.json` sources and regenerate. The push is the owner's word. Size S.
   Acceptance: Done when every new key in the eight cultures has a verdict and no open fix, and `CultureKeyParityFenceTests` passes.
   Verify: the verifier's review status for the batch; the full suite.
   Stop class: go
+  Run 2026-12-11 against `5a07e6b6` (the owner's store-flow word covered the push): 14 strings in eight languages, 112 pairs, one language per call, **106 approve, 6 revise.** One fix taken: French `Shell_Landing_FollowOffer`, rewritten as "Désormais, lancer ce compte en suivant" (the verifier's own wording would have said the account follows itself), source and resx regenerated. Five overruled, reasons in `docs/store/submission-packet-1.44.0.0.md` section 7: German "Bot-Prüfung" in four strings, and one Russian clause that matches its three sibling clauses. Those five still read "revise" in the tool, so "no open fix" is the builder's call and not the tool's; no approval was recorded there. `CultureKeyParityFenceTests` passes in the full suite.
 
-- [ ] **10. Docs, disclosure and a whole green suite**
+- [x] **10. Docs, disclosure and a whole green suite**
   Spec ref: CLAUDE.md > Decisions, Hard rules; `docs/PRIVACY.md`; `docs/features.md`
   What to build: `docs/PRIVACY.md` says RoRoRo reads Roblox's client log for the clients it launched, while they run, keeps the outcome and its time and nothing else, and sends nothing but the alert text to the places the user chose. The next reviewer letter says the same. `docs/features.md` gains the row; `docs/support/roblox-human-check.md` says what the row and the alert now show; `docs/decisions.md` gains the entries already on the dashboard; `CLAUDE.md` gains one hard rule (read-only follower, bind on the join line only, no launch awaits it, nothing automatic launches a check-pending account, the tests that hold each). The human-check ledger gets session A as a row. Size S.
   Acceptance: Done when the build has 0 errors, the full suite passes, and the docs name what was run and what was not.
   Verify: the two commands in the header.
   Stop class: go
+  Done 2026-12-11 (`5a07e6b6`, and the 1.44 release commit for the letter). **`docs/PRIVACY.md` does not say what this item said it would.** The item says the app reads the log "for the clients it launched"; the watch follows every client log being written while a client it started runs, because it cannot know whose log it is before the join line. PRIVACY and the reviewer letter say that. There is no switch for the read. Full suite on the stamped tree: 4,850 unit and 27 harness passed.
 
 - [ ] **11. The first real occurrence, read against the build**
   Spec ref: spec > What cannot be tested before release

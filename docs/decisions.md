@@ -2457,3 +2457,23 @@ One swap. The direct download has not been run.
 **Not known:** whether any of it holds on a real check, since none has happened with the build running (run list item 11; nothing is staged). What a refused join looks like for any reason other than the check. Whether Roblox keeps these line shapes across client updates.
 
 **What would reopen it:** the first real occurrence disagreeing with the row, the alert or a hold; the owner picking differently on the mock; a Roblox update that changes a line (the row then says nothing, which is the designed failure); a sample for one of the unbuilt codes.
+
+### 2026-12-11 — 1.44 release prep: what the store-flow word covered, the listing stays, five verifier calls overruled
+
+**Context:** The owner's message, 2026-12-11 about 00:08 CST: "once your done with the long run please run the fully autonomous store flow. I am pre approving your drafting messages. We will leave it unpublished if it gets approved in case I need to updatre the privacy page". He had not picked on the row mock and has not read the copy.
+
+**Decisions:**
+
+- **What the word covers.** The stamp, one pull request with the feature and the release documents, its merge, the tag, the packages, and the Store submission through the API up to and including the commit to certification. Not the Publish click, not the GitHub release going Latest, not the clan post. The submission is held at `Release` (publish mode is manual) for him.
+- **One pull request, not two.** The feature has not been on `main`; splitting it from its release documents would put a tree on `main` that says 1.43.1 and carries 1.44's behaviour.
+- **The listing is audited and not edited.** The long description's "Rejoin if it drops out" line now has an exception (no automatic rejoin while a human check stands). It stays as written: the rejoin it promised never worked into a check, the replacement claim would rest on a hold that has not met a real check, and the What's new says it for this release. A clause is proposed for the release after the first real occurrence. The feature list keeps three badges for the same reason.
+- **The What's new says where the app reads from and that it answers nothing.** "RoRoRo reads this from Roblox's own log file on your PC and sends nothing new anywhere. It never presses or types in the Roblox window. The check is yours to pass." A reader who sees "human check" beside a multi-account launcher should not have to wonder.
+- **The reviewer letter leads with the read** and names what a search of the diff finds: one `https://` address (a help page, opened in the browser on a click) and `gamejoin.roblox.com` twice, as words matched in a log.
+- **Translation verifier, 112 pairs: one fix taken, five overruled.** Taken: the French follow offer, rewritten, because the verifier's own fix ("en le suivant") changed the meaning. Overruled: German "Bot-Prüfung" in four strings (the verifier wants "Mensch-Prüfung", a word-for-word rendering; the Russian term is built the same way as the German and passed), and one Russian banner clause that matches its three siblings.
+- **Section 3 of the letter is measured on the stamped tree,** so its file count (32) is the one a reviewer gets from the tag.
+
+**Measured:** against `v1.43.1.0`, shipped source 32 files, +2,636 / -38; in the added lines, zero input or native calls, zero registry, zero process starts or ends, zero file writes; `runFullTrust` alone in all three built packages. Plugin catalog drift check: five entries, all `ok`. Full suite on the stamped tree: 4,850 unit and 27 harness passed.
+
+**Not known:** what the listing verifier says about the What's new (it needs the pushed commit; recorded in the packet when run). Whether the owner changes the privacy page, which is why the submission is held.
+
+**What would reopen it:** the owner reading the copy and wanting a line changed before he publishes (the What's new cannot change on a committed submission, so that is a new submission); a certification question about the log read.

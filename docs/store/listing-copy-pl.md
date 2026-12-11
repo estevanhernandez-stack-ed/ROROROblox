@@ -91,23 +91,34 @@ Znane problemy Roblox — problemy po stronie Roblox, co robić i która funkcja
 Dołącz ponownie, jeśli wypadnie — alt wyrzucony albo taki, który utknął poza grą, jest zamykany i sam dołącza ponownie, nigdy twoje główne konto
 ```
 
-## What's new in this version (v1.43.1.0, ≤1500 chars)
+## What's new in this version (v1.44.0.0, ≤1500 chars)
 
-> **Synced 2026-12-09** from `whats-new-1.43.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-11** from `whats-new-1.44.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.43.1.0
+v1.44.0.0
 
-Reset przy błędzie 403 Roblox podczas logowania
+RoRoRo mówi teraz, dlaczego konto nie weszło do gry
 
-• Nowość: klient Roblox czasem sam odrzuca logowanie każdego
-  konta na komputerze (błąd 403). RoRoRo mówi o tym teraz u góry
-  swojego okna, a jeden przycisk resetuje zapisane logowanie
-  Roblox i uruchamia ponownie. Otwarte gry zostają otwarte.
-• Nowość: ustawienie, wyłączone, dopóki go nie włączysz,
-  wykonuje ten reset samo, gdy żadna gra nie jest otwarta.
-• Nowość: gdy RoRoRo jest za innym oknem, powiadomienie przy
-  zasobniku pokazuje, gdzie jest przycisk.
+• Nowość: gdy Roblox zatrzyma konto na weryfikacji
+  człowieka, wiersz konta mówi o tym, póki okno jest jeszcze
+  otwarte, i podpowiada, gdzie ją przejść: w aplikacji
+  Roblox na telefonie.
+• Nowość: gdy Roblox rozłączy konto, wiersz pokazuje kod
+  Roblox i mówi, czy wcześniej weryfikacja człowieka
+  pozostała bez odpowiedzi. Historia to zachowuje.
+• Nowość: alert o koncie, które wypadło z gry, podaje teraz
+  powód i przychodzi, gdy pojawia się weryfikacja, a nie
+  dopiero gdy okno się zamknie.
+• Nowość: dopóki konto stoi na weryfikacji, RoRoRo nie
+  uruchamia go samo: ani automatyczny powrót, ani
+  uruchomienie wszystkich kont, ani plugin. Twoje własne
+  kliknięcie, by je uruchomić, nadal działa.
+
+RoRoRo odczytuje to z pliku dziennika Roblox na twoim
+komputerze i niczego nowego nigdzie nie wysyła. Nigdy nie
+naciska ani nie pisze w oknie Roblox. Weryfikację
+przechodzisz ty.
 
 Zakończ RoRoRo przed aktualizacją ze Store: kliknij prawym
 przyciskiem ikonę w zasobniku i wybierz „Zakończ”. Aktualizacja,
