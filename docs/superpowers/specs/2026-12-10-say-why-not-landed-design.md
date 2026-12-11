@@ -27,6 +27,24 @@ Roadmap Now 1, ratified 2026-12-10. Evidence:
 > claimed is not followed after the first pid exits; and a launch handed to a tray client whose log was
 > created outside the window is bound only once it joins, so a join refused there is written down
 > unbound and shown nowhere.
+>
+> **2026-12-11.** Design 5 (the alert) is built, and the row's mock is drawn and waiting for the owner
+> (`mocks/row-mocks.html` in the run folder). Four more places where the code, not the body, is what holds:
+>
+> 7. **The alert's title reads "⟨name⟩ is stopped at a human check"**, and the line under it says
+>    "Roblox is asking for a human check. Clear it in the Roblox app on your phone." The title's words
+>    have to stay under half of the tray balloon's 63 characters, or a long account name cuts the words
+>    instead of the name.
+> 8. **"One alert a session" ends at a join, not at the exit.** A check cleared on the phone is followed
+>    by a join; a drop hours later is new, and holding the rule to the exit would have swallowed it.
+> 9. **An account presence cannot see** (no user id, expired, limited) has no second signal to wait for,
+>    so a disconnect or lost connection in its log raises the alert at once.
+> 10. **A logged disconnect that presence never confirmed before the window closed** rides the ordinary
+>    close alert, with its reason.
+>
+> The mock also found that Design 4's sentence does not fit where Design 4 puts it: at the declared
+> 900 px the status line has about 290 px, and the sentence is cut before "Clear it". The mock offers
+> the owner a short status line with the instruction on the facts line. Design 4 is not changed until he picks.
 
 ## The problem
 

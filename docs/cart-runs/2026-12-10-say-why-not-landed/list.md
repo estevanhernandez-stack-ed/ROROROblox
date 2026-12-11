@@ -34,6 +34,7 @@ Branch `spec/now1-say-why-not-landed`, attended. Spec: `docs/superpowers/specs/2
   Acceptance: Done when the owner has seen the frames and said which stand.
   Verify: the owner's word.
   Stop class: go
+  Drawn 2026-12-10: `mocks/row-mocks.html`, static, made-up names, every frame at the declared 900 px. Still open: the owner's word. Four picks are put to him, each with a recommendation: where the sentence sits (A as the spec has it, or B: a short status line and the where-it-clears sentence on the facts line; B recommended, because at 900 px the name column is about 290 px and the spec's sentence is cut before "Clear it"), the offer's form (O1 a small secondary button, recommended; O2 quiet cyan text), the symbol (G1 U+2611 ticked box; G2 U+26E8 shield, recommended: at 11 px the ticked box and Needs verification's squared key are both a small box with a mark, side by side and one colour), and the compact row (C1 the sentence; C2 the badge's symbol and word, recommended: it fits 380 px and adds no string). Assumed and listed on the page for his word: an amber dot for all five states, no dismiss on the offer, the badge shares the Needs verification colour.
 
 - [ ] **5. The row says what happened**
   Spec ref: spec > Design 4. Depends on 3 and on 4's approval.
@@ -42,12 +43,13 @@ Branch `spec/now1-say-why-not-landed`, attended. Spec: `docs/superpowers/specs/2
   Verify: the full suite, and the screenshot comparison against item 4.
   Stop class: go
 
-- [ ] **6. The alert carries the reason, at the moment it is true**
+- [x] **6. The alert carries the reason, at the moment it is true**
   Spec ref: spec > Design 5. Depends on 3.
   What to build: an optional reason on `AlertTrigger`; `AccountDroppedOut` raised at `CheckWaiting` on the log alone, and at `Dropped` or `ConnectionLost` once presence also reads not in a game; wording at the site that words "dropped out" today (`Core/Discord/WebhookPayload.cs`) and in the ntfy and Pushover senders' titles. One alert a session from the log; the close alert for that session is not sent; a stale event (item 3) raises nothing. Destinations, mute, cadence and cooldown are the ones "dropped out" already has. Size M.
   Acceptance: Done when tests show session A raising exactly one alert, at the check, worded with the phone instruction; nothing at its drop or its exit; session C raising nothing until presence reads out of game, then one; a muted account raising none; a stale check raising none; the payload for each destination carrying the reason and no line of Roblox's log.
   Verify: the full suite. Remove the once-a-session rule and see session A raise three.
   Stop class: go
+  Built 2026-12-10/11: `DropReason` (kind, code, after a check, window open; no text field) on `AlertTrigger`; the wording in `WebhookPayload` (`DropReasonSentence`), which both phone senders and the toast already read; `MainViewModel.ApplyLanding` on the watch's `Changed`, marshalled like presence. `LandingChange` gained `ClientClosed`, so a state cleared by a join and a state cleared by the client's exit are told apart. `LandingAlertTests`: 24, with sessions A and C read from their fixtures through a real watch. Ten guarantees were broken one at a time: eight failed a test; two were second guards on a rule enforced a line later (one removed, one is `DropReason.From` and has its own test). Where the build tightened the spec, in the spec's banner: the title reads "is stopped at a human check" (its tail has to stay under half the toast's 63 characters or a long name cuts the words); the once-a-session rule ends at a join, not at the exit (else a drop hours after a cleared check is swallowed); an account presence cannot see raises a logged drop at once; a logged drop presence never confirmed rides the close alert with its reason.
 
 - [ ] **7. Nothing automatic launches a check-pending account**
   Spec ref: spec > Design 6; `docs/roadmap.md` > Now 1, "It never relaunches into a check". Depends on 3. Open questions 1 and 2 decide two of its branches.

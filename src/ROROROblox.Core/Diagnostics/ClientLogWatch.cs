@@ -20,7 +20,12 @@ public enum ClientLogBindRule
 }
 
 /// <summary>An account's state changed. <see cref="Stale"/>: the event was already old when it was read, so it changes what is shown and raises nothing.</summary>
-public sealed record LandingChange(Guid AccountId, LandingState State, bool Stale);
+/// <remarks>
+/// <see cref="ClientClosed"/> tells the two ways a state goes back to nothing apart: the account joined a
+/// game (false), or its client exited and what the log said of that client is no longer true of anything
+/// (true). A subscriber that treats both as "it landed" would forget, at the exit, that it had spoken.
+/// </remarks>
+public sealed record LandingChange(Guid AccountId, LandingState State, bool Stale, bool ClientClosed = false);
 
 /// <summary>An account's client has exited and its log has had its last read. <see cref="FinalState"/> is what the log said at the end.</summary>
 public sealed record LandingEnded(Guid AccountId, int Pid, LandingState FinalState);
@@ -653,7 +658,7 @@ public sealed class ClientLogWatch : IDisposable
         if (!final.IsCheckPending && final.Kind != LandingKind.None)
         {
             _published.TryRemove(launch.AccountId, out _);
-            changes.Add(new LandingChange(launch.AccountId, LandingState.None, Stale: false));
+            changes.Add(new LandingChange(launch.AccountId, LandingState.None, Stale: false, ClientClosed: true));
         }
     }
 

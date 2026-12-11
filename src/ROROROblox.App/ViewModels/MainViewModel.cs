@@ -269,6 +269,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         _discordConfigService = discordConfigService;
         _log = log ?? NullLogger<MainViewModel>.Instance;
         ClientLogs = new ClientLogWatch(() => SignInLogDirectory, log: _log);
+        // Raised on the watch's own threads; marshalled like presence. Nothing here is awaited by a launch.
+        ClientLogs.Changed += (_, change) => _ui.Invoke(() => ApplyLanding(change));
 
         // AccountRecycler (Task 8) is built here, not injected — its LaunchDelegate needs to call
         // back into THIS instance's own launch path (LaunchForRecycleAsync) so a recycle raises
@@ -3827,6 +3829,11 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
         _ui.Invoke(() =>
         {
+            // A new client is a new session for the log's alerts: what was said, or was waiting to be
+            // said, about the client before it is over.
+            _logAlertSent.Remove(e.AccountId);
+            _logDropAwaitingPresence.Remove(e.AccountId);
+
             var summary = Accounts.FirstOrDefault(a => a.Id == e.AccountId);
             if (summary is null) return;
             summary.IsRunning = true;
@@ -4038,6 +4045,14 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                     summary.LastLaunchTarget = null;
                 }
 
+                // A drop Roblox's client log reported, with the window still open (Roadmap Now 1).
+                // The log line stands in for "the process is gone", which the rule below waits for and
+                // which never came on 2026-12-09: the window sat disconnected for three hours.
+                if (summary.IsRunning && _logDropAwaitingPresence.TryGetValue(summary.Id, out var loggedDrop))
+                {
+                    RaiseLandingAlert(summary, loggedDrop, lastGameName);
+                }
+
                 // Presence-confirmed close: the row was active, presence now says not-in-game,
                 // and the process is also gone — both signals agree, so stamp the close. This is
                 // the close-stamp the deferred OnProcessExited handed off to presence (the ghost
@@ -4062,13 +4077,18 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                         _expectedCloses.Remove(summary.Id);
                         _log.LogDebug("Suppressed a dropped-out alert for {AccountId}: the close was user-initiated.", summary.Id);
                     }
+                    else if (LogAlreadySpokeForThisSession(summary.Id))
+                    {
+                        // One alert a session from the log; the close that follows is the same news.
+                    }
                     else
                     {
                         // Both names travel: RenderName is what every destination shows by
                         // default, DisplayName is used only by the clan channel. See AlertTrigger.
                         RaiseAlerts([new AlertTrigger(
                             AlertKind.AccountDroppedOut, summary.Id, summary.RenderName,
-                            summary.DisplayName, lastGameName, PrivateBytes: null, e.OccurredAtUtc)]);
+                            summary.DisplayName, lastGameName, PrivateBytes: null, e.OccurredAtUtc,
+                            Reason: TakeAwaitedDropReason(summary.Id))]);
                     }
                 }
             }
@@ -4788,10 +4808,108 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             _log.LogDebug("Suppressed a dropped-out alert for {AccountId}: the close was user-initiated.", summary.Id);
             return;
         }
+        if (LogAlreadySpokeForThisSession(summary.Id)) return;
         RaiseAlerts([new AlertTrigger(
             AlertKind.AccountDroppedOut, summary.Id, summary.RenderName,
-            summary.DisplayName, lastGameName, PrivateBytes: null, occurredAtUtc)]);
+            summary.DisplayName, lastGameName, PrivateBytes: null, occurredAtUtc,
+            Reason: TakeAwaitedDropReason(summary.Id))]);
     }
+
+    // ---- Roadmap Now 1: the dropped-out alert, raised from Roblox's client log -------------------
+
+    /// <summary>
+    /// Accounts whose current client has already had an alert raised from its log. One alert a session
+    /// from this path, and the close alert that would follow for that session is not sent. Cleared when
+    /// the account joins a game (it landed; whatever happens next is new), when the close alert it stood
+    /// in for is swallowed, and when the account's next client attaches. UI thread only.
+    /// </summary>
+    private readonly HashSet<Guid> _logAlertSent = [];
+
+    /// <summary>
+    /// A disconnect or lost connection the log reported while presence still read "in a game". It is
+    /// held until presence reads out of a game, then raised with its reason. UI thread only.
+    /// </summary>
+    private readonly Dictionary<Guid, LandingState> _logDropAwaitingPresence = [];
+
+    /// <summary>
+    /// UI-thread body of the client-log handler (internal for tests, like <see cref="ApplyPresence"/>).
+    /// <para>
+    /// A human check on screen raises the alert on the log alone: presence cannot see a check, and a
+    /// client stopped at one can read as in a game for hours. A disconnect or a lost connection waits
+    /// for presence to agree, because a client can reconnect; an account presence cannot see (no user
+    /// id, expired, limited) has nothing to wait for and raises at once. A refused join with no check
+    /// drawn raises nothing: the row says it, and the alert waits for the check. An event that was
+    /// already old when it was read raises nothing.
+    /// </para>
+    /// </summary>
+    internal void ApplyLanding(LandingChange change)
+    {
+        var state = change.State;
+        if (state.Kind == LandingKind.None)
+        {
+            // Joined: it landed, so the session's one alert is spent on nothing. A client that closed
+            // keeps both marks: the close alert reads them, and the next attach clears them.
+            if (!change.ClientClosed)
+            {
+                _logAlertSent.Remove(change.AccountId);
+                _logDropAwaitingPresence.Remove(change.AccountId);
+            }
+            return;
+        }
+
+        if (change.Stale || IsShuttingDown()) return;
+
+        var summary = Accounts.FirstOrDefault(a => a.Id == change.AccountId);
+        if (summary is null) return;
+
+        switch (state.Kind)
+        {
+            case LandingKind.CheckWaiting:
+                RaiseLandingAlert(summary, state, summary.CurrentGameName);
+                break;
+
+            case LandingKind.Dropped or LandingKind.ConnectionLost:
+                var presenceCanConfirm = summary.RobloxUserId is > 0 && !summary.SessionExpired && !summary.SessionLimited;
+                var presenceAlreadyAgrees = !summary.InGame
+                    && summary.PresenceUpdatedAtUtc is { } read && state.AtUtc is { } at && read >= at;
+                if (!presenceCanConfirm || presenceAlreadyAgrees)
+                {
+                    RaiseLandingAlert(summary, state, summary.CurrentGameName);
+                }
+                else
+                {
+                    _logDropAwaitingPresence[summary.Id] = state;
+                }
+                break;
+        }
+    }
+
+    private void RaiseLandingAlert(AccountSummary summary, LandingState state, string? gameName)
+    {
+        _logDropAwaitingPresence.Remove(summary.Id);
+        if (IsShuttingDown()) return;
+        if (WasCloseExpected(summary.Id, DateTimeOffset.UtcNow)) return;
+        if (DropReason.From(state, windowOpen: summary.IsRunning) is not { } reason) return;
+        if (!_logAlertSent.Add(summary.Id)) return;
+
+        RaiseAlerts([new AlertTrigger(
+            AlertKind.AccountDroppedOut, summary.Id, summary.RenderName,
+            summary.DisplayName, gameName, PrivateBytes: null, state.AtUtc ?? DateTimeOffset.UtcNow,
+            Reason: reason)]);
+    }
+
+    /// <summary>True, once, when this session's alert already went out from the log.</summary>
+    private bool LogAlreadySpokeForThisSession(Guid accountId)
+    {
+        if (!_logAlertSent.Remove(accountId)) return false;
+        _logDropAwaitingPresence.Remove(accountId);
+        _log.LogDebug("Suppressed a dropped-out alert for {AccountId}: the client log already raised this session's alert.", accountId);
+        return true;
+    }
+
+    /// <summary>The reason of a logged drop that presence never got to confirm before the client closed, if there is one.</summary>
+    private DropReason? TakeAwaitedDropReason(Guid accountId) =>
+        _logDropAwaitingPresence.Remove(accountId, out var state) ? DropReason.From(state, windowOpen: false) : null;
 
     private bool WasCloseExpected(Guid accountId, DateTimeOffset atUtc) =>
         _expectedCloses.TryGetValue(accountId, out var asked) && atUtc - asked <= ExpectedCloseWindow;

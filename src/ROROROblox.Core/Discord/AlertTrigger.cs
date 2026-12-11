@@ -1,3 +1,4 @@
+using ROROROblox.Core.Diagnostics;
 using ROROROblox.Core.Metrics;
 
 namespace ROROROblox.Core.Discord;
@@ -96,6 +97,37 @@ public enum AutoRejoinPauseReason
 }
 
 /// <summary>
+/// Why an account dropped out, as Roblox's own client log told it (Roadmap Now 1, 2026-12-10). Carried
+/// on an <see cref="AlertTrigger"/> of <see cref="AlertKind.AccountDroppedOut"/> so the alert can say
+/// which thing happened and where it clears, instead of "dropped out" for all of them.
+/// <para>
+/// It is four plain values and no text: no line of Roblox's log can ride an alert, because this type
+/// has nowhere to put one. <see cref="Code"/> is the number Roblox gave for a disconnect, printed as a
+/// number; no code is given a meaning the logs have not shown. <see cref="WindowOpen"/> is true when
+/// the client's window was still up when the alert was raised, which is the 2026-12-09 case: a window
+/// that sat disconnected for three hours and looked alive.
+/// </para>
+/// </summary>
+public sealed record DropReason(LandingKind Kind, int? Code = null, bool AfterCheck = false, bool WindowOpen = false)
+{
+    /// <summary>
+    /// The reason a state gives an alert, or null for a state that is not alerted on: nothing, and a
+    /// refused join with no check on screen yet (the row says it; the alert waits for the check).
+    /// </summary>
+    public static DropReason? From(LandingState state, bool windowOpen)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        return state.Kind switch
+        {
+            LandingKind.CheckWaiting => new DropReason(LandingKind.CheckWaiting, WindowOpen: windowOpen),
+            LandingKind.Dropped => new DropReason(LandingKind.Dropped, state.Code, state.AfterCheck, windowOpen),
+            LandingKind.ConnectionLost => new DropReason(LandingKind.ConnectionLost, WindowOpen: windowOpen),
+            _ => null,
+        };
+    }
+}
+
+/// <summary>
 /// One alert-worthy event, carrying BOTH names.
 /// <para>
 /// <paramref name="DisplayName"/> is already rendered through streamer mode by the caller — it is
@@ -148,6 +180,11 @@ public enum AutoRejoinPauseReason
 /// is not running here sends the user to the wrong machine. Trailing and optional for the same
 /// "every older construction site compiles untouched" reason as the fields above.
 /// </para>
+/// <para>
+/// <paramref name="Reason"/> is why an <see cref="AlertKind.AccountDroppedOut"/> happened, when
+/// Roblox's client log said (2026-12-10). Null for every other kind, and for a drop-out the log had
+/// nothing to say about, which reads "dropped out" as it always has. Trailing and optional like the rest.
+/// </para>
 /// </summary>
 public sealed record AlertTrigger(
     AlertKind Kind,
@@ -160,4 +197,5 @@ public sealed record AlertTrigger(
     double? MetricValue = null,
     MetricRule? Rule = null,
     AutoRejoinPauseReason? PauseReason = null,
-    bool NotRunningHere = false);
+    bool NotRunningHere = false,
+    DropReason? Reason = null);

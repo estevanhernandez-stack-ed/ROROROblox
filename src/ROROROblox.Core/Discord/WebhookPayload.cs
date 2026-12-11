@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using ROROROblox.Core.Diagnostics;
 using ROROROblox.Core.Metrics;
 
 namespace ROROROblox.Core.Discord;
@@ -84,6 +85,12 @@ public sealed record WebhookPayload(string Title, string Body)
         // cutting the part that says what happened (2026-09-15).
         var (head, tail) = kind switch
         {
+            // A human check is not a drop-out: the client is still up and Roblox is waiting on a
+            // person. When every account in the alert is at one, the title says so (2026-12-10). The
+            // tail stays under half the toast's 63 so CapTitle cuts the name, never the verb. A mixed
+            // batch keeps "dropped out", and each line says its own reason.
+            AlertKind.AccountDroppedOut when named.All(t => t.Reason?.Kind == LandingKind.CheckWaiting) =>
+                (noun, named.Count == 1 ? " is stopped at a human check" : " are stopped at a human check"),
             AlertKind.AccountDroppedOut => (noun, " dropped out"),
             AlertKind.MemoryWarning => (noun, " — memory warning"),
             AlertKind.Recycled => (noun, " — recycled"),
@@ -108,6 +115,9 @@ public sealed record WebhookPayload(string Title, string Body)
 
         var lines = named.Select(t => kind switch
         {
+            // The reason Roblox's client log gave, after the same "name — game" the plain line has.
+            AlertKind.AccountDroppedOut when t.Reason is { } reason && DropReasonSentence(reason) is { } why =>
+                $"• {Name(t)}{(t.GameName is null ? "" : $" — {t.GameName}")} · {why}",
             AlertKind.MemoryWarning when t.PrivateBytes is { } b =>
                 $"• {Name(t)} — {b / 1024 / 1024 / 1024.0:0.0} GB · Recycle suggested",
             AlertKind.Recycled when t.PrivateBytes is { } b =>
@@ -150,6 +160,34 @@ public sealed record WebhookPayload(string Title, string Body)
 
         return new WebhookPayload(CapTitle(head, tail, envelope.Title), CapLines(lines, envelope.Body));
     }
+
+    /// <summary>
+    /// What Roblox's client log said about a drop-out, as a sentence (2026-12-10). The words are fixed
+    /// here and the only variable is the number Roblox gave: nothing from the log itself is ever
+    /// copied in. "It" is the account's client; the line already opens with the account's name. Null
+    /// for a kind this type does not word, so the caller falls back to the plain line.
+    /// </summary>
+    internal static string? DropReasonSentence(DropReason reason)
+    {
+        var open = reason.WindowOpen ? " The window is still open." : "";
+        return reason.Kind switch
+        {
+            LandingKind.CheckWaiting =>
+                "Roblox is asking for a human check. Clear it in the Roblox app on your phone.",
+            LandingKind.Dropped when reason.AfterCheck =>
+                $"Roblox disconnected it{CodeInBrackets(reason.Code, bare: true)} after the human check went unanswered.{open}",
+            LandingKind.Dropped =>
+                $"Roblox disconnected it{CodeInBrackets(reason.Code, bare: false)}.{open}",
+            LandingKind.ConnectionLost =>
+                $"Roblox lost the connection to the game server.{open}",
+            _ => null,
+        };
+    }
+
+    private static string CodeInBrackets(int? code, bool bare) =>
+        code is { } n
+            ? bare ? $" ({n.ToString(CultureInfo.InvariantCulture)})" : $" (code {n.ToString(CultureInfo.InvariantCulture)})"
+            : "";
 
     /// <summary>
     /// A metric breach's title, from the rule the FIRST trigger carries, as (head, tail). A batch
