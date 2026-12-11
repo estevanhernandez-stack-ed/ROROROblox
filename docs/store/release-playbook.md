@@ -188,7 +188,7 @@ default they agree by construction.
 > Spec, measurements and every break the script was watched failing:
 > `docs/cart-runs/2026-12-11-release-smoke-gate/`.
 
-Two commands, about three minutes each, before anything is tagged. A failure here costs nothing yet.
+Two commands, about three and a half minutes each (3 min 34 s measured with the nine languages), before anything is tagged. A failure here costs nothing yet.
 
 ```powershell
 pwsh scripts/smoke-release.ps1 -Package dist/RORORO-Store-x64-X.Y.Z.0.msix    -Version X.Y.Z.0 -Tag HEAD -RequireTagCommit

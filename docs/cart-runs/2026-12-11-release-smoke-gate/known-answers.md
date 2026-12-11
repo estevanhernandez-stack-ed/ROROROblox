@@ -356,6 +356,16 @@ self-test: the stamp not required when a report is picked, the required list emp
 counted as a pass, and only the newest report considered (a later run without the switches must
 not erase an earlier complete one).
 
+**The first run in the release's own order (13:05 to 13:10 CST).** Commit first (`bb5f8296`, a
+clean tree), then `finalize-store-build.ps1` at 1.44.0.0 (34 s, no change to the manifest or the
+csproj), then the smoke with `-Tag HEAD -RequireTagCommit` on that package (SHA-256 `7ebe2d50…`):
+exit 0 in 3 min 34 s, 26 checks passed, 1 not run (an installed package). "Stamped commit:
+bb5f8296 is HEAD", 15 of 15 and 16 of 16 surfaces, 27 of 27 language controls and the restart in
+Russian, 79 requests to 8 hosts behind the cut with 0 outside connections over 259 samples, the
+real data folder at 1,679 files and 0 differences. The gate on that package and report: `GATE:
+pass`, exit 0. This is a Store x64 package only; no sideload package was built for it, and the
+reports went to a scratch folder so the two filed for 1.44 stay as they were.
+
 ## Not measured by this run
 
 - **A start beside a game window.** No game was open, so ruling 3's real question (does a start
