@@ -44,10 +44,12 @@
 param(
     [string]$Package,
     [string]$Version,
-    # The tag whose commit the binary should be stamped with. Default: v<Version>.
+    # The ref whose commit the binary should be stamped with: a tag, a commit, or HEAD.
+    # Default: v<Version>. Before the tag exists, the playbook passes HEAD from the release commit.
     [string]$Tag,
-    # Fail, instead of noting, when the commit stamped into the binary is not the tag's commit.
-    # Off until the playbook builds after the release commit (1.44 was built before it).
+    # Fail, instead of noting, when the commit stamped into the binary is not that ref's commit,
+    # when the ref names nothing, or when the binary carries no commit. The playbook passes it
+    # since 2026-12-11, when the build moved after the release commit (1.44 was built before it).
     [switch]$RequireTagCommit,
     [string]$OutDir,
     [switch]$KeepWork,
@@ -196,6 +198,26 @@ function Test-CommitMatches {
     return $Stamped.Substring(0, $n) -eq $TagCommit.Substring(0, $n)
 }
 
+function Get-StampVerdict {
+    # The commit stamped into the binary against the commit a ref names. Both are passed in.
+    # Without -Require anything short of a match is a note: 1.44 was built before its release
+    # commit and that is on record. With -Require anything short of a match fails, a ref that
+    # names nothing included: a requirement that could not be checked has not been met.
+    param([string]$Stamped, [string]$RefCommit, [string]$RefName, [string]$ProductVersion, [switch]$Require)
+    $short = { param([string]$c) if ($c.Length -gt 8) { $c.Substring(0, 8) } else { $c } }
+    $soft = if ($Require) { 'fail' } else { 'note' }
+    if (-not $Stamped) {
+        return [pscustomobject]@{ Status = $soft; Detail = "the product version '$ProductVersion' carries no commit" }
+    }
+    if (-not $RefCommit) {
+        return [pscustomobject]@{ Status = $soft; Detail = "binary is stamped $(& $short $Stamped); $RefName names no commit in this clone, so it was not compared" }
+    }
+    if (Test-CommitMatches $Stamped $RefCommit) {
+        return [pscustomobject]@{ Status = 'pass'; Detail = "$(& $short $Stamped) is $RefName" }
+    }
+    return [pscustomobject]@{ Status = $soft; Detail = "binary is stamped $(& $short $Stamped) but $RefName is $(& $short $RefCommit): the package was built from another commit, or from a tree committed afterwards" }
+}
+
 function Get-AskedHost {
     # A proxy request line -> the host it names, lower case; anything else -> ''.
     #   "CONNECT presence.roblox.com:443 HTTP/1.1"      "GET http://example.invalid/a.png HTTP/1.1"
@@ -316,6 +338,20 @@ function Invoke-SelfTest {
     Assert-That (Test-CommitMatches 'abcdef12' 'abcdef1234567890') 'a short hash matches the long one it starts'
     Assert-That (-not (Test-CommitMatches 'abcdef12' '1234567890abcdef')) 'another commit does not match'
     Assert-That (-not (Test-CommitMatches '' 'abcdef12')) 'an empty stamp matches nothing'
+
+    $full = 'abcdef1234567890abcdef1234567890abcdef12'
+    $other = '1234567890abcdef1234567890abcdef12345678'
+    Assert-That ((Get-StampVerdict -Stamped $full -RefCommit $full -RefName 'v2.5.0.0').Status -ceq 'pass') 'a stamp that is the ref passes'
+    Assert-That ((Get-StampVerdict -Stamped $full -RefCommit $full -RefName 'v2.5.0.0' -Require).Status -ceq 'pass') 'a stamp that is the ref passes when it is required too'
+    Assert-That ((Get-StampVerdict -Stamped $full -RefCommit $other -RefName 'v2.5.0.0').Status -ceq 'note') 'another commit is a note when the match is not required'
+    $v = Get-StampVerdict -Stamped $full -RefCommit $other -RefName 'v2.5.0.0' -Require
+    Assert-That ($v.Status -ceq 'fail' -and $v.Detail -like '*abcdef12 but v2.5.0.0 is 12345678*') 'another commit fails when the match is required, and both are named'
+    Assert-That ((Get-StampVerdict -Stamped $full -RefCommit '' -RefName 'v2.5.0.0').Status -ceq 'note') 'a ref that names nothing is a note when the match is not required'
+    $v = Get-StampVerdict -Stamped $full -RefCommit '' -RefName 'v2.5.0.0' -Require
+    Assert-That ($v.Status -ceq 'fail' -and $v.Detail -like '*names no commit*') 'a ref that names nothing fails when the match is required: nothing was compared'
+    $v = Get-StampVerdict -Stamped '' -RefCommit $full -RefName 'v2.5.0.0' -ProductVersion '2.5.0.0' -Require
+    Assert-That ($v.Status -ceq 'fail' -and $v.Detail -like '*carries no commit*') 'a binary with no stamp fails when the match is required'
+    Assert-That ((Get-StampVerdict -Stamped '' -RefCommit $full -RefName 'v2.5.0.0' -ProductVersion '2.5.0.0').Status -ceq 'note') 'a binary with no stamp is a note otherwise'
 
     Assert-That ((Get-AskedHost 'CONNECT Feed.Example.invalid:443 HTTP/1.1') -ceq 'feed.example.invalid') 'a tunnel request names its host, in lower case so one host is counted once'
     Assert-That ((Get-AskedHost 'GET http://Pictures.example.invalid/a.png HTTP/1.1') -ceq 'pictures.example.invalid') 'a plain request names its host, in lower case'
@@ -764,13 +800,8 @@ try {
     $stamped = Get-StampedCommit ([string]$vi.ProductVersion)
     $tagCommit = ''
     try { $tagCommit = [string](& git -C $repoRoot rev-parse --verify --quiet "$Tag^{commit}" 2>$null) } catch { }
-    if (-not $stamped) { Add-Check 'Stamped commit' 'note' "the product version '$($vi.ProductVersion)' carries no commit" }
-    elseif (-not $tagCommit) { Add-Check 'Stamped commit' 'note' "binary is stamped $($stamped.Substring(0, 8)); tag $Tag is not in this clone, so it was not compared" }
-    elseif (Test-CommitMatches $stamped $tagCommit) { Add-Check 'Stamped commit' 'pass' "$($stamped.Substring(0, 8)) is $Tag" }
-    else {
-        $status = if ($RequireTagCommit) { 'fail' } else { 'note' }
-        Add-Check 'Stamped commit' $status "binary is stamped $($stamped.Substring(0, 8)) but $Tag is $($tagCommit.Substring(0, 8)): the package was built from another commit, or from a tree committed afterwards"
-    }
+    $stampVerdict = Get-StampVerdict -Stamped $stamped -RefCommit $tagCommit -RefName $Tag -ProductVersion ([string]$vi.ProductVersion) -Require:$RequireTagCommit
+    Add-Check 'Stamped commit' $stampVerdict.Status $stampVerdict.Detail
 
     # ---- The real state, before.
     $realData = Join-Path $env:LOCALAPPDATA 'ROROROblox'

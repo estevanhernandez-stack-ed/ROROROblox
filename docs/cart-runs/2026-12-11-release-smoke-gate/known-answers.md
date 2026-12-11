@@ -140,9 +140,46 @@ Each row is a run that had to fail and did. The unbroken package exits 0 before 
 | A host's capitals are kept, so one host can count twice | survived the first time (PowerShell's `-eq` ignores case); the assertion now compares case, and it fails |
 | No name is ever reported missing from the window | self-test fails |
 | A name in the script's list drifts from the seeder's | `SmokeSeedTests.TheSmokeScript_LooksForTheNamesThisSeederWrites` fails |
+| The shipped 1.44 package, its stamp required to be `HEAD` (`-Tag HEAD -RequireTagCommit`) | exit 1: "Stamped commit: binary is stamped 5a07e6b6 but HEAD is f90ea6e9"; every other check passed |
+| The same, the stamp required to be a ref that does not exist | exit 1: "no-such-ref names no commit in this clone, so it was not compared" |
+| The same, the stamp required to be `5a07e6b6` (the unbroken case) | exit 0: "5a07e6b6 is 5a07e6b6" |
+| A required stamp match is treated as not required | self-test fails |
+| A stamp match is always required | self-test fails |
+| A required ref that names nothing is only noted | self-test fails |
+| A required stamp that is missing is only noted | self-test fails |
+| Another commit passes | self-test fails |
+| A ref that names nothing is compared anyway | self-test fails |
 
 Not yet watched failing: an error or an unlisted warning in a real log, an unclean exit, a write
 into the real data folder, a renamed route, a missing culture folder. Those are item 7's.
+
+## The gate (item 13), 2026-12-11
+
+`scripts/smoke-gate.ps1`. Real runs first, then changes to its logic, each of which had to fail
+`-SelfTest`.
+
+| Run or break | Result |
+|---|---|
+| The 1.44 packages with their two reports | exit 0: x64 PASS (24 checks), arm64 NOT STARTED, the two not-run rows printed |
+| The same packages, an empty report folder | exit 1 |
+| A version with no packages in `dist/` (1.44.1.0) | exit 1 |
+| A report for other bytes counts | self-test fails |
+| A failing report counts | self-test fails |
+| A report for another version counts | self-test fails |
+| No package at all passes | self-test fails |
+| A missing report is allowed for every architecture, not arm64 alone | self-test fails |
+| A report that left a check out (the seeded pass) counts as complete | self-test fails |
+| A release where nothing was started passes | self-test fails |
+| The oldest matching report is quoted, not the newest | survived the first time; the rule became "any complete passing report for these bytes is evidence, the newest is quoted", and it fails |
+| Report times are sorted as text | survived once the rule changed: the printed form is month first, so text order is wrong only across a new year. Times are compared as times now, with a 31 December and 1 January case, and it fails |
+| An architecture that was not started is not named | self-test fails |
+| The not-run rows of the quoted report are not printed | self-test fails |
+| An architecture's capitals are kept | self-test fails |
+
+`finalize-store-build.ps1 -StampOnly` (item 14), run under Windows PowerShell 5.1 as the playbook
+runs it: at the tree's own version (1.44.0.0) it exits 0 and `git status` shows no change to the
+manifest or the csproj; at 1.44.1.0 it changes one line in each and builds nothing; with
+`-RestoreManifest` as well it throws before touching anything.
 
 ## The network cut (item 5), measured 2026-12-11
 

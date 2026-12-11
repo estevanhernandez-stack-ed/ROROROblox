@@ -142,6 +142,20 @@ possibly Microsoft's.
 
 ### 4. A rehearsal lane, so "owed live" stops growing (S to M)
 
+> **Reshaped 2026-12-11.** The owner pulled a release smoke gate ahead of Now 2 and 3 the day
+> 1.44 shipped with its built binary never started ("when we do the fully automated releases ...
+> there is fully automated smoke testing"). Built on `spec/release-smoke-gate`:
+> `scripts/smoke-release.ps1` starts each built x64 package on a test data folder, in two passes,
+> the second on a made-up profile from `tools/SmokeSeed` with the network cut;
+> `scripts/smoke-gate.ps1` stands before the Store commit; `scripts/verify-published.ps1` stands
+> before GitHub Latest; the release playbook has the phase (4b). Still open, and now part of that
+> run instead of this section: the isolated lane (the Sandbox kit below or a GitHub runner, after
+> a spike each, both waiting for the owner's word), the nine languages, and a stand-in for a
+> release's new surface. **One line below is wrong:** the dev connector's UI tools drive Ur Task's
+> windows, not RoRoRo's. RoRoRo's UI driver is `scripts/capture-ui.ps1` with `docs/ui-routes.json`,
+> and walks on a test data folder now exist, inside the smoke. Run folder:
+> `docs/cart-runs/2026-12-11-release-smoke-gate/`.
+
 **What.** Every release since 1.41 has shipped with a list of things seen only in tests: the
 update-day runs, the Store update button, a Store update landing with games open, the sign-in
 balloon, the first reset on a Store install. The list grows because there is nowhere to rehearse.

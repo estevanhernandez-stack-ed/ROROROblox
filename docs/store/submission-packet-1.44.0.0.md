@@ -175,7 +175,8 @@ through 1.43.1 (hub issue #349 closed).
 
   No package was installed or run: the Store packages are unsigned until the Store signs them,
   and the sideload package cannot be installed beside the Store build on this PC (same identity).
-  The packaged build has not been started by anyone.
+  The packaged build has not been started by anyone. (True through the publish. Both x64
+  packages were started afterwards, 2026-12-11; section 8, "First start, late".)
 
 ## 8. Shipped
 
@@ -218,4 +219,13 @@ through 1.43.1 (hub issue #349 closed).
 - **Still owed:** the hosted privacy page on 626labs.dev (`hub-privacy-1.44.0.0.md`; hub issue
   #359, whose hold ended with the publish; `docs/PRIVACY.md` did not change after the merge); the
   clan post, which is the owner's; the first real human check read against the build (run list
-  item 11); a first start of the packaged build.
+  item 11); a first start of the arm64 package and of an installed package (below).
+- **First start, late (2026-12-11, 10:45 to 10:59 CST, after the publish):** the line above read
+  "a first start of the packaged build" until `scripts/smoke-release.ps1` existed. It was run on
+  the two x64 packages listed in section 7: Store x64 (`9e76119a…fe123b`) and sideload x64
+  (`b270314f…ee57f8`), each **pass, 24 checks, 2 not run**, on an empty profile with the network
+  on and on a seeded profile with it cut. Nothing was found wrong in the app. One finding about
+  the build: both binaries are stamped `5a07e6b6`, not the tag's `c2b32e8f`, because the packages
+  were built before the release commit; the tree is the tag's. **Not started: the arm64 package,
+  an installed package of either kind, the nine languages, and what 1.44 adds** (the row needs a
+  real stop by Roblox). Record: `smoke-2026-12-11-release-1.44.0.0.md`.
