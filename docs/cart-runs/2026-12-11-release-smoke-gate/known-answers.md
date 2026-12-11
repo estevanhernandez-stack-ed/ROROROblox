@@ -88,6 +88,51 @@ Four `626labs.ur-mcp` connector processes belonging to agent sessions.
     http://pipe:/rororo-plugin-host`, and three more). Harmless; the smoke should not treat stdout
     as empty.
 
+Found while building the smoke script (item 3), same day:
+
+12. **A first-ever start shows a toast, "RoRoRo now speaks your language".** It is a WPF popup: a
+    top-level UI Automation element of the process, control type Window, class `Popup`, no
+    automation id, no name, with `TitleText` and `BodyText` children. It was up from about 2.6 s
+    and gone somewhere between 9 and 20 s. It is not a dialog and must not be counted as an open
+    window: the census skips class `Popup`.
+
+13. **The capture harness bound that toast as its scope.** `capture-ui.ps1` took the first top-level
+    element the process owns. On a first-ever start that is the toast, and three surfaces (plugins,
+    theme builder and one more) then failed inside the harness, not the app. Fixed in the harness:
+    it lists the process's top-level elements and skips popups. No earlier capture run hit this
+    because none ran on a first-ever profile.
+
+14. **An outside close sent before any window exists does nothing.** A `taskkill` without `/F` a
+    fraction of a second after the process starts is lost, and the app goes on starting. The smoke
+    waits for the main window before it closes anything.
+
+15. **An outside close with the first-run Welcome up exits clean in 0.5 s.** The modal does not
+    hold the exit.
+
+## Breaks watched failing (2026-12-11)
+
+Each row is a run that had to fail and did. The unbroken package exits 0 before and after.
+
+| Break | Result |
+|---|---|
+| The package repacked with `ROROROblox.Core.dll` removed | exit 1: "It started: the process exited with code -532462766" (an unhandled .NET exception); no process left behind |
+| The good package, asked for as 1.44.1.0 | exit 1: Manifest, File version and Logged version failed; the other 13 checks passed |
+| A RoRoRo already running (a test instance) | exit 2: nothing started, nothing closed, report written |
+| A package path that does not exist | exit 2, report written |
+| The verdict ignores a failed check | self-test fails |
+| A run with no passing check counts as a pass | self-test fails |
+| The log scan ignores `[ERR]` | self-test fails |
+| The log scan allows every warning | self-test fails |
+| A log whose lines parse as nothing reads as clean | self-test fails |
+| A tray client ended beside a game window is let through | self-test fails |
+| A windowed client that ended is not named as one | survived the first time (the next rule caught the same case, so the count was right and the wording wrong); the self-test now asserts the wording, and it fails |
+| A removed file is not seen by the before/after diff | self-test fails |
+| A changed file is not seen by the before/after diff | self-test fails |
+| Any stamped commit matches any tag | self-test fails |
+
+Not yet watched failing: an error or an unlisted warning in a real log, an unclean exit, a write
+into the real data folder, a renamed route, a missing culture folder. Those are item 7's.
+
 ## What a first-run profile holds
 
 After one start: `.welcome-shown`, `.language-notice-shown`, `known-issues.cache.json` and its
@@ -100,7 +145,7 @@ exists until something writes one.
 
 - **A start beside a game window.** No game was open, so ruling 3's real question (does a start
   beside a game and a tray client leave both alone) has no answer yet. It needs a day the owner
-  has a game up and says so.
+  has a game up and says so. The smoke script's rule for it has only run on made-up process lists.
 - A seeded profile: rows, the export window, the nine languages.
 - The network cut.
 - arm64, and any installed package.

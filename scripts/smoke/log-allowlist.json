@@ -1,0 +1,10 @@
+{
+  "_about": "Warnings the release smoke accepts in RoRoRo's own log. A warning that matches nothing here fails the run. Each entry is a regular expression matched against the message (the text after the category), with the reason it is accepted and the date it was added. Add an entry only for a warning that was seen in a measured run and understood.",
+  "warnings": [
+    {
+      "pattern": "^RORORO_DATA_DIR is in use: ",
+      "reason": "The smoke runs the app on a test data folder; this is the app saying so. Its absence fails the run.",
+      "added": "2026-12-11"
+    }
+  ]
+}

@@ -29,6 +29,7 @@ Stop classes: **go** needs nothing more than the word to start the list. **hold*
   Acceptance: Done when a run on the 1.44.0.0 Store x64 package exits 0 with every check carrying its evidence line; a run with a RoRoRo process up exits 2 and has started nothing; a run beside a Roblox client reports that client alive afterwards; the report names the hash that `Get-FileHash` gives for the file.
   Verify: item 7's breaks. A `-SelfTest` switch covers the pure parts (manifest reader, log scanner, allow-list matcher, snapshot diff) with made-up inputs, the pattern `capture-ui.ps1` already uses.
   Stop class: go to build; **hold** for each real run (his RoRoRo closed).
+  Built 2026-12-11, the empty-profile pass only (pass B waits on item 2), so the box stays open. Three of the four acceptance clauses are measured: the shipped 1.44.0.0 Store x64 package exits 0 with 16 checks passed and 4 listed as not run (pass B, nine languages, the About page version, an installed package), report in `dist/smoke/1.44.0.0/` named for the package file and carrying the SHA-256 `9e76119a…`; beside a running RoRoRo (a test instance started for the purpose) it exits 2, starts nothing, closes nothing, and still writes a report; breaks are in `known-answers.md`. **Not measured: a run beside a Roblox client.** None was up, and none is launched without the owner's word; the rule is covered by the self-test with made-up process lists only. The walk on an empty profile is 13 of the 14 routable surfaces; the export route is skipped by name there because its "Nothing to export" message cannot be closed by id (item 4). Along the way `capture-ui.ps1` got a fix: its scope was the first top-level element the process owns, which on a first-ever start is the language notice toast.
 
 - [ ] **4. The walk, and a ledger so it covers what it claims**
   Spec ref: `design.md` > 3; `evidence.md` (5 of 23 windows routed)
@@ -57,6 +58,7 @@ Stop classes: **go** needs nothing more than the word to start the list. **hold*
   Acceptance: Done when each break exits 1 with the right check named in the report, and the unbroken payload still exits 0. The table of breaks and results goes in `known-answers.md`.
   Verify: the table.
   Stop class: go to build; hold for the runs.
+  Partly done 2026-12-11, by hand, with no `breaks.ps1` yet: two of the eight breaks (another version; a missing required DLL) and ten changes to the script's own logic, each caught. Table in `known-answers.md`. The other six wait on pass B or on the walk's ledger.
 
 ## Part two: the isolated lane (items 8 to 11)
 

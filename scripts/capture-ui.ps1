@@ -395,9 +395,15 @@ function Get-AppRoot {
     $root = [System.Windows.Automation.AutomationElement]::RootElement
     $cond = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::ProcessIdProperty, $ProcessId)
-    $el = $root.FindFirst([System.Windows.Automation.TreeScope]::Children, $cond)
-    if (-not $el) { throw "no top-level window owned by process $ProcessId" }
-    return $el
+    # FindAll, not FindFirst. A toast is a top-level element of the process too (WPF class 'Popup')
+    # and it closes by itself. On 2026-12-11 a first-run start raised the language notice, FindFirst
+    # returned it, and every search after the toast closed was holding a dead element: three
+    # surfaces failed with "PropertyCondition value ... must be 'Int32'" on a healthy app.
+    $all = @($root.FindAll([System.Windows.Automation.TreeScope]::Children, $cond))
+    if ($all.Count -eq 0) { throw "no top-level window owned by process $ProcessId" }
+    $windows = @($all | Where-Object { $_.Current.ClassName -ne 'Popup' })
+    if ($windows.Count -eq 0) { throw "process $ProcessId has only popup elements at the top level; no window to attach to" }
+    return $windows[0]
 }
 
 function Search-AppScopes {
