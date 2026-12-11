@@ -7,7 +7,7 @@
 
 ## Source
 - **Kind:** the owner's requirement after 1.44.0.0 shipped with its built binary never started; planned from repo reality
-- **Location:** `evidence.md` and `design.md` in this folder. Reshapes `docs/roadmap.md` > Now 4 (the rehearsal lane) and is pulled ahead of Now 2 and 3 on the owner's word, 2026-12-11. Dashboard decision `xrL28nlhGp0jjMDT2Kxx`.
+- **Location:** `evidence.md` and `design.md` in this folder; the owner's rulings are at the foot of this page. Reshapes `docs/roadmap.md` > Now 4 (the rehearsal lane) and is pulled ahead of Now 2 and 3 on the owner's word, 2026-12-11. Dashboard decision `xrL28nlhGp0jjMDT2Kxx`.
 
 ## Intent
 No RoRoRo package reaches the Store commit until a script has started those exact bytes, walked the app and watched it exit cleanly, and a release run that cannot do that stops and says so instead of shipping on the unit suite alone.
@@ -23,7 +23,7 @@ No RoRoRo package reaches the Store commit until a script has started those exac
 
 ## Out of scope
 - Anything against roblox.com, a real Roblox client or a real account. The smoke launches no account, ever.
-- The owner's real `accounts.dat`, and any run while his RoRoRo or any Roblox client is up on this PC.
+- The owner's real `accounts.dat`, and any run while his RoRoRo is up on this PC: one RoRoRo at a time, and the script never closes his.
 - Rehearsing a Store update landing over a running install, the Velopack N-1 to N update before publish, and the "does a dev-signed N+1 install over Store N" question: Roadmap Now 4 keeps them.
 - Themes, pixel comparison against mocks, and Store screenshots: the capture harness already does these and the gate does not need them.
 - A testers call. The owner's call, unchanged.
@@ -33,24 +33,22 @@ No RoRoRo package reaches the Store commit until a script has started those exac
 Each line is something the owner did not say.
 - The gate runs the bytes inside the `.msix`, unpacked, not `dist/staging`. (from: `build-msix.ps1` deletes and rebuilds `dist/staging` on every build, so after a release it holds the sideload payload only; `evidence.md`)
 - Three answers, not two: pass, fail (the bits are bad), could-not-run (the machine was busy or the lane is missing). Only pass opens the Store commit. (from: his rule, "a release run that cannot complete the smoke stops before the Store commit")
-- The local run refuses while any `RobloxPlayerBeta` is up, not only while RoRoRo is. (from: a RoRoRo start acts on Roblox processes; the #309 rule in `CLAUDE.md`; the 2026-11-17 run that ended a tray client)
-- Because of that refusal, the lane an unattended release depends on is the isolated one, and the local run is the fast first look when the PC is free. (from: the owner's clients are usually running; my reading, open question 1)
-- Seeded accounts run with the network cut, so a made-up cookie is never sent to Roblox. The online pass runs on an empty profile. (from: "no automation against roblox.com"; the facts and presence lanes carry cookies; open question 2)
+- Seeded accounts run with the network cut, so a made-up cookie is never sent to Roblox. The online pass runs on an empty profile. (from: "no automation against roblox.com"; the facts and presence lanes carry cookies; ruling 2)
 - UI driving is `capture-ui.ps1` and its route file, extended. Not the dev connector's UI tools: those drive Ur Task's windows only. (from: `evidence.md`, read from the sibling repo's source)
 - Warnings are held by an allow-list in the repo, each entry dated with its reason; an unlisted warning fails the run. The list is seeded from a measured run, not from memory. (from: the "validate a log field before citing it" rule)
-- The new-surface rehearsal uses a stand-in client and fixture logs on the isolated machine, with no seam in the product. A gated override in the product is the fallback and needs the owner's ruling. (from: scope item 2's "cannot be reached in a shipped build"; open question 5)
+- The new-surface rehearsal uses a stand-in client and fixture logs on the isolated machine, with no seam in the product. A gated override in the product is the fallback and needs the owner's ruling. (from: scope item 2's "cannot be reached in a shipped build"; ruling 5)
 - Until an arm64 lane exists, the report says "arm64 package: not started" in those words and the submission packet repeats it. (from: this PC is AMD64; his rule against calling a run fully autonomous without naming what was never started)
 - A waiver is the owner's word only, recorded in the packet in his words. (from: the 1.41 update-day ruling, same shape)
 - Reports and evidence frames live under `dist/smoke/`, which is ignored by git. (from: the rule that captures stay out of the public repo)
 
-## Open questions for the owner
-Each has a recommendation; the run list marks which items wait on which.
-1. **Which machine does the gate rely on when this PC is busy: a GitHub runner, Windows Sandbox, or neither?** Recommended: spike both (items 8 and 9, an hour each), then the runner for the gate and Sandbox for watched rehearsals. Neither is assumed to work.
-2. **Seeded pass with the network cut?** Recommended: yes.
-3. **Refuse the local run while any Roblox client is up?** Recommended: yes. The cost is that on a farming day the local run answers could-not-run.
-4. **arm64 named as "not started" until the arm lane lands?** Recommended: yes, and the arm runner is part of the runner spike.
-5. **If the stand-in client cannot raise a new surface, may the product carry an override that only a test-data run honours?** Recommended: decide after spike 10; the default is no.
-6. **How do the unsigned Store packages reach a runner: a temporary asset on the draft release, removed before publish, or a rebuild on the runner (same source, different bytes)?** Recommended: decide after spike 8.
+## Rulings from the owner, 2026-12-11
+His words are quoted; the reading after each is mine.
+1. **When this PC is busy.** "that's when you can wait for the user or wait for the publishing stuff to say, hey, we didn't get to do this ... I don't know if there's a way to alert the user. This way they can clear up space." Reading: a busy PC is not a reason to build around him. The run alerts him, waits, and tries again; if it ends without the smoke, the release report says so. There is a way to alert: a session can send a phone notification. The two spikes still run, because the isolated lane is the only place a package can be installed or arm64 started, but the gate no longer depends on it.
+2. **Seeded pass with the network cut.** "Yes."
+3. **Refuse the local run while any Roblox client is up.** "No, I don't think so. I think if I start you on the path, I know what's going to happen." Reading: the smoke runs beside his Roblox clients. It still cannot run beside his RoRoRo (one instance at a time), and that is the busy case in ruling 1. What the smoke does instead of refusing: it records every Roblox client before and after, answers a startup dialog with "Continue" and nothing else, and fails the run if a windowed client ended, or a windowless one ended while a game was open.
+4. **arm64 named as "not started" until an arm lane exists.** "Yes."
+5. **A test-data-only override in the product as a fallback.** "No. Decide after the spike."
+6. **How Store packages reach a runner.** Decided after the spike.
 
 ## Mode
-attended, spec only. Stopped at the brief and list for the owner's review. Nothing built, nothing started, nothing pushed.
+attended. Specced first and stopped at the brief and list for the owner's review; he ruled on the six questions the same morning (2026-12-11).
