@@ -137,6 +137,10 @@ public sealed record WebhookPayload(string Title, string Body)
             // Two reasons, two sentences (task 10, 2026-09-29): a trigger built without a reason
             // (nothing in production does that — every pause site passes one) falls through to the
             // repeated-drops wording, the more common of the two.
+            // The third reason (Roadmap Now 1): auto-rejoin had stopped the client and then did not
+            // bring it back, because a relaunch would land on Roblox's human check.
+            AlertKind.AutoRejoinPaused when t.PauseReason == AutoRejoinPauseReason.HumanCheck =>
+                $"• RoRoRo did not restart {Name(t)}: {CheckPendingClause(t.Reason)} Auto-rejoin is paused for it until you turn it back on.",
             AlertKind.AutoRejoinPaused when t.PauseReason == AutoRejoinPauseReason.RelaunchFailed =>
                 $"• RoRoRo couldn't restart {Name(t)} after 3 tries. Auto-rejoin is paused for it until you turn it back on.",
             AlertKind.AutoRejoinPaused =>
@@ -183,6 +187,20 @@ public sealed record WebhookPayload(string Title, string Body)
             _ => null,
         };
     }
+
+    /// <summary>
+    /// Why auto-rejoin did not bring an account back, for the three states that count as a check
+    /// pending. A refused join with no check drawn is not called a check: the log did not show one.
+    /// </summary>
+    internal static string CheckPendingClause(DropReason? reason) => reason?.Kind switch
+    {
+        LandingKind.JoinRefused =>
+            "Roblox refused its last join.",
+        LandingKind.Dropped =>
+            $"Roblox disconnected it{CodeInBrackets(reason.Code, bare: true)} after a human check went unanswered. Clear the check in the Roblox app on your phone.",
+        _ =>
+            "Roblox is asking it for a human check. Clear it in the Roblox app on your phone.",
+    };
 
     private static string CodeInBrackets(int? code, bool bare) =>
         code is { } n

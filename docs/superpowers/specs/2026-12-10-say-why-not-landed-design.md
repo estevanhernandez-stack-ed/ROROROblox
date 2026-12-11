@@ -45,6 +45,21 @@ Roadmap Now 1, ratified 2026-12-10. Evidence:
 > The mock also found that Design 4's sentence does not fit where Design 4 puts it: at the declared
 > 900 px the status line has about 290 px, and the sentence is cut before "Clear it". The mock offers
 > the owner a short status line with the instruction on the facts line. Design 4 is not changed until he picks.
+>
+> **2026-12-11, later.** Design 6 (cool off) is built. Two places where the code, not the body, is what holds:
+>
+> 11. **A check-pending client that closes on its own does not pause auto-rejoin.** Design 6 says it does. Auto-rejoin
+>    never relaunches a closed client, so that pause would relaunch nothing less; it would switch the person's
+>    setting off, send a second alert for a session that already had its one, and leave auto-rejoin off after
+>    they clear the check and launch again. The pause, with the new reason, is kept for the two places where
+>    auto-rejoin had itself stopped the client and then does not bring it back: the exit's last read of the log
+>    names the check, or a relaunch already owed meets one.
+> 12. **The pause says which state it was.** "Roblox is asking it for a human check", "Roblox disconnected it
+>    (278) after a human check went unanswered", or "Roblox refused its last join". A refused join with no
+>    check drawn is not called a check.
+>
+> The plugin surface has launch and no recycle, so there was no plugin recycle to refuse. A person's Recycle
+> click is a person's click, and goes through like Launch.
 
 ## The problem
 

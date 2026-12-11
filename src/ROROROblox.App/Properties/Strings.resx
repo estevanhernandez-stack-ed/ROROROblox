@@ -2398,6 +2398,7 @@
   <data name="Shell_Launch_Clause_Running" xml:space="preserve"><value>{0} already running</value><comment>LaunchEligibility skip clause (localized Phase D step 3)</comment></data>
   <data name="Shell_Launch_Clause_Expired" xml:space="preserve"><value>{0} expired</value><comment>LaunchEligibility skip clause (localized Phase D step 3)</comment></data>
   <data name="Shell_Launch_Clause_Limited" xml:space="preserve"><value>{0} limited</value><comment>LaunchEligibility skip clause (localized Phase D step 3)</comment></data>
+  <data name="Shell_Launch_Clause_CheckPending" xml:space="preserve"><value>{0} at a human check</value><comment>LaunchEligibility skip clause: accounts left out of a batch because Roblox's human check is waiting for them; {0}=count (Roadmap Now 1)</comment></data>
   <data name="Shell_Launch_Clause_Deselected" xml:space="preserve"><value>{0} deselected</value><comment>LaunchEligibility skip clause (localized Phase D step 3)</comment></data>
   <data name="Shell_Health_Expired" xml:space="preserve"><value>Session expired</value><comment>Health badge word, expired cookie (v1.36)</comment></data>
   <data name="Shell_Health_NeedsVerification" xml:space="preserve"><value>Needs verification</value><comment>Health badge word, Roblox asked for a step-up check (v1.36)</comment></data>

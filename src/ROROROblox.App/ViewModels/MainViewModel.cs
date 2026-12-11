@@ -2801,7 +2801,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// <see cref="LaunchEligibility"/>, not here — this is a flat field map only.
     /// </summary>
     private static LaunchCandidate ToLaunchCandidate(AccountSummary a) => new(
-        a.IsSelected, a.SessionExpired, a.SessionLimited, a.InGame, a.IsRunning, a.IsLaunching, a.DisplayName);
+        a.IsSelected, a.SessionExpired, a.SessionLimited, a.InGame, a.IsRunning, a.IsLaunching, a.DisplayName,
+        CheckPending: a.CheckPending);
 
     /// <summary>
     /// Re-resolve the <see cref="AccountSummary"/> rows for the eligible candidates the helper
@@ -2817,7 +2818,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         // the single source of truth in LaunchEligibility.IsBusy.
         return ordered
             .Where(a => a.IsSelected && !a.SessionExpired && !a.SessionLimited
-                        && !LaunchEligibility.IsBusy(ToLaunchCandidate(a)) && !a.IsLaunching)
+                        && !LaunchEligibility.IsBusy(ToLaunchCandidate(a)) && !a.CheckPending && !a.IsLaunching)
             .ToList();
     }
 
@@ -4375,7 +4376,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 .Select(r => new AutoRejoinCandidate(
                     r.Id, r.AutoRejoin, r.IsMain, r.IsRunning, r.InGame, r.CurrentServer,
                     StopInProgress: WasCloseExpected(r.Id, now),
-                    PresenceKnown: IsPresenceKnown(r)))
+                    PresenceKnown: IsPresenceKnown(r),
+                    CheckPending: r.CheckPending))
                 .ToList();
             var actions = _autoRejoin.Tick(now, candidates);
 
@@ -4453,6 +4455,14 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             }
             if (row.IsLaunching)
             {
+                continue;
+            }
+            if (row.CheckPending)
+            {
+                // Auto-rejoin stopped this client and owes it a relaunch, and Roblox's client log now
+                // says a human check stands in the way. The relaunch is not made, and the person is told.
+                _log.LogWarning("Auto-rejoin {AccountId}: a human check is waiting; the pending relaunch is dropped.", id);
+                await PauseAutoRejoinAsync(id, AutoRejoinPauseReason.HumanCheck).ConfigureAwait(true);
                 continue;
             }
             if (row.JoinViaFriend && now - pending.Since >= FlaggedPendingMaxWait)
@@ -4578,7 +4588,11 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         RaiseAlerts([new AlertTrigger(
             AlertKind.AutoRejoinPaused, accountId, row?.RenderName ?? string.Empty,
             row?.DisplayName ?? string.Empty, row?.CurrentGameName, null, DateTimeOffset.UtcNow,
-            PauseReason: reason)]);
+            PauseReason: reason,
+            // Which check-pending state it was, so the sentence does not call a refused join a check.
+            Reason: reason == AutoRejoinPauseReason.HumanCheck && row is not null
+                ? new DropReason(row.Landing.Kind, row.Landing.Code, row.Landing.AfterCheck)
+                : null)]);
     }
 
     private async Task RejoinAsync(AutoRejoinAction.Rejoin action, DateTimeOffset now)
@@ -4665,6 +4679,16 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             {
                 _log.LogInformation("Auto-rejoin {AccountId}: the user stopped it or turned auto-rejoin off during the exit wait; not relaunching.", id);
                 _autoRejoin.ClearInFlight(id);
+                return;
+            }
+
+            if (row.CheckPending)
+            {
+                // The exit's last read of the client's log can be the one that names the check (a
+                // refused join the follower had not reached when the tick decided). The client is
+                // already stopped; it is not relaunched into a check, and the pause says so.
+                _log.LogWarning("Auto-rejoin {AccountId}: {Reason}, and a human check is waiting; not relaunching.", id, reason);
+                await PauseAutoRejoinAsync(id, AutoRejoinPauseReason.HumanCheck).ConfigureAwait(true);
                 return;
             }
 
@@ -4845,6 +4869,15 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     internal void ApplyLanding(LandingChange change)
     {
         var state = change.State;
+
+        // The row carries the state for everything that reads it in memory: the status line, the
+        // badge, and the holds (auto-rejoin, Launch All, a plugin's launch). Before the returns below,
+        // because a stale event raises nothing and still changes what is shown and held.
+        if (Accounts.FirstOrDefault(a => a.Id == change.AccountId) is { } landed)
+        {
+            landed.Landing = state;
+        }
+
         if (state.Kind == LandingKind.None)
         {
             // Joined: it landed, so the session's one alert is spent on nothing. A client that closed

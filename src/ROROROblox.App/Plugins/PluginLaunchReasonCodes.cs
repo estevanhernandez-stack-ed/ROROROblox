@@ -28,4 +28,12 @@ public static class PluginLaunchReasonCodes
     /// "any server": that is silent matchmaking, which #247 forbids.
     /// </summary>
     public const string InvalidTarget = "invalid-target";
+
+    /// <summary>
+    /// Roblox's client log says a human check stands between this account and a game (Roadmap Now 1):
+    /// a refused join, a check on screen, or a disconnect after one went unanswered. A plugin's launch
+    /// would land on the same check, so it is refused before any client starts. Not retryable by the
+    /// plugin: the state clears when a person launches the account from RoRoRo and it joins a game.
+    /// </summary>
+    public const string HumanCheckPending = "human-check-pending";
 }

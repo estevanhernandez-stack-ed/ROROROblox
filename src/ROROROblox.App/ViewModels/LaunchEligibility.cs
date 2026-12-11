@@ -16,16 +16,18 @@ internal readonly record struct LaunchCandidate(
     bool InGame,
     bool IsRunning,
     bool IsLaunching,
-    string Name);
+    string Name,
+    bool CheckPending = false);
 
 /// <summary>
 /// Skip-reason tallies for a launch pass. Each bucket is mutually distinct: an account counts in
 /// exactly one (selected-and-busy → Running; selected-and-expired → Expired;
-/// selected-and-limited → Limited; not-selected → Deselected). In-flight launches
+/// selected-and-limited → Limited; selected, idle and stopped at Roblox's human check →
+/// CheckPending; not-selected → Deselected). In-flight launches
 /// (<see cref="LaunchCandidate.IsLaunching"/>) are excluded from eligibility but NOT counted as a
 /// skip reason — they aren't something the user needs to act on.
 /// </summary>
-internal readonly record struct LaunchBreakdown(int Running, int Expired, int Limited, int Deselected);
+internal readonly record struct LaunchBreakdown(int Running, int Expired, int Limited, int Deselected, int CheckPending = 0);
 
 /// <summary>
 /// Result of <see cref="LaunchEligibility.Compute"/>: the eligible candidates, the skip-reason
@@ -77,7 +79,7 @@ internal sealed class LaunchEligibilityResult
     }
 
     /// <summary>
-    /// The non-zero skip-reason clauses, in a fixed order: running ▸ expired ▸ limited ▸ deselected.
+    /// The non-zero skip-reason clauses, in a fixed order: running ▸ expired ▸ limited ▸ human check ▸ deselected.
     /// "running" uses the "already running" umbrella term (covers in-game AND at-home/open clients).
     /// </summary>
     private List<string> NonZeroClauses()
@@ -86,6 +88,7 @@ internal sealed class LaunchEligibilityResult
         if (Breakdown.Running > 0) clauses.Add(Loc.Format("Shell_Launch_Clause_Running", Breakdown.Running));
         if (Breakdown.Expired > 0) clauses.Add(Loc.Format("Shell_Launch_Clause_Expired", Breakdown.Expired));
         if (Breakdown.Limited > 0) clauses.Add(Loc.Format("Shell_Launch_Clause_Limited", Breakdown.Limited));
+        if (Breakdown.CheckPending > 0) clauses.Add(Loc.Format("Shell_Launch_Clause_CheckPending", Breakdown.CheckPending));
         if (Breakdown.Deselected > 0) clauses.Add(Loc.Format("Shell_Launch_Clause_Deselected", Breakdown.Deselected));
         return clauses;
     }
@@ -110,6 +113,11 @@ internal static class LaunchEligibility
     /// Skip buckets are assigned in priority order over selected accounts: busy → Running,
     /// else expired → Expired. Not-selected accounts → Deselected. In-flight launches are excluded
     /// but uncounted.
+    /// <para>
+    /// An account stopped at Roblox's human check is left out and counted (Roadmap Now 1, the owner's
+    /// ruling of 2026-12-10): a batch never launches into a check. It is counted after busy, so a
+    /// client still open at the check reads as running, which it is.
+    /// </para>
     /// </summary>
     public static LaunchEligibilityResult Compute(IEnumerable<LaunchCandidate> candidates)
     {
@@ -117,6 +125,7 @@ internal static class LaunchEligibility
         var running = 0;
         var expired = 0;
         var limited = 0;
+        var checkPending = 0;
         var deselected = 0;
 
         foreach (var c in candidates)
@@ -138,6 +147,11 @@ internal static class LaunchEligibility
                 running++;
                 continue;
             }
+            if (c.CheckPending)
+            {
+                checkPending++;
+                continue;
+            }
             if (c.IsLaunching)
             {
                 // In-flight — excluded from eligibility, not a user-actionable skip reason.
@@ -149,7 +163,7 @@ internal static class LaunchEligibility
         return new LaunchEligibilityResult
         {
             Eligible = eligible,
-            Breakdown = new LaunchBreakdown(running, expired, limited, deselected),
+            Breakdown = new LaunchBreakdown(running, expired, limited, deselected, checkPending),
         };
     }
 }

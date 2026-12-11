@@ -1923,6 +1923,9 @@
   <data name="Shell_Launch_Clause_Limited" xml:space="preserve">
     <value>{0} limité(s)</value>
   </data>
+  <data name="Shell_Launch_Clause_CheckPending" xml:space="preserve">
+    <value>{0} en attente de vérification humaine</value>
+  </data>
   <data name="Shell_Launch_Clause_Deselected" xml:space="preserve">
     <value>{0} désélectionné(s)</value>
   </data>

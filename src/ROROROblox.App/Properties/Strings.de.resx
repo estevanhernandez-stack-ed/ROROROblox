@@ -1923,6 +1923,9 @@
   <data name="Shell_Launch_Clause_Limited" xml:space="preserve">
     <value>{0} eingeschränkt</value>
   </data>
+  <data name="Shell_Launch_Clause_CheckPending" xml:space="preserve">
+    <value>{0} mit offener Bot-Prüfung</value>
+  </data>
   <data name="Shell_Launch_Clause_Deselected" xml:space="preserve">
     <value>{0} abgewählt</value>
   </data>

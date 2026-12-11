@@ -920,6 +920,7 @@
   "Shell_Launch_Clause_FollowMarked_one": "{0} folgt dem Hauptkonto",
   "Shell_Launch_Clause_FollowMarked_other": "{0} folgen dem Hauptkonto",
   "Shell_Launch_Clause_Limited": "{0} eingeschränkt",
+  "Shell_Launch_Clause_CheckPending": "{0} mit offener Bot-Prüfung",
   "Shell_Launch_Clause_Running": "{0} läuft bereits",
   "Shell_Launch_Dispatched_few": "{1}. {0} Clients gestartet.",
   "Shell_Launch_Dispatched_many": "{1}. {0} Clients gestartet.",

@@ -44,6 +44,12 @@ internal sealed class MainViewModelLaunchInvokerAdapter : IPluginLaunchInvoker
     /// <summary>Roblox refused the account again after a wait: a join can only fail until it is signed in again (1.42.1).</summary>
     private const string SignInAgainMessage = "Roblox is refusing this account; sign it in again in RoRoRo first.";
 
+    /// <summary>
+    /// A human check is waiting for the account (Roadmap Now 1). A plugin's launch is automatic by
+    /// definition, and nothing automatic launches into a check; a person's click in RoRoRo still does.
+    /// </summary>
+    private const string HumanCheckMessage = "Roblox is asking this account for a human check; clear it in the Roblox app on a phone, then launch the account from RoRoRo.";
+
     public MainViewModelLaunchInvokerAdapter(MainViewModel vm, ILogger<MainViewModelLaunchInvokerAdapter>? log = null)
     {
         _vm = vm ?? throw new ArgumentNullException(nameof(vm));
@@ -74,6 +80,10 @@ internal sealed class MainViewModelLaunchInvokerAdapter : IPluginLaunchInvoker
         if (summary.SessionRefused)
         {
             return Task.FromResult<(bool, string?, int, string?)>((false, SignInAgainMessage, 0, null));
+        }
+        if (summary.CheckPending)
+        {
+            return Task.FromResult<(bool, string?, int, string?)>((false, HumanCheckMessage, 0, PluginLaunchReasonCodes.HumanCheckPending));
         }
         if (summary.IsLaunching)
         {
@@ -158,6 +168,7 @@ internal sealed class MainViewModelLaunchInvokerAdapter : IPluginLaunchInvoker
         if (summary is null) return (false, $"No saved account with id {id}.", 0, null);
         if (summary.SessionExpired) return (false, "Account session is expired; re-add the account first.", 0, null);
         if (summary.SessionRefused) return (false, SignInAgainMessage, 0, null);
+        if (summary.CheckPending) return (false, HumanCheckMessage, 0, PluginLaunchReasonCodes.HumanCheckPending);
         if (summary.IsLaunching) return (false, "Account is already launching.", 0, null);
         if (summary.IsRunning) return (false, "Account is already running.", 0, null);
 

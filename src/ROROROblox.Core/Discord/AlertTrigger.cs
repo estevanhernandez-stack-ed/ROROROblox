@@ -80,7 +80,7 @@ public enum AlertKind
 }
 
 /// <summary>
-/// Which of the two things that pause auto-rejoin actually happened, carried on an
+/// Which of the things that pause auto-rejoin actually happened, carried on an
 /// <see cref="AlertTrigger"/> of <see cref="AlertKind.AutoRejoinPaused"/> so <see
 /// cref="ROROROblox.Core.Discord.WebhookPayload"/> and the desktop toast can say the true
 /// sentence instead of a single copy that is right for one case and wrong for the other.
@@ -94,6 +94,11 @@ public enum AutoRejoinPauseReason
     /// <summary>A relaunch stayed pending and failed <c>MainViewModel.PendingRelaunchMaxAttempts</c>
     /// times in a row; auto-rejoin gives up on it rather than retrying forever.</summary>
     RelaunchFailed,
+
+    /// <summary>Auto-rejoin had stopped the account's client and owed it a relaunch when Roblox's
+    /// client log said a human check stands in the way (Roadmap Now 1). The relaunch is not made:
+    /// the app never launches into a check.</summary>
+    HumanCheck,
 }
 
 /// <summary>

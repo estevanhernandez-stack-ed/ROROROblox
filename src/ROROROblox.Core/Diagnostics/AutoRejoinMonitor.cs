@@ -11,6 +11,9 @@ namespace ROROROblox.Core.Diagnostics;
 /// Roblox user id, a rate-limited or expired session). <paramref name="InGame"/> is meaningless
 /// then: the monitor holds (no out-of-game time accrues, nothing is rejoined) rather than reading
 /// "no information" as "out of game".</param>
+/// <param name="CheckPending">True while Roblox's human check stands between this account and a game
+/// (Roadmap Now 1). The monitor holds exactly as it does for unknown presence: a relaunch would land
+/// on the same check, and a client stopped at one is not a drop a relaunch can recover.</param>
 public sealed record AutoRejoinCandidate(
     Guid AccountId,
     bool Enabled,
@@ -19,7 +22,8 @@ public sealed record AutoRejoinCandidate(
     bool InGame,
     ServerInstance? CurrentServer,
     bool StopInProgress,
-    bool PresenceKnown = true);
+    bool PresenceKnown = true,
+    bool CheckPending = false);
 
 /// <summary>
 /// What <see cref="AutoRejoinMonitor.Tick"/> wants done for one account. This type carries the
@@ -175,7 +179,9 @@ public sealed class AutoRejoinMonitor
             // Rule 2b: presence can't be read for this account (no user id, rate-limited or
             // expired session). "No information" is not "out of game": hold. The clock doesn't
             // advance while presence is dark; when it comes back, the dark stretch is skipped.
-            if (!candidate.PresenceKnown)
+            // A human check waiting is held the same way (Roadmap Now 1): the app never relaunches
+            // into a check, and the time spent at one is not out-of-game time once it clears.
+            if (!candidate.PresenceKnown || candidate.CheckPending)
             {
                 state.UnknownSince ??= now;
                 continue;

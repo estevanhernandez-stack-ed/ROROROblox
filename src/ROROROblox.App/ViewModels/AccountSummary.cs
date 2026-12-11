@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using ROROROblox.App.Localization;
 using ROROROblox.Core;
+using ROROROblox.Core.Diagnostics;
 using ROROROblox.Core.StreamerMode;
 
 namespace ROROROblox.App.ViewModels;
@@ -521,6 +522,34 @@ public sealed class AccountSummary : INotifyPropertyChanged
             }
         }
     }
+
+    private LandingState _landing = LandingState.None;
+
+    /// <summary>
+    /// What Roblox's own client log last said happened to this account's client (Roadmap Now 1): a
+    /// refused join, a human check on screen, a disconnect with its code, a lost connection, or
+    /// nothing. Memory only, set on the UI thread by <c>MainViewModel.ApplyLanding</c>. A pending
+    /// check outlives the client that met it, until a client of this account joins a game.
+    /// </summary>
+    public LandingState Landing
+    {
+        get => _landing;
+        set
+        {
+            var wasPending = _landing.IsCheckPending;
+            if (SetField(ref _landing, value ?? LandingState.None) && wasPending != _landing.IsCheckPending)
+            {
+                OnPropertyChanged(nameof(CheckPending));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Roblox's human check stands between this account and a game. Nothing automatic launches it
+    /// while this holds: not auto-rejoin, not Launch All, not a plugin. A person's own click does,
+    /// because the launch is the only test of a check cleared on a phone.
+    /// </summary>
+    public bool CheckPending => _landing.IsCheckPending;
 
     /// <summary>
     /// What the row says about this account's fitness to launch. First match wins: Expired, then

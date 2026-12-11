@@ -920,6 +920,7 @@
   "Shell_Launch_Clause_FollowMarked_one": "{0} seguirá a conta principal",
   "Shell_Launch_Clause_FollowMarked_other": "{0} seguirão a conta principal",
   "Shell_Launch_Clause_Limited": "{0} limitadas",
+  "Shell_Launch_Clause_CheckPending": "{0} com verificação humana pendente",
   "Shell_Launch_Clause_Running": "{0} já em execução",
   "Shell_Launch_Dispatched_few": "{1}. {0} clientes despachados.",
   "Shell_Launch_Dispatched_many": "{1}. {0} clientes despachados.",
