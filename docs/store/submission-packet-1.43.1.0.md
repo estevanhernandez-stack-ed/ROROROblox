@@ -1,5 +1,8 @@
 # Submission packet — v1.43.1.0
 
+> **SHIPPED 2026-12-10 on both channels** (section 8). The banner below is the state on
+> 2026-12-09, before the tag, and is kept as written.
+>
 > **STAMPED AND BUILT 2026-12-09, NOT SHIPPED.** Source: main at `8691536` (the merge of PR #339,
 > the sign-in reset), stamped 1.43.1.0 on `chore/release-1.43.1`. Three packages built (section 7).
 > No tag and no Store write when this was written. One change on top of v1.43.0.0, which went live
@@ -26,6 +29,11 @@
 5. **A live look at the notification** is still owed (built after the day's two refused sign-ins
    were spent), as are a reset on a packaged build and on a second PC. All three are in the release
    notes' known issues or banner.
+
+**Closed out 2026-12-10.** Item 1: the letter and the commit were given at 23:51 CST on 12-09
+("yes to both, go ahead"), and the publish click and the GitHub release at 18:38 CST on 12-10
+in the same words. Items 2 and 3: he asked for no change, and the copy shipped as written.
+Item 4: the cut letter is the one posted. Item 5 stands.
 
 ## 1. Version
 
@@ -155,4 +163,52 @@ through 1.42 (hub issues #327 and #329 closed).
 
 ## 8. Shipped
 
-Not yet.
+- **Store:** submission `1152921505702661723` (Partner Center's "Submission 46"), created from the
+  published `1152921505702631379`, written and committed through the Store API from the listing
+  console. `plan` showed twelve changed fields, all `releaseNotes`; nothing else on any listing
+  was written. Both packages went up in one ZIP, 219,080,289 bytes, 27 blocks of 8 MiB. Committed
+  at 23:54 CST 2026-12-09 on the owner's word ("yes to both, go ahead", 23:51), `CommitStarted`
+  for about five minutes, `PreProcessing` at 23:59:58, in certification by about 00:00. Read as
+  `Release` with publish mode `Manual` at 11:18 CST on 12-10: certified and held for the click.
+  That is under 11.4 h from the commit. It was not polled overnight, so the true time is shorter
+  and not known.
+- **Images:** none written. The twelve listings' `images` arrays and the seven trailers compared
+  equal between the published and the pending submission before the commit (the variant B
+  experiment). `verify --media` read 216 ok lines and none failed, before and after the Partner
+  Center visit for the letter.
+- **The pending product name lagged again.** The new pending submission read the older reserved
+  English name, as on 1.43; `media` carried the published one. Once in certification it read the
+  name-test value, and the public catalog after publish serves it unchanged.
+- **Notes for certification:** posted from Chrome on the owner's word (the same 23:51 message), on
+  the product-level Additional Testing Info page, replacing the 1.43 letter. The saved text
+  matched `reviewer-letter-1.43.1.0.paste.txt` by SHA-256 after a reload: 5,804 characters, the
+  letter's 5,803 and the file's final line break. The listing page was not opened.
+- **Publish:** the owner's publish mode is manual, so a certified submission waits for a click.
+  He delegated it for the first time ("yes to both, go ahead", 18:38 CST 2026-12-10, to a question
+  naming the click and the GitHub release). Clicked from Chrome at about 18:40 CST on the
+  Application overview page, signed in as the 626LabsLLC account with no password asked. Partner
+  Center then read "has started publishing"; the API read `Certification`, having read `Release`
+  before the click. A poll of the public catalog first read 1.43.1.0, x64 and arm64, at 18:48:58
+  CST, about eight minutes after the click.
+- **Tag:** `v1.43.1.0` on `6fca49f`, the merge of #340 (the stamp and these documents).
+  `release.yml` run 48466476491 green; `ci.yml` run 48465719772 green on `main` at the same commit.
+- **No check on the Store build before the GitHub release,** unlike 1.42.2 and 1.43. The one thing
+  this release adds is the reset, and seeing it needs a refused sign-in, which has to be staged
+  and is asked for by name. So the first reset on a Store install is still the proof, as the
+  release notes say.
+- **GitHub release:** published as Latest 2026-12-11 00:49:18 UTC (2026-12-10 18:49 CST) on the
+  same word, titled "RoRoRo v1.43.1.0 — Live on the Microsoft Store", 13 assets, including
+  `RORORO-Sideload-x64-1.43.1.0.msix` (112,812,717 bytes, SHA-256
+  `48255F68848E3C2461A64E665C980E17D752E9144A649C994185CC7C3ED5AB6F`, signer
+  `8232F92D70CE24B9EF2CCEB4B458F8C26D94AB87`) and `dev-cert.cer` (832 bytes, the public half
+  exported from `dev-cert.pfx`, same thumbprint). The body is the release notes below their `---`,
+  unchanged. `releases/latest/download/RORORO-win-Setup.exe` and `roblox-compat.json` redirected
+  to the v1.43.1.0 assets and `releases.win.json` named 1.43.1 right after. It followed the
+  catalog by under a minute.
+- **No compat run.** `known-issues.json` and `roblox-compat.json` are the same on `main` as at the
+  tag, so the pair `release.yml` signed is current.
+- **Hosted privacy page:** hub issue #349 was still open at ship and the hosted page did not carry
+  the two passages. The Store listing's privacy link is `docs/PRIVACY.md` in this repository,
+  which has carried them since PR #339.
+- **Still owed live:** the notification; a reset on a Store install and on the direct download; a
+  second PC.

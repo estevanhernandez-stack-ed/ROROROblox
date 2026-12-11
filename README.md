@@ -40,7 +40,9 @@ Building your own? Start at [`docs/plugins/AUTHOR_GUIDE.md`](docs/plugins/AUTHOR
 
 ## What's new in v1.43 and v1.42
 
-The Store edition and the direct download are both on **v1.43.0.0** (2026-12-08). The [Releases page](https://github.com/estevanhernandez-stack-ed/ROROROblox/releases) carries the notes for every version.
+The Store edition and the direct download are both on **v1.43.1.0** (2026-12-10). The [Releases page](https://github.com/estevanhernandez-stack-ed/ROROROblox/releases) carries the notes for every version.
+
+**In 1.43.1: a reset for Roblox's "Error Code: 403" at sign-in.** Roblox's client sometimes refuses its own sign-in on a PC: every account gets "Error Code: 403", and restarting Windows does not clear it. RoRoRo now says so on the line at the top of the window, and one button, "Reset Roblox's sign-in", sets Roblox's saved sign-in file aside and launches your account again. Games you have open stay open. A setting, off until you turn it on, runs that reset by itself when no game is open. RoRoRo renames that file and never reads it.
 
 **In 1.43: Turkish and Indonesian, and two launch fixes.** RoRoRo speaks nine languages now, the whole app, following Windows or your pick. Relaunching an account after its own game closed could show Roblox's human check under another account's name; every launch Roblox hands to its background helper now gets a fresh helper first, about four seconds slower. A Store update that landed while games were running could leave new launches crashing until you closed those games, and that is fixed too. Quit RoRoRo before updating from the Store all the same.
 
