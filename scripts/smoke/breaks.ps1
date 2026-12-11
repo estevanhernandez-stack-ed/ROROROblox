@@ -11,7 +11,8 @@
 
     Three kinds of break:
       flag      the good package, asked for the wrong way (another version).
-      payload   the package unpacked, altered and packed again (a required DLL removed).
+      payload   the package unpacked, altered and packed again (a required DLL removed, or a
+                line of its manifest changed).
       patched   a copy of smoke-release.ps1 with one or two lines changed, so the run meets a
                 condition a good package never produces: a damaged or wrong-shaped seeded file,
                 a route that names a control that is not there, a child ended by force, a file
@@ -29,6 +30,8 @@
       - Reports go to a scratch folder, never to dist/smoke: a break's report is not evidence
         about a release.
       - Like the smoke, it does not run beside a RoRoRo, and stops nothing it did not start.
+      - A break of the installed pass (Lane = 'installed') runs only with -InstalledLane, on a
+        machine with no RoRoRo. Anywhere else it is left out and named, never counted as caught.
 
     Exit 0  the good package passed and every break was caught.
     Exit 1  a break survived, was not applied, or the good package did not pass.
@@ -44,6 +47,9 @@ param(
     # Run only these breaks, by name. The good package is still run first unless -SkipBaseline.
     [string[]]$Only = @(),
     [switch]$SkipBaseline,
+    # Also run the breaks of the installed pass. Only on a machine with no RoRoRo: the smoke
+    # itself answers 2 anywhere else.
+    [switch]$InstalledLane,
     [switch]$List
 )
 
@@ -58,6 +64,9 @@ $smoke = Join-Path $scriptsDir 'smoke-release.ps1'
 #   Flags     extra arguments for the smoke.
 #   Version   ask for this version instead of the real one.
 #   Remove    payload files to delete before packing again.
+#   Edits     (optional) triples for a payload file: the file, text that must occur in it
+#             exactly once, and what replaces it.
+#   Lane      (optional) 'installed': the break is of the installed pass; see -InstalledLane.
 #   Patches   pairs of text in smoke-release.ps1: the first must occur exactly once.
 #   Decoy     make a decoy folder and hand it to the copy as RORORO_SMOKE_BREAK_DECOY.
 $breaks = @(
@@ -172,6 +181,13 @@ $breaks = @(
                 '        Add-Check ''Seeded profile'' ''pass'' ($seedRun.LastLine.Replace($dataSeeded, ''a new test folder'')); & icacls (Join-Path $dataSeeded ''accounts.dat'') /deny "${env:USERNAME}:(R)" | Out-Null'))
         MustFail = @('Seeded log'); Evidence = '[ERR]'
     }
+    [pscustomobject]@{
+        Name = 'startup-task-on'; Kind = 'payload'; Lane = 'installed'
+        What = 'the manifest turns run-on-login on without the user asking'
+        Version = $null; Flags = @('-InstalledOnly'); Remove = @(); Patches = @(); Decoy = $false
+        Edits = @(, @('AppxManifest.xml', 'TaskId="RoRoRo" Enabled="false"', 'TaskId="RoRoRo" Enabled="true"'))
+        MustFail = @('Installed startup task'); Evidence = 'state 2'
+    }
 )
 
 if ($List) {
@@ -187,6 +203,12 @@ $Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() 
 $unknown = @($Only | Where-Object { @($breaks | ForEach-Object { $_.Name }) -notcontains $_ })
 if ($unknown.Count -gt 0) { throw "no such break: $($unknown -join ', '). -List names them." }
 $chosen = @(if ($Only.Count -gt 0) { $breaks | Where-Object { $Only -contains $_.Name } } else { $breaks })
+# Breaks of the installed pass run only where that pass can.
+$laneOf = { param($b) if ($b.PSObject.Properties['Lane']) { [string]$b.Lane } else { '' } }
+$leftOut = @($chosen | Where-Object { (& $laneOf $_) -eq 'installed' -and -not $InstalledLane })
+$chosen = @($chosen | Where-Object { (& $laneOf $_) -ne 'installed' -or $InstalledLane })
+foreach ($b in $leftOut) { Write-Host "left out here: $($b.Name) (it breaks the installed pass, which runs on a machine with no RoRoRo; -InstalledLane runs it there)" -ForegroundColor DarkGray }
+if ($chosen.Count -eq 0) { Write-Host 'COULD NOT RUN: every break asked for is of the installed pass, and -InstalledLane was not given.' -ForegroundColor Yellow; exit 2 }
 
 function Get-NextVersion {
     param([string]$V)
@@ -202,9 +224,11 @@ function Find-Makeappx {
 }
 
 function New-BrokenPackage {
-    # The package unpacked, some files removed, packed again under the same file name in a
-    # scratch folder. Unsigned, which is all the smoke needs: it only unpacks it.
-    param([string]$Source, [string[]]$Remove, [string]$Folder, [string]$Makeappx)
+    # The package unpacked, some files removed or edited, packed again under the same file name
+    # in a scratch folder. Unsigned, which is all the smoke needs: it unpacks it, and registers
+    # an unsigned package from its files. $null when an edit's text is not in its file exactly
+    # once: the break cannot be made.
+    param([string]$Source, [string[]]$Remove, [object[]]$Edits = @(), [string]$Folder, [string]$Makeappx)
     $payload = Join-Path $Folder 'payload'
     New-Item -ItemType Directory -Path $payload -Force | Out-Null
     & $Makeappx unpack /p $Source /d $payload /o | Out-Null
@@ -213,6 +237,13 @@ function New-BrokenPackage {
         $victim = Join-Path $payload $name
         if (-not (Test-Path -LiteralPath $victim)) { throw "the package has no $name to remove" }
         Remove-Item -LiteralPath $victim -Recurse -Force
+    }
+    foreach ($edit in @($Edits)) {
+        $file = Join-Path $payload ([string]$edit[0])
+        $text = if (Test-Path -LiteralPath $file) { [IO.File]::ReadAllText($file) } else { '' }
+        $count = ([regex]::Matches($text, [regex]::Escape([string]$edit[1]))).Count
+        if ($count -ne 1) { Write-Host "    the text to change occurs $count times in the package's $($edit[0])" -ForegroundColor Yellow; return $null }
+        [IO.File]::WriteAllText($file, $text.Replace([string]$edit[1], [string]$edit[2]))
     }
     foreach ($made in @('AppxBlockMap.xml', 'AppxSignature.p7x', '[Content_Types].xml')) {
         $p = Join-Path $payload $made
@@ -283,7 +314,11 @@ try {
         $packagePath = $Package
         $asked = if ($b.Version -eq 'next') { Get-NextVersion $Version } else { $Version }
         try {
-            if (@($b.Remove).Count -gt 0) { $packagePath = New-BrokenPackage -Source $Package -Remove $b.Remove -Folder $folder -Makeappx $makeappx }
+            $edits = @(if ($b.PSObject.Properties['Edits']) { $b.Edits })
+            if (@($b.Remove).Count -gt 0 -or $edits.Count -gt 0) {
+                $packagePath = New-BrokenPackage -Source $Package -Remove $b.Remove -Edits $edits -Folder $folder -Makeappx $makeappx
+                if (-not $packagePath) { $rows.Add([pscustomobject]@{ Name = $b.Name; Result = 'NOT APPLIED'; Exit = ''; Failed = '' }); continue }
+            }
             if (@($b.Patches).Count -gt 0) {
                 $copy = New-PatchedSmoke -Name $b.Name -Patches $b.Patches
                 if (-not $copy) { $rows.Add([pscustomobject]@{ Name = $b.Name; Result = 'NOT APPLIED'; Exit = ''; Failed = '' }); continue }
@@ -328,6 +363,7 @@ if ($couldNotRun) { Write-Host 'COULD NOT RUN: the smoke answered 2. Close RoRoR
 $bad = @($rows | Where-Object { $_.Result -notin @('CAUGHT', 'PASSED') })
 if ($bad.Count -eq 0) {
     $tail = if ($SkipBaseline) { '; the good package was not run (-SkipBaseline)' } else { ', and the good package passed' }
+    if ($leftOut.Count -gt 0) { $tail += "; left out here: $(@($leftOut | ForEach-Object { $_.Name }) -join ', ')" }
     Write-Host "Every break was caught ($(@($rows | Where-Object { $_.Result -eq 'CAUGHT' }).Count))$tail." -ForegroundColor Green
     exit 0
 }

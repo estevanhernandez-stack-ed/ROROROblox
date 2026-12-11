@@ -27,6 +27,13 @@
               and three controls are read back against that culture's resx in this tree. The
               app is then closed and started again, and its first frame must be in the last
               language picked.
+      Installed  only with -Installed (after passes A and B) or -InstalledOnly (alone), and only
+              on a machine with no RoRoRo: the package is installed, started by its identity,
+              walked, closed and removed, and what only an installed package has is checked
+              (identity, link protocols, the run-on-login task, where the data lands, a clean
+              removal). An unsigned package is registered from its unpacked files; a signed
+              one is installed as it is. Details and its own lines: scripts/smoke/installed.ps1.
+              Without either switch the report lists "Installed package" as not run.
 
     Lines that do not move:
       - It never starts while a RoRoRo is running, and never closes one it did not start.
@@ -39,6 +46,8 @@
         with the network on the app would still send them to Roblox.
       - Dialogs are closed through their own close. The one posted close is the outside close
         that ends the run, which is the thing being tested.
+      - The installed pass never runs where a RoRoRo package is installed or the real data
+        folder exists: that is exit 2, before anything is changed.
 
 .EXAMPLE
     pwsh scripts/smoke-release.ps1 -Package dist/RORORO-Store-x64-1.44.0.0.msix -Version 1.44.0.0
@@ -59,6 +68,18 @@ param(
     # Run the first pass only. The seeded pass is then listed as not run, by name, and a release
     # gate reading the report must not take that for a pass.
     [switch]$EmptyProfileOnly,
+    # After passes A and B, install the package and run it by its identity (the installed pass).
+    # A machine with no RoRoRo only: anywhere else this is exit 2, and nothing is changed.
+    [switch]$Installed,
+    # The installed pass alone. Passes A and B are listed as not run, by name. On a signed
+    # package this needs no Windows SDK and no dotnet: it is what a Windows Sandbox can run.
+    [switch]$InstalledOnly,
+    # For a signed package whose signer this machine does not trust: trust it for the length of
+    # the installed pass and remove it afterwards. For a throwaway machine. Needs elevation.
+    [switch]$TrustSigner,
+    # The commit the binary must be stamped with, given outright instead of read from -Tag. For
+    # a lane with no git clone (a Sandbox), handed over by the host that has one.
+    [string]$ExpectedCommit,
     [switch]$SelfTest
 )
 
@@ -83,6 +104,8 @@ $script:SeededNames = @('SmokeMain', 'SmokeAltOne', 'Second alt', 'SmokeAltThree
 # The language picker and the pure parts of the nine-language check, shared with
 # scripts/sweep-languages.ps1.
 . (Join-Path $PSScriptRoot 'smoke\ui-language.ps1')
+# The installed pass: its pure parts (self-tested below), its machine reads and the pass itself.
+. (Join-Path $PSScriptRoot 'smoke\installed.ps1')
 
 function Test-VersionShape { param([string]$Value) return $Value -match '^\d+\.\d+\.\d+\.0$' }
 
@@ -97,12 +120,19 @@ function Read-ManifestFacts {
         $caps = @($m.Package.Capabilities.ChildNodes | Where-Object { $_.NodeType -eq 'Element' } | ForEach-Object { [string]$_.Name })
     }
     $langs = @($m.Package.Resources.Resource | ForEach-Object { ([string]$_.Language).ToLowerInvariant() })
+    # What an installed package registers. Read by local name: the prefixes are the manifest's own.
+    $apps = @($m.SelectNodes("//*[local-name()='Application']") | ForEach-Object { $_.GetAttribute('Id') } | Where-Object { $_ })
+    $protocols = @($m.SelectNodes("//*[local-name()='Protocol']") | ForEach-Object { $_.GetAttribute('Name') } | Where-Object { $_ })
+    $tasks = @($m.SelectNodes("//*[local-name()='StartupTask']") | ForEach-Object { $_.GetAttribute('TaskId') } | Where-Object { $_ })
     return [pscustomobject]@{
-        Name         = [string]$id.Name
-        Version      = [string]$id.Version
-        Architecture = [string]$id.ProcessorArchitecture
-        Capabilities = $caps
-        Languages    = $langs
+        Name          = [string]$id.Name
+        Version       = [string]$id.Version
+        Architecture  = [string]$id.ProcessorArchitecture
+        Capabilities  = $caps
+        Languages     = $langs
+        ApplicationId = $(if ($apps.Count -gt 0) { [string]$apps[0] } else { '' })
+        Protocols     = $protocols
+        StartupTasks  = $tasks
     }
 }
 
@@ -304,6 +334,15 @@ function Get-WalkVerdict {
     return [pscustomobject]@{ Pass = $pass; Detail = $detail }
 }
 
+function Get-Lane {
+    # Where the run happened and what it started, for the report. $OnRunner is "<os> <arch>" on a
+    # GitHub runner and '' anywhere else.
+    param([bool]$Installed, [bool]$InstalledOnly, [string]$OnRunner, [string]$UserName)
+    $where = if ($OnRunner) { "GitHub runner ($OnRunner)" } elseif ($UserName -eq 'WDAGUtilityAccount') { 'Windows Sandbox' } else { 'local' }
+    $what = if ($InstalledOnly) { 'installed package' } elseif ($Installed) { 'unpacked package, then installed' } else { 'unpacked package' }
+    return "$where, $what"
+}
+
 function Get-Verdict {
     # Checks are {Name, Status, Detail}; Status is pass, fail, note or not-run.
     param($Checks)
@@ -336,6 +375,98 @@ function Invoke-SelfTest {
     Assert-That ((@($facts.Capabilities) -join ',') -eq 'runFullTrust') "a comment among the capabilities is not counted (got '$(@($facts.Capabilities) -join ',')')"
     Assert-That (@(Get-ManifestProblems -Facts $facts -Version '2.5.0.0').Count -eq 0) 'a matching manifest has no problems'
     Assert-That (@(Get-ManifestProblems -Facts $facts -Version '2.6.0.0').Count -eq 1) 'another version is one problem'
+
+    # ---- The installed pass (scripts/smoke/installed.ps1).
+    $withApp = $good.Replace('</Package>', '<Applications><Application Id="ROROROblox" Executable="ROROROblox.App.exe"><Extensions><desktop:Extension xmlns:desktop="urn:d" Category="windows.startupTask"><desktop:StartupTask TaskId="RoRoRo" Enabled="false" /></desktop:Extension><uap10:Extension xmlns:uap10="urn:u" Category="windows.protocol"><uap10:Protocol Name="roblox-rororo" /></uap10:Extension><uap10:Extension xmlns:uap10="urn:u" Category="windows.protocol"><uap10:Protocol Name="discord-1" /></uap10:Extension></Extensions></Application></Applications></Package>')
+    $mf = Read-ManifestFacts -Xml $withApp
+    Assert-That ($mf.ApplicationId -ceq 'ROROROblox' -and (@($mf.Protocols) -join ',') -ceq 'roblox-rororo,discord-1' -and (@($mf.StartupTasks) -join ',') -ceq 'RoRoRo') "the application id, the protocols and the startup task are read from the manifest (got '$($mf.ApplicationId)', '$(@($mf.Protocols) -join ',')', '$(@($mf.StartupTasks) -join ',')')"
+    Assert-That ($facts.ApplicationId -eq '' -and @($facts.Protocols).Count -eq 0 -and @($facts.StartupTasks).Count -eq 0) 'a manifest with no application declares no protocol and no task'
+
+    $plan = { param([hashtable]$Over) $a = @{ Signed = $false; SignerTrusted = $false; TrustSigner = $false; DeveloperMode = $false; IsAdmin = $false; InstalledPackages = @(); RealDataExists = $false; HasPayload = $true }; foreach ($k in $Over.Keys) { $a[$k] = $Over[$k] }; Get-InstallPlan @a }
+    $pl = & $plan @{ InstalledPackages = @('626LabsLLC.RoRoRoBlox_2.4.0.0_x64__wz1chhb2h2v4a'); IsAdmin = $true; DeveloperMode = $true }
+    Assert-That ($pl.Cannot -like '*is installed on this PC as a package (626LabsLLC.RoRoRoBlox_2.4.0.0_x64__wz1chhb2h2v4a)*') 'a machine with a RoRoRo package is refused, and the package is named'
+    $pl = & $plan @{ InstalledPackages = @('626LabsLLC.RoRoRoBlox_2.4.0.0_x64__wz1chhb2h2v4a'); Signed = $true; SignerTrusted = $true }
+    Assert-That ([bool]$pl.Cannot) 'a machine with a RoRoRo package is refused for a signed package too'
+    $pl = & $plan @{ RealDataExists = $true; IsAdmin = $true; DeveloperMode = $true }
+    Assert-That ($pl.Cannot -like '*has a RoRoRo data folder*') 'a machine with the real data folder is refused'
+    $pl = & $plan @{ DeveloperMode = $true }
+    Assert-That (-not $pl.Cannot -and $pl.Route -ceq 'register' -and -not $pl.SetDeveloperMode -and -not $pl.AddTrust) 'an unsigned package with developer mode on is registered, and nothing is changed'
+    $pl = & $plan @{ IsAdmin = $true }
+    Assert-That (-not $pl.Cannot -and $pl.Route -ceq 'register' -and $pl.SetDeveloperMode -and -not $pl.AddTrust) 'an unsigned package with developer mode off, elevated, turns it on'
+    $pl = & $plan @{ }
+    Assert-That ($pl.Cannot -like '*developer mode*' -and -not $pl.SetDeveloperMode) 'an unsigned package with developer mode off and no elevation is refused'
+    $pl = & $plan @{ DeveloperMode = $true; HasPayload = $false }
+    Assert-That ($pl.Cannot -like '*unpacked files*') 'an unsigned package with no unpacked files is refused'
+    $pl = & $plan @{ Signed = $true; SignerTrusted = $true; HasPayload = $false }
+    Assert-That (-not $pl.Cannot -and $pl.Route -ceq 'install' -and -not $pl.SetDeveloperMode -and -not $pl.AddTrust) 'a signed, trusted package is installed as it is: no developer mode, no elevation, no unpacked files'
+    $pl = & $plan @{ Signed = $true; IsAdmin = $true }
+    Assert-That ($pl.Cannot -like '*-TrustSigner*' -and -not $pl.AddTrust) 'an untrusted signer is refused unless -TrustSigner is given, even elevated'
+    $pl = & $plan @{ Signed = $true; TrustSigner = $true; IsAdmin = $true }
+    Assert-That (-not $pl.Cannot -and $pl.Route -ceq 'install' -and $pl.AddTrust -and -not $pl.SetDeveloperMode) 'an untrusted signer with -TrustSigner, elevated, is trusted for the run'
+    $pl = & $plan @{ Signed = $true; TrustSigner = $true }
+    Assert-That ($pl.Cannot -like '*elevated*' -and -not $pl.AddTrust) 'trusting a signer without elevation is refused'
+    $pl = & $plan @{ Signed = $true; SignerTrusted = $true; TrustSigner = $true; IsAdmin = $true }
+    Assert-That (-not $pl.AddTrust) 'a signer that is already trusted is not added again'
+
+    $ip = { param([hashtable]$Over) $o = [ordered]@{ Name = '626LabsLLC.RoRoRoBlox'; Version = '2.5.0.0'; Architecture = 'X64'; PackageFamilyName = '626LabsLLC.RoRoRoBlox_wz1chhb2h2v4a' }; foreach ($k in $Over.Keys) { $o[$k] = $Over[$k] }; [pscustomobject]$o }
+    Assert-That (@(Get-InstalledIdentityProblems -Package (& $ip @{ }) -Manifest $facts -Version '2.5.0.0').Count -eq 0) 'an installed package that is the manifest has no problems (X64 is x64)'
+    $p = @(Get-InstalledIdentityProblems -Package $null -Manifest $facts -Version '2.5.0.0')
+    Assert-That ($p.Count -eq 1 -and $p[0] -like '*lists no RoRoRo package*') 'no package after the install is the one problem'
+    Assert-That (@(Get-InstalledIdentityProblems -Package (& $ip @{ Version = '2.4.0.0' }) -Manifest $facts -Version '2.5.0.0').Count -eq 1) 'another installed version is a problem'
+    Assert-That (@(Get-InstalledIdentityProblems -Package (& $ip @{ Architecture = 'Arm64' }) -Manifest $facts -Version '2.5.0.0').Count -eq 1) 'another installed architecture is a problem'
+    $p = @(Get-InstalledIdentityProblems -Package (& $ip @{ PackageFamilyName = '626LabsLLC.RoRoRoBlox_aaaaaaaaaaaaa' }) -Manifest $facts -Version '2.5.0.0')
+    Assert-That ($p.Count -eq 1 -and $p[0] -like '*the name or the publisher changed*') 'another package family is a problem: the publisher changed'
+    Assert-That (@(Get-InstalledIdentityProblems -Package (& $ip @{ Name = 'Example.Other' }) -Manifest $facts -Version '2.5.0.0').Count -eq 1) 'another installed name is a problem'
+
+    $tgt = '626LabsLLC.RoRoRoBlox_wz1chhb2h2v4a!ROROROblox'
+    $both = @('roblox-rororo', 'discord-1'); $as = @{ 'roblox-rororo' = 'AppXa'; 'discord-1' = 'AppXb' }; $ot = @{ AppXa = $tgt; AppXb = $tgt }
+    Assert-That (@(Get-RegistrationProblems -Protocols $both -Associations $as -OpenTargets $ot -Schemes $both -ExpectedTarget $tgt).Count -eq 0) 'two protocols that both open the app have no problems'
+    $p = @(Get-RegistrationProblems -Protocols @() -Associations @{ } -OpenTargets @{ } -Schemes @() -ExpectedTarget $tgt)
+    Assert-That ($p.Count -eq 1 -and $p[0] -like '*does not declare roblox-rororo*') 'a manifest with no protocol is a problem: nothing registered is not a pass'
+    $p = @(Get-RegistrationProblems -Protocols @('discord-1') -Associations $as -OpenTargets $ot -Schemes $both -ExpectedTarget $tgt)
+    Assert-That ($p.Count -eq 1 -and $p[0] -like '*does not declare roblox-rororo*') 'a manifest that lost the join link is a problem'
+    $p = @(Get-RegistrationProblems -Protocols $both -Associations @{ 'roblox-rororo' = 'AppXa' } -OpenTargets $ot -Schemes $both -ExpectedTarget $tgt)
+    Assert-That ($p.Count -eq 1 -and $p[0] -like 'discord-1: not registered*') 'a declared protocol Windows did not register is named'
+    $p = @(Get-RegistrationProblems -Protocols $both -Associations $as -OpenTargets @{ AppXa = $tgt; AppXb = 'Other_abc!App' } -Schemes $both -ExpectedTarget $tgt)
+    Assert-That ($p.Count -eq 1 -and $p[0] -like "discord-1: opens 'Other_abc!App'*") 'a protocol that opens another app is named'
+    $p = @(Get-RegistrationProblems -Protocols $both -Associations $as -OpenTargets @{ AppXb = $tgt } -Schemes $both -ExpectedTarget $tgt)
+    Assert-That ($p.Count -eq 1 -and $p[0] -like "roblox-rororo: opens ''*") 'a protocol whose handler names no app is a problem'
+    $p = @(Get-RegistrationProblems -Protocols $both -Associations $as -OpenTargets $ot -Schemes @('discord-1') -ExpectedTarget $tgt)
+    Assert-That ($p.Count -eq 1 -and $p[0] -like 'roblox-rororo: not a link scheme*') 'a protocol that is not a link scheme for the user is named'
+
+    Assert-That (@(Get-StartupTaskProblems -TaskIds @('RoRoRo') -States @{ RoRoRo = 0 }).Count -eq 0) 'a registered startup task that is off has no problems'
+    Assert-That (@(Get-StartupTaskProblems -TaskIds @() -States @{ }).Count -eq 1) 'a manifest with no startup task is a problem'
+    $p = @(Get-StartupTaskProblems -TaskIds @('RoRoRo') -States @{ })
+    Assert-That ($p.Count -eq 1 -and $p[0] -like '*holds no state*') 'a task Windows holds no state for is a problem'
+    $p = @(Get-StartupTaskProblems -TaskIds @('RoRoRo') -States @{ RoRoRo = 2 })
+    Assert-That ($p.Count -eq 1 -and $p[0] -like '*state 2 (on)*') 'a task that is on at a first start is a problem, and the state is named'
+    Assert-That (@(Get-StartupTaskProblems -TaskIds @('RoRoRo') -States @{ RoRoRo = 4 }).Count -eq 1) 'a task on by policy is a problem too'
+    Assert-That (@(Get-StartupTaskProblems -TaskIds @('RoRoRo') -States @{ Other = 0 }).Count -eq 1) 'another task''s state does not stand in for this one'
+
+    Assert-That (@(Get-InstalledDataProblems -Title 'RoRoRo' -PackageFileCount 7 -RealFolderExists $false -TestDataLine $false).Count -eq 0) 'data inside the package, no real folder, no test-data mode: no problems'
+    Assert-That (@(Get-InstalledDataProblems -Title 'RoRoRo [test data]' -PackageFileCount 7 -RealFolderExists $false -TestDataLine $false).Count -eq 1) 'a test-data title on an installed build is a problem'
+    Assert-That (@(Get-InstalledDataProblems -Title 'RoRoRo' -PackageFileCount 7 -RealFolderExists $false -TestDataLine $true).Count -eq 1) 'the test-data warning in an installed build''s log is a problem'
+    Assert-That (@(Get-InstalledDataProblems -Title 'RoRoRo' -PackageFileCount 0 -RealFolderExists $false -TestDataLine $false).Count -eq 1) 'nothing written inside the package is a problem'
+    $p = @(Get-InstalledDataProblems -Title 'RoRoRo' -PackageFileCount 7 -RealFolderExists $true -TestDataLine $false)
+    Assert-That ($p.Count -eq 1 -and $p[0] -like '*was created*') 'the real data folder appearing is a problem'
+
+    Assert-That (@(Get-RemovalProblems -StillInstalled $false -PackageFolderLeft $false -SchemesLeft @() -RealFolderExists $false -NotPutBack @()).Count -eq 0) 'a removal that left nothing has no problems'
+    Assert-That (@(Get-RemovalProblems -StillInstalled $true -PackageFolderLeft $false -SchemesLeft @() -RealFolderExists $false -NotPutBack @()).Count -eq 1) 'a package still listed is a problem'
+    Assert-That (@(Get-RemovalProblems -StillInstalled $false -PackageFolderLeft $true -SchemesLeft @() -RealFolderExists $false -NotPutBack @()).Count -eq 1) 'a data folder left behind is a problem'
+    $p = @(Get-RemovalProblems -StillInstalled $false -PackageFolderLeft $false -SchemesLeft @('roblox-rororo') -RealFolderExists $false -NotPutBack @())
+    Assert-That ($p.Count -eq 1 -and $p[0] -like '*roblox-rororo*') 'a link scheme left behind is named'
+    Assert-That (@(Get-RemovalProblems -StillInstalled $false -PackageFolderLeft $false -SchemesLeft @() -RealFolderExists $true -NotPutBack @()).Count -eq 1) 'the real data folder after a removal is a problem'
+    Assert-That (@(Get-RemovalProblems -StillInstalled $false -PackageFolderLeft $false -SchemesLeft @() -RealFolderExists $false -NotPutBack @('developer mode (x)', 'the signer''s trust (y)')).Count -eq 2) 'each thing not put back is its own problem'
+
+    # The gate requires these rows by name, so each must be a row the pass can write.
+    $installedText = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'smoke\installed.ps1'))
+    Assert-That (@($script:InstalledRows).Count -eq 11 -and @($script:InstalledRows | Select-Object -Unique).Count -eq 11) "the installed pass names eleven different rows (it names $(@($script:InstalledRows).Count))"
+    foreach ($row in $script:InstalledRows) {
+        Assert-That ($installedText.Contains("Add-Check '$row' 'fail'") -and ($installedText.Contains("Add-Check '$row' 'pass'") -or $installedText.Contains("Add-Check '$row' `$(if"))) "the installed pass can write '$row' as a pass and as a fail"
+    }
+    Assert-That ((Get-Lane -Installed $false -InstalledOnly $false -OnRunner '' -UserName 'someone') -ceq 'local, unpacked package') 'the local lane is named as it always was'
+    Assert-That ((Get-Lane -Installed $true -InstalledOnly $false -OnRunner 'Windows ARM64' -UserName 'runneradmin') -ceq 'GitHub runner (Windows ARM64), unpacked package, then installed') 'a runner lane that installs is named'
+    Assert-That ((Get-Lane -Installed $false -InstalledOnly $true -OnRunner '' -UserName 'WDAGUtilityAccount') -ceq 'Windows Sandbox, installed package') 'the Sandbox lane is named'
 
     $extraCap = $good -replace '<rescap:Capability Name="runFullTrust" />', '<rescap:Capability Name="runFullTrust" /><Capability Name="internetClient" />'
     Assert-That (@(Get-ManifestProblems -Facts (Read-ManifestFacts -Xml $extraCap) -Version '2.5.0.0').Count -eq 1) 'a second capability is a problem'
@@ -616,7 +747,7 @@ function Write-Report {
     New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
     $stem = if ($Facts.Contains('packageFile')) { [IO.Path]::GetFileNameWithoutExtension($Facts.packageFile) } else { 'report' }
     $report = [ordered]@{
-        verdict = $Verdict; reason = $Reason; at = (Get-Date).ToString('o'); lane = 'local, unpacked package'
+        verdict = $Verdict; reason = $Reason; at = (Get-Date).ToString('o'); lane = $script:Lane
         version = $Version
     }
     foreach ($k in $Facts.Keys) { $report[$k] = $Facts[$k] }
@@ -807,6 +938,10 @@ if (-not (Test-VersionShape $Version)) { throw "'$Version' is not a four-part ve
 $repoRoot = Split-Path $PSScriptRoot -Parent
 if (-not $OutDir) { $OutDir = Join-Path $repoRoot "dist\smoke\$Version" }
 if (-not $Tag) { $Tag = "v$Version" }
+if ($ExpectedCommit -and $ExpectedCommit -notmatch '^[0-9a-f]{7,40}$') { throw "-ExpectedCommit '$ExpectedCommit' is not a commit hash" }
+$wantInstalled = [bool]($Installed -or $InstalledOnly)
+$script:Lane = Get-Lane -Installed ([bool]$Installed) -InstalledOnly ([bool]$InstalledOnly) -UserName ([string]$env:USERNAME) `
+    -OnRunner $(if ($env:GITHUB_ACTIONS -eq 'true') { "$env:RUNNER_OS $env:RUNNER_ARCH" } else { '' })
 $three = ConvertTo-ThreePart $Version
 $facts = [ordered]@{}
 
@@ -816,13 +951,18 @@ Write-Host "Smoke: $Package"
 $cannot = $null
 if (-not (Test-Path -LiteralPath $Package)) { $cannot = "package not found: $Package" }
 $makeappx = $null
+$signer = $null
+if (-not $cannot -and $wantInstalled) {
+    try { $signer = Get-PackageSigner -Path (Resolve-Path -LiteralPath $Package).Path } catch { $cannot = "the package's signature could not be read: $($_.Exception.Message)" }
+}
 if (-not $cannot) {
     $kits = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
     if (Test-Path $kits) {
         $makeappx = Get-ChildItem $kits -Directory | Where-Object { $_.Name -match '^10\.' } | Sort-Object Name -Descending |
             ForEach-Object { Join-Path $_.FullName 'x64\makeappx.exe' } | Where-Object { Test-Path $_ } | Select-Object -First 1
     }
-    if (-not $makeappx) { $cannot = 'makeappx.exe not found (Windows SDK)' }
+    # The installed pass alone, on a signed package, needs no SDK: the package is installed as it is.
+    if (-not $makeappx -and -not ($InstalledOnly -and $signer -and $signer.Signed)) { $cannot = 'makeappx.exe not found (Windows SDK)' }
 }
 $harness = Join-Path $PSScriptRoot 'capture-ui.ps1'
 $routesPath = Join-Path $repoRoot 'docs\ui-routes.json'
@@ -830,12 +970,25 @@ $allowPath = Join-Path $PSScriptRoot 'smoke\log-allowlist.json'
 $seederProject = Join-Path $repoRoot 'tools\SmokeSeed\SmokeSeed.csproj'
 $resxFolder = Join-Path $repoRoot 'src\ROROROblox.App\Properties'
 $neededFiles = @($harness, $routesPath, $allowPath)
-if (-not $EmptyProfileOnly) { $neededFiles += $seederProject; $neededFiles += (Join-Path $resxFolder 'Strings.resx') }
+$runsSeeded = -not $EmptyProfileOnly -and -not $InstalledOnly
+if ($runsSeeded) { $neededFiles += $seederProject; $neededFiles += (Join-Path $resxFolder 'Strings.resx') }
 foreach ($needed in $neededFiles) { if (-not $cannot -and -not (Test-Path -LiteralPath $needed)) { $cannot = "missing: $needed" } }
-if (-not $cannot -and -not $EmptyProfileOnly -and -not (Get-Command dotnet -ErrorAction SilentlyContinue)) { $cannot = 'dotnet is not on the path; the seeded pass builds tools/SmokeSeed with it' }
+if (-not $cannot -and $runsSeeded -and -not (Get-Command dotnet -ErrorAction SilentlyContinue)) { $cannot = 'dotnet is not on the path; the seeded pass builds tools/SmokeSeed with it' }
 if (-not $cannot) {
     $running = @(Get-Process -Name $script:ProcessName -ErrorAction SilentlyContinue)
     if ($running.Count -gt 0) { $cannot = "RoRoRo is open (pid $(@($running | ForEach-Object { $_.Id }) -join ', ')). Close it and the smoke runs. Nothing was started and nothing was closed." }
+}
+# The installed pass: is this a machine it may run on, and what would it have to change?
+$installPlan = $null
+if (-not $cannot -and $wantInstalled) {
+    try {
+        $installPlan = Get-InstallPlan -Signed $signer.Signed -SignerTrusted (Test-SignerTrusted $signer) -TrustSigner ([bool]$TrustSigner) `
+            -DeveloperMode ((Get-DeveloperModeValue) -eq 1) -IsAdmin (Test-IsAdmin) -HasPayload ([bool]$makeappx) `
+            -InstalledPackages @(Get-RoRoRoPackages | ForEach-Object { [string]$_.PackageFullName }) `
+            -RealDataExists (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'ROROROblox'))
+        if ($installPlan.Cannot) { $cannot = "the installed pass cannot run here: $($installPlan.Cannot)" }
+    }
+    catch { $cannot = "the installed pass cannot run here: $($_.Exception.Message)" }
 }
 if ($cannot) {
     Write-Host "COULD NOT RUN: $cannot" -ForegroundColor Yellow
@@ -857,14 +1010,22 @@ $dataDir = Join-Path $work 'data-first-run'
 $dataSeeded = Join-Path $work 'data-seeded'
 $watch = $null
 $passBReached = $false
+$installedReached = $false
 $languagesRan = $false
 New-Item -ItemType Directory -Path $dataDir -Force | Out-Null
 $started = New-Object System.Collections.Generic.List[object]
 
 try {
     # ---- The bytes.
-    & $makeappx unpack /p $packageItem.FullName /d $payload /o | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "makeappx unpack failed ($LASTEXITCODE)" }
+    if ($makeappx) {
+        & $makeappx unpack /p $packageItem.FullName /d $payload /o | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "makeappx unpack failed ($LASTEXITCODE)" }
+    }
+    else {
+        # No SDK here (the installed pass alone, on a signed package). The two files the stamp
+        # checks read are taken straight out of the package, which is a zip.
+        Expand-PackageEntries -Package $packageItem.FullName -Names @('AppxManifest.xml', 'ROROROblox.App.exe') -Folder $payload
+    }
     $exe = Join-Path $payload 'ROROROblox.App.exe'
 
     # 1. The manifest is the stamp.
@@ -881,7 +1042,8 @@ try {
     # The commit stamped into the binary against the tag's commit.
     $stamped = Get-StampedCommit ([string]$vi.ProductVersion)
     $tagCommit = ''
-    try { $tagCommit = [string](& git -C $repoRoot rev-parse --verify --quiet "$Tag^{commit}" 2>$null) } catch { }
+    if ($ExpectedCommit) { $tagCommit = $ExpectedCommit; $Tag = 'the commit this run was given' }
+    else { try { $tagCommit = [string](& git -C $repoRoot rev-parse --verify --quiet "$Tag^{commit}" 2>$null) } catch { } }
     $stampVerdict = Get-StampVerdict -Stamped $stamped -RefCommit $tagCommit -RefName $Tag -ProductVersion ([string]$vi.ProductVersion) -Require:$RequireTagCommit
     Add-Check 'Stamped commit' $stampVerdict.Status $stampVerdict.Detail
 
@@ -894,6 +1056,9 @@ try {
     $beforeClients = @(Get-RobloxClients)
     $facts.robloxClientsBefore = "$(@($beforeClients).Count) ($(@(@($beforeClients) | Where-Object { $_.HasWindow }).Count) with a window)"
 
+    # Passes A and B, held in a block so -InstalledOnly can leave them out. The body keeps the
+    # indentation it had: scripts/smoke/breaks.ps1 finds its lines by their exact text.
+    $unpackedPasses = {
     # ---- First start: an empty profile, the network on.
     $p1 = Start-TestInstance -Exe $exe -DataDir $dataDir
     $started.Add($p1)
@@ -1127,6 +1292,15 @@ try {
             else { Add-Check 'Seeded log' 'fail' ("$($foundB.Count) finding(s): " + (($foundB | Select-Object -First 5) -join ' / ')) }
         }
     }
+    }
+    if (-not $InstalledOnly) { . $unpackedPasses }
+
+    # ---- The installed pass: the package installed, started by its identity, removed.
+    if ($wantInstalled) {
+        $installedReached = $true
+        Invoke-InstalledPass -Plan $installPlan -PackagePath $packageItem.FullName -Payload $payload -Manifest $manifest -Version $Version -ThreePart $three `
+            -Signer $signer -Harness $harness -RoutesPath $routesPath -AllowPatterns $allowPatterns -Started $started -KeepLogsIn (Join-Path $work 'data-installed')
+    }
 
     # 9. Nothing real changed.
     $d = @(Compare-Rows $beforeData @(Get-FolderRows $realData) @('Path') @('Length', 'Ticks'))
@@ -1161,15 +1335,26 @@ finally {
         }
     }
     Stop-NetworkWatch -Watch $watch
+    # Whatever the installed pass left: the package, developer mode, the signer's trust. Before
+    # the work folder goes, because a registered package runs from it.
+    if ($wantInstalled) {
+        try { foreach ($n in @(Undo-InstalledPass)) { Add-Check 'Clean-up' 'fail' "after the installed pass, not put back: $n" } }
+        catch { Add-Check 'Clean-up' 'fail' "the installed pass could not be undone: $($_.Exception.Message)" }
+    }
     if (-not $KeepWork) { try { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue } catch { } }
     else { Write-Host "work folder kept: $work" }
 }
 
 # What this version does not run, said every time.
-if ($EmptyProfileOnly) { Add-Check 'Seeded profile, network cut (pass B)' 'not-run' 'left out by -EmptyProfileOnly: rows, the About version, the export window and every surface that needs accounts' }
+if ($InstalledOnly) {
+    Add-Check 'Empty profile, network on (pass A)' 'not-run' 'left out by -InstalledOnly: the unpacked payload was not started'
+    Add-Check 'Seeded profile, network cut (pass B)' 'not-run' 'left out by -InstalledOnly: rows, the About version, the export window and every surface that needs accounts'
+}
+elseif ($EmptyProfileOnly) { Add-Check 'Seeded profile, network cut (pass B)' 'not-run' 'left out by -EmptyProfileOnly: rows, the About version, the export window and every surface that needs accounts' }
 elseif (-not $passBReached) { Add-Check 'Seeded profile, network cut (pass B)' 'not-run' 'not reached: the run stopped before it' }
 if (-not $languagesRan) { Add-Check 'Nine languages' 'not-run' 'it runs in the seeded pass, which this run left out or did not reach' }
-Add-Check 'Installed package' 'not-run' 'this lane runs the unpacked payload: package identity, protocol and startup-task registration are not exercised'
+if (-not $wantInstalled) { Add-Check 'Installed package' 'not-run' 'this lane runs the unpacked payload: package identity, protocol and startup-task registration are not exercised' }
+elseif (-not $installedReached) { Add-Check 'Installed package' 'not-run' 'not reached: the run stopped before the installed pass' }
 if ($facts.Contains('architecture') -and $facts.architecture -ne 'x64') { Add-Check 'Architecture' 'note' "this PC started a $($facts.architecture) payload" }
 
 $final = Get-Verdict $script:Checks.ToArray()
