@@ -1,6 +1,6 @@
 # RoRoRo v1.44.0.0: release notes
 
-> **PREPARED 2026-12-11, NOT SHIPPED.** Built on `spec/now1-say-why-not-landed` (Roadmap Now 1).
+> **SHIPPED 2026-12-11** (Store live 07:15 CST, GitHub Latest 07:16 CST). Written as prepared: Built on `spec/now1-say-why-not-landed` (Roadmap Now 1).
 > The owner asked for the release and the Store submission on 2026-12-11 ("run the fully
 > autonomous store flow"), pre-approved the drafted copy, and asked that the submission be left
 > unpublished if it certifies, in case the privacy page needs a change. He has not read this file.

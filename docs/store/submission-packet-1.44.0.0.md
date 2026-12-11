@@ -1,6 +1,6 @@
 # Submission packet — v1.44.0.0
 
-> **SUBMITTED 2026-12-11, IN CERTIFICATION, NOT PUBLISHED.** Section 8 has the state. Prepared the same day. Source: `spec/now1-say-why-not-landed`, Roadmap Now 1 on top
+> **SHIPPED 2026-12-11 on both channels.** Section 8 has the record. Prepared, submitted, certified and published the same day. Source: `spec/now1-say-why-not-landed`, Roadmap Now 1 on top
 > of v1.43.1.0 (live on both channels since 2026-12-10). One change: RoRoRo reads Roblox's client
 > log while a client it started runs, says on the account's row why the account did not land, and
 > stops launching that account by itself while Roblox's human check stands in front of it.
@@ -177,7 +177,7 @@ through 1.43.1 (hub issue #349 closed).
   and the sideload package cannot be installed beside the Store build on this PC (same identity).
   The packaged build has not been started by anyone.
 
-## 8. Submitted, in certification, held
+## 8. Shipped
 
 - **Source:** PR #343 merged as `c2b32e8f` on 2026-12-11 after its own CI and then `main`'s CI
   were green (guards, x64, arm64). `v1.44.0.0` is tagged on that commit, whose tree is the tree
@@ -196,13 +196,26 @@ through 1.43.1 (hub issue #349 closed).
   characters with the SHA-256 of `reviewer-letter-1.44.0.0.paste.txt` at the tag
   (`25bb63c7…37ab99c2`). It replaced the 1.43.1 letter (5,804 characters). The submission's
   Store listing page was not opened.
-- **Held:** nobody clicks **Publish now** without the owner's word. When the submission reads
-  `Release` with `Manual` it is certified and waiting.
+- **Certified:** read as `Release` with `Manual` at 06:54 CST, errors empty: under 4.8 h from the
+  commit. It was not polled between 02:30 and 06:54, so the true time is shorter and not known.
+- **Publish:** the owner's own click ("published", 07:09 CST). At 07:10 the API still read
+  `Release` and at 07:11 the public catalog still served 1.43.1.0. A poll every 30 seconds first
+  read 1.44.0.0, x64 and arm64, at 07:15:52 CST.
+- **The owner on the row:** "mocks look good" (07:07 CST), after seeing the built-row captures.
+  Open item 4 at the top of this packet is closed by that.
 - **GitHub:** `release.yml` drafted `v1.44.0.0` from the tag. The sideload package and
-  `dev-cert.cer` are attached (the certificate's thumbprint equals the package's signer,
-  `8232F92D…94AB87`) and the notes are set. It is a draft; 1.43.1.0 is still Latest.
+  `dev-cert.cer` were attached (the certificate's thumbprint equals the package's signer,
+  `8232F92D…94AB87`) and the notes set while it was a draft. Published as Latest at 07:16:07 CST
+  on the owner's word ("go ahead with latest and the ship records"), after the catalog read. The
+  latest-download link for `RORORO-win-Setup.exe` resolves and `releases.win.json` names 1.44.0.
+- **No compat run.** `roblox-compat.json`, `known-issues.json` and `plugins-catalog.json` are the
+  same on `main` as at the tag.
+- **No check on the Store build before the GitHub release.** What 1.44 adds shows only after
+  Roblox stops an account, which is not staged.
 - **Live pages:** GitHub Pages rebuilt from the merge. The privacy page carries the new section
   and the human-check help page carries "What RoRoRo shows (1.44 and newer)", both read
-  2026-12-11. The app that shows those things is not published yet.
-- **Not done:** the hosted privacy page on 626labs.dev (`hub-privacy-1.44.0.0.md`; hub issue #359, filed with a hold on it); the ledger's
-  current-version line and `CLAUDE.md`'s, which change when it is live; the clan post.
+  2026-12-11, before the publish.
+- **Still owed:** the hosted privacy page on 626labs.dev (`hub-privacy-1.44.0.0.md`; hub issue
+  #359, whose hold ended with the publish; `docs/PRIVACY.md` did not change after the merge); the
+  clan post, which is the owner's; the first real human check read against the build (run list
+  item 11); a first start of the packaged build.
