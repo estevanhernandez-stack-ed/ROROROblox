@@ -13,18 +13,21 @@ pwsh scripts/smoke-release.ps1 -Package dist/RORORO-Store-x64-<version>.msix -Ve
 |---|---|---|
 | 0 | Pass. These bytes started, walked and exited cleanly. | The Store commit may go ahead. |
 | 1 | Fail. The bits are bad, or a check found something. | Stop. Fix, rebuild, smoke again. |
-| 2 | Could not run. The machine was busy or a tool was missing. | Stop before the Store commit and say which preflight refused. Never recorded as a pass, never as a skip. |
+| 2 | Could not run. The owner's RoRoRo was open, or a tool was missing. | Alert the owner, wait, try again. No Store commit until it passes or he waives it. Never recorded as a pass, never as a skip. |
 
 It writes `dist/smoke/<version>/report.json` and `report.md`: the package's SHA-256 and size, the
 lane, each check with its evidence line, the log excerpt for anything that failed, and what was
 **not** started (for example "arm64 package: not started"). `dist/` is ignored by git.
 
-## 2. The local lane (this PC, when it is free)
+## 2. The local lane (this PC)
 
 **Preflight, all read-only. Any miss is exit 2.**
 - No `ROROROblox.App` process, from any path. The script never closes one.
-- No `RobloxPlayerBeta` process. A RoRoRo start acts on Roblox processes (re-attach, the leftover
-  dialog, the windowless clean-up), and with a game open that is the #309 line.
+- Roblox clients do not stop the run (the owner's ruling, 2026-12-11: "if I start you on the path,
+  I know what's going to happen"). A RoRoRo start acts on Roblox processes (re-attach, the leftover
+  dialog, the windowless clean-up), so the script records every `RobloxPlayerBeta` pid, and whether
+  it has a window, before the start and after the exit. A startup dialog is answered with
+  "Continue" and nothing else; the clean-up buttons are on the deny list.
 - PowerShell 7, `makeappx`, and the package file with a readable manifest.
 
 **The bytes.** `makeappx unpack` into a new folder under the user's temp folder, outside every repo.
@@ -57,7 +60,7 @@ failing (run list item 7).
 | 6 | Every routed surface opens and closes | `capture-ui.ps1 -Verify` over `docs/ui-routes.json`; a deny-list hit aborts |
 | 7 | Nine languages | for each culture: switch through the picker, read three controls back and compare to that culture's own resx value at this commit; one culture is also applied through a restart, because a saved language takes a different path than a live switch |
 | 8 | It exits cleanly | an outside close (a posted `WM_CLOSE`, what `taskkill` without `/F` sends); the process ends within the measured time; `ROROROblox exiting (code 0).`; `last-exit.json` reads clean; a second start does not report a crash; no RoRoRo or plugin process is left |
-| 9 | Nothing real changed | path, length and write time of the real RoRoRo data folder, the two registry values and Roblox's `LocalStorage` and `logs` folders, before and after: zero differences |
+| 9 | Nothing real changed | path, length and write time of the real RoRoRo data folder and the two registry values, before and after: zero differences. With no Roblox client up, the same for Roblox's `LocalStorage` and `logs` folders (a running client writes there itself). The Roblox clients before and after: a windowed client that ended, or a windowless one that ended while a game was open, fails the run and goes to the owner. A lone windowless client ended by the start is the app's designed takeover, and is reported, not failed |
 
 The script stops only the process ids it started.
 
@@ -73,8 +76,9 @@ deciding how the smoke sees it. Routes are added for the reachable ones; a route
 
 ## 4. The isolated lane (a machine that never had RoRoRo)
 
-Why it is not optional: the local lane cannot run while the owner's clients are up, cannot install a
-package (the Store build holds the identity), and cannot start arm64. The isolated lane installs the
+What only it can do: the local lane cannot install a package (the Store build holds the identity)
+and cannot start arm64. The gate does not depend on it (ruling 1); a release is fuller with it. The
+isolated lane installs the
 real packages and runs the same nine checks on a real fresh profile, which also covers what an
 unpacked run cannot: package identity, the manifest's protocol and startup-task registrations, the
 redirected data folder, and the Velopack installer.
@@ -108,7 +112,8 @@ pwsh scripts/verify-published.ps1 -Version <version> [-WaitMinutes 20]
 
 Store catalog serves the version for x64 and arm64; GitHub `releases/latest` is the tag; the Setup
 link answers (a HEAD request, nothing downloaded); `releases.win.json` names the version; the signed
-compat pair and `plugins-catalog.json` are attached; the support and privacy pages answer. With
+compat pair and `plugins-catalog.json` are attached; the privacy page answers, and so does any page
+the release names with `-Page`. With
 `-WaitMinutes` it polls the catalog, which lagged the publish click by 7 to 8 minutes both times
 measured. Its catalog check passing is the precondition for setting GitHub Latest.
 
@@ -121,9 +126,11 @@ measured. Its catalog check passing is the precondition for setting GitHub Lates
   files in `dist/` and passes only when a passing report names the SHA-256 of each Store package
   about to be committed. No report, a failing report, or a report for other bytes: no commit.
 - **When the smoke cannot run (exit 2) on an unattended release:** carry the submission through
-  `verify --media` (it stays uncommitted and can be thrown away), stop, and report which preflight
-  refused. Then, in order: run the isolated lane if it exists; otherwise wait and try again when the
-  preflight clears, without closing anything; otherwise hold for the owner. Never downgrade to "skipped".
+  `verify --media` (it stays uncommitted and can be thrown away), then send the owner one phone
+  notification that names what to close ("RoRoRo is open. Close it and the release smoke runs."),
+  wait, and check again on a timer without closing anything. One notification, not one per check.
+  If the run ends without the smoke, the release report's first line says the built bits were not
+  started. Never downgrade to "skipped".
 - **A waiver** is the owner's word, quoted in the submission packet with the date.
 - **What is named, every release:** anything the smoke did not start, in the packet and in the
   release report, in plain words.

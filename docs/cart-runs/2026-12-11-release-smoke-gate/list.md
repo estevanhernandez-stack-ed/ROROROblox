@@ -1,10 +1,10 @@
 # Run List: release-smoke-gate
 
-Branch `spec/release-smoke-gate`, attended. Design: `design.md`. Evidence: `evidence.md`. Open questions: `brief.md`.
+Branch `spec/release-smoke-gate`, attended. Design: `design.md`. Evidence: `evidence.md`. The owner's rulings: `brief.md`.
 
-**Nothing on this list is built. It waits for the owner's word.** No worker commits, launches RoRoRo, launches Windows Sandbox, or pushes. Every item that starts the app runs the preflight first and stops, without closing anything, if RoRoRo or any Roblox client is up.
+**Item 12 is built. The rest waits: items that start the app are held for the owner's word, named on each.** No worker commits, launches RoRoRo, launches Windows Sandbox, or pushes. Every item that starts the app runs the preflight first and stops, without closing anything, if the owner's RoRoRo is up. Roblox clients do not stop a run (ruling 3 in `brief.md`); they are recorded before and after.
 
-Stop classes: **go** needs nothing more than the word to start the list. **hold** needs one named thing first, written on the item. **stop** needs a ruling on an open question.
+Stop classes: **go** needs nothing more than the word to start the list. **hold** needs one named thing first, written on the item. **stop** needs a ruling from the owner.
 
 ## Part one: the local gate (items 1 to 7)
 
@@ -13,7 +13,7 @@ Stop classes: **go** needs nothing more than the word to start the list. **hold*
   What to build: nothing in the product. By hand and with throwaway commands, unpack the shipped 1.44.0.0 Store x64 package into a temp folder and start it once on an empty test folder. Write `known-answers.md` in this folder: whether an unpacked MSIX payload honours `RORORO_DATA_DIR` (title and Warning); the exact starting, exiting and test-data lines as they appear in the log; every Warning the run logs, each with a one-line reason or "cause not known"; seconds from start to main window; what an outside close does and how long the exit takes; whether `last-exit.json` reads clean; which windows a clean profile raises at start; the before and after of the real data folder, the two registry values and Roblox's folders.
   Acceptance: Done when `known-answers.md` holds each of those as a measured line with the command that produced it, and names anything that did not match `evidence.md`.
   Verify: the real-folder diff reads zero differences. A second start reports the first as clean.
-  Stop class: **hold**. It starts the app on this PC, so it needs the PC free (no RoRoRo, no Roblox client) and the owner's word for the start, as in November.
+  Stop class: **hold**. It starts the app on this PC, so it needs his RoRoRo closed and his word for this first start. It also records which Roblox clients were up and what the start did to each: that is the known answer ruling 3 rests on.
 
 - [ ] **2. A seeder for a lived-in test folder**
   Spec ref: `design.md` > 2, pass B. Depends on 1 (which files a profile holds).
@@ -24,10 +24,10 @@ Stop classes: **go** needs nothing more than the word to start the list. **hold*
 
 - [ ] **3. `scripts/smoke-release.ps1`: preflight, unpack, start, version, log, exit, report**
   Spec ref: `design.md` > 1 and 2, checks 1 to 5, 8 and 9. Depends on 1 and 2.
-  What to build: the command and its three exit codes. Preflight (read-only; exit 2 on any RoRoRo or Roblox client, a missing tool, an unreadable package). `makeappx unpack` to a new temp folder. Manifest facts against `-Version`. Start the child with `RORORO_DATA_DIR` set on the child only; prove test-data mode or stop. Read the log for the starting line, errors and warnings against `scripts/smoke/log-allowlist.json` (seeded from item 1, each entry dated with its reason). Outside close, exit time, `last-exit.json`, a second start and close. Snapshot and compare the real folders and registry values. Write `dist/smoke/<version>/report.json` and `report.md` with the package SHA-256. It stops only process ids it started, and removes its temp folders.
-  Acceptance: Done when a run on the 1.44.0.0 Store x64 package exits 0 with every check carrying its evidence line; a run with a RoRoRo process up exits 2 and has started nothing; the report names the hash that `Get-FileHash` gives for the file.
+  What to build: the command and its three exit codes. Preflight (read-only; exit 2 on a running RoRoRo, a missing tool, an unreadable package). Roblox clients are recorded, pid and window, before the start and after the exit; a startup dialog is answered with "Continue" only. `makeappx unpack` to a new temp folder. Manifest facts against `-Version`. Start the child with `RORORO_DATA_DIR` set on the child only; prove test-data mode or stop. Read the log for the starting line, errors and warnings against `scripts/smoke/log-allowlist.json` (seeded from item 1, each entry dated with its reason). Outside close, exit time, `last-exit.json`, a second start and close. Snapshot and compare the real folders and registry values. Write `dist/smoke/<version>/report.json` and `report.md` with the package SHA-256. It stops only process ids it started, and removes its temp folders.
+  Acceptance: Done when a run on the 1.44.0.0 Store x64 package exits 0 with every check carrying its evidence line; a run with a RoRoRo process up exits 2 and has started nothing; a run beside a Roblox client reports that client alive afterwards; the report names the hash that `Get-FileHash` gives for the file.
   Verify: item 7's breaks. A `-SelfTest` switch covers the pure parts (manifest reader, log scanner, allow-list matcher, snapshot diff) with made-up inputs, the pattern `capture-ui.ps1` already uses.
-  Stop class: go to build; **hold** for each real run (PC free).
+  Stop class: go to build; **hold** for each real run (his RoRoRo closed).
 
 - [ ] **4. The walk, and a ledger so it covers what it claims**
   Spec ref: `design.md` > 3; `evidence.md` (5 of 23 windows routed)
@@ -37,11 +37,11 @@ Stop classes: **go** needs nothing more than the word to start the list. **hold*
   Stop class: go
 
 - [ ] **5. The seeded pass sends nothing**
-  Spec ref: `design.md` > 2, pass B; `brief.md` open question 2
+  Spec ref: `design.md` > 2, pass B; `brief.md` ruling 2
   What to build: first the measurement: start pass B with a dead local proxy on the child and sample the child's TCP connections for the whole pass. Write the result into `known-answers.md`: which clients honoured the proxy, and whether any connection left loopback. Then the check: the smoke fails pass B on any non-loopback remote address.
   Acceptance: Done when the measured run shows zero non-loopback connections over a full pass B, or the item records which client ignored the proxy and pass B is moved to the isolated lane only.
   Verify: run pass B once with the proxy unset in a scratch copy of the script and see the check fail. That one run sends the made-up cookies to Roblox a handful of times, so it is done once, on the owner's word, or skipped and the check is proved with a loopback-only fake instead.
-  Stop class: **stop** on open question 2, then hold (PC free).
+  Stop class: hold (his RoRoRo closed). The owner ruled yes on the cut.
 
 - [ ] **6. Nine languages, each proved by its own words**
   Spec ref: `design.md` > 2, check 7. Depends on 3 and 4.
@@ -60,7 +60,7 @@ Stop classes: **go** needs nothing more than the word to start the list. **hold*
 ## Part two: the isolated lane (items 8 to 11)
 
 - [ ] **8. Spike: can a GitHub runner show the window and drive it?**
-  Spec ref: `design.md` > 4; `brief.md` open questions 1, 4 and 6
+  Spec ref: `design.md` > 4; `brief.md` rulings 1, 4 and 6
   What to build: a throwaway workflow on a branch, manual trigger only: on `windows-latest` and `windows-11-arm`, build the app, start it on a test folder, run `capture-ui.ps1 -Verify`, upload the log and report. One hour, then a written answer in `known-answers.md`: does a window appear, does UI Automation resolve it, does PowerShell 7 exist, how long it takes, and what it would take to get the Store packages there (a temporary draft-release asset, or a rebuild).
   Acceptance: Done when the answer is written with the run links, yes or no per runner.
   Verify: the runs.
@@ -78,23 +78,24 @@ Stop classes: **go** needs nothing more than the word to start the list. **hold*
   What to build: the lane the spikes support: install the real package on a clean machine, run the nine checks on a real fresh profile, and add the three that only an installed package has: the package is registered with the expected identity and version, the two protocol registrations and the startup task exist, and the data landed where a Store install keeps it. The Velopack Setup gets the same run from the draft release. The report uses the same shape and names the lane.
   Acceptance: Done when a passing report exists for the sideload x64 package and the Velopack Setup from a clean machine, and, if the runner held, for arm64.
   Verify: one break from item 7 carried into the lane and watched failing there.
-  Stop class: **stop** on open questions 1 and 6.
+  Stop class: **hold** on 8 and 9; question 6 is decided there.
 
 - [ ] **11. Spike, then build: a release's new surface, shown by a stand-in**
   Spec ref: `design.md` > 5; `evidence.md` > "The did-not-land row"
   What to build: on the isolated machine only: a stand-in executable named as a Roblox client that opens a window titled as RoRoRo titles an account's window and does nothing else, and a fixture writer that creates a client log in that machine's Roblox log folder inside the bind window, cut from the fixtures under `src/ROROROblox.Tests/Fixtures/ClientLogs/`. Start them, start the installed app, wait for the row, read the row's sentence and badge through UI Automation. First rehearsal: 1.44's human-check row and its disconnected-after-a-check row. Each later release adds a rehearsal file for its own surface, or its packet says why it has none.
   Acceptance: Done when the two rows are read back from the installed 1.44 package with the sentences the spec gives, or the spike records exactly where the shipped code refused the stand-in.
   Verify: change the fixture to a log with no check and see the row not appear.
-  Stop class: **hold** on 10. If the stand-in cannot reach the row: **stop** on open question 5. Never run on the owner's PC.
+  Stop class: **hold** on 10. If the stand-in cannot reach the row: **stop**. The owner's ruling on a product override is no until he has seen the spike. Never run on the owner's PC.
 
 ## Part three: after publish, and the rule (items 12 to 15)
 
-- [ ] **12. `scripts/verify-published.ps1`**
+- [x] **12. `scripts/verify-published.ps1`**
   Spec ref: `design.md` > 6
   What to build: the command. Catalog for x64 and arm64, `releases/latest`, a HEAD on the Setup link, `releases.win.json`, the three attached feed files, the two pages. `-WaitMinutes` polls the catalog. Exit 0 or 1, one line per check. Nothing is downloaded beyond the small JSON bodies.
   Acceptance: Done when it exits 0 for 1.44.0.0 today and 1 for a version that does not exist, naming each failed check. A `-SelfTest` switch runs the parsers on saved response shapes with made-up values.
   Verify: both runs.
   Stop class: go. Read-only against public pages.
+  Built 2026-12-11: `scripts/verify-published.ps1`, with `-StoreOnly` for the read before GitHub Latest, `-WaitMinutes` to poll the catalog, and `-Page` for a release's own pages. Runs: 1.44.0.0 passed 8 of 8 and exited 0; 1.44.1.0 (does not exist) failed 5 of 7 and exited 1, each named; 1.43.1.0 with `-StoreOnly` failed, as it should now that the catalog serves 1.44. `-SelfTest` passes, and two breaks were made in scratch copies and caught: a version pattern that also matched a longer version, and a feed check that accepted a Delta alone. One change from the design: the site has no support index page (it answers 404), so the script checks the privacy page and takes any other page by `-Page`. Not yet in the playbook: that is item 14.
 
 - [ ] **13. The gate at the commit**
   Spec ref: `design.md` > 7
@@ -105,7 +106,7 @@ Stop classes: **go** needs nothing more than the word to start the list. **hold*
 
 - [ ] **14. The playbook phase, and the records that go with it**
   Spec ref: `design.md` > 7
-  What to build: `docs/store/release-playbook.md`: a new phase after the sideload build ("Start what you built"), the isolated lane after the draft exists, the gate before the commit, the could-not-run procedure, the waiver, and `verify-published.ps1` as the precondition for GitHub Latest. The submission packet template gains a Smoke section (reports, hashes, what was not started, any waiver in the owner's words). `CLAUDE.md` gains the hard rule in three lines. `docs/roadmap.md` Now 4 gets a dated banner: the smoke gate was pulled ahead on 2026-12-11, and the line about the dev connector's UI tools is corrected (they drive Ur Task's windows; RoRoRo's driver is `capture-ui.ps1`). `docs/decisions.md` gets the entry.
+  What to build: `docs/store/release-playbook.md`: a new phase after the sideload build ("Start what you built"), the isolated lane after the draft exists, the gate before the commit, the could-not-run procedure (one phone notification naming what to close, then wait and recheck), the waiver, and `verify-published.ps1` as the precondition for GitHub Latest. The submission packet template gains a Smoke section (reports, hashes, what was not started, any waiver in the owner's words). `CLAUDE.md` gains the hard rule in three lines. `docs/roadmap.md` Now 4 gets a dated banner: the smoke gate was pulled ahead on 2026-12-11, and the line about the dev connector's UI tools is corrected (they drive Ur Task's windows; RoRoRo's driver is `capture-ui.ps1`). `docs/decisions.md` gets the entry.
   Acceptance: Done when the playbook can be followed start to end with the smoke in it, and nothing in it claims a lane that does not exist yet.
   Verify: the full suite (docs are read by tests).
   Stop class: go, after 3 and 12 exist. The isolated-lane paragraph is written when 10 lands, not before.
@@ -115,10 +116,10 @@ Stop classes: **go** needs nothing more than the word to start the list. **hold*
   What to build: nothing new. Run the local smoke on the shipped 1.44.0.0 Store x64 and sideload packages and file the reports in the 1.44 packet as a late record: started after publish, on these hashes. When 10 exists, the same for the installed packages. The next release is the first one gated.
   Acceptance: Done when the 1.44 packet's "still owed" line about a first start is replaced by the report, or by what the smoke found.
   Verify: the report.
-  Stop class: hold (PC free). **If the smoke finds a fault in 1.44, that is a stop: it goes to the owner before anything else on this list.**
+  Stop class: hold (his RoRoRo closed). **If the smoke finds a fault in 1.44, that is a stop: it goes to the owner before anything else on this list.**
 
 ## Order and size
 
-1, then 2 and 12 side by side, then 3, 4, 6, 7, 13, 14, 15. That is the local gate, and it is enough to gate the next release's x64 packages on a day this PC is free. 5 waits on a ruling. 8 and 9 are an hour each and can run any time after 3. 10 and 11 follow the spikes.
+1, then 2 and 12 side by side, then 3, 4, 6, 7, 13, 14, 15. That is the local gate, and it is enough to gate the next release's x64 packages. 5 follows 3. 8 and 9 are an hour each and can run any time after 3. 10 and 11 follow the spikes.
 
 Rough size: part one is three to four working sessions, most of it item 3 and item 7. Part three is one. Part two cannot be sized before the spikes.
