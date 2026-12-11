@@ -130,8 +130,55 @@ Each row is a run that had to fail and did. The unbroken package exits 0 before 
 | A changed file is not seen by the before/after diff | self-test fails |
 | Any stamped commit matches any tag | self-test fails |
 
+| The seeded pass with the child's proxy on a dead port, not the catcher | exit 1: "Network cut: the catcher heard nothing: the proxy was not in force, so nothing proves the cut" |
+| The seeded window asked for a row the seeder never wrote | exit 1: "Seeded rows: not on the main window: SmokeAltFive" |
+| The About page held to another version | exit 1: "About page version" failed |
+| An outside connection is let through the cut's verdict | self-test fails |
+| A silent catcher counts as a held cut | self-test fails |
+| A sampler that never ran counts as a held cut | self-test fails |
+| A compat feed that still read the network counts as a held cut | self-test fails |
+| A host's capitals are kept, so one host can count twice | survived the first time (PowerShell's `-eq` ignores case); the assertion now compares case, and it fails |
+| No name is ever reported missing from the window | self-test fails |
+| A name in the script's list drifts from the seeder's | `SmokeSeedTests.TheSmokeScript_LooksForTheNamesThisSeederWrites` fails |
+
 Not yet watched failing: an error or an unlisted warning in a real log, an unclean exit, a write
 into the real data folder, a renamed route, a missing culture folder. Those are item 7's.
+
+## The network cut (item 5), measured 2026-12-11
+
+The question: can the seeded pass run without one byte reaching Roblox? Measured in an order that
+could not leak, on the shipped 1.44.0.0 payload.
+
+| Run | Profile | Child's proxy | Outside addresses the sampler saw | What the catcher heard |
+|---|---|---|---|---|
+| Control | empty (no cookie exists) | none | 4 (two GitHub, two CDN) | nothing |
+| Cut | empty | the catcher | 0 | 5: `github.com` three times, `api.status.io`, `clientsettingscdn.roblox.com` |
+| Seeded | five made-up accounts | the catcher | 0 | 38 in 60 s: the five above, `presence.roblox.com` ten times, `games.roblox.com`, and 22 picture loads to `smoke.invalid` |
+| Seeded, walked | the same, all 14 surfaces opened | the catcher | 0 | 50: the same hosts and `economy.roblox.com` |
+
+- **The catcher** is a listener on this PC, started by the script, given to the child as
+  `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY`. It reads the first line of each request, answers 502
+  and closes. A tunnel request refused there never sends the request inside it, so no header, and
+  no cookie, is ever written to a socket that leaves the PC. It keeps the first line only.
+- **Every client that spoke honoured it**: the app's own HTTP clients (feeds, presence, facts,
+  pulse) and the picture loader, which is not one of ours. With the cut the log reads `Startup mutex: … source="Default"` where pass A reads
+  `source="RemoteConfig"`.
+- **The cut logs no warning and no error.** Every refused read is a Debug line (`roblox-status
+  read: "Network"`, `Presence poll … returned no data`, `Facts refreshed … error=network`), and
+  known issues reads `kept 0 entries from "None": "NetworkFailed"` at Information. The allow-list
+  did not grow.
+- **The sampler's limit.** A sample takes about half a second. A connection shorter than that,
+  from a client that ignored the proxy, could be missed. The control shows it sees the app's real
+  clients, which hold their connections open between requests. The catcher is the stronger half:
+  it is a count of what was refused, not a sample.
+- **An idle seeded profile asks presence for every account every 25 seconds.** Not new, and what
+  the app is for; recorded because it is the first time the full list of hosts an idle RoRoRo
+  talks to was written down from a measurement: GitHub (three requests at start, one more during
+  the walk; which request is which feed was not split out), `presence`, `games`, `economy` and
+  `clientsettingscdn` at roblox.com, `api.status.io`, and wherever an account's picture lives.
+- **On a seeded profile the smoke can read the window back**: all five rows by name (the renamed
+  one by its local name), the note, the saved game, the history rows ("Smoke Test Game · 5 hr
+  ago") and the About page's version (`v1.44.0`, three parts, element id `VersionText`).
 
 ## What a first-run profile holds
 
@@ -146,8 +193,9 @@ exists until something writes one.
 - **A start beside a game window.** No game was open, so ruling 3's real question (does a start
   beside a game and a tray client leave both alone) has no answer yet. It needs a day the owner
   has a game up and says so. The smoke script's rule for it has only run on made-up process lists.
-- A seeded profile: rows, the export window, the nine languages.
-- The network cut.
+- The nine languages (item 6).
+- The seeded pass with the proxy unset. Not run on purpose: it would send the made-up cookies to
+  Roblox.
 - arm64, and any installed package.
 - Whether a connector process attached to the test instance (item 9).
 

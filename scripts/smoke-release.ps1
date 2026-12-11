@@ -14,9 +14,16 @@
     Exit 1  fail: a check found something. The report names it.
     Exit 2  could not run: RoRoRo is already open, or a tool is missing. Never a pass, never a skip.
 
-    What this version runs: pass A, the first run on an empty profile with the network on. Pass B
-    (a seeded profile with the network cut, and the nine languages) is not built yet; the report
-    says so on every run instead of leaving it out.
+    What this version runs:
+      Pass A  the first run on an empty profile, the network on: the signed feeds are read with
+              the key these bytes shipped with, and the first-run Welcome is seen and closed.
+      Pass B  a profile seeded by tools/SmokeSeed with five made-up accounts, the network cut:
+              the child's proxy is a catcher inside this script that records the first line of
+              each request, answers 502 and forwards nothing, while a sampler watches the child's
+              TCP connections for any address that is not this PC. Both were measured first: with
+              no proxy the sampler saw four outside addresses; with it, none, and the catcher
+              heard every host the app asked for (known-answers.md).
+    The nine languages are not built yet; the report says so on every run instead of leaving it out.
 
     Lines that do not move:
       - It never starts while a RoRoRo is running, and never closes one it did not start.
@@ -25,6 +32,8 @@
         Roblox client before and after, and fails if a windowed one ended, or a windowless one
         ended while a game was open.
       - RORORO_DATA_DIR is set on the child process only.
+      - A seeded profile is never started without the proxy. Its cookies are made-up words, and
+        with the network on the app would still send them to Roblox.
       - Dialogs are closed through their own close. The one posted close is the outside close
         that ends the run, which is the thing being tested.
 
@@ -42,6 +51,9 @@ param(
     [switch]$RequireTagCommit,
     [string]$OutDir,
     [switch]$KeepWork,
+    # Run the first pass only. The seeded pass is then listed as not run, by name, and a release
+    # gate reading the report must not take that for a pass.
+    [switch]$EmptyProfileOnly,
     [switch]$SelfTest
 )
 
@@ -56,6 +68,9 @@ $script:ExitTimeoutSeconds = 10       # measured: 0.5 s, twice
 # Routes that need a lived-in profile. On an empty one, Export raises a "Nothing to export"
 # message instead of its window. Item 4 of the run list moves this into the route file.
 $script:EmptyProfileSkips = @('23')
+# What the main window must show on a profile seeded by tools/SmokeSeed: the five rows (one by
+# its local name), the note and the saved game. SmokeSeedTests holds these to the seeder's own values.
+$script:SeededNames = @('SmokeMain', 'SmokeAltOne', 'Second alt', 'SmokeAltThree', 'SmokeAltFour', 'Made-up note for the smoke run.', 'Smoke Test Game')
 
 #region Pure parts (covered by -SelfTest)
 
@@ -181,6 +196,39 @@ function Test-CommitMatches {
     return $Stamped.Substring(0, $n) -eq $TagCommit.Substring(0, $n)
 }
 
+function Get-AskedHost {
+    # A proxy request line -> the host it names, lower case; anything else -> ''.
+    #   "CONNECT presence.roblox.com:443 HTTP/1.1"      "GET http://example.invalid/a.png HTTP/1.1"
+    param([string]$RequestLine)
+    if ($RequestLine -match '^CONNECT\s+([^:\s]+):\d+\s') { return $Matches[1].ToLowerInvariant() }
+    if ($RequestLine -match '^[A-Z]+\s+https?://([^/:\s]+)') { return $Matches[1].ToLowerInvariant() }
+    return ''
+}
+
+function Get-NetworkCutVerdict {
+    # Asked: the request lines the catcher heard. Remote: outside addresses the sampler saw the
+    # child connected to. The cut is proven only by both halves: the catcher heard the app (so the
+    # proxy was in force) and the sampler, which ran, saw nothing leave.
+    param([string[]]$Asked, [string[]]$Remote, [string]$MutexMessage, [int]$Samples)
+    $Asked = @(@($Asked) | Where-Object { $_ })
+    $Remote = @(@($Remote) | Where-Object { $_ })
+    $failures = New-Object System.Collections.Generic.List[string]
+    if ($Remote.Count -gt 0) { $failures.Add("the app held $($Remote.Count) connection(s) to outside addresses: $(($Remote | Select-Object -First 6) -join ', ')") }
+    if ($Asked.Count -eq 0) { $failures.Add('the catcher heard nothing: the proxy was not in force, so nothing proves the cut') }
+    if ($Samples -le 0) { $failures.Add('the connection sampler never ran') }
+    if ($MutexMessage -match 'source="RemoteConfig"') { $failures.Add('the compat feed was read from the network: the cut did not hold for that client') }
+    $hosts = @($Asked | ForEach-Object { Get-AskedHost $_ } | Where-Object { $_ } | Sort-Object -Unique)
+    $summary = "$($Asked.Count) request(s) to $($hosts.Count) host(s), each answered 502 and never forwarded ($($hosts -join ', ')); 0 outside connections over $Samples samples"
+    return [pscustomobject]@{ Failures = $failures.ToArray(); Hosts = $hosts; Summary = $summary }
+}
+
+function Get-MissingNames {
+    # Which of the expected names are not among the names read off the window.
+    param([string[]]$Expected, [string[]]$Seen)
+    $seenSet = @{}; foreach ($s in @($Seen)) { if ($s) { $seenSet[$s] = 1 } }
+    return @(@($Expected) | Where-Object { -not $seenSet.ContainsKey($_) })
+}
+
 function Get-Verdict {
     # Checks are {Name, Status, Detail}; Status is pass, fail, note or not-run.
     param($Checks)
@@ -268,6 +316,27 @@ function Invoke-SelfTest {
     Assert-That (Test-CommitMatches 'abcdef12' 'abcdef1234567890') 'a short hash matches the long one it starts'
     Assert-That (-not (Test-CommitMatches 'abcdef12' '1234567890abcdef')) 'another commit does not match'
     Assert-That (-not (Test-CommitMatches '' 'abcdef12')) 'an empty stamp matches nothing'
+
+    Assert-That ((Get-AskedHost 'CONNECT Feed.Example.invalid:443 HTTP/1.1') -ceq 'feed.example.invalid') 'a tunnel request names its host, in lower case so one host is counted once'
+    Assert-That ((Get-AskedHost 'GET http://Pictures.example.invalid/a.png HTTP/1.1') -ceq 'pictures.example.invalid') 'a plain request names its host, in lower case'
+    Assert-That ((Get-AskedHost 'garbage') -eq '') 'a line that is not a request names no host'
+    $asked = @('CONNECT feed.example.invalid:443 HTTP/1.1', 'CONNECT feed.example.invalid:443 HTTP/1.1', 'CONNECT other.example.invalid:443 HTTP/1.1')
+    $cutOk = 'Startup mutex: name=Example, source="Default", acquired=true.'
+    $n = Get-NetworkCutVerdict -Asked $asked -Remote @() -MutexMessage $cutOk -Samples 40
+    Assert-That ($n.Failures.Count -eq 0 -and @($n.Hosts).Count -eq 2 -and $n.Summary -like '3 request(s) to 2 host(s)*') 'heard by the catcher and nothing outside is a held cut'
+    $n = Get-NetworkCutVerdict -Asked $asked -Remote @('203.0.113.7:443') -MutexMessage $cutOk -Samples 40
+    Assert-That ($n.Failures.Count -eq 1 -and $n.Failures[0] -like '*203.0.113.7:443*') 'one outside connection fails the cut and is named'
+    $n = Get-NetworkCutVerdict -Asked @() -Remote @() -MutexMessage $cutOk -Samples 40
+    Assert-That ($n.Failures.Count -eq 1 -and $n.Failures[0] -like 'the catcher heard nothing*') 'a silent catcher proves nothing, so it fails'
+    $n = Get-NetworkCutVerdict -Asked $asked -Remote @() -MutexMessage $cutOk -Samples 0
+    Assert-That ($n.Failures.Count -eq 1 -and $n.Failures[0] -like '*sampler never ran*') 'a sampler that never ran fails the cut'
+    $n = Get-NetworkCutVerdict -Asked $asked -Remote @() -MutexMessage 'Startup mutex: name=Example, source="RemoteConfig", acquired=true.' -Samples 40
+    Assert-That ($n.Failures.Count -eq 1 -and $n.Failures[0] -like 'the compat feed was read*') 'a feed that still read the network fails the cut'
+
+    Assert-That (@(Get-MissingNames -Expected @('One', 'Two') -Seen @('Two', 'Other', 'One')).Count -eq 0) 'every expected name seen is nothing missing'
+    $missing = @(Get-MissingNames -Expected @('One', 'Two') -Seen @('Two'))
+    Assert-That ($missing.Count -eq 1 -and $missing[0] -eq 'One') 'a name not on the window is named'
+    Assert-That (@(Get-MissingNames -Expected @('One') -Seen @()).Count -eq 1) 'an empty window is missing everything'
 
     $pass = [pscustomobject]@{ Name = 'a'; Status = 'pass'; Detail = '' }
     $fail = [pscustomobject]@{ Name = 'b'; Status = 'fail'; Detail = '' }
@@ -449,8 +518,124 @@ function Write-Report {
     Write-Host "report: $jsonPath"
 }
 
+function Start-NetworkWatch {
+    # Two background threads. The catcher is the child's proxy: it reads the first line of each
+    # request (never a header, so never a cookie), answers 502 and closes; nothing is forwarded.
+    # The sampler lists the child's TCP connections and keeps any remote address that is not this
+    # PC. Measured: a sample takes about half a second, and with no proxy it saw all four hosts a
+    # start reaches, because the app's clients keep their connections open between requests.
+    $state = [hashtable]::Synchronized(@{ Stop = $false; Port = 0; ProcessId = 0; Samples = 0
+            Asked = [System.Collections.ArrayList]::Synchronized((New-Object System.Collections.ArrayList))
+            Remote = [System.Collections.ArrayList]::Synchronized((New-Object System.Collections.ArrayList)) })
+    $catcher = Start-ThreadJob -ArgumentList $state -ScriptBlock {
+        param($state)
+        $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 0)
+        $listener.Start(); $state.Port = $listener.LocalEndpoint.Port
+        $reply = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 502 Bad Gateway`r`nConnection: close`r`nContent-Length: 0`r`n`r`n")
+        try {
+            while (-not $state.Stop) {
+                if (-not $listener.Pending()) { Start-Sleep -Milliseconds 20; continue }
+                $client = $listener.AcceptTcpClient()
+                try {
+                    $client.ReceiveTimeout = 2000
+                    $stream = $client.GetStream()
+                    $first = [string]([System.IO.StreamReader]::new($stream, [Text.Encoding]::ASCII)).ReadLine()
+                    if ($first.Length -gt 200) { $first = $first.Substring(0, 200) }
+                    [void]$state.Asked.Add($first)
+                    $stream.Write($reply, 0, $reply.Length); $stream.Flush()
+                }
+                catch { [void]$state.Asked.Add('unreadable request') }
+                finally { $client.Close() }
+            }
+        }
+        finally { $listener.Stop() }
+    }
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while ($state.Port -eq 0 -and $sw.Elapsed.TotalSeconds -lt 5) { Start-Sleep -Milliseconds 20 }
+    if ($state.Port -eq 0) { $state.Stop = $true; throw 'the catcher did not start listening within 5 s' }
+    $sampler = Start-ThreadJob -ArgumentList $state -ScriptBlock {
+        param($state)
+        while (-not $state.Stop) {
+            if ($state.ProcessId -ne 0) {
+                $rows = @(Get-NetTCPConnection -OwningProcess $state.ProcessId -ErrorAction SilentlyContinue)
+                $state.Samples++
+                foreach ($row in $rows) {
+                    if ([string]$row.State -in @('Listen', 'Bound')) { continue }
+                    $address = [string]$row.RemoteAddress
+                    if ($address -like '127.*' -or $address -eq '::1' -or $address -eq '0.0.0.0' -or $address -eq '::') { continue }
+                    $key = "${address}:$($row.RemotePort)"
+                    if (-not $state.Remote.Contains($key)) { [void]$state.Remote.Add($key) }
+                }
+            }
+            Start-Sleep -Milliseconds 100
+        }
+    }
+    return [pscustomobject]@{ State = $state; Jobs = @($catcher, $sampler) }
+}
+
+function Stop-NetworkWatch {
+    param($Watch)
+    if (-not $Watch) { return }
+    $Watch.State.Stop = $true
+    try { $null = Wait-Job -Job $Watch.Jobs -Timeout 8; Remove-Job -Job $Watch.Jobs -Force } catch { }
+}
+
+function Find-InProcess {
+    # The first element with this automation id under any top-level element the process owns. A
+    # menu and a dialog are each their own top-level element, so the main window is not enough.
+    param([int]$ProcessId, [string]$AutomationId)
+    $AE = [System.Windows.Automation.AutomationElement]
+    $byPid = New-Object System.Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $ProcessId)
+    $byId = New-Object System.Windows.Automation.PropertyCondition($AE::AutomationIdProperty, $AutomationId)
+    foreach ($top in @($AE::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, $byPid))) {
+        $hit = $top.FindFirst([System.Windows.Automation.TreeScope]::Subtree, $byId)
+        if ($hit) { return $hit }
+    }
+    return $null
+}
+
+function Get-MainWindowNames {
+    # Every name a Text element under the main window carries: what the window says, as read
+    # by a screen reader.
+    param([int]$ProcessId)
+    $main = Find-InProcess -ProcessId $ProcessId -AutomationId 'MainWindow'
+    if (-not $main) { return @() }
+    $isText = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Text)
+    $names = New-Object System.Collections.Generic.List[string]
+    foreach ($e in @($main.FindAll([System.Windows.Automation.TreeScope]::Descendants, $isText))) {
+        try { $n = [string]$e.Current.Name; if ($n) { $names.Add($n) } } catch { }
+    }
+    return $names.ToArray()
+}
+
+function Read-AboutVersion {
+    # Opens About from the Tools menu, reads the version it shows, and closes it by its own close.
+    # Returns the text, or '' with the step that failed in $script:AboutFailure.
+    param([int]$ProcessId)
+    $script:AboutFailure = ''
+    $tools = Find-InProcess -ProcessId $ProcessId -AutomationId 'ToolbarTools'
+    if (-not $tools) { $script:AboutFailure = 'no Tools button'; return '' }
+    $tools.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    $about = $null
+    for ($i = 0; $i -lt 15 -and -not $about; $i++) { Start-Sleep -Milliseconds 200; $about = Find-InProcess -ProcessId $ProcessId -AutomationId 'ToolsAbout' }
+    if (-not $about) { $script:AboutFailure = 'no About entry in the Tools menu'; return '' }
+    $about.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $text = $null
+    for ($i = 0; $i -lt 25 -and -not $text; $i++) { Start-Sleep -Milliseconds 200; $text = Find-InProcess -ProcessId $ProcessId -AutomationId 'VersionText' }
+    $value = if ($text) { [string]$text.Current.Name } else { $script:AboutFailure = 'the About page opened no element with the id VersionText'; '' }
+    [void](Close-ExtraWindows -ProcessId $ProcessId)
+    return $value
+}
+
+function Invoke-Seeder {
+    # Builds (if needed) and runs tools/SmokeSeed from this tree against an empty folder.
+    param([string]$Project, [string]$Folder)
+    $out = @(& dotnet run --project $Project -c Release -- $Folder 2>&1 | ForEach-Object { "$_" })
+    return [pscustomobject]@{ ExitCode = $LASTEXITCODE; LastLine = [string](@($out | Where-Object { $_ }) | Select-Object -Last 1) }
+}
+
 function Start-TestInstance {
-    param([string]$Exe, [string]$DataDir)
+    param([string]$Exe, [string]$DataDir, [string]$ProxyUrl)
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = $Exe
     $psi.WorkingDirectory = Split-Path $Exe -Parent
@@ -458,6 +643,11 @@ function Start-TestInstance {
     $psi.RedirectStandardOutput = $true      # the app writes host start-up lines to stdout (measured)
     $psi.RedirectStandardError = $true
     $psi.EnvironmentVariables['RORORO_DATA_DIR'] = $DataDir     # on the child only
+    if ($ProxyUrl) {
+        # .NET's default proxy reads these before the Windows settings (measured on these bytes).
+        foreach ($name in @('HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY')) { $psi.EnvironmentVariables[$name] = $ProxyUrl }
+        $psi.EnvironmentVariables.Remove('NO_PROXY')
+    }
     $p = [System.Diagnostics.Process]::Start($psi)
     $p.BeginOutputReadLine(); $p.BeginErrorReadLine()
     return $p
@@ -521,7 +711,11 @@ if (-not $cannot) {
 $harness = Join-Path $PSScriptRoot 'capture-ui.ps1'
 $routesPath = Join-Path $repoRoot 'docs\ui-routes.json'
 $allowPath = Join-Path $PSScriptRoot 'smoke\log-allowlist.json'
-foreach ($needed in @($harness, $routesPath, $allowPath)) { if (-not $cannot -and -not (Test-Path -LiteralPath $needed)) { $cannot = "missing: $needed" } }
+$seederProject = Join-Path $repoRoot 'tools\SmokeSeed\SmokeSeed.csproj'
+$neededFiles = @($harness, $routesPath, $allowPath)
+if (-not $EmptyProfileOnly) { $neededFiles += $seederProject }
+foreach ($needed in $neededFiles) { if (-not $cannot -and -not (Test-Path -LiteralPath $needed)) { $cannot = "missing: $needed" } }
+if (-not $cannot -and -not $EmptyProfileOnly -and -not (Get-Command dotnet -ErrorAction SilentlyContinue)) { $cannot = 'dotnet is not on the path; the seeded pass builds tools/SmokeSeed with it' }
 if (-not $cannot) {
     $running = @(Get-Process -Name $script:ProcessName -ErrorAction SilentlyContinue)
     if ($running.Count -gt 0) { $cannot = "RoRoRo is open (pid $(@($running | ForEach-Object { $_.Id }) -join ', ')). Close it and the smoke runs. Nothing was started and nothing was closed." }
@@ -543,6 +737,9 @@ $facts.packageBytes = $packageItem.Length
 $work = Join-Path ([IO.Path]::GetTempPath()) ("rororo-smoke-" + [Guid]::NewGuid().ToString('N').Substring(0, 12))
 $payload = Join-Path $work 'payload'
 $dataDir = Join-Path $work 'data-first-run'
+$dataSeeded = Join-Path $work 'data-seeded'
+$watch = $null
+$passBReached = $false
 New-Item -ItemType Directory -Path $dataDir -Force | Out-Null
 $started = New-Object System.Collections.Generic.List[object]
 
@@ -698,6 +895,83 @@ try {
         else { Add-Check 'Log' 'fail' ("$($found.Count) finding(s): " + (($found | Select-Object -First 5) -join ' / ')) }
     }
 
+    # ---- Pass B: a seeded profile, the network cut.
+    if (-not $EmptyProfileOnly) {
+        New-Item -ItemType Directory -Path $dataSeeded -Force | Out-Null
+        $seedRun = Invoke-Seeder -Project $seederProject -Folder $dataSeeded
+        $passBReached = $true
+        if ($seedRun.ExitCode -ne 0) { Add-Check 'Seeded profile' 'fail' "tools/SmokeSeed exit $($seedRun.ExitCode): $($seedRun.LastLine)"; throw 'stop' }
+        Add-Check 'Seeded profile' 'pass' ($seedRun.LastLine.Replace($dataSeeded, 'a new test folder'))
+
+        $watch = Start-NetworkWatch
+        $pB = Start-TestInstance -Exe $exe -DataDir $dataSeeded -ProxyUrl "http://127.0.0.1:$($watch.State.Port)"
+        $watch.State.ProcessId = $pB.Id
+        $started.Add($pB)
+        $windowAt = Get-Date
+        $secsB = Wait-ForMainWindow -Process $pB -TimeoutSeconds $script:StartTimeoutSeconds
+        if ($secsB -lt 0) {
+            Add-Check 'Seeded start' 'fail' $(if ($pB.HasExited) { "the process exited with code $($pB.ExitCode)" } else { "no main window in $script:StartTimeoutSeconds s" })
+            throw 'stop'
+        }
+        $mainB = @(@(Get-AppWindowCensus -ProcessId $pB.Id) | Where-Object { $_.Aid -eq 'MainWindow' })[0]
+        $warnB = Wait-ForLogMessage -DataDir $dataSeeded -Pattern '^RORORO_DATA_DIR is in use: ' -TimeoutSeconds 10
+        if (-not ($mainB.Name -like '*`[test data`]*' -and $warnB -and $warnB.Message.Contains($dataSeeded))) {
+            Add-Check 'Seeded start' 'fail' "title '$($mainB.Name)'; warning naming the seeded folder: $([bool]$warnB). Stopping: this run may be on real data."
+            throw 'stop'
+        }
+        $mutexB = Wait-ForLogMessage -DataDir $dataSeeded -Pattern '^Startup mutex: ' -TimeoutSeconds 25
+        Start-Sleep -Seconds 3
+        if ($mutexB -and (Test-MainWindowAlone -ProcessId $pB.Id)) { Add-Check 'Seeded start' 'pass' ("main window in {0:n1} s in test-data mode; no Welcome on a profile that has seen it" -f $secsB) }
+        else { Add-Check 'Seeded start' 'fail' "startup finished: $([bool]$mutexB); windows: $(Format-Census @(Get-AppWindowCensus -ProcessId $pB.Id))" }
+        [void](Close-ExtraWindows -ProcessId $pB.Id)
+
+        # The vault these bytes read back: five rows, the rename, the note, the saved game.
+        $missing = @(Get-MissingNames -Expected $script:SeededNames -Seen @(Get-MainWindowNames -ProcessId $pB.Id))
+        if ($missing.Count -eq 0) { Add-Check 'Seeded rows' 'pass' "the main window shows all $($script:SeededNames.Count) seeded names: $($script:SeededNames -join ', ')" }
+        else { Add-Check 'Seeded rows' 'fail' "not on the main window: $($missing -join ', ')" }
+
+        # The version the app tells its user.
+        $aboutText = Read-AboutVersion -ProcessId $pB.Id
+        if ($aboutText -eq "v$three") { Add-Check 'About page version' 'pass' $aboutText }
+        else { Add-Check 'About page version' 'fail' "About shows '$aboutText', expected 'v$three'. $script:AboutFailure" }
+
+        # Every routed surface, on a profile that has accounts.
+        if (Test-MainWindowAlone -ProcessId $pB.Id) {
+            $allRoutes = Get-Content -LiteralPath $routesPath -Raw | ConvertFrom-Json
+            $routableB = @($allRoutes.surfaces | Where-Object { $_.PSObject.Properties.Name -notcontains 'skip' }).Count
+            $walkB = @(& pwsh -NoProfile -File $harness -Verify -RoutesPath $routesPath 2>&1 | ForEach-Object { "$_" })
+            $walkBExit = $LASTEXITCODE
+            $okB = @($walkB | Where-Object { $_ -match '^\s*OK\s' }).Count
+            $badB = @($walkB | Where-Object { $_ -match '^\s*FAIL\s' })
+            $leftB = @(Close-ExtraWindows -ProcessId $pB.Id)
+            if ($walkBExit -eq 0 -and $okB -eq $routableB -and $leftB.Count -eq 0) { Add-Check 'Seeded walk' 'pass' "$okB of $routableB routed surfaces opened and closed with nothing else open" }
+            else { Add-Check 'Seeded walk' 'fail' "harness exit $walkBExit; $okB of $routableB OK; left open afterwards: $(if ($leftB.Count) { $leftB -join ', ' } else { 'nothing' }); $($badB -join ' / ')" }
+        }
+        else { Add-Check 'Seeded walk' 'fail' "not walked: other windows were still open ($(Format-Census @(Get-AppWindowCensus -ProcessId $pB.Id)))" }
+
+        # The feeds read 30 s after the window is first shown; stay up long enough to hear them.
+        $remaining = 40 - ((Get-Date) - $windowAt).TotalSeconds
+        if ($remaining -gt 0) { Start-Sleep -Seconds ([int][Math]::Ceiling($remaining)) }
+
+        $exitB = Stop-TestInstance -Process $pB
+        if ($exitB -ge 0 -and $pB.ExitCode -eq 0) { Add-Check 'Seeded exit' 'pass' ("exit code 0 in {0:n1} s" -f $exitB) }
+        else { Add-Check 'Seeded exit' 'fail' "exit code $(if ($pB.HasExited) { $pB.ExitCode } else { 'none: still running' })" }
+
+        Stop-NetworkWatch -Watch $watch
+        $cut = Get-NetworkCutVerdict -Asked @($watch.State.Asked.ToArray()) -Remote @($watch.State.Remote.ToArray()) -MutexMessage $(if ($mutexB) { $mutexB.Message } else { '' }) -Samples $watch.State.Samples
+        $facts.hostsAskedBehindTheCut = ($cut.Hosts -join ', ')
+        if ($cut.Failures.Count -eq 0) { Add-Check 'Network cut' 'pass' $cut.Summary } else { Add-Check 'Network cut' 'fail' ($cut.Failures -join '; ') }
+        $watch = $null
+
+        $linesB = @(Get-LogLines -DataDir $dataSeeded)
+        if ($linesB.Count -eq 0) { Add-Check 'Seeded log' 'fail' 'the seeded run wrote no log' }
+        else {
+            $foundB = @(Get-LogFindings -Lines $linesB -AllowPatterns $allowPatterns)
+            if ($foundB.Count -eq 0) { Add-Check 'Seeded log' 'pass' "$(@(Get-LogMessages -Lines $linesB).Count) entries, no error, no unlisted warning, with every network read refused" }
+            else { Add-Check 'Seeded log' 'fail' ("$($foundB.Count) finding(s): " + (($foundB | Select-Object -First 5) -join ' / ')) }
+        }
+    }
+
     # 9. Nothing real changed.
     $d = @(Compare-Rows $beforeData @(Get-FolderRows $realData) @('Path') @('Length', 'Ticks'))
     if ($d.Count -eq 0) { Add-Check 'Real data folder' 'pass' "$(@($beforeData).Count) files, 0 differences" } else { Add-Check 'Real data folder' 'fail' ("$($d.Count) difference(s): " + (($d | Select-Object -First 5) -join '; ')) }
@@ -730,14 +1004,15 @@ finally {
             }
         }
     }
+    Stop-NetworkWatch -Watch $watch
     if (-not $KeepWork) { try { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue } catch { } }
     else { Write-Host "work folder kept: $work" }
 }
 
 # What this version does not run, said every time.
-Add-Check 'Seeded profile, network cut (pass B)' 'not-run' 'not built yet: rows, the export window and every surface that needs accounts'
+if ($EmptyProfileOnly) { Add-Check 'Seeded profile, network cut (pass B)' 'not-run' 'left out by -EmptyProfileOnly: rows, the About version, the export window and every surface that needs accounts' }
+elseif (-not $passBReached) { Add-Check 'Seeded profile, network cut (pass B)' 'not-run' 'not reached: the run stopped before it' }
 Add-Check 'Nine languages' 'not-run' 'not built yet'
-Add-Check 'About page version' 'not-run' 'not built yet'
 Add-Check 'Installed package' 'not-run' 'this lane runs the unpacked payload: package identity, protocol and startup-task registration are not exercised'
 if ($facts.Contains('architecture') -and $facts.architecture -ne 'x64') { Add-Check 'Architecture' 'note' "this PC started a $($facts.architecture) payload" }
 

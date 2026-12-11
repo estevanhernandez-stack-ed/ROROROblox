@@ -171,4 +171,24 @@ public class SmokeSeedTests : IDisposable
         Assert.NotEmpty(urls);
         Assert.All(urls, u => Assert.Equal("smoke.invalid", new Uri(u).Host));
     }
+
+    [Fact]
+    public void TheSmokeScript_LooksForTheNamesThisSeederWrites()
+    {
+        // scripts/smoke-release.ps1 reads the seeded window back by name. It cannot reference this
+        // assembly, so it spells the names itself; this holds its list to the seeder's own values.
+        var dir = AppContext.BaseDirectory;
+        while (dir is not null && !Directory.GetFiles(dir, "ROROROblox.slnx").Any()) dir = Path.GetDirectoryName(dir);
+        Assert.False(dir is null, "Could not locate ROROROblox.slnx.");
+        var script = File.ReadAllText(Path.Combine(dir!, "scripts", "smoke-release.ps1"));
+        var line = Regex.Match(script, @"^\$script:SeededNames = @\((.+)\)\s*$", RegexOptions.Multiline);
+        Assert.True(line.Success, "smoke-release.ps1 no longer declares $script:SeededNames on one line");
+        var lookedFor = Regex.Matches(line.Groups[1].Value, "'([^']+)'").Select(m => m.Groups[1].Value);
+
+        var shown = SmokeSeeder.Accounts.Select(a => a.LocalName ?? a.Name)
+            .Concat(SmokeSeeder.Accounts.Where(a => a.Note is not null).Select(a => a.Note!))
+            .Append(SmokeSeeder.GameName);
+
+        Assert.Equal(shown.OrderBy(x => x, StringComparer.Ordinal), lookedFor.OrderBy(x => x, StringComparer.Ordinal));
+    }
 }
