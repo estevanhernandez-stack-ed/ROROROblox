@@ -2399,3 +2399,23 @@ One swap. The direct download has not been run.
 **Found while preparing it:** a box limit nobody had checked the letter against since it was 4,640 characters in 1.43. The paste step would have truncated it or refused it.
 
 **What would reopen it:** the owner reading the changed copy or the What's new and wanting a change (the verifier runs again for any language touched); a reviewer question about the reset, which would argue for putting a cut sentence back and cutting elsewhere.
+
+### 2026-12-10 — 1.43.1 shipped: the second all-API submission, a publish click the owner delegated, no compat run
+
+**Context:** 1.43.1.0 was tagged on `6fca49f` (the merge of #340) on 2026-12-09 and `release.yml` drafted the GitHub release. The owner's words that evening and the next: "go ahead with the 1.43.1 release" (21:05 CST, 12-09), "yes to both, go ahead" (23:51, to a question naming the reviewer letter and the commit), "check up" (11:18, 12-10), and "yes to both, go ahead" (18:38, to a question naming the publish click and the GitHub release).
+
+**Decisions:**
+- **The listing verifier's ten flags on the What's new are overruled.** All ten are its rule 3 (UI names stay English). Eight quote the tray's Quit label, which equals the shipped `Tray_Quit` string in each language; two ask for "Error Code: 403" in English where the translation uses the app's own words on purpose. No copy changed after the run.
+- **The Store submission is written through the API again, text and packages.** Submission `1152921505702661723`: What's new on twelve listings (the only listing fields `plan` showed changing) and both packages in one ZIP. No image on any listing is written, and the published and pending image arrays compared equal before the commit (the variant B experiment runs to 2027-02-20).
+- **The reviewer letter and the commit are asked for together and by name,** and both are done on that one answer: the letter posted on the product-level page and checked by hash after a reload, then `verify --media` again, then the commit.
+- **`Release` with publish mode `Manual` is reported as "certified, waiting for the click", not as live.** The public catalog still served 1.43.0.0 at that read.
+- **The publish click is made by the session, on the owner's word, for the first time.** He had clicked it himself on every release before. It is asked for by name each time; this is not a standing permission.
+- **The GitHub release goes Latest as soon as the catalog serves 1.43.1.0, with no check on the Store build in between.** 1.42.2 and 1.43 held for one. Here the only new thing is the reset, and seeing it needs a staged refusal, which is asked for by name and was not asked for.
+- **No compat run.** `known-issues.json` and `roblox-compat.json` are identical on `main` and at the tag, so the pair `release.yml` signed is current. The run after 1.42.1 was for a feed that had changed after the tag.
+- **`dev-cert.cer` is exported from `dev-cert.pfx`,** not downloaded from an earlier release: 832 bytes, the pfx's thumbprint, no private key.
+
+**Measured:** committed 23:54 CST 12-09; `CommitStarted` about five minutes, then `PreProcessing`, then `Certification`; `Release` when read at 11:18 CST 12-10 (under 11.4 h; not polled overnight). The publish click at about 18:40 CST; the API then read `Certification`; the public catalog first read 1.43.1.0 at 18:48:58 CST; GitHub Latest at 18:49:18 CST, 13 assets, the latest-download links resolving to v1.43.1.0. The pending submission read the older reserved English product name until it reached certification, as on 1.43; the catalog serves the name-test value unchanged.
+
+**Not known:** the real certification time. Whether the reset works on a Store install or on a second PC.
+
+**What would reopen it:** a field report of the reset failing on a Store install; the owner wanting the publish click back as his own, which is one word.

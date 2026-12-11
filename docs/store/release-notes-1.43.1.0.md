@@ -1,5 +1,12 @@
 # RoRoRo v1.43.1.0: release notes
 
+> **SHIPPED 2026-12-10 on both channels.** The public Store catalog served 1.43.1.0 at 18:48
+> CST; the GitHub release went Latest at 18:49 CST with everything below the `---` as its notes,
+> unchanged. The owner asked for no change to the copy listed further down. No check on the
+> Store build came before the GitHub release this time (packet section 8), so the known issue
+> "The reset has not run on the Microsoft Store build" stands as written. The rest of this
+> banner is the state on 2026-12-09, before the tag, and is kept as written.
+>
 > **STAMPED AND BUILT 2026-12-09, NOT SHIPPED.** PR #339 merged as `8691536` that evening and the
 > owner gave the release word ("go ahead with the 1.43.1 release"). The version is stamped on
 > `chore/release-1.43.1` and three packages are built (`submission-packet-1.43.1.0.md`, section 7).
