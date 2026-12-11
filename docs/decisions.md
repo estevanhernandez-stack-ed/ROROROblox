@@ -2495,3 +2495,18 @@ One swap. The direct download has not been run.
 **Not known:** how long certification takes this time (recent ones: about 32 h for 1.41, 34 h for 1.42, 26 h for 1.43, under 11.4 h for 1.43.1). Whether a reviewer asks about the log read.
 
 **What would reopen it:** a certification failure (the API cannot fix a failed submission; Partner Center can, or a new submission); the owner changing the What's new, which needs a new submission.
+
+### 2026-12-11 — 1.44 shipped: certified in under five hours, published by the owner, the row approved after the fact
+
+**What happened:** Submission `1152921505702675969` read `Release` with `Manual` at 06:54 CST, under 4.8 h after the commit (not polled in between). The owner looked at the built-row captures and said "mocks look good" (07:07), published it himself, and said "published, go ahead with latest and the ship records" (07:09). The API still read `Release` at 07:10 and the public catalog still served 1.43.1.0 at 07:11; a poll first read 1.44.0.0 at 07:15:52. The GitHub release went Latest at 07:16:07.
+
+**Decisions:**
+
+- **GitHub Latest waited for the catalog, not for the word alone.** His word came about a minute after his click and the Store was not serving 1.44 yet. The rule is the Store live and his word; both were true seven minutes later.
+- **The row design is settled by his word after the build,** not before it as the run list asked. Item 4 is ticked with that said.
+- **File cards did not reach him.** Two sends of the captures were reported delivered and he saw neither; GitHub links worked. From now on a capture for the owner is given as a link or a full path.
+- **No compat run and no Store-build check before Latest:** the signed feed files are unchanged since the tag, and what 1.44 adds cannot be shown without a real check.
+
+**Not known:** whether the row, the alert and the hold do what the spec says at a real human check. Why certification was this fast (1.41 to 1.43 took 26 to 34 h, 1.43.1 under 11.4 h).
+
+**What would reopen it:** the first real occurrence disagreeing with the build; a report from the clan that a row reads wrong.

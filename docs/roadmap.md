@@ -56,6 +56,8 @@ The next release or two. Ordered.
 
 ### 1. Say why an account did not land (M)
 
+**Shipped in 1.44.0.0, 2026-12-11.** Still owed: the first real occurrence read against the build (run list item 11 in `docs/cart-runs/2026-12-10-say-why-not-landed/`).
+
 **What.** When a launch does not end in a game, or a game ends, the row says which thing happened:
 Roblox's human check came up, the join was refused, the sign-in was refused (shipped in 1.43.1),
 the session expired, or the client was dropped and with which of Roblox's own codes. The same
