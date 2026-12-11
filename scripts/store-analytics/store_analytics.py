@@ -136,7 +136,11 @@ def readout(out: str, target: int) -> None:
     acq = collections.Counter()
     for r in load(out, "acq_by_market"):
         acq[r["market"]] += r["acquisitionQuantity"]
-    use = {r["market"]: r["dailyActiveUsers"] for r in load(out, "usage_by_market")}
+    # Summed, not assigned: the API can answer more than one row for a market (two each on
+    # 2026-12-10), and a dict kept only the last, which printed US as 244 instead of 3,668.
+    use = collections.Counter()
+    for r in load(out, "usage_by_market"):
+        use[r["market"]] += r.get("dailyActiveUsers") or 0
     print("\n== Markets: acquisitions (90 d), share, active user-days (30 d) ==")
     for m, n in acq.most_common(16):
         print(f"  {m}: {n:4d}  {100 * n / max(1, sum(acq.values())):4.1f}%   active user-days {use.get(m, 0)}")
