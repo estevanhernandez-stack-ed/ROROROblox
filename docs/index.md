@@ -9,7 +9,7 @@ description: Multi-launcher for Windows. Run multiple Roblox clients side by sid
   <p class="hero__tagline">Multi-launcher for Windows.</p>
   <p class="hero__lede">Run multiple Roblox clients side by side, signed in as different saved accounts. Free. Open source. Brand-spreads-for-free under 626 Labs.</p>
   <div class="cta-row">
-    <a href="https://apps.microsoft.com/detail/9NMJCS390KWB" class="btn btn-primary">Install on Microsoft Store</a>
+    <a href="https://apps.microsoft.com/detail/9NMJCS390KWB?cid=github-pages" class="btn btn-primary">Install on Microsoft Store</a>
     <a href="https://github.com/estevanhernandez-stack-ed/ROROROblox/releases/latest/download/rororo-win-Setup.exe" class="btn btn-secondary">Download Setup.exe</a>
   </div>
   <p class="hero__meta">Windows 11 · Windows 10 22H2 · .NET 10 LTS · WPF</p>
@@ -57,9 +57,11 @@ No DevTools. No registry edits. No telemetry. The Roblox client launches unmodif
 
 ## Install it
 
-**Easiest:** [**install RoRoRo on the Microsoft Store**](https://apps.microsoft.com/detail/9NMJCS390KWB). Signed by Microsoft, no SmartScreen, auto-updates through the Store.
+**Easiest:** [**install RoRoRo on the Microsoft Store**](https://apps.microsoft.com/detail/9NMJCS390KWB?cid=github-pages). Signed by Microsoft, no SmartScreen, auto-updates through the Store.
 
 **Clan-direct fallback** (no Microsoft account needed): [download `rororo-win-Setup.exe`](https://github.com/estevanhernandez-stack-ed/ROROROblox/releases/latest/download/rororo-win-Setup.exe). SmartScreen will warn — click **More info** → **Run anyway**. One-time per machine. Future updates roll out automatically.
+
+**Stuck?** [Questions people ask](support/faq.md) covers the common ones: only one window opened, Roblox already running, "Error Code: 403", the human check.
 
 ## Surfaces
 
