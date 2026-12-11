@@ -1,0 +1,11 @@
+2026-12-09T04:39:40.233Z,1.233580,dfc4,12 [DFLog::HttpTraceError] HttpResponse(#17 0x0) time:114.1ms (net:114.1ms timeInRetryQueue:0.0ms)status:403  bodySize:82 url:{ "https://gamejoin.roblox.com/v1/play-with-user" } ip:10.0.0.1 external:0 numberOfTimesRetried:0 challengedByGcs
+2026-12-09T04:39:51.676Z,12.676787,e928,6,Warning [FLog::NewWebView2Browser] Webview handles hybrid javascript event {"moduleID":"Navigation","functionName":"navigateToFeature","params":{"params":{"feature":"challengePageLoaded","data":{"pageLoaded":true}}},"callbackID":"cb"}
+2026-12-09T04:39:51.679Z,12.679807,e928,6,Warning [FLog::NewWebView2Browser] Webview handles hybrid javascript event {"moduleID":"Navigation","functionName":"navigateToFeature","params":{"params":{"feature":"challengeParsed","data":{"parsed":true}}},"callbackID":"cb"}
+2026-12-09T04:39:51.697Z,12.697505,e928,6,Warning [FLog::NewWebView2Browser] Webview handles hybrid javascript event {"moduleID":"Navigation","functionName":"navigateToFeature","params":{"params":{"feature":"challengeInitialized","data":{"initialized":true}}},"callbackID":"cb"}
+2026-12-09T04:39:52.886Z,13.886162,2b28,12 [DFLog::HttpTraceError] HttpResponse(#17 0x0) time:114.1ms (net:114.1ms timeInRetryQueue:0.0ms)status:403  bodySize:82 url:{ "https://gamejoin.roblox.com/v1/play-with-user" } ip:10.0.0.1 external:0 numberOfTimesRetried:0 challengedByGcs
+2026-12-09T04:39:55.110Z,16.110163,5e58,6 [FLog::SessionTransitionFSM] Initialized.
+2026-12-09T04:39:55.439Z,16.439770,f9fc,6 [FLog::SessionTransitionFSM] Session history: IA
+2026-12-09T04:39:55.439Z,16.439770,5e58,6 [FLog::SessionTransitionFSM] Entered app session.
+2026-12-09T04:39:56.264Z,17.264177,2b28,12 [DFLog::HttpTraceError] HttpResponse(#153 0x0) time:39.3ms (net:39.2ms timeInRetryQueue:0.0ms)status:400  bodySize:75 url:{ "https://games.roblox.com/v1/games/multiget-playability-status" } ip:10.0.0.1 external:0 numberOfTimesRetried:0
+2026-12-09T04:42:20.700Z,161.700256,e928,6 [FLog::SessionTransitionFSM] Tearing down.
+2026-12-09T04:42:20.700Z,161.700256,e928,6 [FLog::SessionTransitionFSM] Session history: IAT

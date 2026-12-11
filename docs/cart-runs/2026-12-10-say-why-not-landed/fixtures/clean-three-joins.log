@@ -1,0 +1,29 @@
+2026-12-09T22:09:22.049Z,1.049112,10cf4,6 [FLog::Output] ! Joining game '00000000-0000-4000-8000-000000000001' place 8737899170 at 10.0.0.1
+2026-12-09T22:09:22.049Z,1.049112,10cf4,6 [FLog::GameJoinLoadTime] Report game_join_loadtime: placeid:8737899170, join_time:0.55553811499721628131, universeid:3317771874, referral_page:RequestGame, sid:00000000-0000-4000-8000-000000000001, clienttime:0, userid:1000000001, 
+2026-12-09T22:09:22.049Z,1.049112,10cf4,6 [FLog::SessionTransitionFSM] Initialized.
+2026-12-09T22:09:22.050Z,1.050114,10cf4,6 [FLog::SessionTransitionFSM] Session history: IP
+2026-12-09T22:09:22.052Z,1.052119,10b8,6 [FLog::SessionTransitionFSM] Entered play session.
+2026-12-09T22:09:27.787Z,6.787005,5bb0,12 [DFLog::HttpTraceError] HttpResponse(#97 0x0) time:39.4ms (net:39.4ms timeInRetryQueue:0.0ms)status:403 Forbidden bodySize:141 url:{ "https://apis.roblox.com/platform-chat-api/v1/get-conversation-metadata" } ip:10.0.0.1 external:0 numberOfTimesRetried:0
+2026-12-09T22:24:43.957Z,922.957275,10cf4,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T22:24:44.093Z,923.093262,10cf4,6 [FLog::SessionTransitionFSM] Teleported.
+2026-12-09T22:24:44.093Z,923.093262,10cf4,6 [FLog::SessionTransitionFSM] Session history: IPJ
+2026-12-09T22:24:44.102Z,923.102234,10cf4,6 [FLog::Output] ! Joining game '00000000-0000-4000-8000-000000000001' place 13764885284 at 10.0.0.1
+2026-12-09T22:24:44.102Z,923.102234,10cf4,6 [FLog::GameJoinLoadTime] Report game_join_loadtime: placeid:13764885284, join_time:0, universeid:3317771874, referral_page:, sid:00000000-0000-4000-8000-000000000001, clienttime:0, userid:1000000001, 
+2026-12-09T22:24:44.109Z,923.109253,10300,6 [FLog::SessionTransitionFSM] Sent play session success.
+2026-12-09T22:24:44.109Z,923.109253,10300,6 [FLog::SessionTransitionFSM] Session history: IPJSP
+2026-12-09T22:24:44.109Z,923.109253,10300,6 [FLog::SessionTransitionFSM] Entered play session.
+2026-12-09T22:24:45.370Z,924.370911,10cf4,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T22:24:46.744Z,925.744507,5408,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T22:24:46.802Z,925.802612,10cf4,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T22:24:46.815Z,925.815613,10b8,6 [FLog::SessionTransitionFSM] Teleported.
+2026-12-09T22:24:46.815Z,925.815613,10b8,6 [FLog::SessionTransitionFSM] Session history: IPJSPJ
+2026-12-09T22:24:46.823Z,925.823547,10b8,6 [FLog::Output] ! Joining game '00000000-0000-4000-8000-000000000001' place 8737899170 at 10.0.0.1
+2026-12-09T22:24:46.823Z,925.823547,10b8,6 [FLog::GameJoinLoadTime] Report game_join_loadtime: placeid:8737899170, join_time:0, universeid:3317771874, referral_page:, sid:00000000-0000-4000-8000-000000000001, clienttime:0, userid:1000000001, 
+2026-12-09T22:24:46.824Z,925.824585,10b8,6 [FLog::SessionTransitionFSM] Sent play session success.
+2026-12-09T22:24:46.824Z,925.824585,10b8,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSP
+2026-12-09T22:24:46.824Z,925.824585,10b8,6 [FLog::SessionTransitionFSM] Entered play session.
+2026-12-09T22:24:52.038Z,931.038208,5bb0,12 [DFLog::HttpTraceError] HttpResponse(#1105 0x0) time:38.1ms (net:38.0ms timeInRetryQueue:0.0ms)status:403 Forbidden bodySize:141 url:{ "https://apis.roblox.com/platform-chat-api/v1/get-conversation-metadata" } ip:10.0.0.1 external:0 numberOfTimesRetried:0
+2026-12-09T22:34:19.322Z,1498.322876,cde4,6 [FLog::SessionTransitionFSM] Tearing down.
+2026-12-09T22:34:19.322Z,1498.322876,cde4,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSPT
+2026-12-09T22:34:19.334Z,1498.334961,cde4,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T22:34:20.089Z,1499.089478,cde4,6,Info [DFLog::NetworkClient] Client:Disconnect
