@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 
 namespace ROROROblox.Core;
@@ -37,6 +38,71 @@ internal static class StoreShape
         return kept;
     }
 
+    /// <summary>
+    /// Reads a store file of the form <c>{"version":1,"&lt;listProperty&gt;":[ rows ]}</c> one row at a time.
+    /// A typed read of the whole file throws on the first row that is not an object, or that holds a
+    /// field of the wrong type, and the caller's catch then loses every row; found 2026-12-11, when one
+    /// junk row in <c>favorites.json</c> emptied Saved games with no log line and the next save would
+    /// have written that empty list back. Here such a row is dropped and counted and the rest are kept.
+    /// A null row is dropped and counted too. A leading UTF-8 byte order mark is not damage.
+    /// </summary>
+    public static ListFileRead<T> ReadListFile<T>(byte[] bytes, string listProperty, JsonSerializerOptions options) where T : class
+    {
+        ReadOnlyMemory<byte> json = bytes;
+        if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
+        {
+            json = json[3..];
+        }
+
+        JsonDocument doc;
+        try
+        {
+            doc = JsonDocument.Parse(json);
+        }
+        catch (JsonException)
+        {
+            return new ListFileRead<T>(ListFileState.Unreadable, [], 0, null);
+        }
+
+        using (doc)
+        {
+            var root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object
+                || !root.TryGetProperty(listProperty, out var list)
+                || list.ValueKind != JsonValueKind.Array)
+            {
+                return new ListFileRead<T>(ListFileState.NoList, [], 0, null);
+            }
+
+            int? version = root.TryGetProperty("version", out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var n)
+                ? n
+                : null;
+
+            var rows = new List<T>(list.GetArrayLength());
+            var dropped = 0;
+            foreach (var element in list.EnumerateArray())
+            {
+                T? row = null;
+                if (element.ValueKind == JsonValueKind.Object)
+                {
+                    try
+                    {
+                        row = element.Deserialize<T>(options);
+                    }
+                    catch (JsonException)
+                    {
+                        // A field of the wrong type: this row's loss, nobody else's.
+                    }
+                }
+
+                if (row is null) { dropped++; }
+                else { rows.Add(row); }
+            }
+
+            return new ListFileRead<T>(ListFileState.Rows, rows, dropped, version);
+        }
+    }
+
     /// <summary>The map counterpart of <see cref="GoodRows"/>: entries whose value is null or refused are dropped and counted.</summary>
     public static Dictionary<TKey, TValue> GoodEntries<TKey, TValue>(IDictionary<TKey, TValue?>? map, out int dropped, Func<TValue, bool>? isUsable = null)
         where TKey : notnull where TValue : class
@@ -52,6 +118,25 @@ internal static class StoreShape
         return kept;
     }
 }
+
+/// <summary>What <see cref="StoreShape.ReadListFile"/> found.</summary>
+internal enum ListFileState
+{
+    /// <summary>Not JSON at all (cut short, or something else entirely).</summary>
+    Unreadable,
+
+    /// <summary>JSON, with no list under the expected name: a missing or null list, a list that is not an array, or a root that is not an object.</summary>
+    NoList,
+
+    /// <summary>The list was there. <see cref="ListFileRead{T}.Rows"/> holds every row that could be read.</summary>
+    Rows,
+}
+
+/// <summary>
+/// The rows of a list file, how many could not be read, and the file's <c>version</c> when it holds a
+/// whole number (a version of another type is not a reason to lose the rows).
+/// </summary>
+internal readonly record struct ListFileRead<T>(ListFileState State, List<T> Rows, int Dropped, int? Version);
 
 /// <summary>
 /// Logs a wrong-shape file once per store instance, at Warning, with the file name only (never a path
@@ -70,6 +155,18 @@ internal sealed class WrongShapeWarning
         if (Interlocked.Exchange(ref _reported, 1) == 0)
         {
             _log?.LogWarning("{File} parsed but has the wrong shape; treating it as {TreatedAs}.", Path.GetFileName(path), treatedAs);
+        }
+    }
+
+    /// <summary>
+    /// A file that is not JSON. Same latch and the same rule as <see cref="Report"/>: the file name, never
+    /// the path, never the content. It read as empty before this existed, and said nothing.
+    /// </summary>
+    public void ReportUnreadable(string path, string treatedAs)
+    {
+        if (Interlocked.Exchange(ref _reported, 1) == 0)
+        {
+            _log?.LogWarning("{File} could not be read as JSON; treating it as {TreatedAs}.", Path.GetFileName(path), treatedAs);
         }
     }
 

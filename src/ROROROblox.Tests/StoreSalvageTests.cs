@@ -45,6 +45,16 @@ public sealed class StoreSalvageTests : IDisposable
     [Theory]
     [InlineData("null")]
     [InlineData("""{"placeId":5}""")] // a row with no name
+    // A row that is not an object, or one with a field of the wrong type, used to throw out of the
+    // whole-file read, and the catch returned an empty list with no log line (found 2026-12-11 by a
+    // staged break in the release smoke: one junk row emptied Saved games).
+    [InlineData("42")]
+    [InlineData("\"text\"")]
+    [InlineData("[1]")]
+    [InlineData("true")]
+    [InlineData("""{"placeId":"not a number","universeId":1,"name":"Bad","thumbnailUrl":"","isDefault":false,"addedAt":"2026-01-01T00:00:00+00:00"}""")]
+    [InlineData("""{"placeId":6,"universeId":1,"name":"Bad","thumbnailUrl":"","isDefault":"yes","addedAt":"2026-01-01T00:00:00+00:00"}""")]
+    [InlineData("""{"placeId":6,"universeId":1,"name":"Bad","thumbnailUrl":"","isDefault":false,"addedAt":"not a date"}""")]
     public async Task Favorites_OneBadRow_KeepsTheGoodRow_AndTheNextSaveWritesOnlyGoodRows(string badRow)
     {
         File.WriteAllText(P("f.json"), $$"""{"version":1,"favorites":[{{GoodFavorite}},{{badRow}}]}""");
@@ -90,6 +100,108 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Empty(await store.ListAsync());
     }
 
+    [Theory]
+    [InlineData("""{"version":1,"favorites":42}""")]
+    [InlineData("""{"version":1,"favorites":{"0":{"placeId":10,"name":"Good"}}}""")]
+    [InlineData("[]")]
+    [InlineData("42")]
+    public async Task Favorites_AListThatIsNotAList_ReadsAsEmpty_AndSaysSoOnce(string shape)
+    {
+        File.WriteAllText(P("f.json"), shape);
+        var log = new CapturingLogger<FavoriteGameStore>();
+        using var store = new FavoriteGameStore(P("f.json"), log);
+
+        Assert.Empty(await store.ListAsync());
+        Assert.Empty(await store.ListAsync());
+
+        Assert.Contains("f.json", Warning(log));
+    }
+
+    [Theory]
+    [InlineData("not json")]
+    [InlineData("""{"version":1,"favorites":[{"placeId":10,"name":"Good"}""")] // cut short
+    public async Task Favorites_AFileThatIsNotJson_ReadsAsEmpty_AndSaysSoOnce(string content)
+    {
+        // It read as empty before too, and said nothing: the next save then replaced the file and the
+        // log had no line to explain where the saved games went.
+        File.WriteAllText(P("f.json"), content);
+        var log = new CapturingLogger<FavoriteGameStore>();
+        using var store = new FavoriteGameStore(P("f.json"), log);
+
+        Assert.Empty(await store.ListAsync());
+        Assert.Empty(await store.ListAsync());
+
+        var warning = Warning(log);
+        Assert.Contains("f.json", warning);
+        Assert.DoesNotContain(_dir, warning);
+        Assert.DoesNotContain("Good", warning);
+    }
+
+    [Fact]
+    public async Task Favorites_AByteOrderMark_IsNotDamage()
+    {
+        // What Windows PowerShell's Set-Content -Encoding UTF8 and Notepad's "UTF-8 with BOM" write.
+        var bytes = new byte[] { 0xEF, 0xBB, 0xBF }.Concat(Encoding.UTF8.GetBytes($$"""{"version":1,"favorites":[{{GoodFavorite}}]}""")).ToArray();
+        File.WriteAllBytes(P("f.json"), bytes);
+        var log = new CapturingLogger<FavoriteGameStore>();
+        using var store = new FavoriteGameStore(P("f.json"), log);
+
+        Assert.Equal("Good", Assert.Single(await store.ListAsync()).Name);
+        Assert.Empty(log.Snapshot());
+    }
+
+    [Theory]
+    [InlineData("\"one\"")]
+    [InlineData("null")]
+    [InlineData("1.5")]
+    public async Task Favorites_AVersionOfTheWrongType_DoesNotCostTheRows(string version)
+    {
+        File.WriteAllText(P("f.json"), $$"""{"version":{{version}},"favorites":[{{GoodFavorite}}]}""");
+        using var store = new FavoriteGameStore(P("f.json"));
+
+        Assert.Equal("Good", Assert.Single(await store.ListAsync()).Name);
+    }
+
+    [Fact]
+    public async Task Favorites_AVersionALaterBuildWrote_IsWrittenBack()
+    {
+        File.WriteAllText(P("f.json"), $$"""{"version":2,"favorites":[{{GoodFavorite}}]}""");
+        using var store = new FavoriteGameStore(P("f.json"));
+
+        await store.AddAsync(20, 2, "Second", "t");
+
+        using var doc = JsonDocument.Parse(File.ReadAllText(P("f.json")));
+        Assert.Equal(2, doc.RootElement.GetProperty("version").GetInt32());
+        Assert.Equal(2, doc.RootElement.GetProperty("favorites").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task Favorites_EveryFieldOfAGoodRow_SurvivesTheRowByRowRead()
+    {
+        // The read went from one typed pass over the file to one typed pass per row. A full row,
+        // optional fields included, must come back exactly as a save wrote it.
+        using (var writer = new FavoriteGameStore(P("f.json")))
+        {
+            await writer.AddAsync(10, 1, "Plain", "https://example.invalid/a.png");
+            await writer.AddAsync(20, 2, "Renamed", "https://example.invalid/b.png");
+            await writer.UpdateLocalNameAsync(20, "My name for it");
+            await writer.SetDefaultAsync(20);
+        }
+        var before = File.ReadAllText(P("f.json"));
+        var log = new CapturingLogger<FavoriteGameStore>();
+        using var store = new FavoriteGameStore(P("f.json"), log);
+
+        var list = await store.ListAsync();
+        Assert.Equal([10L, 20L], list.Select(f => f.PlaceId));
+        Assert.Equal("My name for it", list[1].LocalName);
+        Assert.True(list[1].IsDefault);
+        await store.UpdateLocalNameAsync(10, "x");
+        await store.UpdateLocalNameAsync(10, null);
+
+        Assert.Equal(before, File.ReadAllText(P("f.json")));
+        Assert.Empty(log.Snapshot());
+    }
+
     // ---- private servers ----
 
     private static string GoodServer(string guid, string code) =>
@@ -112,6 +224,45 @@ public sealed class StoreSalvageTests : IDisposable
         var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
         Assert.Contains("ps.json", warning);
         Assert.Contains("2 ", warning);
+    }
+
+    [Theory]
+    [InlineData("42")]
+    [InlineData("\"text\"")]
+    [InlineData("[1]")]
+    [InlineData("""{"id":"not a guid","placeId":5,"code":"code-x","codeKind":0,"name":"Srv"}""")]
+    [InlineData("""{"id":"00000000-0000-0000-0000-000000000009","placeId":"five","code":"code-x","codeKind":0}""")]
+    public async Task PrivateServers_ARowOfTheWrongType_CostsThatRow_NotTheFile(string badRow)
+    {
+        File.WriteAllText(P("ps.json"),
+            $$"""{"version":1,"servers":[{{GoodServer(Guid1, "code-a")}},{{badRow}},{{GoodServer(Guid2, "code-b")}}]}""");
+        var log = new CapturingLogger<PrivateServerStore>();
+        using var store = new PrivateServerStore(P("ps.json"), log);
+
+        Assert.Equal(["code-a", "code-b"], (await store.ListAsync()).Select(s => s.Code));
+
+        await store.AddAsync(7, "code-c", PrivateServerCodeKind.LinkCode, "n", "p", "t");
+
+        using var doc = JsonDocument.Parse(File.ReadAllText(P("ps.json")));
+        Assert.Equal(3, doc.RootElement.GetProperty("servers").GetArrayLength());
+        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        Assert.Contains("ps.json", warning);
+        Assert.Contains("1 ", warning);
+    }
+
+    [Theory]
+    [InlineData("not json")]
+    [InlineData("""{"version":1,"servers":42}""")]
+    public async Task PrivateServers_AFileWithNoReadableList_ReadsAsEmpty_AndSaysSoOnce(string content)
+    {
+        File.WriteAllText(P("ps.json"), content);
+        var log = new CapturingLogger<PrivateServerStore>();
+        using var store = new PrivateServerStore(P("ps.json"), log);
+
+        Assert.Empty(await store.ListAsync());
+        Assert.Empty(await store.ListAsync());
+
+        Assert.Contains("ps.json", Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal)));
     }
 
     // ---- session history ----
@@ -139,6 +290,45 @@ public sealed class StoreSalvageTests : IDisposable
         var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
         Assert.Contains("h.json", warning);
         Assert.Contains("2 ", warning);
+    }
+
+    [Theory]
+    [InlineData("42")]
+    [InlineData("\"text\"")]
+    [InlineData("[1]")]
+    [InlineData("""{"id":"not a guid","accountId":"00000000-0000-0000-0000-000000000001","accountDisplayName":"Bad","isPrivateServer":false,"launchedAtUtc":"2026-01-01T00:00:00+00:00"}""")]
+    [InlineData("""{"id":"00000000-0000-0000-0000-000000000009","accountId":"00000000-0000-0000-0000-000000000001","accountDisplayName":"Bad","isPrivateServer":false,"launchedAtUtc":"not a date"}""")]
+    public async Task SessionHistory_ARowOfTheWrongType_CostsThatRow_NotTheHistory(string badRow)
+    {
+        File.WriteAllText(P("h.json"),
+            $$"""{"version":1,"sessions":[{{Session(Guid1, "One")}},{{badRow}},{{Session(Guid2, "Two")}}]}""");
+        var log = new CapturingLogger<SessionHistoryStore>();
+        using var store = new SessionHistoryStore(P("h.json"), log);
+
+        Assert.Equal(["One", "Two"], (await store.ListAsync()).Select(s => s.AccountDisplayName).OrderBy(n => n));
+
+        await store.AddAsync(new LaunchSession(Guid.NewGuid(), Guid.NewGuid(), "Three", null, null, null, false, DateTimeOffset.UtcNow, null, null));
+
+        using var doc = JsonDocument.Parse(File.ReadAllText(P("h.json")));
+        Assert.Equal(3, doc.RootElement.GetProperty("sessions").GetArrayLength());
+        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        Assert.Contains("h.json", warning);
+        Assert.Contains("1 ", warning);
+    }
+
+    [Theory]
+    [InlineData("not json")]
+    [InlineData("""{"version":1,"sessions":42}""")]
+    public async Task SessionHistory_AFileWithNoReadableList_ReadsAsEmpty_AndSaysSoOnce(string content)
+    {
+        File.WriteAllText(P("h.json"), content);
+        var log = new CapturingLogger<SessionHistoryStore>();
+        using var store = new SessionHistoryStore(P("h.json"), log);
+
+        Assert.Empty(await store.ListAsync());
+        Assert.Empty(await store.ListAsync());
+
+        Assert.Contains("h.json", Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal)));
     }
 
     [Fact]

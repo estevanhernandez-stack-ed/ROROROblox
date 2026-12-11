@@ -305,22 +305,29 @@ public sealed class PrivateServerStore : IPrivateServerStore, IDisposable
             return new PrivateServersBlob(Version: 1, Servers: []);
         }
 
-        try
         {
-            // Deserialize through a tolerant on-disk shape that accepts BOTH the legacy
+            // Each row is read through a tolerant on-disk shape that accepts BOTH the legacy
             // accessCode field (pre-link/access discriminator) and the new code+codeKind pair.
             // Pre-discriminator records always wrote what the user pasted into accessCode, but
             // users mostly pasted share URLs (linkCode), so legacy values default to LinkCode.
-            var stored = JsonSerializer.Deserialize<StoredBlob>(bytes, JsonOptions);
-            if (stored?.Servers is null)
+            // Row by row (StoreShape.ReadListFile): one row of the wrong type used to throw out of a
+            // typed read of the whole file and empty the list with no log line.
+            var read = StoreShape.ReadListFile<StoredServer>(bytes, "servers", JsonOptions);
+            switch (read.State)
             {
-                // Null file or null list: parsed, but nothing to keep.
-                _shape.Report(_filePath, "empty");
-                return new PrivateServersBlob(Version: 1, Servers: []);
+                case ListFileState.Unreadable:
+                    // Not JSON -> empty list. User can re-add. Said once, where it used to be silent.
+                    _shape.ReportUnreadable(_filePath, "empty");
+                    return new PrivateServersBlob(Version: 1, Servers: []);
+                case ListFileState.NoList:
+                    // Null file, null list, or a list that is not a list: nothing to keep.
+                    _shape.Report(_filePath, "empty");
+                    return new PrivateServersBlob(Version: 1, Servers: []);
             }
 
-            // A null row is dropped like a row we cannot reconstruct: one bad row costs that row.
-            var rows = StoreShape.GoodRows(stored.Servers, out var dropped);
+            // A row that could not be read is dropped like a row we cannot reconstruct: one bad row costs that row.
+            var rows = read.Rows;
+            var dropped = read.Dropped;
             var migrated = new List<SavedPrivateServer>(rows.Count);
             foreach (var s in rows)
             {
@@ -346,11 +353,6 @@ public sealed class PrivateServerStore : IPrivateServerStore, IDisposable
             }
             _shape.ReportDropped(_filePath, dropped);
             return new PrivateServersBlob(Version: 1, Servers: migrated);
-        }
-        catch (JsonException)
-        {
-            // Corrupt file -> empty list. User can re-add.
-            return new PrivateServersBlob(Version: 1, Servers: []);
         }
     }
 
@@ -380,11 +382,9 @@ public sealed class PrivateServerStore : IPrivateServerStore, IDisposable
 
     private sealed record PrivateServersBlob(int Version, List<SavedPrivateServer> Servers);
 
-    // On-disk-tolerant shape: accepts both the legacy accessCode field and the new code +
+    // On-disk-tolerant row: accepts both the legacy accessCode field and the new code +
     // codeKind pair. Used only by Load; SaveAsync writes the canonical SavedPrivateServer
     // shape. System.Text.Json fills missing optional fields with defaults.
-    private sealed record StoredBlob(int Version, List<StoredServer> Servers);
-
     private sealed record StoredServer(
         Guid Id,
         long PlaceId,
