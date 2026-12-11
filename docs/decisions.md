@@ -2622,3 +2622,26 @@ One swap. The direct download has not been run.
 **Measured:** 31 cases red before, green after; 12 changes to the fix each failed a test. On the smoke branch (PR #346) the `unreadable-store` break stages this exact row and expects the old silent result, so that break changes to a file that is not JSON.
 
 **What would reopen it:** a fourth list store written with a typed whole-file read; a field whose wrong type should cost less than the row.
+
+### 2026-12-11 — The isolated lane: an installed pass in the smoke, runners for the Store packages, Sandbox for the signed one
+
+**Context:** every smoke report listed "Installed package" as not run, because the smoke starts an unpacked payload, which has no package identity. Both lane spikes held that morning. The owner was away and had said to move on to the next item; his rulings on which lane carries what, and on who builds the release packages, were not given.
+
+**Decided:**
+
+- **The installed pass is part of the smoke, not a second script.** `scripts/smoke/installed.ps1`, switched on by `smoke-release.ps1 -Installed` (after the two unpacked passes) or `-InstalledOnly`. One report per package keeps the gate's match by SHA-256 as it is. Eleven rows, each something only an installed package has: identity, link-protocol registrations, a start by identity, where the data lands, the logged version, the Welcome, the walk, the run-on-login task, the exit, the log, the removal.
+- **It runs only where no RoRoRo lives.** A RoRoRo package on the machine, or the real data folder, is exit 2 before any change: every RoRoRo package has one identity, and a packaged build writes into the real folder in place when it exists. So it can never run on the owner's PC, which is why a lane exists.
+- **An unsigned package is registered from its unpacked files; a signed one is installed as it is.** Developer mode is turned on only when it is off, the signer is trusted only with `-TrustSigner`, and both are put back.
+- **Two lanes.** `.github/workflows/smoke-lane.yml` (by hand) builds the Store package on `windows-latest` and `windows-11-arm` from the commit it is started on, and passes only on the whole smoke with nothing left out, `smoke-gate.ps1 -RequireInstalled`, a package broken on purpose being caught, and a runner left clean. `scripts/smoke/sandbox-lane.ps1` installs a signed package in Windows Sandbox with no network; the dev certificate never leaves this PC.
+- **The release rule is unchanged.** The lanes are offered. A runner's pass is evidence about the release commit, not about the bytes in `dist/` on this PC, and the playbook says so.
+- **The smoke scripts' self-tests run in CI.** They carry the rules that stand before a Store commit, and until now only a person ran them.
+
+**Rejected:** re-indenting passes A and B under an `if` (the breaks script finds its lines by exact text; they sit in a block instead); calling the Appx cmdlets from PowerShell 7 (both spikes measured them in Windows PowerShell, and PowerShell 7 reaches that module through a compatibility session some builds lack); making the runner lane mandatory in the playbook before the owner rules on whose packages ship.
+
+**Measured:** run 48878790838 at `883864a3`: both runners, 37 checks passed and 0 not run, in 269 s (x64) and 237 s (arm64); the lane gate passed on both; the break `startup-task-on` (run-on-login turned on in the manifest) failed the installed pass on both, on its own row, with "state 2 (on)". Sandbox: a sideload package built from the same commit passed in 117 s (18 passed, 3 named as not run), and the same package asked for as another version failed on three rows in 38 s. On the owner's PC both switches answered 2 and the Store build was untouched. 45 changes to the new rules each failed a self-test.
+
+**Not built:** a lane for the Velopack Setup. It exists only as a release asset, so a lane must fetch it from a draft release.
+
+**Not known:** a package signed by the Store; a link opened through a registered protocol (the registration is read, nothing is launched through it); the installed pass's clean-up after an early stop on a machine that is not thrown away.
+
+**What would reopen it:** the owner ruling that runner-built packages ship (the gate then needs the runner's reports beside this PC's); a runner image without an interactive session, the Windows SDK or developer-mode registration; Windows moving where it keeps a package's protocol associations or its startup-task state.

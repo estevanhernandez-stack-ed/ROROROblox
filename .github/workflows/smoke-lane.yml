@@ -83,7 +83,7 @@ jobs:
       - name: Self-tests of the smoke scripts
         shell: pwsh
         run: |
-          foreach ($script in 'smoke-release', 'smoke-gate', 'capture-ui') {
+          foreach ($script in 'smoke-release', 'smoke-gate', 'capture-ui', 'smoke/sandbox-lane') {
             pwsh -NoProfile -File "scripts/$script.ps1" -SelfTest
             if ($LASTEXITCODE -ne 0) { throw "scripts/$script.ps1 -SelfTest failed" }
           }
@@ -122,6 +122,7 @@ jobs:
           exit 0
 
       - name: Collect the packages, the reports and the app's logs
+        id: collect
         if: always()
         shell: pwsh
         run: |
@@ -137,7 +138,11 @@ jobs:
               }
           }
           "collected $n log file(s)"
-          "left behind after the run: a RoRoRo package: $([bool](powershell -NoProfile -Command '(Get-AppxPackage -Name 626LabsLLC.RoRoRoBlox).PackageFullName')); a RoRoRo data folder: $(Test-Path (Join-Path $env:LOCALAPPDATA 'ROROROblox'))"
+          # Whatever the passes and the break did, the runner must end as it began.
+          $package = [string](powershell -NoProfile -Command '(Get-AppxPackage -Name 626LabsLLC.RoRoRoBlox).PackageFullName')
+          $folder = Test-Path (Join-Path $env:LOCALAPPDATA 'ROROROblox')
+          "left behind after the run: a RoRoRo package: '$package'; a RoRoRo data folder: $folder"
+          "clean=$(if (-not $package -and -not $folder) { 'yes' } else { 'no' })" >> $env:GITHUB_OUTPUT
 
       - name: Upload
         if: always()
@@ -155,5 +160,6 @@ jobs:
           if ('${{ steps.smoke.outputs.exit }}' -ne '0') { $bad += "the smoke did not pass (exit '${{ steps.smoke.outputs.exit }}')" }
           if ('${{ steps.gate.outputs.exit }}' -ne '0') { $bad += "the lane gate did not pass (exit '${{ steps.gate.outputs.exit }}')" }
           if ('${{ steps.break.outputs.exit }}' -ne '0') { $bad += "the broken package was not caught (exit '${{ steps.break.outputs.exit }}')" }
+          if ('${{ steps.collect.outputs.clean }}' -ne 'yes') { $bad += 'a RoRoRo package or data folder was left on the runner' }
           if ($bad.Count -gt 0) { foreach ($b in $bad) { Write-Host "::error::${{ matrix.arch }}: $b" }; exit 1 }
-          "${{ matrix.arch }}: the package this commit builds started, walked, installed, ran by its identity and was removed; the lane gate passed; the broken package was caught."
+          "${{ matrix.arch }}: the package this commit builds started, walked, installed, ran by its identity and was removed; the lane gate passed; the broken package was caught; nothing was left on the runner."
