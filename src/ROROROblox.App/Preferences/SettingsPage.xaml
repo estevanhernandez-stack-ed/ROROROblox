@@ -301,6 +301,7 @@
                                         Click="OnExportAccountsClick"
                                         ToolTip="{loc:Loc SettingsPage_SaveYourAccountsToAn}" />
                                 <Button Style="{StaticResource SecondaryButtonStyle}" Content="{loc:Loc SettingsPage_ImportAccounts}" Padding="14,8"
+                                        AutomationProperties.AutomationId="ImportAccountsButton"
                                         FontSize="{DynamicResource BodyFontSize}"
                                         Click="OnImportAccountsClick"
                                         ToolTip="{loc:Loc SettingsPage_AddAccountsFromAnEncrypted}" />

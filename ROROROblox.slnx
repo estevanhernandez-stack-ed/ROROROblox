@@ -10,5 +10,6 @@
     <Project Path="tools/CompatSigner/CompatSigner.csproj" />
     <Project Path="tools/EndpointProbe/EndpointProbe.csproj" />
     <Project Path="tools/MetricSmoke/MetricSmoke.csproj" />
+    <Project Path="tools/SmokeSeed/SmokeSeed.csproj" />
   </Folder>
 </Solution>

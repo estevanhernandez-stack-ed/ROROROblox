@@ -2511,6 +2511,100 @@ One swap. The direct download has not been run.
 
 **What would reopen it:** the first real occurrence disagreeing with the build; a report from the clan that a row reads wrong.
 
+### 2026-12-11 — A release smoke gate: the built packages are started before the Store commit, and the build moves after the release commit
+
+**Context:** 1.44.0.0 was certified and published on a green suite (4,850 unit, 27 harness) with its built binary never started by anyone; the packet said so. The owner, the same day: "we need to make sure that when we do the fully automated releases that there is fully automated smoke testing. I think we have the tools available to do that, and if we don't, we can build them." He pulled it ahead of Roadmap Now 2 and 3 ("yes, do it next, spec it through Cart"), ruled on six questions, and said "take it". Spec, rulings, measurements: `docs/cart-runs/2026-12-11-release-smoke-gate/`.
+
+**What happened:** Four scripts and a seeder on `spec/release-smoke-gate`. `scripts/smoke-release.ps1` unpacks a built `.msix` and starts the app inside it on a test data folder, in two passes: a first run on an empty profile with the network on, and a profile of five made-up accounts (`tools/SmokeSeed`) with the network cut. `scripts/smoke-gate.ps1` reads the reports and the files in `dist/` and passes only when a passing, complete report names each Store package's SHA-256. `scripts/verify-published.ps1` reads the public catalog, the GitHub release and the feed after a publish. The release playbook has the phase (4b), the gate (Phase 7) and a new build order (Phase 3). Run on the shipped 1.44.0.0 packages after the fact, Store x64 and sideload x64 each passed 24 checks with 2 not run: `docs/store/smoke-2026-12-11-release-1.44.0.0.md`.
+
+**Decisions:**
+
+- **Three answers, and could-not-run is its own.** Exit 0 pass, 1 fail, 2 could not run. Exit 2 is never a pass and never a skip; a release that ends there says, first line, that the built packages were not started.
+- **The smoke runs the unpacked payload, not an installed package.** `RORORO_DATA_DIR` is ignored by a packaged build, and the sideload package cannot be installed on this PC beside the Store build. So identity, the protocol handlers and the startup task are not exercised, and every report lists "Installed package" as not run. An isolated lane (Windows Sandbox or a GitHub runner) is the answer to that and waits for two spikes the owner has not yet said go on.
+- **A busy PC alerts the owner once and waits** (his ruling 1). The smoke never starts beside a running RoRoRo and never closes one.
+- **The seeded pass runs only with the network cut** (ruling 2). The seeded cookies are made-up words, and the app would still send them to Roblox. The cut is a proxy inside the script, given to the child alone, that answers every request 502 and forwards nothing, with a sampler on the child's TCP connections as the proof. Measured first without it: four outside addresses; with it: none, and every host the app asks for was heard.
+- **It does not refuse while Roblox clients are up** (ruling 3: "if I start you on the path, I know what's going to happen"). It records each client before and after and fails if a windowed one ended, or a windowless one ended while a game was open.
+- **arm64 is printed as NOT STARTED, not hidden and not blocking** (ruling 4), until a lane can start it.
+- **No test seam in the product** (ruling 5, to be decided after the spike). A release's new surface that needs a real Roblox event is named as not shown.
+- **The gate matches by hash.** A rebuilt package is other bytes and needs its own report. The listing console does not call the gate yet; that refusal is a change in another repo and waits for the owner's word, so until then the rule is on whoever runs the commit.
+- **Stamp, commit, then build.** The smoke found both 1.44 binaries stamped `5a07e6b6` where the tag is `c2b32e8f`: the packages were built from the stamped tree before the release commit, and the SDK writes the checked-out commit. The bytes are the tag's tree; the label is 26 files behind. `finalize-store-build.ps1` gained `-StampOnly`, the playbook commits before it builds, and the smoke is run with `-Tag HEAD -RequireTagCommit`, which now also fails on a ref that names nothing.
+- **The playbook keeps its phase numbers.** Other files cite them, so the new phase is 4b and a banner at the top gives the order a release runs in.
+- **Reports stay in `dist/`, outside the repo.** The packet's Smoke section is the record, with the hashes.
+
+**Measured:** on the shipped 1.44.0.0 Store x64 package, 24 checks in about three minutes: main window in 2.6 s, `source="RemoteConfig"` on the compat feed, 13 of 13 routed surfaces on an empty profile and 14 of 14 on the seeded one, 47 requests to 7 hosts behind the cut with 0 outside connections over 221 samples, and 0 differences in the real data folder (1,679 files), 14 registry values and Roblox's `LocalStorage`. Breaks watched failing: a package with a required DLL removed, the right package asked for as another version, a RoRoRo already running, a proxy the catcher never hears, a row that is not there, another About version, a stamp that is not the required commit; and 16 changes to the smoke's logic, 6 to its stamp rule, 11 to the gate's and 9 to the seeder's, each caught by a self-test or a named unit test.
+
+**Not known:** what a start does beside a live game window (the rule for it has run on made-up process lists only; it needs a day the owner has a game up and says so). Whether a GitHub runner or Windows Sandbox can show the window and drive it. Anything about arm64, an installed package, or the nine languages under the smoke. Whether 1.44's row does what the spec says at a real human check: the smoke cannot show it.
+
+**What would reopen it:** a release whose smoke passes and whose installed build fails on a customer's PC (the unpacked-payload choice); a smoke that cannot run for a reason other than a busy PC; the spikes finding that neither isolated lane can drive the UI.
+
+### 2026-12-11 — The smoke's walk is held to a ledger of every window, and its breaks are a script
+
+**Context:** the release smoke (the entry above) walked "every routed surface" with nothing saying how much of the app that was, and its breaks had been run by hand. Items 4 and 7 of `docs/cart-runs/2026-12-11-release-smoke-gate/list.md`.
+
+**Decided:**
+
+- **`docs/ui-coverage.json` lists all 23 windows and 7 shell pages**, each marked routed, needs a control change, needs a staged state, needs Roblox, or denied, with a reason. `UiCoverageLedgerTests` fails when a window joins the tree without a row, when a routed row has no walked route, and when a row that claims no route has one. A new window now needs a decision about how the smoke sees it. Routed went from 5 windows and 6 pages to 6 and 7 (the Known issues page and Import accounts; two new `AutomationId`s).
+- **A surface counts only when nothing else is open after its own close.** UI Automation drives straight through a modal, so `capture-ui.ps1 -Verify` checks the window census before the walk and after every surface, fails the surface by name, and closes what it left. The smoke passes its walk only on exactly the planned surfaces by id and name, not on a count.
+- **A route says what it needs** (`"needs": "accounts"`), and the profile decides. Export is left out on an empty profile because it raises a stock message box there, which cannot carry an id.
+- **Rename, the caption colour picker and Join by link stay unrouted.** Each opens from a context menu, a mouse handler or a per-row dropdown; an id on existing XAML does not reach them. They are in the ledger as needing a control change, not hidden.
+- **`scripts/smoke/breaks.ps1` is the proof the checks can fail.** Eleven breaks, each a flag, a repacked package or a throwaway patched copy of the smoke script; it exits 0 only when the good package passes and every break fails on the check it was aimed at.
+- **The seeder's saved game and played game have different names.** They shared one, and that let a check pass with the saved games gone.
+
+**Found by the breaks, not fixed here:** a `favorites.json` with a row that is not an object (`42`) is read as an empty list with no log line (`FavoriteGameStore.LoadAsync` catches `JsonException`); by the code the next add or remove saves that empty list over the file. A `null` row or a nameless row is dropped with a warning; this is the other path, and no favorites test uses a non-object row.
+
+**Measured:** on a package built from this tree, 15 of 15 surfaces on an empty profile and 16 of 16 seeded; eleven of eleven breaks caught and the good package passing with 25 checks; a damaged `accounts.dat` recovered from its backup with a warning on these bytes; thirteen changes to the walk's rules each failing a self-test (one survived first and has its assertion now).
+
+**Not known:** whether the other JSON stores share the non-object-row gap. What the three unrouted dialogs look like on a release, until they get a control the harness can reach.
+
+**What would reopen it:** a window that ships with a ledger row nobody could honestly write; a break that starts passing because the app changed, which means the check under it lost its teeth.
+
+### 2026-12-11 — The release smoke proves the nine languages, and the gate stops letting them be left out
+
+**Context:** the smoke listed "Nine languages" as not run on every report, and 1.44 was published with none of them started. Item 6 of `docs/cart-runs/2026-12-11-release-smoke-gate/list.md`.
+
+**Decided:**
+
+- **Each language is picked through the app's own picker and proved on three controls** against that culture's resx in the tree: the Settings button, the Settings window's title and the Appearance tab. Three ways a string reaches the screen, each with a stable id.
+- **A word that is the same as English proves nothing, and that fails the row.** None of the three is, in any of the eight other languages; the self-test and every run assert it on the real resx.
+- **The restart reads what the picker saved.** The list asked for a language seeded into `settings.json`. Picking Russian last, closing, and reading the first frame of the next start covers the same startup path and also proves the pick was saved, with nothing written by hand.
+- **`smoke-gate.ps1` allows one not-run row now** (an installed package). A report from before this change lists the languages as not run and no longer passes, the two filed for 1.44 included. Right for the next release; 1.44 is published.
+- **One copy of the switch** (`scripts/smoke/ui-language.ps1`), used by the smoke and by `sweep-languages.ps1`, whose proof is now that culture's own word, not "anything other than Settings".
+
+**Measured:** 27 of 27 controls and a restart in Russian, on a package built from this tree and on the shipped 1.44.0.0 Store x64 bytes. The Turkish satellite removed from a package: the picker does not offer Turkish, and the row fails on "tr". A wrong expected Polish word: the row fails on "pl". Sixteen changes to the rules each failed a self-test.
+
+**Not known:** anything about the languages on arm64 or an installed package. Whether every string is translated: the check proves the right satellite loaded and three words, no more. The sweep script after its change was not run against the real app; its one call was run on a test instance.
+
+**What would reopen it:** a tenth language (the picker list, the manifest list and the resx set must move together, and the self-test holds the first two to each other); a rename of one of the three probed keys; a release whose language row passes and whose users see English.
+
+### 2026-12-11 — The gate requires the commit stamp as a pass
+
+**Context:** `smoke-release.ps1` fails on a stale commit stamp only when run with `-Tag <ref> -RequireTagCommit`; without the switches it notes the stamp and passes. `smoke-gate.ps1` read the verdict and the not-run rows, so a report with a noted stamp passed it. Seen on a package built from this tree: stamped `af57ea0c` with `HEAD` at `42456295`, verdict pass, gate pass. 1.44's binaries shipped stamped 26 files behind their own contents, which is the thing the stamp-commit-build order exists to stop.
+
+**Decided:** the gate holds a list of checks a report must carry as a pass (`$script:RequiredPass`), with `Stamped commit` on it. A report with the row noted, or without the row, is not a release's evidence, and the refusal names the row and the switches. Any complete passing report for the same bytes still counts, so a later exploratory run does not erase the release's own.
+
+**Why not make the smoke always require it:** the smoke is also run on shipped packages and on builds made mid-work, where the stamp is rightly behind and the other 25 checks are the point. The requirement belongs where a release is decided.
+
+**Measured:** the 12:42 report fails the gate by name. Four changes to the rule each failed the gate's self-test.
+
+**What would reopen it:** a lane that builds from a tag instead of `HEAD` (the ref changes, the rule does not); a second check that a release must prove and a plain run only notes.
+
+### 2026-12-11 — Both isolated lanes hold: a runner passes the whole smoke on x64 and arm64, and Windows Sandbox installs and walks the sideload package
+
+**Context:** run-list items 8 and 9 of the release smoke gate, started on the owner's word the same afternoon. The question behind both: where do the packages get started when it should not be on the owner's PC, and who starts arm64 and an installed package, which no lane had.
+
+**Measured:**
+
+- **GitHub runners.** `windows-latest` and `windows-11-arm` each built the Store package for its own architecture and passed the whole smoke with `-Tag HEAD -RequireTagCommit` (26 checks, 1 not run) and the gate, in 133 s and 199 s. The session is interactive, UI Automation resolves, PowerShell 7 is present. A registered payload started by its identity on both, with its data in the package's own folder. First start of any arm64 build.
+- **Windows Sandbox.** Two commands and no click (`wsb start`, `wsb connect`), 102 s: the shipped sideload package installed with its certificate trusted inside the sandbox only, the window rendered, 14 of 15 surfaces walked (the fifteenth is newer than 1.44), and the unpacked Store payload registered and started. Networking off.
+
+**Choices made in the spikes:** the runner spike ran the real smoke on a real package, not only the capture walk the item named, because a pass there settles more than a window does. Its trigger was a push to a throwaway branch, since a workflow off the default branch cannot be started by hand. The Sandbox kit copies the installed PowerShell 7, so nothing was downloaded, and reads the signing certificate out of the package itself after the repo-root `dev-cert.cer` turned out to be another key.
+
+**Not decided (the owner's):** how Store packages reach a runner (it builds the release packages, or this PC sends them up); which lane carries what in item 10. The measurements point at the runner for the Store packages on both architectures and the Sandbox for what must be installed signed (the sideload package, the Velopack Setup), since the dev certificate lives on this PC and not in GitHub.
+
+**Not known:** anything about the arm64 package that shipped as 1.44; a signed install on a runner; the Velopack Setup anywhere; whether a Roblox client runs in either place.
+
+**What would reopen it:** runner images losing the interactive session or the SDK; `wsb connect` needing a click on another Windows build.
+
 ### 2026-12-11 — A list store is read row by row: one junk row costs that row, not the file
 
 **Context:** a staged break in the release smoke put a row that is not an object (`42`) into `favorites.json`, and Saved games came up empty with no log line. `FavoriteGameStore.LoadAsync` read the whole file in one typed pass; `JsonSerializer` throws on the first row of the wrong type, and the `catch (JsonException)` returned an empty list. The next add or remove would have saved that empty list over the file. The row checks added in the stability work (`StoreShape.GoodRows`) only see rows that survive the typed read: a null row, or a row with a missing name. `PrivateServerStore` and `SessionHistoryStore` had the same read and the same hole; 31 new test cases failed on main across the three.

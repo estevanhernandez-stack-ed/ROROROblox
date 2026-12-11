@@ -27,6 +27,12 @@
 # Pass -RestoreManifest to roll back the manifest after the build (useful for keeping the
 # committed file as a placeholder while iterating with different reservation values during
 # resubmission cycles).
+#
+# Pass -StampOnly to patch the manifest and the csproj and stop there, with no build. The
+# release order since 2026-12-11 is stamp, commit, then build from that commit: the SDK writes
+# HEAD's commit into the binary, and 1.44.0.0 was built from the stamped tree before its
+# release commit, so its binary names a commit 26 files behind its own contents. Run with
+# -StampOnly, commit, then run again without it; the second run finds nothing to change.
 
 [CmdletBinding()]
 param(
@@ -46,6 +52,9 @@ param(
     [switch]$RestoreManifest,
     [switch]$DryRun,
 
+    # Patch the manifest and the csproj, build nothing. See the header.
+    [switch]$StampOnly,
+
     # x64 (default) or arm64. Passed through to build-msix.ps1, which stamps the staged
     # manifest's ProcessorArchitecture and suffixes the artifact name for arm64. A full
     # Store submission uploads BOTH packages (same version) in one submission.
@@ -54,6 +63,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+if ($StampOnly -and $RestoreManifest) {
+    throw '-StampOnly and -RestoreManifest cancel each other: one keeps the stamp to commit it, the other rolls it back.'
+}
 
 # Resolve repo root in the BODY -- $PSScriptRoot in a param() default doesn't populate
 # reliably under Windows PowerShell 5.1 (the default `powershell.exe`). pwsh 7 handles it
@@ -154,6 +167,12 @@ if (Test-Path $csprojPath) {
     }
 }
 Write-Host ''
+
+if ($StampOnly) {
+    Write-Host '[finalize] -StampOnly specified; version stamped, build NOT run.' -ForegroundColor Yellow
+    Write-Host '[finalize] Commit the stamp, then run again without -StampOnly from that commit.' -ForegroundColor Yellow
+    exit 0
+}
 
 # Run the Store build (unsigned -- Partner Center signs after upload).
 $buildScript = Join-Path $RepoRoot 'scripts\build-msix.ps1'

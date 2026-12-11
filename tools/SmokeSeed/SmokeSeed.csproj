@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- net10.0-windows to match ROROROblox.Core's TFM, the same as tools/CompatSigner. Core only:
+         the seeder writes through Core's stores and needs nothing from the app. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>SmokeSeed</AssemblyName>
+    <RootNamespace>ROROROblox.SmokeSeed</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- DIRECTION MATTERS: this tool references Core, never the reverse. Nothing in src/ references
+         tools/, and the Store build publishes src/ROROROblox.App/ROROROblox.App.csproj by path, so
+         nothing walks the solution file and the made-up profile cannot reach a package. The
+         ROROROblox.slnx entry exists so ROROROblox.Tests can reference this project. -->
+    <ProjectReference Include="..\..\src\ROROROblox.Core\ROROROblox.Core.csproj" />
+  </ItemGroup>
+</Project>

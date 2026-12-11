@@ -398,6 +398,7 @@
     {
       "id": "23",
       "name": "export-accounts",
+      "needs": "accounts",
       "open": [
         {
           "do": "invoke",
@@ -425,6 +426,71 @@
           "do": "close-window",
           "type": "Window",
           "aid": "ExportAccountsWindow"
+        },
+        {
+          "do": "close-window",
+          "type": "Window",
+          "aid": "ShellWindow"
+        }
+      ]
+    },
+    {
+      "id": "24",
+      "name": "known-roblox-issues",
+      "open": [
+        {
+          "do": "expand",
+          "type": "Button",
+          "aid": "ToolbarTools"
+        },
+        {
+          "do": "invoke",
+          "type": "MenuItem",
+          "aid": "ToolsKnownRobloxIssues"
+        }
+      ],
+      "capture": {
+        "type": "Window",
+        "aid": "ShellWindow"
+      },
+      "close": [
+        {
+          "do": "close-window",
+          "type": "Window",
+          "aid": "ShellWindow"
+        }
+      ]
+    },
+    {
+      "id": "25",
+      "name": "import-accounts",
+      "open": [
+        {
+          "do": "invoke",
+          "type": "Button",
+          "aid": "ToolbarSettings"
+        },
+        {
+          "do": "select",
+          "type": "ListItem",
+          "within": "SettingsNav",
+          "aid": "NavAccounts"
+        },
+        {
+          "do": "invoke",
+          "type": "Button",
+          "aid": "ImportAccountsButton"
+        }
+      ],
+      "capture": {
+        "type": "Window",
+        "aid": "ImportAccountsWindow"
+      },
+      "close": [
+        {
+          "do": "close-window",
+          "type": "Window",
+          "aid": "ImportAccountsWindow"
         },
         {
           "do": "close-window",
