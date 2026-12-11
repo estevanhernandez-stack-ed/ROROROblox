@@ -23,7 +23,10 @@
               TCP connections for any address that is not this PC. Both were measured first: with
               no proxy the sampler saw four outside addresses; with it, none, and the catcher
               heard every host the app asked for (known-answers.md).
-    The nine languages are not built yet; the report says so on every run instead of leaving it out.
+              Still in pass B, the nine languages: each is picked through the app's own picker
+              and three controls are read back against that culture's resx in this tree. The
+              app is then closed and started again, and its first frame must be in the last
+              language picked.
 
     Lines that do not move:
       - It never starts while a RoRoRo is running, and never closes one it did not start.
@@ -77,6 +80,9 @@ $script:SeededNames = @('SmokeMain', 'SmokeAltOne', 'Second alt', 'SmokeAltThree
 # Get-RouteProfileSkip: one copy, shared with scripts/capture-ui.ps1. Loading it touches nothing;
 # Initialize-UiaWindows is called once a run is certain to start.
 . (Join-Path $PSScriptRoot 'smoke\uia-windows.ps1')
+# The language picker and the pure parts of the nine-language check, shared with
+# scripts/sweep-languages.ps1.
+. (Join-Path $PSScriptRoot 'smoke\ui-language.ps1')
 
 function Test-VersionShape { param([string]$Value) return $Value -match '^\d+\.\d+\.\d+\.0$' }
 
@@ -463,6 +469,56 @@ function Invoke-SelfTest {
     Assert-That (-not (Get-WalkVerdict -Planned $planEmpty.Walked -Output $withFail -ExitCode 0 -LeftOpen @() -LeftOut @()).Pass) 'a FAIL line fails the walk even with a zero exit'
     Assert-That (-not (Get-WalkVerdict -Planned @() -Output @() -ExitCode 0 -LeftOpen @() -LeftOut @()).Pass) 'a walk that planned nothing is not a pass'
 
+    # The nine languages. The picker list is held to the manifest's list, the comparison is letter
+    # for letter, and the verdict needs every language once, a restart that is not in English,
+    # and words that can tell a language from a fallback to English.
+    $langKeys = @($script:UiLanguageNames.Keys)
+    Assert-That ($langKeys.Count -eq $script:ExpectedLanguages.Count) "the picker list and the manifest list are the same length ($($langKeys.Count) and $($script:ExpectedLanguages.Count))"
+    foreach ($m in $script:ExpectedLanguages) {
+        $pickerKey = if ($m -eq 'en-us') { 'en' } else { $m }
+        Assert-That (@($langKeys | Where-Object { $_ -eq $pickerKey }).Count -eq 1) "the manifest language '$m' has a picker name"
+    }
+    Assert-That ($langKeys[-1] -ne 'en') 'the last language picked, which the restart must come up in, is not English'
+    $probesFx = @([pscustomobject]@{ Label = 'the button'; Aid = 'B'; Key = 'K1' }, [pscustomobject]@{ Label = 'the title'; Aid = 'T'; Key = 'K2' })
+    $deWords = @{ K1 = 'Einstellungen'; K2 = 'Info' }
+    Assert-That (@(Compare-UiLanguageProbes -Probes $probesFx -Expected $deWords -Seen @{ K1 = 'Einstellungen'; K2 = 'Info' }).Count -eq 0) 'every control in its own words is no problem'
+    $oneWrong = @(Compare-UiLanguageProbes -Probes $probesFx -Expected $deWords -Seen @{ K1 = 'Settings'; K2 = 'Info' })
+    Assert-That ($oneWrong.Count -eq 1 -and $oneWrong[0] -like "*the button reads 'Settings', expected 'Einstellungen'*") 'a control still in English is named with both words'
+    Assert-That (@(Compare-UiLanguageProbes -Probes $probesFx -Expected $deWords -Seen @{ K1 = 'einstellungen'; K2 = 'Info' }).Count -eq 1) 'the comparison is letter for letter, capitals included'
+    Assert-That (@(Compare-UiLanguageProbes -Probes $probesFx -Expected $deWords -Seen @{ K1 = 'Einstellungen' }).Count -eq 1) 'a control that was not found is a problem'
+    Assert-That (@(Compare-UiLanguageProbes -Probes $probesFx -Expected $deWords -Seen @{ K1 = 'Einstellungen'; K2 = $null }).Count -eq 1) 'a control read as nothing is a problem'
+    $byCulture = @{ en = @{ K1 = 'Settings'; K2 = 'About' }; de = $deWords; id = @{ K1 = 'Pengaturan'; K2 = 'About' } }
+    $blind = @(Get-UiLanguageBlindSpots -Probes $probesFx -ExpectedByCulture $byCulture)
+    Assert-That ($blind.Count -eq 1 -and $blind[0] -like 'id:*the title*') "a word that is the same as English is a blind spot, by language and control ($($blind -join ' | '))"
+    Assert-That (@(Get-UiLanguageBlindSpots -Probes $probesFx -ExpectedByCulture @{ de = $deWords }).Count -eq 1) 'no English words to compare against is itself a blind spot'
+    $clean = { param($c) [pscustomobject]@{ Culture = $c; Problems = @() } }
+    $wanted = @('en', 'de', 'ru')
+    $all = @($wanted | ForEach-Object { & $clean $_ })
+    $goodLang = Get-UiLanguagesVerdict -Wanted $wanted -Results $all -Restart (& $clean 'ru') -BlindSpots @() -ProbeCount 3 -Trouble @()
+    Assert-That ($goodLang.Pass -and $goodLang.Detail -like '3 languages*9 of 9*first frame was in ru*') "three clean languages and a clean restart pass ($($goodLang.Detail))"
+    Assert-That (-not (Get-UiLanguagesVerdict -Wanted $wanted -Results $all -Restart $null -BlindSpots @() -ProbeCount 3 -Trouble @()).Pass) 'no restart is not a pass'
+    Assert-That (-not (Get-UiLanguagesVerdict -Wanted $wanted -Results $all -Restart (& $clean 'en') -BlindSpots @() -ProbeCount 3 -Trouble @()).Pass) 'a restart in English proves nothing and is not a pass'
+    $badRestart = [pscustomobject]@{ Culture = 'ru'; Problems = @("the button reads 'Settings', expected 'X'") }
+    Assert-That (-not (Get-UiLanguagesVerdict -Wanted $wanted -Results $all -Restart $badRestart -BlindSpots @() -ProbeCount 3 -Trouble @()).Pass) 'a restart that came up in other words fails'
+    $twoLang = Get-UiLanguagesVerdict -Wanted $wanted -Results @($all[0], $all[1]) -Restart (& $clean 'ru') -BlindSpots @() -ProbeCount 3 -Trouble @()
+    Assert-That (-not $twoLang.Pass -and $twoLang.Detail -like '*ru: not visited*') 'a language never visited fails, by name'
+    Assert-That (-not (Get-UiLanguagesVerdict -Wanted $wanted -Results @($all[0], $all[1], $all[1]) -Restart (& $clean 'ru') -BlindSpots @() -ProbeCount 3 -Trouble @()).Pass) 'the right count with one language twice and one missing fails'
+    Assert-That (-not (Get-UiLanguagesVerdict -Wanted $wanted -Results @($all[0], $all[1], $all[2], $all[2]) -Restart (& $clean 'ru') -BlindSpots @() -ProbeCount 3 -Trouble @()).Pass) 'every language and one of them twice fails'
+    $oneBad = @($all[0], [pscustomobject]@{ Culture = 'de'; Problems = @("the button reads 'Settings', expected 'Einstellungen'") }, $all[2])
+    $badLang = Get-UiLanguagesVerdict -Wanted $wanted -Results $oneBad -Restart (& $clean 'ru') -BlindSpots @() -ProbeCount 3 -Trouble @()
+    Assert-That (-not $badLang.Pass -and $badLang.Detail -like "*de: the button reads 'Settings'*") 'a language in the wrong words fails, by name'
+    Assert-That (-not (Get-UiLanguagesVerdict -Wanted $wanted -Results $all -Restart (& $clean 'ru') -BlindSpots @('id: same') -ProbeCount 3 -Trouble @()).Pass) 'a blind spot fails the check'
+    Assert-That (-not (Get-UiLanguagesVerdict -Wanted $wanted -Results $all -Restart (& $clean 'ru') -BlindSpots @() -ProbeCount 3 -Trouble @('the picker page did not open')).Pass) 'trouble outside any one language fails the check'
+    Assert-That (-not (Get-UiLanguagesVerdict -Wanted $wanted -Results $all -Restart (& $clean 'ru') -BlindSpots @() -ProbeCount 0 -Trouble @()).Pass) 'a sweep that read no control is not a pass'
+    Assert-That (-not (Get-UiLanguagesVerdict -Wanted $wanted -Results @($all + (& $clean 'xx')) -Restart (& $clean 'ru') -BlindSpots @() -ProbeCount 3 -Trouble @()).Pass) 'a language visited that nobody wanted fails'
+    # The words come from this tree's own resx: three keys in nine files, none the same as English.
+    $resxDir = Join-Path (Split-Path $PSScriptRoot -Parent) 'src\ROROROblox.App\Properties'
+    $realWords = @{}
+    foreach ($c in $langKeys) { $realWords[$c] = Read-ResxStrings -Folder $resxDir -Culture $c -Keys @($script:UiLanguageProbes | ForEach-Object { $_.Key }) }
+    Assert-That ($realWords['en']['MainWindow_Settings'] -ceq 'Settings') "the English resx is read ('$($realWords['en']['MainWindow_Settings'])')"
+    Assert-That ($realWords['ru']['MainWindow_Settings'] -cne 'Settings' -and $realWords['ru']['MainWindow_Settings'].Length -gt 0) 'the Russian resx is read, and is not English'
+    Assert-That (@(Get-UiLanguageBlindSpots -Probes $script:UiLanguageProbes -ExpectedByCulture $realWords).Count -eq 0) 'none of the three probed words is the same as English in any of the eight other languages'
+
     if ($failures.Count -gt 0) {
         $failures | ForEach-Object { Write-Host "  FAIL $_" -ForegroundColor Red }
         Write-Host "$($failures.Count) self-test assertion(s) failed." -ForegroundColor Red
@@ -772,8 +828,9 @@ $harness = Join-Path $PSScriptRoot 'capture-ui.ps1'
 $routesPath = Join-Path $repoRoot 'docs\ui-routes.json'
 $allowPath = Join-Path $PSScriptRoot 'smoke\log-allowlist.json'
 $seederProject = Join-Path $repoRoot 'tools\SmokeSeed\SmokeSeed.csproj'
+$resxFolder = Join-Path $repoRoot 'src\ROROROblox.App\Properties'
 $neededFiles = @($harness, $routesPath, $allowPath)
-if (-not $EmptyProfileOnly) { $neededFiles += $seederProject }
+if (-not $EmptyProfileOnly) { $neededFiles += $seederProject; $neededFiles += (Join-Path $resxFolder 'Strings.resx') }
 foreach ($needed in $neededFiles) { if (-not $cannot -and -not (Test-Path -LiteralPath $needed)) { $cannot = "missing: $needed" } }
 if (-not $cannot -and -not $EmptyProfileOnly -and -not (Get-Command dotnet -ErrorAction SilentlyContinue)) { $cannot = 'dotnet is not on the path; the seeded pass builds tools/SmokeSeed with it' }
 if (-not $cannot) {
@@ -800,6 +857,7 @@ $dataDir = Join-Path $work 'data-first-run'
 $dataSeeded = Join-Path $work 'data-seeded'
 $watch = $null
 $passBReached = $false
+$languagesRan = $false
 New-Item -ItemType Directory -Path $dataDir -Force | Out-Null
 $started = New-Object System.Collections.Generic.List[object]
 
@@ -984,6 +1042,32 @@ try {
         }
         else { Add-Check 'Seeded walk' 'fail' "not walked: the main window did not stand alone ($(Format-Census @(Get-AppWindowCensus -ProcessId $pB.Id)))" }
 
+        # Nine languages through the app's own picker, each proved by its own words on three
+        # controls. The words come from the culture's resx in this tree. The last one picked
+        # stays in force: the restart below must come up in it.
+        $langOrder = @($script:UiLanguageNames.Keys)
+        $langResults = New-Object System.Collections.Generic.List[object]
+        $langTrouble = New-Object System.Collections.Generic.List[string]
+        $langBlind = @(); $langWords = @{}
+        try {
+            $probeKeys = @($script:UiLanguageProbes | ForEach-Object { $_.Key })
+            foreach ($c in $langOrder) { $langWords[$c] = Read-ResxStrings -Folder $resxFolder -Culture $c -Keys $probeKeys }
+            $langBlind = @(Get-UiLanguageBlindSpots -Probes $script:UiLanguageProbes -ExpectedByCulture $langWords)
+            Open-UiLanguagePage -ProcessId $pB.Id
+            foreach ($c in $langOrder) {
+                $found = @()
+                try {
+                    Select-UiLanguage -ProcessId $pB.Id -Culture $c
+                    $found = @(Wait-UiLanguageProbes -ProcessId $pB.Id -Probes $script:UiLanguageProbes -Expected $langWords[$c])
+                }
+                catch { $found = @($_.Exception.Message) }
+                $langResults.Add([pscustomobject]@{ Culture = $c; Problems = $found })
+            }
+        }
+        catch { $langTrouble.Add("the sweep stopped: $($_.Exception.Message)") }
+        [void](Close-ExtraWindows -ProcessId $pB.Id)
+        if (-not (Test-MainWindowAlone -ProcessId $pB.Id)) { $langTrouble.Add("after the sweep the main window did not stand alone ($(Format-Census @(Get-AppWindowCensus -ProcessId $pB.Id)))") }
+
         # The feeds read 30 s after the window is first shown; stay up long enough to hear them.
         $remaining = 40 - ((Get-Date) - $windowAt).TotalSeconds
         if ($remaining -gt 0) { Start-Sleep -Seconds ([int][Math]::Ceiling($remaining)) }
@@ -991,6 +1075,43 @@ try {
         $exitB = Stop-TestInstance -Process $pB
         if ($exitB -ge 0 -and $pB.ExitCode -eq 0) { Add-Check 'Seeded exit' 'pass' ("exit code 0 in {0:n1} s" -f $exitB) }
         else { Add-Check 'Seeded exit' 'fail' "exit code $(if ($pB.HasExited) { $pB.ExitCode } else { 'none: still running' })" }
+
+        # Closed and started again, still behind the cut: the first frame must be in the last
+        # language picked. That is the saved setting applied at startup, a different path from
+        # the live switch above, and it proves the pick was saved.
+        $langRestart = $null
+        $restartCulture = $langOrder[-1]
+        if ($exitB -ge 0 -and $langWords.ContainsKey($restartCulture)) {
+            $entriesBefore = @(Get-LogMessages -Lines @(Get-LogLines -DataDir $dataSeeded)).Count
+            $pC = Start-TestInstance -Exe $exe -DataDir $dataSeeded -ProxyUrl "http://127.0.0.1:$($watch.State.Port)"
+            $watch.State.ProcessId = $pC.Id
+            $started.Add($pC)
+            $restartProblems = New-Object System.Collections.Generic.List[string]
+            if ((Wait-ForMainWindow -Process $pC -TimeoutSeconds $script:StartTimeoutSeconds) -lt 0) {
+                $restartProblems.Add($(if ($pC.HasExited) { "the process exited with code $($pC.ExitCode)" } else { "no main window in $script:StartTimeoutSeconds s" }))
+            }
+            else {
+                try {
+                    $buttonProbe = @($script:UiLanguageProbes | Where-Object { $_.Aid -eq 'ToolbarSettings' })
+                    $button = Wait-UiaById -ProcessId $pC.Id -AutomationId 'ToolbarSettings' -TimeoutMs 8000
+                    $firstFrame = @{ ($buttonProbe[0].Key) = $(if ($button) { [string]$button.Current.Name } else { $null }) }
+                    foreach ($x in @(Compare-UiLanguageProbes -Probes $buttonProbe -Expected $langWords[$restartCulture] -Seen $firstFrame)) { $restartProblems.Add("on the first frame, $x") }
+                    [void](Wait-ForLogMessage -DataDir $dataSeeded -Pattern '^Startup mutex: ' -TimeoutSeconds 25 -SkipEntries $entriesBefore)
+                    Start-Sleep -Seconds 2
+                    [void](Close-ExtraWindows -ProcessId $pC.Id)
+                    Open-UiLanguagePage -ProcessId $pC.Id
+                    foreach ($x in @(Wait-UiLanguageProbes -ProcessId $pC.Id -Probes $script:UiLanguageProbes -Expected $langWords[$restartCulture] -TimeoutMs 4000)) { $restartProblems.Add($x) }
+                }
+                catch { $restartProblems.Add($_.Exception.Message) }
+                [void](Close-ExtraWindows -ProcessId $pC.Id)
+                $exitC = Stop-TestInstance -Process $pC
+                if (-not ($exitC -ge 0 -and $pC.ExitCode -eq 0)) { $restartProblems.Add("it did not close cleanly (exit code $(if ($pC.HasExited) { $pC.ExitCode } else { 'none: still running' }))") }
+            }
+            $langRestart = [pscustomobject]@{ Culture = $restartCulture; Problems = $restartProblems.ToArray() }
+        }
+        $langVerdict = Get-UiLanguagesVerdict -Wanted $langOrder -Results $langResults.ToArray() -Restart $langRestart -BlindSpots $langBlind -ProbeCount $script:UiLanguageProbes.Count -Trouble $langTrouble.ToArray()
+        Add-Check 'Nine languages' $(if ($langVerdict.Pass) { 'pass' } else { 'fail' }) $langVerdict.Detail
+        $languagesRan = $true
 
         Stop-NetworkWatch -Watch $watch
         $cut = Get-NetworkCutVerdict -Asked @($watch.State.Asked.ToArray()) -Remote @($watch.State.Remote.ToArray()) -MutexMessage $(if ($mutexB) { $mutexB.Message } else { '' }) -Samples $watch.State.Samples
@@ -1047,7 +1168,7 @@ finally {
 # What this version does not run, said every time.
 if ($EmptyProfileOnly) { Add-Check 'Seeded profile, network cut (pass B)' 'not-run' 'left out by -EmptyProfileOnly: rows, the About version, the export window and every surface that needs accounts' }
 elseif (-not $passBReached) { Add-Check 'Seeded profile, network cut (pass B)' 'not-run' 'not reached: the run stopped before it' }
-Add-Check 'Nine languages' 'not-run' 'not built yet'
+if (-not $languagesRan) { Add-Check 'Nine languages' 'not-run' 'it runs in the seeded pass, which this run left out or did not reach' }
 Add-Check 'Installed package' 'not-run' 'this lane runs the unpacked payload: package identity, protocol and startup-task registration are not exercised'
 if ($facts.Contains('architecture') -and $facts.architecture -ne 'x64') { Add-Check 'Architecture' 'note' "this PC started a $($facts.architecture) payload" }
 

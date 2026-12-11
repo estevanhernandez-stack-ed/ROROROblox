@@ -38,9 +38,15 @@ $ErrorActionPreference = 'Stop'
 
 # Checks a passing report may still list as not run. Anything else not run fails the gate: a
 # report made with -EmptyProfileOnly is not a release's evidence.
-#   'Nine languages'     not built yet (run list item 6). Remove this line when it is.
 #   'Installed package'  the local lane runs an unpacked package; the isolated lane covers it.
-$script:AllowedNotRun = @('Nine languages', 'Installed package')
+# 'Nine languages' was on this list until 2026-12-11, while the check was not built. A report made
+# before that day lists it as not run and no longer passes this gate; run the smoke again.
+$script:AllowedNotRun = @('Installed package')
+
+# Checks a report must carry as a pass, not as a note. The commit stamp is only noted unless the
+# smoke is run with -RequireTagCommit, and a note there means nothing held the build to the
+# release commit (1.44's binaries were stamped 26 files behind their own contents).
+$script:RequiredPass = @('Stamped commit')
 
 #region Pure parts (covered by -SelfTest)
 
@@ -68,7 +74,7 @@ function Get-ReportTime {
 function Get-GateVerdict {
     # Packages: {Name, Sha256, Architecture}. Reports: parsed report objects (verdict, version,
     # packageSha256, checks[{name,status}]). Returns {Pass, Lines[], NotStarted[]}.
-    param($Packages, $Reports, [string]$Version, [string[]]$AllowNotStarted, [string[]]$AllowedNotRun)
+    param($Packages, $Reports, [string]$Version, [string[]]$AllowNotStarted, [string[]]$AllowedNotRun, [string[]]$RequiredPass)
     $Packages = @(@($Packages) | Where-Object { $_ })
     $Reports = @(@($Reports) | Where-Object { $_ })
     $lines = New-Object System.Collections.Generic.List[string]
@@ -99,18 +105,25 @@ function Get-GateVerdict {
             $lines.Add("FAIL    $($p.Name): its report does not pass ($why)")
             continue
         }
-        # A passing report is complete when everything it did not run is on the allowed list. Any
-        # complete passing report is evidence for these bytes; the newest one is the one quoted.
+        # A passing report is complete when everything it did not run is on the allowed list and
+        # every required check is in it as a pass. Any complete passing report is evidence for
+        # these bytes; the newest one is the one quoted.
         $newestFirst = @($good | Sort-Object { Get-ReportTime $_ } -Descending)
         $r = $null
         foreach ($candidate in $newestFirst) {
             $left = @(@($candidate.checks) | Where-Object { [string]$_.status -eq 'not-run' -and @($AllowedNotRun) -notcontains [string]$_.name })
-            if ($left.Count -eq 0) { $r = $candidate; break }
+            $unproved = @(@($RequiredPass) | Where-Object { $need = $_; $need -and @(@($candidate.checks) | Where-Object { [string]$_.name -eq $need -and [string]$_.status -eq 'pass' }).Count -eq 0 })
+            if ($left.Count -eq 0 -and $unproved.Count -eq 0) { $r = $candidate; break }
         }
         if (-not $r) {
             $pass = $false
-            $refused = @(@($newestFirst[0].checks) | Where-Object { [string]$_.status -eq 'not-run' -and @($AllowedNotRun) -notcontains [string]$_.name } | ForEach-Object { [string]$_.name })
-            $lines.Add("FAIL    $($p.Name): the report passes but left out what a release needs: $($refused -join '; ')")
+            $newest = $newestFirst[0]
+            $refused = @(@($newest.checks) | Where-Object { [string]$_.status -eq 'not-run' -and @($AllowedNotRun) -notcontains [string]$_.name } | ForEach-Object { [string]$_.name })
+            $unproved = @(@($RequiredPass) | Where-Object { $need = $_; $need -and @(@($newest.checks) | Where-Object { [string]$_.name -eq $need -and [string]$_.status -eq 'pass' }).Count -eq 0 })
+            $why = @()
+            if ($refused.Count -gt 0) { $why += "left out what a release needs: $($refused -join '; ')" }
+            if ($unproved.Count -gt 0) { $why += "did not hold what a release must prove: $($unproved -join '; ') (for the commit stamp, run the smoke with -Tag HEAD -RequireTagCommit)" }
+            $lines.Add("FAIL    $($p.Name): the report passes but $($why -join ', and ')")
             continue
         }
         $notRun = @(@($r.checks) | Where-Object { [string]$_.status -eq 'not-run' } | ForEach-Object { [string]$_.name })
@@ -142,13 +155,16 @@ function Invoke-SelfTest {
     $shaA = 'a' * 64; $shaB = 'b' * 64; $shaC = 'c' * 64
     $x64 = [pscustomobject]@{ Name = 'RORORO-Store-x64-2.5.0.0.msix'; Sha256 = $shaA; Architecture = 'x64' }
     $arm = [pscustomobject]@{ Name = 'RORORO-Store-arm64-2.5.0.0.msix'; Sha256 = $shaB; Architecture = 'arm64' }
-    $allowed = @('Nine languages', 'Installed package')
+    $allowed = @('Installed package')
+    Assert-That (($script:AllowedNotRun -join '|') -ceq 'Installed package') "the one check a release report may leave out is the installed package (the list is '$($script:AllowedNotRun -join '|')')"
     function New-Report {
-        param([string]$Sha, [string]$Verdict = 'pass', [string]$ReportVersion = '2.5.0.0', [string[]]$NotRun = @('Installed package'), [string]$At = '2026-01-01T10:00:00')
+        param([string]$Sha, [string]$Verdict = 'pass', [string]$ReportVersion = '2.5.0.0', [string[]]$NotRun = @('Installed package'), [string]$At = '2026-01-01T10:00:00', [string]$Stamp = 'pass')
         $checks = @([pscustomobject]@{ name = 'It started'; status = 'pass' }) + @($NotRun | ForEach-Object { [pscustomobject]@{ name = $_; status = 'not-run' } })
+        if ($Stamp) { $checks += [pscustomobject]@{ name = 'Stamped commit'; status = $Stamp } }
         return [pscustomobject]@{ verdict = $Verdict; version = $ReportVersion; packageSha256 = $Sha; at = $At; checks = $checks }
     }
-    function Gate { param($Packages, $Reports, [string[]]$Allow = @('arm64')) return Get-GateVerdict -Packages $Packages -Reports $Reports -Version '2.5.0.0' -AllowNotStarted $Allow -AllowedNotRun $allowed }
+    function Gate { param($Packages, $Reports, [string[]]$Allow = @('arm64')) return Get-GateVerdict -Packages $Packages -Reports $Reports -Version '2.5.0.0' -AllowNotStarted $Allow -AllowedNotRun $allowed -RequiredPass @('Stamped commit') }
+    Assert-That (($script:RequiredPass -join '|') -ceq 'Stamped commit') "the gate requires the commit stamp as a pass (the list is '$($script:RequiredPass -join '|')')"
 
     $g = Gate @($x64, $arm) @(New-Report $shaA)
     Assert-That ($g.Pass -and @($g.NotStarted).Count -eq 1 -and $g.NotStarted[0] -eq $arm.Name) 'a matching passing report passes, and arm64 is named as not started'
@@ -167,6 +183,14 @@ function Invoke-SelfTest {
     Assert-That (-not $g.Pass) 'a passing report for another version fails'
     $g = Gate @($x64) @(New-Report $shaA -NotRun @('Installed package', 'Seeded profile, network cut (pass B)'))
     Assert-That (-not $g.Pass -and @($g.Lines | Where-Object { $_ -like '*left out what a release needs: Seeded profile*' }).Count -eq 1) 'a report that left out the seeded pass fails, by name'
+    $g = Gate @($x64) @(New-Report $shaA -Stamp 'note')
+    Assert-That (-not $g.Pass -and @($g.Lines | Where-Object { $_ -like '*did not hold what a release must prove: Stamped commit*' }).Count -eq 1) 'a report whose commit stamp was only noted fails, by name'
+    $g = Gate @($x64) @(New-Report $shaA -Stamp '')
+    Assert-That (-not $g.Pass) 'a report with no commit stamp row fails'
+    $g = Gate @($x64) @((New-Report $shaA -At '2026-01-01T09:00:00'), (New-Report $shaA -Stamp 'note' -At '2026-01-01T11:00:00'))
+    Assert-That ($g.Pass -and @($g.Lines | Where-Object { $_ -like 'PASS*on 2026-01-01 09:00*' }).Count -eq 1) 'a later run without the stamp held does not erase an earlier complete one'
+    $g = Gate @($x64) @(New-Report $shaA -NotRun @('Installed package', 'Nine languages'))
+    Assert-That (-not $g.Pass -and @($g.Lines | Where-Object { $_ -like '*left out what a release needs: Nine languages*' }).Count -eq 1) 'a report that left out the nine languages fails, by name'
     $g = Gate @($x64) @((New-Report $shaA -Verdict 'fail' -At '2026-01-01T09:00:00'), (New-Report $shaA -At '2026-01-01T11:00:00'))
     Assert-That ($g.Pass) 'an earlier failed run does not outvote a later pass on the same bytes'
     $g = Gate @($x64) @((New-Report $shaA -At '2026-01-01T09:00:00'), (New-Report $shaA -At '2026-01-01T11:00:00'))
@@ -223,7 +247,7 @@ if (Test-Path -LiteralPath $ReportDir) {
 }
 
 Write-Host "Smoke gate for $Version ($(@($packages).Count) Store package(s) in $DistDir, $(@($reports).Count) report(s))"
-$gate = Get-GateVerdict -Packages $packages -Reports $reports -Version $Version -AllowNotStarted $AllowNotStarted -AllowedNotRun $script:AllowedNotRun
+$gate = Get-GateVerdict -Packages $packages -Reports $reports -Version $Version -AllowNotStarted $AllowNotStarted -AllowedNotRun $script:AllowedNotRun -RequiredPass $script:RequiredPass
 foreach ($line in $gate.Lines) {
     $colour = if ($line -like 'FAIL*') { 'Red' } elseif ($line -like 'PASS*') { 'Green' } elseif ($line -like 'NOT STARTED*') { 'Yellow' } else { 'DarkGray' }
     Write-Host "  $line" -ForegroundColor $colour

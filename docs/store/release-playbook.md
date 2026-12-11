@@ -195,9 +195,9 @@ pwsh scripts/smoke-release.ps1 -Package dist/RORORO-Store-x64-X.Y.Z.0.msix    -V
 pwsh scripts/smoke-release.ps1 -Package dist/RORORO-Sideload-x64-X.Y.Z.0.msix -Version X.Y.Z.0 -Tag HEAD -RequireTagCommit
 ```
 
-Each unpacks the `.msix` and starts the app inside it on a test data folder, in two passes. **Pass A** is a first run on an empty profile with the network on: the manifest, the file version, the commit stamp, the window, the logged version, the signed compat feed read with the key these bytes ship, the first-run Welcome, a walk of every routed surface, a clean exit, a second start and the log. **Pass B** is a profile of five made-up accounts written by `tools/SmokeSeed`, with the network cut: the rows, the About page's version, the walk again with the surfaces that need accounts, the exit and the log, while a proxy inside the script answers every request with 502 and a sampler watches for any connection that leaves the PC. Then it compares the real data folder, the registry values, Roblox's `LocalStorage` and the list of Roblox clients with what they were before. The report is `dist/smoke/X.Y.Z.0/<package name>.json` with a `.md` beside it, and it carries the package's SHA-256.
+Each unpacks the `.msix` and starts the app inside it on a test data folder, in two passes. **Pass A** is a first run on an empty profile with the network on: the manifest, the file version, the commit stamp, the window, the logged version, the signed compat feed read with the key these bytes ship, the first-run Welcome, a walk of every routed surface, a clean exit, a second start and the log. **Pass B** is a profile of five made-up accounts written by `tools/SmokeSeed`, with the network cut: the rows, the About page's version, the walk again with the surfaces that need accounts, the nine languages (each picked through the app's own picker and read back on three controls against its resx, then a close and a start that must come up in the last one picked), the exit and the log, while a proxy inside the script answers every request with 502 and a sampler watches for any connection that leaves the PC. Then it compares the real data folder, the registry values, Roblox's `LocalStorage` and the list of Roblox clients with what they were before. The report is `dist/smoke/X.Y.Z.0/<package name>.json` with a `.md` beside it, and it carries the package's SHA-256.
 
-`-Tag HEAD -RequireTagCommit` holds the build to Phase 3's order. The tag does not exist yet, so the ref is `HEAD`, which is the release commit; a binary stamped with anything else, or with nothing, fails.
+`-Tag HEAD -RequireTagCommit` holds the build to Phase 3's order. The tag does not exist yet, so the ref is `HEAD`, which is the release commit; a binary stamped with anything else, or with nothing, fails. The gate in Phase 7 reads that row: a report whose commit stamp is only noted (a run without these two switches) is refused, so the switches are not optional for a release.
 
 | Exit | Meaning | What to do |
 |---|---|---|
@@ -205,7 +205,7 @@ Each unpacks the `.msix` and starts the app inside it on a test data folder, in 
 | 1 | fail | Stop. Nothing is tagged. The report names the check. A fix is a new commit, so it is Phase 3b again: new packages are new bytes, and the gate in Phase 7 compares hashes, so an old report does not cover them. |
 | 2 | could not run | RoRoRo is open on this PC, or a tool is missing. Never a pass and never a skip. See below. |
 
-**What it does not start, named in the packet every release:** the arm64 package (no lane on this PC runs it), an installed package (identity, protocol handlers and the startup task are not exercised by an unpacked payload), the nine languages, and whatever the release adds that needs a real Roblox event.
+**What it does not start, named in the packet every release:** the arm64 package (no lane on this PC runs it), an installed package (identity, protocol handlers and the startup task are not exercised by an unpacked payload), and whatever the release adds that needs a real Roblox event.
 
 **When it could not run because RoRoRo is open.** The smoke never closes a RoRoRo it did not start. Attended: quit RoRoRo from the tray and run it again. Unattended: the tag waits. Prepare the Store submission as far as `verify --media` if that helps (it stays uncommitted and can be thrown away), send the owner **one** phone notification that names what to close ("RoRoRo is open. Close it and the release smoke runs."), then check again on a timer without closing anything. One notification, not one per check. If the run ends without the smoke, the first line of the release report says the built packages were not started, in those words, and neither the tag nor the Store commit has happened.
 
@@ -315,7 +315,7 @@ The catalog lags the Publish click by seven or eight minutes (1.43.1, 1.44). Aft
 >
 > It hashes each `RORORO-Store-*-X.Y.Z.0.msix` in `dist/` and exits 0 only when a passing, complete
 > Phase 4b report names that hash. No report, a failing or could-not-run report, a report for
-> other bytes or another version, or a report that left out the seeded pass: exit 1, and **no
+> other bytes or another version, a report that left out the seeded pass or the nine languages, or a report whose commit stamp is not a pass: exit 1, and **no
 > commit**. The arm64 package has no lane, so the gate lets it through and prints it as NOT
 > STARTED; that line goes into the packet. Paste the gate's output into the packet's Smoke
 > section. The listing console does not run the gate itself yet, so the rule is on whoever runs

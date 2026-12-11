@@ -148,6 +148,22 @@ $breaks = @(
         MustFail = @('Seeded rows'); Evidence = 'SmokeMain'
     }
     [pscustomobject]@{
+        Name = 'missing-language'; Kind = 'payload'
+        What = 'the Turkish satellite assembly removed from the package'
+        Version = $null; Flags = @(); Remove = @('tr\ROROROblox.App.resources.dll'); Decoy = $false
+        Patches = @()
+        MustFail = @('Nine languages'); Evidence = 'tr: '
+    }
+    [pscustomobject]@{
+        Name = 'wrong-word'; Kind = 'patched'
+        What = 'the smoke is told the Polish Settings title is another word'
+        Version = $null; Flags = @(); Remove = @(); Decoy = $false
+        Patches = @(, @(
+                '            Open-UiLanguagePage -ProcessId $pB.Id',
+                '            $langWords[''pl''][''Shell_Title_Settings''] = ''Not the Polish word''; Open-UiLanguagePage -ProcessId $pB.Id'))
+        MustFail = @('Nine languages'); Evidence = 'pl: the Settings window title reads'
+    }
+    [pscustomobject]@{
         Name = 'vault-access-denied'; Kind = 'patched'
         What = 'this user is denied read on the seeded accounts file; the app logs an error and shows an empty list'
         Version = $null; Flags = @(); Remove = @(); Decoy = $false

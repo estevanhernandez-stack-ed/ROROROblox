@@ -228,4 +228,6 @@ through 1.43.1 (hub issue #349 closed).
   the build: both binaries are stamped `5a07e6b6`, not the tag's `c2b32e8f`, because the packages
   were built before the release commit; the tree is the tag's. **Not started: the arm64 package,
   an installed package of either kind, the nine languages, and what 1.44 adds** (the row needs a
-  real stop by Roblox). Record: `smoke-2026-12-11-release-1.44.0.0.md`.
+  real stop by Roblox). Record: `smoke-2026-12-11-release-1.44.0.0.md`. The nine languages were
+  started that afternoon on the Store x64 bytes (27 of 27 controls in their own words, and a
+  restart that came up in Russian); the record has it.

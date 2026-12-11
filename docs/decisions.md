@@ -2557,3 +2557,33 @@ One swap. The direct download has not been run.
 **Not known:** whether the other JSON stores share the non-object-row gap. What the three unrouted dialogs look like on a release, until they get a control the harness can reach.
 
 **What would reopen it:** a window that ships with a ledger row nobody could honestly write; a break that starts passing because the app changed, which means the check under it lost its teeth.
+
+### 2026-12-11 — The release smoke proves the nine languages, and the gate stops letting them be left out
+
+**Context:** the smoke listed "Nine languages" as not run on every report, and 1.44 was published with none of them started. Item 6 of `docs/cart-runs/2026-12-11-release-smoke-gate/list.md`.
+
+**Decided:**
+
+- **Each language is picked through the app's own picker and proved on three controls** against that culture's resx in the tree: the Settings button, the Settings window's title and the Appearance tab. Three ways a string reaches the screen, each with a stable id.
+- **A word that is the same as English proves nothing, and that fails the row.** None of the three is, in any of the eight other languages; the self-test and every run assert it on the real resx.
+- **The restart reads what the picker saved.** The list asked for a language seeded into `settings.json`. Picking Russian last, closing, and reading the first frame of the next start covers the same startup path and also proves the pick was saved, with nothing written by hand.
+- **`smoke-gate.ps1` allows one not-run row now** (an installed package). A report from before this change lists the languages as not run and no longer passes, the two filed for 1.44 included. Right for the next release; 1.44 is published.
+- **One copy of the switch** (`scripts/smoke/ui-language.ps1`), used by the smoke and by `sweep-languages.ps1`, whose proof is now that culture's own word, not "anything other than Settings".
+
+**Measured:** 27 of 27 controls and a restart in Russian, on a package built from this tree and on the shipped 1.44.0.0 Store x64 bytes. The Turkish satellite removed from a package: the picker does not offer Turkish, and the row fails on "tr". A wrong expected Polish word: the row fails on "pl". Sixteen changes to the rules each failed a self-test.
+
+**Not known:** anything about the languages on arm64 or an installed package. Whether every string is translated: the check proves the right satellite loaded and three words, no more. The sweep script after its change was not run against the real app; its one call was run on a test instance.
+
+**What would reopen it:** a tenth language (the picker list, the manifest list and the resx set must move together, and the self-test holds the first two to each other); a rename of one of the three probed keys; a release whose language row passes and whose users see English.
+
+### 2026-12-11 — The gate requires the commit stamp as a pass
+
+**Context:** `smoke-release.ps1` fails on a stale commit stamp only when run with `-Tag <ref> -RequireTagCommit`; without the switches it notes the stamp and passes. `smoke-gate.ps1` read the verdict and the not-run rows, so a report with a noted stamp passed it. Seen on a package built from this tree: stamped `af57ea0c` with `HEAD` at `42456295`, verdict pass, gate pass. 1.44's binaries shipped stamped 26 files behind their own contents, which is the thing the stamp-commit-build order exists to stop.
+
+**Decided:** the gate holds a list of checks a report must carry as a pass (`$script:RequiredPass`), with `Stamped commit` on it. A report with the row noted, or without the row, is not a release's evidence, and the refusal names the row and the switches. Any complete passing report for the same bytes still counts, so a later exploratory run does not erase the release's own.
+
+**Why not make the smoke always require it:** the smoke is also run on shipped packages and on builds made mid-work, where the stamp is rightly behind and the other 25 checks are the point. The requirement belongs where a release is decided.
+
+**Measured:** the 12:42 report fails the gate by name. Four changes to the rule each failed the gate's self-test.
+
+**What would reopen it:** a lane that builds from a tag instead of `HEAD` (the ref changes, the rule does not); a second check that a release must prove and a plain run only notes.

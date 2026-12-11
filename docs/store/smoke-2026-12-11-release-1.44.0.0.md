@@ -69,10 +69,27 @@ check alone, as it should.
 - **The arm64 package.** Certified and published without a start, and still not started.
 - **An installed package** of either kind. The sideload package cannot be installed on this PC
   beside the Store build (same identity).
-- **The nine languages.** Both runs were in English.
+- **The nine languages.** Both runs were in English. Started that afternoon on the Store x64
+  bytes; see the section below.
 - **What 1.44 adds.** The row that says why an account did not land shows only after Roblox stops
   an account. No launch was made and none will be staged without the owner's word; the packet's
   open item about a first real human check stands.
+
+## The nine languages, started the same afternoon
+
+The smoke gained its language check after the two runs above (run list item 6). At 12:54 CST the
+shipped Store x64 package (`9e76119a...`) was run through it: **nine languages through the app's
+own picker, 27 of 27 controls in their own words (en, de, es, fr, id, pl, pt-BR, tr, ru), and
+after a close and a start the first frame was in Russian, 3 of 3.** Each language is proved on
+three controls (the Settings button, the Settings window's title, the Appearance tab) against
+that culture's resx.
+
+That run is not filed as a pass and does not replace the 10:45 report. Its two walks failed on
+one surface, by name: route 25 (Import accounts) asks for an automation id that was added to the
+tree after 1.44, so these bytes do not have it. That is the smoke at a later commit pointed at an
+older package, not a fault in 1.44. Its other 23 checks passed.
+
+Not done for the sideload package or arm64.
 
 ## Notes
 

@@ -150,8 +150,8 @@ possibly Microsoft's.
 > `scripts/smoke-gate.ps1` stands before the Store commit; `scripts/verify-published.ps1` stands
 > before GitHub Latest; the release playbook has the phase (4b). Still open, and now part of that
 > run instead of this section: the isolated lane (the Sandbox kit below or a GitHub runner, after
-> a spike each, both waiting for the owner's word), the nine languages, and a stand-in for a
-> release's new surface. **One line below is wrong:** the dev connector's UI tools drive Ur Task's
+> a spike each, both waiting for the owner's word) and a stand-in for a
+> release's new surface. The nine languages joined the smoke the same day. **One line below is wrong:** the dev connector's UI tools drive Ur Task's
 > windows, not RoRoRo's. RoRoRo's UI driver is `scripts/capture-ui.ps1` with `docs/ui-routes.json`,
 > and walks on a test data folder now exist, inside the smoke. Run folder:
 > `docs/cart-runs/2026-12-11-release-smoke-gate/`.

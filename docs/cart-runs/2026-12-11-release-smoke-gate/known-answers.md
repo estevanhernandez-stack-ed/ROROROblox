@@ -203,8 +203,8 @@ reports "no windows"); the dialog has no automation id. With the vault access-de
 stays up with an empty list, and Export raises its stock "Nothing to export" message, which the
 harness named as left open and then closed.
 
-Not watched failing by a real run: a missing culture folder (item 6 adds it with the check it
-breaks). The listed "data folder made unwritable" break was not built as written; the
+A missing culture folder was watched failing once item 6's check existed (the section on the
+nine languages, below). The listed "data folder made unwritable" break was not built as written; the
 access-denied vault stands in for it and is the one real `[ERR]` line the log scan has been
 shown.
 
@@ -296,12 +296,73 @@ After one start: `.welcome-shown`, `.language-notice-shown`, `known-issues.cache
 a setting: the second start raised no Welcome. No `settings.json`, `accounts.dat` or `consent.dat`
 exists until something writes one.
 
+## The nine languages (item 6), 2026-12-11
+
+In the seeded pass, after the walk: for each of en, de, es, fr, id, pl, pt-BR, tr, ru the script
+opens Settings, picks the language in the app's own picker by its native name, and reads three
+controls until they match that culture's resx in this tree, letter for letter: the Settings
+button on the main window (`MainWindow_Settings`), the Settings window's title
+(`Shell_Title_Settings`) and the Appearance tab (`SettingsPage_Appearance`). Russian is picked
+last. The app is then closed and started again behind the same cut, and its first frame must be
+Russian: the button is read before anything is opened, then the other two.
+
+| Run | Result |
+|---|---|
+| The package built from this tree (`8a0032b3...`) | pass: "9 languages through the picker, 27 of 27 controls in their own words (en, de, es, fr, id, pl, pt-BR, tr, ru); closed and started again, the first frame was in ru: 3 of 3"; 25 checks passed, 1 not run (an installed package) |
+| The shipped 1.44.0.0 Store x64 package (`9e76119a...`) | the same language row, pass. Its two walks fail on route 25 by name ("no [Button] with aid='ImportAccountsButton'"): that id is newer than 1.44. Exit 1, so not filed as a pass |
+| The Turkish satellite removed from the package (`breaks.ps1`, `missing-language`) | exit 1: "Nine languages: tr: the picker does not offer 'Türkçe'" |
+| The script told the Polish Settings title is another word (`wrong-word`) | exit 1: "Nine languages: pl: the Settings window title reads 'Ustawienia', expected 'Not the Polish word'" |
+
+What that taught:
+
+- **A language whose satellite is missing is not in the picker at all.** The app does not offer
+  it and fall back to English; it leaves it out. The check still fails on that language by name.
+- **The restart reads the language the picker saved**, not a value the script wrote into
+  `settings.json`. The run list asked for a seeded value; picking it through the app and reading
+  it back after a restart also proves the pick was saved, and writes nothing by hand.
+- **None of the three words is the same as English** in any of the eight other languages. That
+  is asserted, on the real resx, in the self-test and again in every run: a word shared with
+  English could not tell a language from a fallback, and the row fails as "proves nothing".
+- The picker's entries still read as the record's `ToString()` to UI Automation
+  ("CultureOption { CultureName = pl, DisplayName = Polski }"), as the sweep script found on
+  v1.27. The match is on the `DisplayName` fragment, or the bare name should that be fixed.
+
+The rules, each changed once in a scratch copy and run against the self-tests: fifteen for the
+language verdict and comparison (a comparison that ignores capitals, a control not found counting
+as fine, a word that never differs, blind spots unseen or ignored, no English words to compare
+against counting as fine, trouble ignored, a language
+not visited, visited twice, or not wanted, a language's problems ignored, no control read, no
+restart, a restart in English, a restart's problems ignored) and one for the gate (the languages
+row allowed as not run). All sixteen failed, with the thirteen walk changes run again beside
+them and an unchanged copy passing all three self-tests in the same place.
+
+`scripts/sweep-languages.ps1` now calls the same switch (`Set-UiLanguage` in
+`scripts/smoke/ui-language.ps1`). The sweep itself was not run: it photographs the owner's real
+app. The one call it makes was run on a test instance with an empty test folder: German, Turkish
+and English each read back on the Settings button with the main window alone afterwards, and a
+wrong expected word made it throw and still close the Settings window.
+
+**The gate no longer lets the languages row be left out.** `smoke-gate.ps1` allowed two not-run
+rows; it allows one now (an installed package). The two reports filed for 1.44 that morning list
+the languages as not run, so they no longer pass this gate. That is right for the next release
+and changes nothing about 1.44, which is published.
+
+**The gate requires the commit stamp as a pass (same day).** The smoke only notes the stamp unless
+it is run with `-RequireTagCommit`, and the gate had been passing a report with that note: the
+package built from this tree at 12:42 (stamped `af57ea0c`, with `HEAD` at `42456295`) passed it.
+`$script:RequiredPass = @('Stamped commit')` now, and the same package and report fail with "did
+not hold what a release must prove: Stamped commit". Four changes to the rule each failed the
+self-test: the stamp not required when a report is picked, the required list emptied, a note
+counted as a pass, and only the newest report considered (a later run without the switches must
+not erase an earlier complete one).
+
 ## Not measured by this run
 
 - **A start beside a game window.** No game was open, so ruling 3's real question (does a start
   beside a game and a tray client leave both alone) has no answer yet. It needs a day the owner
   has a game up and says so. The smoke script's rule for it has only run on made-up process lists.
-- The nine languages (item 6).
+- The nine languages on arm64 or an installed package, and any word beyond the three probed
+  controls: the check proves the right satellite loaded, not that every string is translated.
 - The seeded pass with the proxy unset. Not run on purpose: it would send the made-up cookies to
   Roblox.
 - arm64, and any installed package.
