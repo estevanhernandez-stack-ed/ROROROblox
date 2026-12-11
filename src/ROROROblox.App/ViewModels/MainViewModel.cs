@@ -268,6 +268,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         _streamerIdentity = streamerIdentity;
         _discordConfigService = discordConfigService;
         _log = log ?? NullLogger<MainViewModel>.Instance;
+        ClientLogs = new ClientLogWatch(() => SignInLogDirectory, log: _log);
 
         // AccountRecycler (Task 8) is built here, not injected — its LaunchDelegate needs to call
         // back into THIS instance's own launch path (LaunchForRecycleAsync) so a recycle raises
@@ -593,6 +594,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         TranslationSource.Instance.CultureChanged -= OnUiCultureChanged;
         if (_updateAvailability is not null) { _updateAvailability.Changed -= OnUpdateAvailabilityChanged; }
         if (_robloxFeeds is not null) { _robloxFeeds.Changed -= OnRobloxFeedsChanged; }
+
+        // The client-log watch keeps tracking and can still be read by hand; only its 30 s loop ends.
+        ClientLogs.StopTimedReads();
     }
 
     /// <summary>
@@ -3802,6 +3806,10 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     {
         ScheduleSignInCheckAfterAttach(e);
 
+        // The client's own log is followed from here (Roadmap Now 1). A plain call that returns at once:
+        // the watch reads on its own loop, and no launch waits on it.
+        ClientLogs.OnAttached(e.AccountId, AccountsSnapshot.FirstOrDefault(a => a.Id == e.AccountId)?.RobloxUserId, e.Pid, e.OccurredAtUtc);
+
         // The launched client is up and can now read the stamped identity for captcha
         // branding. Tell its defender to wind down after the post-attach grace (v1.6.0
         // item 9). Normal path: attach in ~1-2s → defends ~12s total (attach + grace),
@@ -3839,6 +3847,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         // again while it was running; the row now describes the newer client (RunningPid, RunningSinceUtc,
         // IsRunning), and clearing it would show a live client as not running. Nothing is stamped
         // closed, no session ends, no presence refresh is needed: the account never stopped.
+        // The log watch is told first: it keys by pid, and ignores the exit of a client the account replaced.
+        ClientLogs.OnExited(e.AccountId, e.Pid);
         if (e.Superseded) return;
 
         _ui.Invoke(() =>
@@ -6681,6 +6691,18 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
     /// <summary>Roblox's client log folder for the sign-in read. The test host points it at an empty folder so no test reads the real one.</summary>
     internal static string SignInLogDirectory { get; set; } = StaleTrayHandoff.DefaultLogDirectory;
+
+    /// <summary>
+    /// Follows each tracked client's own Roblox log past the 64 KB the sign-in read stops at, binds it to its
+    /// account and keeps one state per account in memory: a join refused behind Roblox's human check, the
+    /// check on screen, a drop with Roblox's code (Roadmap Now 1; spec
+    /// <c>docs/superpowers/specs/2026-12-10-say-why-not-landed-design.md</c>). It is told about attaches and
+    /// exits from <see cref="OnProcessAttached"/> and <see cref="OnProcessExited"/> and reads on its own loop,
+    /// from the same folder seam as the sign-in read, so the test host never reads the real one. A launch may
+    /// read its state from memory; it never waits on a read (<c>NoFeedInLaunchPathFenceTests</c>). Nothing
+    /// shows the state yet: the row, the alert and the hold are later items of that spec.
+    /// </summary>
+    internal ClientLogWatch ClientLogs { get; private set; } = null!;
 
     /// <summary>
     /// The reset itself: ends every Roblox client, sets the saved sign-in aside. Test seam; production runs

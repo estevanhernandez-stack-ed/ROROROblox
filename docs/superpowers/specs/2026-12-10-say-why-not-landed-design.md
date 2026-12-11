@@ -1,7 +1,32 @@
 # RoRoRo: say why an account did not land
 
-Roadmap Now 1, ratified 2026-12-10. Spec only; nothing here is built. Evidence:
+Roadmap Now 1, ratified 2026-12-10. Evidence:
 `docs/cart-runs/2026-12-10-say-why-not-landed/known-answers.md`. Run list beside it.
+
+> **2026-12-10, later the same day.** The owner ruled on the three open questions, all as recommended
+> (the last section), and items 1 to 3 of the run list are built: the parser and fold, the follower, and
+> the watch that binds and reads. Nothing is shown yet; Design 4 to 7 are not built. The build tightened
+> this text in six places, each from something measured or found while building. Where the body below
+> disagrees with this list, this list is what the code does.
+>
+> 1. **"Written in the last two minutes" is five minutes, and it is read from the log's own last line.**
+>    Two of the seven game-client logs that ran over ten minutes went 120.1 s without a line, so two
+>    minutes would have called a live client dead. The folder's last-write time is not used.
+> 2. **A join line binds a log only once the log has a line written since that client attached.** A log
+>    from an earlier client of the same account, closed minutes ago, names the account too.
+> 3. **A lost connection is the one reason text on record** ("Lost connection"). Another reason after the
+>    same words, a kick for one, has no sample and produces nothing.
+> 4. **Elimination needs a burst in which each launch made exactly one log.** With a log too many, or a
+>    launch of the burst already closed or replaced, nothing is bound by it.
+> 5. **Each client also writes a `CrashHandler` log under the same stamp.** It matches `*_Player_*.log`
+>    and is never followed.
+> 6. **A 403 on any other `gamejoin` path** (a private-server or server-instance join) is not a signal.
+>    Its path is written to RoRoRo's log once, so the first real one can be read against a known outcome.
+>
+> Two limits found while building, not fixed: a client Roblox respawns under a pid the tracker never
+> claimed is not followed after the first pid exits; and a launch handed to a tray client whose log was
+> created outside the window is bound only once it joins, so a join refused there is written down
+> unbound and shown nowhere.
 
 ## The problem
 
@@ -196,14 +221,14 @@ No refusal or challenged launch is staged without the owner's word, so the first
 for a real one. Until then the evidence is the fixtures and the replay. Not covered by anything:
 a check answered on the PC, a kick, an age gate, a client older or newer than 0.750.
 
-## Open, for the owner
+## Ruled by the owner, 2026-12-10
 
-1. **A click on Launch for a check-pending account goes through.** The alternative is to hold it
-   behind "Launch anyway". Recommended: let it through.
-2. **Launch All leaves a check-pending account out and counts it.** The alternative is to launch
-   it. Recommended: leave it out.
-3. **A fifth badge, "Human check".** The alternative is to reuse "Needs verification", whose click
-   opens a Roblox window as the account. Recommended: the fifth badge.
+All three as recommended ("all three as recommended, build 1 to 3").
+
+1. **A click on Launch for a check-pending account goes through.** Not held behind "Launch anyway".
+2. **Launch All leaves a check-pending account out and counts it in the banner.**
+3. **A fifth badge, "Human check".** "Needs verification" is not reused: its click opens a Roblox
+   window as the account.
 
 ## Out of scope
 

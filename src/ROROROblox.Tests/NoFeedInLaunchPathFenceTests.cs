@@ -164,6 +164,76 @@ public class NoFeedInLaunchPathFenceTests
         Assert.Equal(new[] { "LaunchOtherAsync" }, NamingTheSignInCheck(LaunchMethods(seam)).ToArray());
     }
 
+    // The client-log watch (Roadmap Now 1) is told about attaches and exits by the two process handlers and
+    // reads on its own loop. A launch may ask what was last read (StateFor, IsCheckPending: memory). It may
+    // not start a read, wait on one, or reach the reader's parts.
+    private static readonly string[] ClientLogReadNames =
+    {
+        "ClientLogFollower", "ClientLogSignals", "LandingFold", ".Poll(", ".ReadNew(", "LastExitRead", "ClientLogs.OnAttached", "ClientLogs.OnExited", "TryReadLastLineTime",
+    };
+
+    private static readonly Regex AwaitOnTheClientLog = new(@"await\b[^;]*?ClientLog", RegexOptions.Compiled);
+
+    private static List<string> ReadingTheClientLog(IEnumerable<KeyValuePair<string, string>> methods) =>
+        methods
+            .Where(kv => ClientLogReadNames.Any(n => kv.Value.Contains(n, StringComparison.Ordinal)) || AwaitOnTheClientLog.IsMatch(kv.Value))
+            .Select(kv => kv.Key)
+            .ToList();
+
+    [Fact]
+    public void NoLaunchMethodOfTheViewModel_ReadsOrAwaitsTheClientLog()
+    {
+        var code = Code("ROROROblox.App", "ViewModels", "MainViewModel.cs");
+        var methods = LaunchMethods(code);
+
+        Assert.True(methods.Count >= 10, $"only {methods.Count} launch-named methods found; the scan is blind.");
+
+        var offenders = ReadingTheClientLog(methods);
+        Assert.True(offenders.Count == 0,
+            $"A launch method reads or awaits the client log: {string.Join(", ", offenders)}. The watch is fed from "
+            + "OnProcessAttached and OnProcessExited and reads on its own loop; a launch may read ClientLogs.StateFor or "
+            + "ClientLogs.IsCheckPending, which are memory, and nothing else of it.");
+
+        // Positive control: the two handlers DO feed it, by these names, and neither is a launch-named method.
+        Assert.Contains("ClientLogs.OnAttached(", code, StringComparison.Ordinal);
+        Assert.Contains("ClientLogs.OnExited(", code, StringComparison.Ordinal);
+        Assert.Contains("new ClientLogWatch(() => SignInLogDirectory", code, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RobloxLauncher_NamesNoPartOfTheClientLogWatch()
+    {
+        var code = Code("ROROROblox.Core", "RobloxLauncher.cs");
+
+        foreach (var name in new[] { "ClientLog", "LandingFold", "LandingState" })
+        {
+            Assert.DoesNotContain(name, code, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void TheClientLogFence_CanFail_AndLetsAMemoryReadThrough()
+    {
+        const string awaiting =
+            "    private async Task LaunchPoisonedAsync()\n    {\n        await Task.Run(() => ClientLogs.Poll());\n    }\n";
+        Assert.Equal(new[] { "LaunchPoisonedAsync" }, ReadingTheClientLog(LaunchMethods(awaiting)).ToArray());
+
+        const string waitingOnTheExitRead =
+            "    private async Task RecyclePoisonedAsync()\n    {\n        await ClientLogs\n            .LastExitRead!;\n    }\n";
+        Assert.Equal(new[] { "RecyclePoisonedAsync" }, ReadingTheClientLog(LaunchMethods(waitingOnTheExitRead)).ToArray());
+
+        const string readingAFile =
+            "    internal bool LaunchOtherAsync() => new ClientLogFollower(path).ReadNew().Count > 0;\n";
+        Assert.Equal(new[] { "LaunchOtherAsync" }, ReadingTheClientLog(LaunchMethods(readingAFile)).ToArray());
+
+        // Allowed: what the watch last read, from memory.
+        const string askingMemory =
+            "    private bool LaunchAllowedAsync(Guid id)\n    {\n        return ClientLogs.IsCheckPending(id) || ClientLogs.StateFor(id).Kind != LandingKind.None;\n    }\n";
+        var allowed = LaunchMethods(askingMemory);
+        Assert.Contains("LaunchAllowedAsync", allowed.Keys);
+        Assert.Empty(ReadingTheClientLog(allowed));
+    }
+
     [Theory]
     [InlineData("await RobloxFeeds.SomethingAsync();")]
     [InlineData("var x = await _robloxFeeds!.ReadAsync().ConfigureAwait(true);")]

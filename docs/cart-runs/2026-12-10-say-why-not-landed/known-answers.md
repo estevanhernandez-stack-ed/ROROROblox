@@ -130,6 +130,25 @@ Each of these is in a session that carried on, or says less than it seems to.
   with no `challengeDisplayed` in that client's log; a 278 with no check before it (that would make
   278 an ordinary idle drop here, which is what PS99 Ops reads it as).
 
+## Measured while building, 2026-12-10
+
+- **Each client writes two files under one stamp**: its own log and a `..._Player_<id>_CrashHandler_last.log`
+  (six lines, about 2 KB, first and last lines hours apart). 39 client logs and 38 crash-handler logs
+  were in the folder. Both match `*_Player_*.log`. The counts in this file are of client logs.
+- **How long a live log goes quiet.** Of the 39 client logs, 13 ran over ten minutes. Seven of those had
+  a join: five never went more than 20.2 s without a line, and two went 120.1 s. The six with no join
+  (tray clients) went up to three hours. So "written in the last two minutes" is a tenth of a second
+  too short for a live game client, and a tray client's log says nothing by being quiet.
+- **Session A's log kept its 20-second rhythm for the 3 h 9 min the window sat dead.** A dead window
+  and a live one cannot be told apart by whether the log is growing.
+- **The replay.** The built parser and follower, run over the 39 whole logs, gave: session A dropped
+  with 278 after a check at 23:55:49Z; session B a refused join with the check page at Initialized;
+  session C a lost connection at 20:50:08Z; the other 36 nothing; 45 joins in 9 logs, each naming one
+  account; no 403 on a `gamejoin` path other than the two sampled.
+- **The refused-sign-in fixture, as first cut, did not hold a refused sign-in.** The cutter drops any
+  line containing "ticket", and the one marker line is the request to `authentication-ticket/redeem`.
+  That line carries no ticket; it was added back the same day, sanitized like the rest.
+
 ## Fixtures cut the same day
 
 Roblox rotates these logs out in about three days, so the marker lines were cut on 2026-12-10 into
