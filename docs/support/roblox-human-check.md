@@ -15,12 +15,40 @@ page is what got our accounts back, measured on eight accounts on one PC on 2026
 
 **At launch.** Roblox opens, shows **Press and hold**, and within seconds asks again or closes. The
 account's row in RoRoRo may say **Limited by Roblox**, **Sign in again** or **Needs verification**.
+From 1.44 it can also say **Human check** (see the next section).
 
 **In the middle of a session.** The check comes up inside a game that was already running. This
 happens when the game moves you to another server, which Pet Simulator 99 does on a timer. If nobody
 answers, Roblox disconnects that client about 20 minutes later.
 
 **Either way,** your other accounts on the same PC keep working.
+
+## What RoRoRo shows (1.44 and newer)
+
+RoRoRo reads what Roblox's own client wrote in its log, about every 30 seconds while the client runs,
+and puts it on the account's row. It reads; it never touches the Roblox window.
+
+- **Stopped at a human check**, with a **Human check** badge: Roblox's check page is on screen in that
+  client right now. The row says where it clears: the Roblox app on your phone.
+- **Disconnected by Roblox (278)**, with the same badge and "The human check went unanswered.": the
+  check sat there and Roblox dropped the client. The number is Roblox's own code. If the dead window
+  is still up, the row says so.
+- **Roblox refused this join**, no badge: Roblox turned the join down and no check page was drawn.
+- **Lost connection to the game**, no badge: not a check. Roblox lost the game server.
+
+The same words are on that session's row in History, and in the "dropped out" alert if you have it
+on. The alert goes out when the check appears, not twenty minutes later when Roblox gives up.
+
+While an account is stopped like this, RoRoRo does not launch it by itself: auto-rejoin holds it,
+Launch All leaves it out and says so, and a plugin's launch is refused. Your own click on Launch
+still goes through, because that launch is the only way to find out the phone cleared it. The first
+join lifts all of it.
+
+Under a human check the row may also offer **Launch this account by following from now on**. That
+sets the follow mark for the account, the same one in its right-click menu, and only if you click.
+
+What this rests on: three days of logs from one PC (2026-12-08 to 12-10). If Roblox changes what it
+writes, the row says nothing rather than guessing.
 
 ## What to do
 
@@ -69,13 +97,15 @@ We do not know how to stop Roblox flagging an account. These are the parts in yo
   closed could show the check under that other account's name. 1.42.1 holds such a launch instead.
 - **Do not launch into a refusal over and over.** It did not help once, and we cannot tell whether it
   makes the flag last longer.
-- **Turn off "Rejoin if it drops out" for an account that is being checked.** With it on, RoRoRo
-  relaunches that account up to three times an hour before it gives up. It is in the menu you get by
-  right-clicking the account's row.
+- **On 1.43.1 or older, turn off "Rejoin if it drops out" for an account that is being checked.** With
+  it on, those versions relaunch the account up to three times an hour before giving up. It is in the
+  menu you get by right-clicking the account's row. From 1.44, auto-rejoin holds an account it can see
+  is stopped at a check.
 - **Sign out of roblox.com in your browser** if it is signed in as one of the accounts you run in
   RoRoRo. A browser session for the same account has been part of this loop before.
 - **Check on long sessions.** A check that comes up mid-session sits there unanswered until Roblox
   disconnects the client. Once that happens the account's row in RoRoRo no longer shows it in a game.
+  From 1.44 the row and the alert say so when the check appears.
 
 RoRoRo does its part quietly: when Roblox refuses an account, RoRoRo stops its own background checks
 on that account for a while instead of asking every few seconds (since 1.42).

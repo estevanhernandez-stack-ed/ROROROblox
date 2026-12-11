@@ -268,6 +268,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         _streamerIdentity = streamerIdentity;
         _discordConfigService = discordConfigService;
         _log = log ?? NullLogger<MainViewModel>.Instance;
+        ClientLogs = new ClientLogWatch(() => SignInLogDirectory, log: _log);
+        // Raised on the watch's own threads; marshalled like presence. Nothing here is awaited by a launch.
+        ClientLogs.Changed += (_, change) => _ui.Invoke(() => ApplyLanding(change));
 
         // AccountRecycler (Task 8) is built here, not injected — its LaunchDelegate needs to call
         // back into THIS instance's own launch path (LaunchForRecycleAsync) so a recycle raises
@@ -388,6 +391,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         ResetItemNameCommand = new RelayCommand(p => _ = ResetItemNameAsync(BuildRenameTarget(p)));
         RemoveGameCommand = new RelayCommand(p => _ = RemoveGameAsync(p as FavoriteGame));
         ToggleJoinViaFriendCommand = new RelayCommand(p => _ = ToggleJoinViaFriendAsync(p as AccountSummary));
+        OfferFollowMarkCommand = new RelayCommand(p => _ = SetFollowMarkAsync(p as AccountSummary));
         ToggleAutoRejoinCommand = new RelayCommand(p => _ = ToggleAutoRejoinAsync(p as AccountSummary));
         ToggleAlertsMutedCommand = new RelayCommand(p =>
         {
@@ -593,6 +597,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         TranslationSource.Instance.CultureChanged -= OnUiCultureChanged;
         if (_updateAvailability is not null) { _updateAvailability.Changed -= OnUpdateAvailabilityChanged; }
         if (_robloxFeeds is not null) { _robloxFeeds.Changed -= OnRobloxFeedsChanged; }
+
+        // The client-log watch keeps tracking and can still be read by hand; only its 30 s loop ends.
+        ClientLogs.StopTimedReads();
     }
 
     /// <summary>
@@ -840,12 +847,21 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// </summary>
     public ICommand HealthActionCommand { get; }
 
-    internal enum HealthAction { None, Reauthenticate, OpenRobloxHome }
+    internal enum HealthAction { None, Reauthenticate, OpenRobloxHome, OpenHumanCheckHelp }
+
+    /// <summary>
+    /// The page the Human check badge opens ("How to clear it"): the support page in this repository,
+    /// written from the December 2026 measurements. A constant, like every address RoRoRo opens.
+    /// </summary>
+    internal const string HumanCheckHelpUrl =
+        "https://github.com/estevanhernandez-stack-ed/ROROROblox/blob/main/docs/support/roblox-human-check.md";
 
     internal static HealthAction HealthActionFor(AccountHealth health) => health switch
     {
         AccountHealth.Expired or AccountHealth.Limited => HealthAction.Reauthenticate,
         AccountHealth.NeedsVerification => HealthAction.OpenRobloxHome,
+        // Not a launch: the app never launches into a check, and the check is the person's to pass.
+        AccountHealth.HumanCheck => HealthAction.OpenHumanCheckHelp,
         _ => HealthAction.None,
     };
 
@@ -856,8 +872,34 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         {
             HealthAction.Reauthenticate => ReauthenticateAsync(summary),
             HealthAction.OpenRobloxHome => LaunchAccountAsync(summary, new LaunchTarget.Home()),
+            HealthAction.OpenHumanCheckHelp => OpenHumanCheckHelp(),
             _ => Task.CompletedTask,
         };
+    }
+
+    private Task OpenHumanCheckHelp()
+    {
+        _shellOpener.Open(HumanCheckHelpUrl);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// The row's offer under a human check: "Launch this account by following from now on" (Roadmap
+    /// Now 1, item 8). Sets the v1.36 follow mark and nothing else; the follow badge that appears is
+    /// the way to unset it, as it is today. Nothing in RoRoRo sets the mark without this click or the
+    /// existing toggle. The click also spends the offer: it is not made again in this run of checks,
+    /// whatever the person does with the mark afterwards.
+    /// </summary>
+    public ICommand OfferFollowMarkCommand { get; }
+
+    internal Task SetFollowMarkAsync(AccountSummary? summary)
+    {
+        if (summary is null)
+        {
+            return Task.CompletedTask;
+        }
+        summary.SpendFollowOffer();
+        return summary.JoinViaFriend ? Task.CompletedTask : ToggleJoinViaFriendAsync(summary);
     }
     public ICommand OpenGamesCommand { get; }
     public ICommand LaunchAllCommand { get; }
@@ -2795,7 +2837,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// <see cref="LaunchEligibility"/>, not here — this is a flat field map only.
     /// </summary>
     private static LaunchCandidate ToLaunchCandidate(AccountSummary a) => new(
-        a.IsSelected, a.SessionExpired, a.SessionLimited, a.InGame, a.IsRunning, a.IsLaunching, a.DisplayName);
+        a.IsSelected, a.SessionExpired, a.SessionLimited, a.InGame, a.IsRunning, a.IsLaunching, a.DisplayName,
+        CheckPending: a.CheckPending);
 
     /// <summary>
     /// Re-resolve the <see cref="AccountSummary"/> rows for the eligible candidates the helper
@@ -2811,7 +2854,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         // the single source of truth in LaunchEligibility.IsBusy.
         return ordered
             .Where(a => a.IsSelected && !a.SessionExpired && !a.SessionLimited
-                        && !LaunchEligibility.IsBusy(ToLaunchCandidate(a)) && !a.IsLaunching)
+                        && !LaunchEligibility.IsBusy(ToLaunchCandidate(a)) && !a.CheckPending && !a.IsLaunching)
             .ToList();
     }
 
@@ -3716,6 +3759,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 IsFollow: isFollow);
 
             _pendingSessionByAccountId[summary.Id] = session.Id;
+            _latestSessionByAccountId[summary.Id] = session.Id;
             await _sessionHistory.AddAsync(session);
             if (placeId is null) _sessionsAwaitingPlace.Add(summary.Id); else _sessionsAwaitingPlace.Remove(summary.Id);
         }
@@ -3802,6 +3846,10 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     {
         ScheduleSignInCheckAfterAttach(e);
 
+        // The client's own log is followed from here (Roadmap Now 1). A plain call that returns at once:
+        // the watch reads on its own loop, and no launch waits on it.
+        ClientLogs.OnAttached(e.AccountId, AccountsSnapshot.FirstOrDefault(a => a.Id == e.AccountId)?.RobloxUserId, e.Pid, e.OccurredAtUtc);
+
         // The launched client is up and can now read the stamped identity for captcha
         // branding. Tell its defender to wind down after the post-attach grace (v1.6.0
         // item 9). Normal path: attach in ~1-2s → defends ~12s total (attach + grace),
@@ -3819,6 +3867,11 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
         _ui.Invoke(() =>
         {
+            // A new client is a new session for the log's alerts: what was said, or was waiting to be
+            // said, about the client before it is over.
+            _logAlertSent.Remove(e.AccountId);
+            _logDropAwaitingPresence.Remove(e.AccountId);
+
             var summary = Accounts.FirstOrDefault(a => a.Id == e.AccountId);
             if (summary is null) return;
             summary.IsRunning = true;
@@ -3839,6 +3892,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         // again while it was running; the row now describes the newer client (RunningPid, RunningSinceUtc,
         // IsRunning), and clearing it would show a live client as not running. Nothing is stamped
         // closed, no session ends, no presence refresh is needed: the account never stopped.
+        // The log watch is told first: it keys by pid, and ignores the exit of a client the account replaced.
+        ClientLogs.OnExited(e.AccountId, e.Pid);
         if (e.Superseded) return;
 
         _ui.Invoke(() =>
@@ -4028,6 +4083,14 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                     summary.LastLaunchTarget = null;
                 }
 
+                // A drop Roblox's client log reported, with the window still open (Roadmap Now 1).
+                // The log line stands in for "the process is gone", which the rule below waits for and
+                // which never came on 2026-12-09: the window sat disconnected for three hours.
+                if (summary.IsRunning && _logDropAwaitingPresence.TryGetValue(summary.Id, out var loggedDrop))
+                {
+                    RaiseLandingAlert(summary, loggedDrop, lastGameName);
+                }
+
                 // Presence-confirmed close: the row was active, presence now says not-in-game,
                 // and the process is also gone — both signals agree, so stamp the close. This is
                 // the close-stamp the deferred OnProcessExited handed off to presence (the ghost
@@ -4052,13 +4115,18 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                         _expectedCloses.Remove(summary.Id);
                         _log.LogDebug("Suppressed a dropped-out alert for {AccountId}: the close was user-initiated.", summary.Id);
                     }
+                    else if (LogAlreadySpokeForThisSession(summary.Id))
+                    {
+                        // One alert a session from the log; the close that follows is the same news.
+                    }
                     else
                     {
                         // Both names travel: RenderName is what every destination shows by
                         // default, DisplayName is used only by the clan channel. See AlertTrigger.
                         RaiseAlerts([new AlertTrigger(
                             AlertKind.AccountDroppedOut, summary.Id, summary.RenderName,
-                            summary.DisplayName, lastGameName, PrivateBytes: null, e.OccurredAtUtc)]);
+                            summary.DisplayName, lastGameName, PrivateBytes: null, e.OccurredAtUtc,
+                            Reason: TakeAwaitedDropReason(summary.Id))]);
                     }
                 }
             }
@@ -4345,7 +4413,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 .Select(r => new AutoRejoinCandidate(
                     r.Id, r.AutoRejoin, r.IsMain, r.IsRunning, r.InGame, r.CurrentServer,
                     StopInProgress: WasCloseExpected(r.Id, now),
-                    PresenceKnown: IsPresenceKnown(r)))
+                    PresenceKnown: IsPresenceKnown(r),
+                    CheckPending: r.CheckPending))
                 .ToList();
             var actions = _autoRejoin.Tick(now, candidates);
 
@@ -4423,6 +4492,14 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             }
             if (row.IsLaunching)
             {
+                continue;
+            }
+            if (row.CheckPending)
+            {
+                // Auto-rejoin stopped this client and owes it a relaunch, and Roblox's client log now
+                // says a human check stands in the way. The relaunch is not made, and the person is told.
+                _log.LogWarning("Auto-rejoin {AccountId}: a human check is waiting; the pending relaunch is dropped.", id);
+                await PauseAutoRejoinAsync(id, AutoRejoinPauseReason.HumanCheck).ConfigureAwait(true);
                 continue;
             }
             if (row.JoinViaFriend && now - pending.Since >= FlaggedPendingMaxWait)
@@ -4548,7 +4625,11 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         RaiseAlerts([new AlertTrigger(
             AlertKind.AutoRejoinPaused, accountId, row?.RenderName ?? string.Empty,
             row?.DisplayName ?? string.Empty, row?.CurrentGameName, null, DateTimeOffset.UtcNow,
-            PauseReason: reason)]);
+            PauseReason: reason,
+            // Which check-pending state it was, so the sentence does not call a refused join a check.
+            Reason: reason == AutoRejoinPauseReason.HumanCheck && row is not null
+                ? new DropReason(row.Landing.Kind, row.Landing.Code, row.Landing.AfterCheck)
+                : null)]);
     }
 
     private async Task RejoinAsync(AutoRejoinAction.Rejoin action, DateTimeOffset now)
@@ -4635,6 +4716,16 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             {
                 _log.LogInformation("Auto-rejoin {AccountId}: the user stopped it or turned auto-rejoin off during the exit wait; not relaunching.", id);
                 _autoRejoin.ClearInFlight(id);
+                return;
+            }
+
+            if (row.CheckPending)
+            {
+                // The exit's last read of the client's log can be the one that names the check (a
+                // refused join the follower had not reached when the tick decided). The client is
+                // already stopped; it is not relaunched into a check, and the pause says so.
+                _log.LogWarning("Auto-rejoin {AccountId}: {Reason}, and a human check is waiting; not relaunching.", id, reason);
+                await PauseAutoRejoinAsync(id, AutoRejoinPauseReason.HumanCheck).ConfigureAwait(true);
                 return;
             }
 
@@ -4778,10 +4869,145 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             _log.LogDebug("Suppressed a dropped-out alert for {AccountId}: the close was user-initiated.", summary.Id);
             return;
         }
+        if (LogAlreadySpokeForThisSession(summary.Id)) return;
         RaiseAlerts([new AlertTrigger(
             AlertKind.AccountDroppedOut, summary.Id, summary.RenderName,
-            summary.DisplayName, lastGameName, PrivateBytes: null, occurredAtUtc)]);
+            summary.DisplayName, lastGameName, PrivateBytes: null, occurredAtUtc,
+            Reason: TakeAwaitedDropReason(summary.Id))]);
     }
+
+    // ---- Roadmap Now 1: the dropped-out alert, raised from Roblox's client log -------------------
+
+    /// <summary>
+    /// Accounts whose current client has already had an alert raised from its log. One alert a session
+    /// from this path, and the close alert that would follow for that session is not sent. Cleared when
+    /// the account joins a game (it landed; whatever happens next is new), when the close alert it stood
+    /// in for is swallowed, and when the account's next client attaches. UI thread only.
+    /// </summary>
+    private readonly HashSet<Guid> _logAlertSent = [];
+
+    /// <summary>
+    /// A disconnect or lost connection the log reported while presence still read "in a game". It is
+    /// held until presence reads out of a game, then raised with its reason. UI thread only.
+    /// </summary>
+    private readonly Dictionary<Guid, LandingState> _logDropAwaitingPresence = [];
+
+    /// <summary>
+    /// UI-thread body of the client-log handler (internal for tests, like <see cref="ApplyPresence"/>).
+    /// <para>
+    /// A human check on screen raises the alert on the log alone: presence cannot see a check, and a
+    /// client stopped at one can read as in a game for hours. A disconnect or a lost connection waits
+    /// for presence to agree, because a client can reconnect; an account presence cannot see (no user
+    /// id, expired, limited) has nothing to wait for and raises at once. A refused join with no check
+    /// drawn raises nothing: the row says it, and the alert waits for the check. An event that was
+    /// already old when it was read raises nothing.
+    /// </para>
+    /// </summary>
+    internal void ApplyLanding(LandingChange change)
+    {
+        var state = change.State;
+
+        // The row carries the state for everything that reads it in memory: the status line, the
+        // badge, and the holds (auto-rejoin, Launch All, a plugin's launch). Before the returns below,
+        // because a stale event raises nothing and still changes what is shown and held.
+        if (Accounts.FirstOrDefault(a => a.Id == change.AccountId) is { } landed)
+        {
+            landed.Landing = state;
+        }
+        _ = RecordLandingAsync(change);
+
+        if (state.Kind == LandingKind.None)
+        {
+            // Joined: it landed, so the session's one alert is spent on nothing. A client that closed
+            // keeps both marks: the close alert reads them, and the next attach clears them.
+            if (!change.ClientClosed)
+            {
+                _logAlertSent.Remove(change.AccountId);
+                _logDropAwaitingPresence.Remove(change.AccountId);
+            }
+            return;
+        }
+
+        if (change.Stale || IsShuttingDown()) return;
+
+        var summary = Accounts.FirstOrDefault(a => a.Id == change.AccountId);
+        if (summary is null) return;
+
+        switch (state.Kind)
+        {
+            case LandingKind.CheckWaiting:
+                RaiseLandingAlert(summary, state, summary.CurrentGameName);
+                break;
+
+            case LandingKind.Dropped or LandingKind.ConnectionLost:
+                var presenceCanConfirm = summary.RobloxUserId is > 0 && !summary.SessionExpired && !summary.SessionLimited;
+                var presenceAlreadyAgrees = !summary.InGame
+                    && summary.PresenceUpdatedAtUtc is { } read && state.AtUtc is { } at && read >= at;
+                if (!presenceCanConfirm || presenceAlreadyAgrees)
+                {
+                    RaiseLandingAlert(summary, state, summary.CurrentGameName);
+                }
+                else
+                {
+                    _logDropAwaitingPresence[summary.Id] = state;
+                }
+                break;
+        }
+    }
+
+    /// <summary>
+    /// The History row of each account's latest launch. Not retired when the session ends, unlike
+    /// <see cref="_pendingSessionByAccountId"/>: the exit's last read of the client's log can be the one
+    /// that names what happened, and it arrives after the end is stamped. UI thread only.
+    /// </summary>
+    private readonly Dictionary<Guid, Guid> _latestSessionByAccountId = [];
+
+    /// <summary>
+    /// Keeps what the log said on the session's History row. A state is written when it is read. A join
+    /// clears it: the session landed after all, and whatever ends it later is new. A state that only went
+    /// away because the client closed is left: that is how the session ended.
+    /// </summary>
+    private async Task RecordLandingAsync(LandingChange change)
+    {
+        if (change.State.Kind == LandingKind.None && change.ClientClosed) return;
+        if (!_latestSessionByAccountId.TryGetValue(change.AccountId, out var sessionId)) return;
+        var (reason, code) = SessionLanding.From(change.State);
+        try
+        {
+            await _sessionHistory.MarkLandingAsync(sessionId, reason, code);
+        }
+        catch (Exception ex)
+        {
+            _log.LogDebug(ex, "Keeping the client log's reason on the session row threw for account {AccountId}; continuing.", change.AccountId);
+        }
+    }
+
+    private void RaiseLandingAlert(AccountSummary summary, LandingState state, string? gameName)
+    {
+        _logDropAwaitingPresence.Remove(summary.Id);
+        if (IsShuttingDown()) return;
+        if (WasCloseExpected(summary.Id, DateTimeOffset.UtcNow)) return;
+        if (DropReason.From(state, windowOpen: summary.IsRunning) is not { } reason) return;
+        if (!_logAlertSent.Add(summary.Id)) return;
+
+        RaiseAlerts([new AlertTrigger(
+            AlertKind.AccountDroppedOut, summary.Id, summary.RenderName,
+            summary.DisplayName, gameName, PrivateBytes: null, state.AtUtc ?? DateTimeOffset.UtcNow,
+            Reason: reason)]);
+    }
+
+    /// <summary>True, once, when this session's alert already went out from the log.</summary>
+    private bool LogAlreadySpokeForThisSession(Guid accountId)
+    {
+        if (!_logAlertSent.Remove(accountId)) return false;
+        _logDropAwaitingPresence.Remove(accountId);
+        _log.LogDebug("Suppressed a dropped-out alert for {AccountId}: the client log already raised this session's alert.", accountId);
+        return true;
+    }
+
+    /// <summary>The reason of a logged drop that presence never got to confirm before the client closed, if there is one.</summary>
+    private DropReason? TakeAwaitedDropReason(Guid accountId) =>
+        _logDropAwaitingPresence.Remove(accountId, out var state) ? DropReason.From(state, windowOpen: false) : null;
 
     private bool WasCloseExpected(Guid accountId, DateTimeOffset atUtc) =>
         _expectedCloses.TryGetValue(accountId, out var asked) && atUtc - asked <= ExpectedCloseWindow;
@@ -6681,6 +6907,18 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
     /// <summary>Roblox's client log folder for the sign-in read. The test host points it at an empty folder so no test reads the real one.</summary>
     internal static string SignInLogDirectory { get; set; } = StaleTrayHandoff.DefaultLogDirectory;
+
+    /// <summary>
+    /// Follows each tracked client's own Roblox log past the 64 KB the sign-in read stops at, binds it to its
+    /// account and keeps one state per account in memory: a join refused behind Roblox's human check, the
+    /// check on screen, a drop with Roblox's code (Roadmap Now 1; spec
+    /// <c>docs/superpowers/specs/2026-12-10-say-why-not-landed-design.md</c>). It is told about attaches and
+    /// exits from <see cref="OnProcessAttached"/> and <see cref="OnProcessExited"/> and reads on its own loop,
+    /// from the same folder seam as the sign-in read, so the test host never reads the real one. A launch may
+    /// read its state from memory; it never waits on a read (<c>NoFeedInLaunchPathFenceTests</c>). Nothing
+    /// shows the state yet: the row, the alert and the hold are later items of that spec.
+    /// </summary>
+    internal ClientLogWatch ClientLogs { get; private set; } = null!;
 
     /// <summary>
     /// The reset itself: ends every Roblox client, sets the saved sign-in aside. Test seam; production runs

@@ -24,6 +24,7 @@ the oldest from the night before), so the PC half has to be read the same day or
 | 12-04 16:31 | ItsJustEste (matched from the log: the one launch refused in the half hour before the owner's note) | at launch into a private server, brand-new client, 5 hours after it was cleared on the phone | 1 | check drawn at 16:32:09 and left; client still up at 16:56 | hold alone, passed first try | 25 minutes |
 | 12-05 10:00 | CECPapa | at launch (a Follow), brand-new client, 16 s after the owner signed the account in again in RoRoRo's sign-in window | 1 | check drawn at 10:00:12 and left 37 min; the client closed at 10:38:04 without joining | hold alone, passed (owner, 11:03) | same morning, by 11:03 |
 | 12-06 23:31 | ELeonDog (the owner reported it flagged earlier the same evening, time not recorded; at 21:51 to 21:53 it had been launched, stopped after 24 s and relaunched in a staged check of the Store build) | at launch, into the tray client its own game had left 7 s before (Store build 1.42.2, owner path); the check was drawn under ItsJustEstePapa in a window titled ELeonDog (owner's screenshot) | 1 seen (23:31); the 23:29 launch ran 89 s and what it showed was not recorded | not recorded; the client closed at 23:33 | not recorded | owner: cleared on the phone by 23:36; the 23:35 launch took the same route (the stamp line again read `was ItsJustEstePapa`) and what it showed was not recorded |
+| 12-09 17:50 | PapasbbBri (read on 12-10 from the retained client log, session A in `docs/cart-runs/2026-12-10-say-why-not-landed/known-answers.md`) | mid-session, on the game's teleport (in game since 16:35, eight reloads) | 0 | 4 min 53 s, then Roblox disconnected with 278; the window stayed up, dead, until 21:04, 3 h 9 min later, and RoRoRo said nothing | not recorded | not recorded |
 
 ## How the phone check looks when it will pass, and when it will not (owner, 12-04 16:56)
 
@@ -324,7 +325,7 @@ phone before 09:58.
 
 ## What the rows say so far
 
-- **Ten rows, too few to conclude from on how hard a challenge is to clear.** Read these as leads.
+- **Ten rows when this was written (fourteen with the later ones), too few to conclude from on how hard a challenge is to clear.** Read these as leads.
 - **The hard ones were all on the evening of 12-03.** Three accounts, each launched into the refusal
   at least once, each with a phone check that looped until morning.
 - **The easy ones were all on 12-04.** Three, cleared on the phone on the first try.

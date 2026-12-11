@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using ROROROblox.App.Localization;
 using ROROROblox.Core;
+using ROROROblox.Core.Diagnostics;
 using ROROROblox.Core.StreamerMode;
 
 namespace ROROROblox.App.ViewModels;
@@ -238,7 +239,7 @@ public sealed class AccountSummary : INotifyPropertyChanged
     /// 2026-11-02): an account with no facts, no history and no note renders exactly as v1.35.
     /// </summary>
     public bool HasFactsLine =>
-        ShowHealthBadge || ShowFollowMarkBadge
+        ShowHealthBadge || ShowFollowMarkBadge || ShowLandingDetail
         || ShowRobuxBadge || ShowMembershipBadge || ShowFriendsOnlineBadge || ShowLastPlayedBadge || ShowNoteBadge;
 
     private string MaskedOrUnknownName(string key, bool known, string value) =>
@@ -426,7 +427,13 @@ public sealed class AccountSummary : INotifyPropertyChanged
     public bool IsMain
     {
         get => _isMain;
-        set => SetField(ref _isMain, value);
+        set
+        {
+            if (SetField(ref _isMain, value))
+            {
+                OnPropertyChanged(nameof(ShowFollowOffer));
+            }
+        }
     }
 
     /// <summary>
@@ -522,14 +529,123 @@ public sealed class AccountSummary : INotifyPropertyChanged
         }
     }
 
+    private LandingState _landing = LandingState.None;
+
+    /// <summary>
+    /// What Roblox's own client log last said happened to this account's client (Roadmap Now 1): a
+    /// refused join, a human check on screen, a disconnect with its code, a lost connection, or
+    /// nothing. Memory only, set on the UI thread by <c>MainViewModel.ApplyLanding</c>. A pending
+    /// check outlives the client that met it, until a client of this account joins a game.
+    /// </summary>
+    public LandingState Landing
+    {
+        get => _landing;
+        set
+        {
+            var wasPending = _landing.IsCheckPending;
+            if (!SetField(ref _landing, value ?? LandingState.None))
+            {
+                return;
+            }
+            if (wasPending != _landing.IsCheckPending)
+            {
+                OnPropertyChanged(nameof(CheckPending));
+            }
+            if (_landing.Kind == LandingKind.None)
+            {
+                // Nothing is left to say: the account joined (a pending check is carried past a client's
+                // close, so only a join ends one). A check after this is a new run, and is offered again.
+                _followOfferSpent = false;
+            }
+            OnPropertyChanged(nameof(StatusDot));
+            OnPropertyChanged(nameof(SecondaryStatusText));
+            RaiseLandingDetailChanged();
+            RaiseHealthChanged();
+        }
+    }
+
+    /// <summary>
+    /// Roblox's human check stands between this account and a game. Nothing automatic launches it
+    /// while this holds: not auto-rejoin, not Launch All, not a plugin. A person's own click does,
+    /// because the launch is the only test of a check cleared on a phone.
+    /// </summary>
+    public bool CheckPending => _landing.IsCheckPending;
+
+    /// <summary>
+    /// The log named a human check: one on the client's screen, or a disconnect after one went
+    /// unanswered. This is what sets the Human check badge. A refused join with no check drawn holds
+    /// the account (<see cref="CheckPending"/>) and has no badge: the log did not show a check.
+    /// </summary>
+    private bool LandingNamesACheck =>
+        _landing.Kind == LandingKind.CheckWaiting || (_landing.Kind == LandingKind.Dropped && _landing.AfterCheck);
+
+    /// <summary>
+    /// The facts line's account of what the client log said, whole on its own because the status
+    /// line above is cut to a word at 900 px once there is more than one account: what happened, where
+    /// a human check clears, that the window is still open. Empty while a sign-in state (expired,
+    /// needs verification, limited) has the status line and the badge, so "Clear it" never sits beside
+    /// a badge that says something else.
+    /// </summary>
+    public string LandingDetailText =>
+        Health is AccountHealth.Expired or AccountHealth.NeedsVerification or AccountHealth.Limited
+            ? string.Empty
+            : LandingText.Detail(_landing, _isRunning) ?? string.Empty;
+
+    public bool ShowLandingDetail => LandingDetailText.Length > 0;
+
+    /// <summary>
+    /// The row offers the follow mark while it shows a human check and the account does not carry the
+    /// mark (Roadmap Now 1, item 8). Never for the main, which has nobody to follow. A click sets the
+    /// mark; nothing sets it without one. Not saved: it goes when the mark is set, when the account
+    /// next joins, and when RoRoRo restarts.
+    ///
+    /// <para><b>Once.</b> Taken, it is not made again in the same run of checks, even if the person
+    /// then takes the mark off: they have answered. It is made again at a check that comes after the
+    /// account has joined a game (<see cref="SpendFollowOffer"/>).</para>
+    /// </summary>
+    public bool ShowFollowOffer =>
+        Health == AccountHealth.HumanCheck && !_joinViaFriend && !_isMain && !_followOfferSpent;
+
+    private bool _followOfferSpent;
+
+    /// <summary>The person clicked the offer. It stays away until this account has joined a game and met a later check.</summary>
+    internal void SpendFollowOffer()
+    {
+        if (_followOfferSpent)
+        {
+            return;
+        }
+        _followOfferSpent = true;
+        OnPropertyChanged(nameof(ShowFollowOffer));
+    }
+
+    /// <summary>
+    /// The compact row's status: the Human check badge's own symbol and word while that is the row's
+    /// health, else the status line. The compact row has no facts line, so no badge; and the status
+    /// line's sentence is cut at its 380 px (the mock's pick C2).
+    /// </summary>
+    public string CompactStatusText => Health == AccountHealth.HumanCheck ? HealthBadgeText : SecondaryStatusText;
+
+    /// <summary>True while <see cref="CompactStatusText"/> is the badge text, so the template gives it the badge's colour.</summary>
+    public bool CompactStatusIsHumanCheck => Health == AccountHealth.HumanCheck;
+
+    private void RaiseLandingDetailChanged()
+    {
+        OnPropertyChanged(nameof(LandingDetailText));
+        OnPropertyChanged(nameof(ShowLandingDetail));
+        OnPropertyChanged(nameof(ShowFollowOffer));
+        OnPropertyChanged(nameof(HasFactsLine)); // the sentence opens the facts line on its own
+    }
+
     /// <summary>
     /// What the row says about this account's fitness to launch. First match wins: Expired, then
-    /// NeedsVerification, then Limited (which a refused account also is), then FollowMarked, else Ok.
-    /// Spec §1.1.
+    /// NeedsVerification, then HumanCheck (Roblox's client log named a check; since 2026-12-11), then
+    /// Limited (which a refused account also is), then FollowMarked, else Ok. Spec §1.1.
     /// </summary>
     internal AccountHealth Health =>
         _sessionExpired ? AccountHealth.Expired
         : _sessionNeedsVerification ? AccountHealth.NeedsVerification
+        : LandingNamesACheck ? AccountHealth.HumanCheck
         : _sessionLimited || _sessionRefused ? AccountHealth.Limited
         : _joinViaFriend ? AccountHealth.FollowMarked
         : AccountHealth.Ok;
@@ -552,11 +668,12 @@ public sealed class AccountSummary : INotifyPropertyChanged
         : AccountHealthInfo.BadgeName(Health);
 
     /// <summary>
-    /// The health badge shows for the three states that stop a launch. Follow-marked has its own
-    /// permanent badge on the name line (it is a preference, and it coexists with the other three),
-    /// so it never shows here.
+    /// The health badge shows for the four states that stand between the account and a game.
+    /// Follow-marked has its own permanent badge on the name line (it is a preference, and it coexists
+    /// with the other four), so it never shows here.
     /// </summary>
-    public bool ShowHealthBadge => Health is AccountHealth.Expired or AccountHealth.NeedsVerification or AccountHealth.Limited;
+    public bool ShowHealthBadge => Health is AccountHealth.Expired or AccountHealth.NeedsVerification
+        or AccountHealth.HumanCheck or AccountHealth.Limited;
 
     /// <summary>The Follow-marked badge on the name line: visible whenever the mark is set.</summary>
     public bool ShowFollowMarkBadge => _joinViaFriend;
@@ -601,6 +718,11 @@ public sealed class AccountSummary : INotifyPropertyChanged
         OnPropertyChanged(nameof(HealthBadgeName));
         OnPropertyChanged(nameof(ShowHealthBadge));
         OnPropertyChanged(nameof(HasFactsLine));
+        // The Human check badge brings a sentence, an offer and the compact row's text with it; all
+        // three read Health, so they move whenever it does.
+        RaiseLandingDetailChanged();
+        OnPropertyChanged(nameof(CompactStatusText));
+        OnPropertyChanged(nameof(CompactStatusIsHumanCheck));
     }
 
     public bool IsLaunching
@@ -656,6 +778,7 @@ public sealed class AccountSummary : INotifyPropertyChanged
             {
                 OnPropertyChanged(nameof(StatusDot));
                 OnPropertyChanged(nameof(SecondaryStatusText));
+                RaiseLandingDetailChanged(); // the sentence says whether the window is open
                 OnPropertyChanged(nameof(ShowIdleChip));
             }
         }
@@ -959,7 +1082,7 @@ public sealed class AccountSummary : INotifyPropertyChanged
                 OnPropertyChanged(nameof(StatusDot));
                 OnPropertyChanged(nameof(ShowFollowMarkBadge));
                 OnPropertyChanged(nameof(HasFactsLine));
-                RaiseHealthChanged();
+                RaiseHealthChanged(); // also raises the offer, which goes when the mark is set
             }
         }
     }
@@ -1118,8 +1241,10 @@ public sealed class AccountSummary : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// Four-state colored dot: <c>yellow</c> expired / <c>magenta</c> rate-limited
-    /// (<see cref="SessionLimited"/> — beats active/idle, loses to expired) / <c>green</c> active
+    /// Colored dot: <c>yellow</c> expired / <c>magenta</c> rate-limited
+    /// (<see cref="SessionLimited"/> — beats active/idle, loses to expired) / <c>check</c> the client
+    /// log named a refused join, a human check, a disconnect or a lost connection (amber, the row's
+    /// "this needs you" colour; since 2026-12-11) / <c>green</c> active
     /// (in-game, in Studio, OR pid alive) / <c>grey</c> idle. The augment rule (v1.5.0): a row is
     /// active if <see cref="InGame"/> OR <see cref="IsRunning"/>, so a lost local pid can no longer
     /// force the dot grey once presence reports in-game. Studio presence also counts as active.
@@ -1131,6 +1256,10 @@ public sealed class AccountSummary : INotifyPropertyChanged
             ? "verify"
             : _sessionLimited
                 ? "magenta"
+                // What the client log said outranks "active": a client stopped at a check, or
+                // disconnected with its window open, is running and is not doing anything.
+                : _landing.Kind != LandingKind.None
+                ? "check"
                 : (InGame || _presenceState == UserPresenceType.InStudio || _isRunning)
                     ? "green"
                     : _joinViaFriend ? "cyan" : "grey";
@@ -1175,6 +1304,13 @@ public sealed class AccountSummary : INotifyPropertyChanged
             if (_sessionLimited)
             {
                 return Loc.Get("Shell_Status_Limited");
+            }
+            // 1c. What Roblox's client log said (Roadmap Now 1). Above "in a game" because a client
+            //     stopped at a human check can read as in a game for hours; below the sign-in states,
+            //     which stop a launch outright.
+            if (LandingText.StatusLine(_landing) is { } landing)
+            {
+                return landing;
             }
             // 2. In a game (presence authoritative for display — this is the ghost fix).
             if (InGame)
@@ -1258,8 +1394,16 @@ public sealed class AccountSummary : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    private void OnPropertyChanged([CallerMemberName] string? name = null) =>
+    private void OnPropertyChanged([CallerMemberName] string? name = null)
+    {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        if (name == nameof(SecondaryStatusText))
+        {
+            // The compact row shows the status line unless the Human check badge stands in for it.
+            // Raised here so none of the status line's many setters can forget it.
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CompactStatusText)));
+        }
+    }
 
     private bool SetField<T>(ref T field, T value, [CallerMemberName] string? name = null)
     {

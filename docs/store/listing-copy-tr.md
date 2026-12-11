@@ -73,24 +73,35 @@ Bilinen Roblox sorunları: Roblox tarafındaki sorunlar, ne yapmalı ve yardımc
 Düşerse yeniden katıl: oyunun dışına atılan ya da takılan bir alt hesap kapatılır ve kendiliğinden yeniden katılır, ana hesabın asla
 ```
 
-## What's new in this version (v1.43.1.0, ≤1500 chars)
+## What's new in this version (v1.44.0.0, ≤1500 chars)
 
-> **Synced 2026-12-09** from `whats-new-1.43.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-11** from `whats-new-1.44.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.43.1.0
+v1.44.0.0
 
-Girişte Roblox'un 403 hatası için sıfırlama
+RoRoRo artık bir hesabın neden oyuna giremediğini söylüyor
 
-• Yeni: Roblox'un kendi istemcisi bazen bir bilgisayardaki tüm
-  hesaplar için girişi reddediyor (403 hatası). RoRoRo artık
-  bunu penceresinin üstünde söylüyor ve tek bir düğme Roblox'un
-  kayıtlı girişini sıfırlayıp yeniden başlatıyor. Açık oyunların
-  açık kalıyor.
-• Yeni: sen açana kadar kapalı olan bir ayar, hiçbir oyun açık
-  değilken bu sıfırlamayı kendiliğinden yapıyor.
-• Yeni: RoRoRo başka bir pencerenin arkasındayken, tepsinin
-  yanındaki bir bildirim düğmenin nerede olduğunu söylüyor.
+• Yeni: Roblox bir hesabı insan doğrulamasında durdurduğunda,
+  hesabın satırı pencere hâlâ açıkken bunu söylüyor ve
+  nereden tamamlayacağını gösteriyor: telefonundaki Roblox
+  uygulamasından.
+• Yeni: Roblox bir hesabın bağlantısını kestiğinde, satır
+  Roblox'un kendi kodunu gösteriyor ve öncesinde bir insan
+  doğrulamasının yanıtsız kalıp kalmadığını söylüyor. Geçmiş
+  bunu saklıyor.
+• Yeni: oyundan düşen bir hesabın uyarısı artık nedenini
+  söylüyor ve pencere sonunda kapandığında değil, doğrulama
+  göründüğünde geliyor.
+• Yeni: bir hesap doğrulamada dururken RoRoRo onu
+  kendiliğinden başlatmıyor: otomatik yeniden katılma da,
+  tüm hesapların başlatılması da, bir eklenti de. Senin
+  kendi tıklamanla başlatman yine geçerli.
+
+RoRoRo bunu bilgisayarındaki Roblox'un kendi günlük
+dosyasından okuyor ve hiçbir yere yeni bir şey göndermiyor.
+Roblox penceresinde asla basmıyor veya yazmıyor. Doğrulamayı
+sen geçersin.
 
 Store'dan güncellemeden önce RoRoRo'dan çık: tepsi simgesine
 sağ tıkla ve Çıkış'ı seç. RoRoRo çalışırken gelen bir güncelleme

@@ -55,11 +55,70 @@ public class HistoryRowRenderTests
             OutcomeHint: "closed normally")).ToList();
     }
 
-    private static Window BuildWindow() =>
+    private static Window BuildWindow() => BuildWindow(ThreeSessions());
+
+    private static Window BuildWindow(IReadOnlyList<LaunchSession> sessions) =>
         ThemedWindowRender.HostPage(
             new ROROROblox.App.History.SessionHistoryPage(
-                new FakeHistoryStore(ThreeSessions()), new FakeFavourites(), new ThrowingApi()),
+                new FakeHistoryStore(sessions), new FakeFavourites(), new ThrowingApi()),
             700, 600);
+
+    /// <summary>
+    /// Roadmap Now 1: a session Roblox's client log explained says so on its row, in words made at
+    /// display time from the kept word; a launch that never ran keeps its own hint; a word this build
+    /// does not know says nothing.
+    /// </summary>
+    [WindowRenderFact]
+    public void ASessionTheClientLogExplained_SaysSoOnItsRow()
+    {
+        var now = DateTimeOffset.Now;
+        LaunchSession Row(int i, string? hint, string? reason, int? code) => new(
+            Guid.NewGuid(), Guid.NewGuid(), $"Account {i}", null, $"Game {i}", null, false,
+            now.AddMinutes(-10 * i), now.AddMinutes(-10 * i).AddMinutes(5), hint,
+            LandingReason: reason, LandingCode: code);
+
+        var sessions = new[]
+        {
+            Row(0, null, ROROROblox.Core.Diagnostics.SessionLanding.DroppedAfterCheck, 278),
+            Row(1, null, ROROROblox.Core.Diagnostics.SessionLanding.CheckWaiting, null),
+            Row(2, "never started", null, null),
+            Row(3, null, "from-a-later-build", 9),
+            Row(4, null, null, null),
+        };
+
+        var details = ThemedWindowRender.Inspect(
+            BuiltInThemes()[0],
+            "SessionHistoryPage rows with a kept reason",
+            () => BuildWindow(sessions),
+            content =>
+            {
+                var found = new List<string>();
+                Walk(content);
+                return found;
+
+                void Walk(DependencyObject node)
+                {
+                    var count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(node);
+                    for (var i = 0; i < count; i++)
+                    {
+                        var child = System.Windows.Media.VisualTreeHelper.GetChild(node, i);
+                        if (child is TextBlock { ActualHeight: > 0 } t && t.Text.StartsWith("Game ", StringComparison.Ordinal))
+                        {
+                            found.Add(t.Text);
+                        }
+                        Walk(child);
+                    }
+                }
+            },
+            raiseLoaded: true);
+
+        Assert.Equal(5, details.Count); // vacuity floor: every row's detail line was found
+        Assert.Contains("Game 0  ·  Disconnected by Roblox (278)  ·  The human check went unanswered.", details);
+        Assert.Contains("Game 1  ·  Stopped at a human check", details);
+        Assert.Contains("Game 2  ·  never started", details);
+        Assert.Contains("Game 3", details);
+        Assert.Contains("Game 4", details);
+    }
 
     /// <summary>
     /// The rendered row borders, top to bottom. A row is identified by the corner radius and padding
@@ -213,6 +272,7 @@ public class HistoryRowRenderTests
             => throw new NotSupportedException();
         public Task MarkOutcomeAsync(Guid sessionId, string outcomeHint) => throw new NotSupportedException();
         public Task UpdateGameAsync(Guid id, string? gameName, long? placeId, Guid? privateServerId) => throw new NotSupportedException();
+        public Task MarkLandingAsync(Guid sessionId, string? reason, int? code) => throw new NotSupportedException();
         public Task ClearAsync() => throw new NotSupportedException();
     }
 

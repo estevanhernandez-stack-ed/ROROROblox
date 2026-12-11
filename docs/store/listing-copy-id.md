@@ -73,25 +73,35 @@ Masalah Roblox yang diketahui: masalah di sisi Roblox, cara mengatasinya, dan fi
 Gabung lagi kalau terputus: alt yang tertendang atau tersangkut di luar game ditutup dan bergabung lagi sendiri, tidak pernah akun utama
 ```
 
-## What's new in this version (v1.43.1.0, ≤1500 chars)
+## What's new in this version (v1.44.0.0, ≤1500 chars)
 
-> **Synced 2026-12-09** from `whats-new-1.43.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-11** from `whats-new-1.44.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.43.1.0
+v1.44.0.0
 
-Reset untuk Error 403 Roblox saat login
+RoRoRo sekarang memberi tahu kenapa sebuah akun tidak masuk
 
-• Baru: klien Roblox sendiri kadang menolak login untuk semua
-  akun di sebuah PC (Error 403). RoRoRo sekarang
-  memberitahukannya di bagian atas jendelanya, dan satu tombol
-  mereset login tersimpan milik Roblox lalu meluncurkan lagi.
-  Game yang sedang kamu buka tetap terbuka.
-• Baru: sebuah pengaturan, mati sampai kamu menyalakannya,
-  menjalankan reset itu sendiri saat tidak ada game yang
-  terbuka.
-• Baru: saat RoRoRo berada di belakang jendela lain, sebuah
-  notifikasi di dekat baki sistem menunjukkan letak tombolnya.
+• Baru: saat Roblox menghentikan sebuah akun di verifikasi
+  manusia, baris akun itu memberitahukannya selagi jendela
+  masih terbuka, dan menunjukkan tempat menyelesaikannya:
+  di aplikasi Roblox di ponselmu.
+• Baru: saat Roblox memutus koneksi sebuah akun, barisnya
+  menampilkan kode dari Roblox sendiri dan memberi tahu
+  apakah sebelumnya ada verifikasi manusia yang tidak
+  dijawab. Riwayat menyimpannya.
+• Baru: peringatan untuk akun yang terputus sekarang
+  menyebutkan sebabnya, dan dikirim saat verifikasi muncul,
+  bukan saat jendela akhirnya tertutup.
+• Baru: selama sebuah akun terhenti di verifikasi, RoRoRo
+  tidak meluncurkannya sendiri: tidak lewat gabung ulang
+  otomatis, tidak lewat peluncuran semua akun, tidak lewat
+  plugin. Klikmu sendiri untuk meluncurkannya tetap jalan.
+
+RoRoRo membaca ini dari file log milik Roblox di PC-mu dan
+tidak mengirim hal baru ke mana pun. RoRoRo tidak pernah
+menekan atau mengetik di jendela Roblox. Verifikasinya kamu
+sendiri yang menyelesaikan.
 
 Keluar dari RoRoRo sebelum memperbarui dari Store: klik kanan
 ikon baki sistem dan pilih Keluar. Pembaruan yang masuk saat

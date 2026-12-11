@@ -92,24 +92,34 @@ Problemas conhecidos do Roblox — problemas do lado do Roblox, o que fazer e o 
 Entrar de novo se cair — um alt expulso ou preso fora do jogo é fechado e entra de novo sozinho, nunca a sua conta principal
 ```
 
-## What's new in this version (v1.43.1.0, ≤1500 chars)
+## What's new in this version (v1.44.0.0, ≤1500 chars)
 
-> **Synced 2026-12-09** from `whats-new-1.43.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-11** from `whats-new-1.44.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.43.1.0
+v1.44.0.0
 
-Uma redefinição para o erro 403 do Roblox no login
+O RoRoRo agora diz por que uma conta não entrou
 
-• Novo: às vezes o próprio cliente do Roblox recusa o login de
-  todas as contas em um PC (erro 403). Agora o RoRoRo avisa no
-  alto da janela, e um botão redefine o login salvo do Roblox e
-  inicia de novo. Os jogos que você tem abertos continuam
-  abertos.
-• Novo: uma configuração, desligada até você ligar, faz essa
-  redefinição sozinha quando nenhum jogo está aberto.
-• Novo: quando o RoRoRo está atrás de outra janela, uma
-  notificação perto da bandeja mostra onde fica o botão.
+• Novo: quando o Roblox para uma conta na verificação
+  humana, a linha da conta avisa enquanto a janela ainda
+  está aberta e diz onde resolver: no app do Roblox no seu
+  celular.
+• Novo: quando o Roblox desconecta uma conta, a linha mostra
+  o código do próprio Roblox e diz se antes uma verificação
+  humana ficou sem resposta. O histórico guarda isso.
+• Novo: o alerta de uma conta que caiu agora diz o motivo e
+  sai quando a verificação aparece, não quando a janela
+  finalmente fecha.
+• Novo: enquanto uma conta está parada em uma verificação,
+  o RoRoRo não a inicia sozinho: nem a reentrada automática,
+  nem o início de todas as contas, nem um plugin. O seu
+  próprio clique para iniciar continua valendo.
+
+O RoRoRo lê isso no arquivo de log do próprio Roblox no seu
+PC e não envia nada novo para lugar nenhum. Ele nunca
+pressiona nem digita na janela do Roblox. A verificação é
+você quem resolve.
 
 Saia do RoRoRo antes de atualizar pela Store: clique com o
 botão direito no ícone da bandeja e escolha “Sair”. Uma

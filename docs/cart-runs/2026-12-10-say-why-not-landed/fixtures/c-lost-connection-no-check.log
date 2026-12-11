@@ -1,0 +1,107 @@
+2026-12-09T13:27:45.223Z,0.223058,45c4,12 [DFLog::HttpTraceError] HttpResponse(#3 0x0) time:83.7ms (net:70.2ms timeInRetryQueue:0.0ms)status:404 Not Found bodySize:0 url:{ "https://apis.roblox.com/" } ip:10.0.0.1 external:1 numberOfTimesRetried:0
+2026-12-09T13:27:46.126Z,1.126807,7ffc,6 [FLog::Output] ! Joining game '00000000-0000-4000-8000-000000000001' place 8737899170 at 10.0.0.1
+2026-12-09T13:27:46.126Z,1.126807,7ffc,6 [FLog::GameJoinLoadTime] Report game_join_loadtime: placeid:8737899170, join_time:0.66927373399975986779, universeid:3317771874, referral_page:RequestGame, sid:00000000-0000-4000-8000-000000000001, clienttime:0, userid:1000000001, 
+2026-12-09T13:27:46.127Z,1.127807,7ffc,6 [FLog::SessionTransitionFSM] Initialized.
+2026-12-09T13:27:46.127Z,1.127807,7ffc,6 [FLog::SessionTransitionFSM] Session history: IP
+2026-12-09T13:27:46.127Z,1.127807,7ffc,6 [FLog::SessionTransitionFSM] Entered play session.
+2026-12-09T13:42:53.651Z,908.651367,7ffc,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T13:42:53.765Z,908.765503,9388,6 [FLog::SessionTransitionFSM] Teleported.
+2026-12-09T13:42:53.766Z,908.766541,9388,6 [FLog::SessionTransitionFSM] Session history: IPJ
+2026-12-09T13:42:53.778Z,908.778564,051c,6 [FLog::Output] ! Joining game '00000000-0000-4000-8000-000000000001' place 13764885284 at 10.0.0.1
+2026-12-09T13:42:53.778Z,908.778564,051c,6 [FLog::GameJoinLoadTime] Report game_join_loadtime: placeid:13764885284, join_time:0, universeid:3317771874, referral_page:, sid:00000000-0000-4000-8000-000000000001, clienttime:0, userid:1000000001, 
+2026-12-09T13:42:53.784Z,908.784180,9388,6 [FLog::SessionTransitionFSM] Sent play session success.
+2026-12-09T13:42:53.784Z,908.784180,9388,6 [FLog::SessionTransitionFSM] Session history: IPJSP
+2026-12-09T13:42:53.784Z,908.784180,9388,6 [FLog::SessionTransitionFSM] Entered play session.
+2026-12-09T13:42:54.320Z,909.320435,7ffc,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T13:42:56.101Z,911.101440,6a40,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T13:42:56.174Z,911.174072,7ffc,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T13:42:56.188Z,911.188660,9388,6 [FLog::SessionTransitionFSM] Teleported.
+2026-12-09T13:42:56.188Z,911.188660,9388,6 [FLog::SessionTransitionFSM] Session history: IPJSPJ
+2026-12-09T13:42:56.196Z,911.196655,9388,6 [FLog::Output] ! Joining game '00000000-0000-4000-8000-000000000001' place 8737899170 at 10.0.0.1
+2026-12-09T13:42:56.196Z,911.196655,9388,6 [FLog::GameJoinLoadTime] Report game_join_loadtime: placeid:8737899170, join_time:0, universeid:3317771874, referral_page:, sid:00000000-0000-4000-8000-000000000001, clienttime:0, userid:1000000001, 
+2026-12-09T13:42:56.198Z,911.198669,9388,6 [FLog::SessionTransitionFSM] Sent play session success.
+2026-12-09T13:42:56.198Z,911.198669,9388,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSP
+2026-12-09T13:42:56.198Z,911.198669,9388,6 [FLog::SessionTransitionFSM] Entered play session.
+2026-12-09T14:21:28.527Z,3223.527100,7ffc,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T14:21:28.624Z,3223.624512,7ffc,6 [FLog::SessionTransitionFSM] Teleported.
+2026-12-09T14:21:28.624Z,3223.624512,7ffc,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSPJ
+2026-12-09T14:21:28.633Z,3223.633301,051c,6 [FLog::Output] ! Joining game '00000000-0000-4000-8000-000000000001' place 13764885284 at 10.0.0.1
+2026-12-09T14:21:28.633Z,3223.633301,051c,6 [FLog::GameJoinLoadTime] Report game_join_loadtime: placeid:13764885284, join_time:0, universeid:3317771874, referral_page:, sid:00000000-0000-4000-8000-000000000001, clienttime:0, userid:1000000001, 
+2026-12-09T14:21:28.637Z,3223.637451,7ffc,6 [FLog::SessionTransitionFSM] Sent play session success.
+2026-12-09T14:21:28.637Z,3223.637451,7ffc,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSPJSP
+2026-12-09T14:21:28.638Z,3223.638428,7ffc,6 [FLog::SessionTransitionFSM] Entered play session.
+2026-12-09T14:21:29.974Z,3224.974365,9388,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T14:21:31.410Z,3226.410400,0640,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T14:21:31.483Z,3226.483154,9388,6 [FLog::SessionTransitionFSM] Teleported.
+2026-12-09T14:21:31.483Z,3226.483154,9388,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSPJSPJ
+2026-12-09T14:21:31.485Z,3226.485107,051c,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T14:21:31.490Z,3226.490967,9388,6 [FLog::Output] ! Joining game '00000000-0000-4000-8000-000000000001' place 8737899170 at 10.0.0.1
+2026-12-09T14:21:31.490Z,3226.490967,9388,6 [FLog::GameJoinLoadTime] Report game_join_loadtime: placeid:8737899170, join_time:0, universeid:3317771874, referral_page:, sid:00000000-0000-4000-8000-000000000001, clienttime:0, userid:1000000001, 
+2026-12-09T14:21:31.493Z,3226.493164,9388,6 [FLog::SessionTransitionFSM] Sent play session success.
+2026-12-09T14:21:31.493Z,3226.493164,9388,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSPJSPJSP
+2026-12-09T14:21:31.493Z,3226.493164,9388,6 [FLog::SessionTransitionFSM] Entered play session.
+2026-12-09T14:36:38.867Z,4133.867188,0640,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T14:36:39.018Z,4134.018066,7ffc,6 [FLog::SessionTransitionFSM] Teleported.
+2026-12-09T14:36:39.018Z,4134.018066,7ffc,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSPJSPJSPJ
+2026-12-09T14:36:39.028Z,4134.028809,7ffc,6 [FLog::Output] ! Joining game '00000000-0000-4000-8000-000000000001' place 13764885284 at 10.0.0.1
+2026-12-09T14:36:39.028Z,4134.028809,7ffc,6 [FLog::GameJoinLoadTime] Report game_join_loadtime: placeid:13764885284, join_time:0, universeid:3317771874, referral_page:, sid:00000000-0000-4000-8000-000000000001, clienttime:0, userid:1000000001, 
+2026-12-09T14:36:39.033Z,4134.033691,7ffc,6 [FLog::SessionTransitionFSM] Sent play session success.
+2026-12-09T14:36:39.033Z,4134.033691,7ffc,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSPJSPJSPJSP
+2026-12-09T14:36:39.033Z,4134.033691,7ffc,6 [FLog::SessionTransitionFSM] Entered play session.
+2026-12-09T14:36:40.206Z,4135.206543,051c,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T14:36:41.585Z,4136.585938,051c,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T14:36:41.666Z,4136.666504,7ffc,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T14:36:41.685Z,4136.685547,051c,6 [FLog::SessionTransitionFSM] Teleported.
+2026-12-09T14:36:41.685Z,4136.685547,051c,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSPJSPJSPJSPJ
+2026-12-09T14:36:41.693Z,4136.693359,9388,6 [FLog::Output] ! Joining game '00000000-0000-4000-8000-000000000001' place 8737899170 at 10.0.0.1
+2026-12-09T14:36:41.693Z,4136.693359,9388,6 [FLog::GameJoinLoadTime] Report game_join_loadtime: placeid:8737899170, join_time:0, universeid:3317771874, referral_page:, sid:00000000-0000-4000-8000-000000000001, clienttime:0, userid:1000000001, 
+2026-12-09T14:36:41.695Z,4136.695312,9388,6 [FLog::SessionTransitionFSM] Sent play session success.
+2026-12-09T14:36:41.695Z,4136.695312,9388,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSPJSPJSPJSPJSP
+2026-12-09T14:36:41.695Z,4136.695312,9388,6 [FLog::SessionTransitionFSM] Entered play session.
+2026-12-09T19:44:28.619Z,22603.619141,9388,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T19:44:28.779Z,22603.779297,9388,6 [FLog::SessionTransitionFSM] Teleported.
+2026-12-09T19:44:28.779Z,22603.779297,9388,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSPJSPJSPJSPJSPJ
+2026-12-09T19:44:28.787Z,22603.787109,9388,6 [FLog::Output] ! Joining game '00000000-0000-4000-8000-000000000001' place 13764885284 at 10.0.0.1
+2026-12-09T19:44:28.787Z,22603.787109,9388,6 [FLog::GameJoinLoadTime] Report game_join_loadtime: placeid:13764885284, join_time:0, universeid:3317771874, referral_page:, sid:00000000-0000-4000-8000-000000000001, clienttime:0, userid:1000000001, 
+2026-12-09T19:44:28.792Z,22603.792969,9388,6 [FLog::SessionTransitionFSM] Sent play session success.
+2026-12-09T19:44:28.792Z,22603.792969,9388,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSPJSPJSPJSPJSPJSP
+2026-12-09T19:44:28.792Z,22603.792969,9388,6 [FLog::SessionTransitionFSM] Entered play session.
+2026-12-09T19:44:31.087Z,22606.087891,7ffc,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T19:44:40.085Z,22615.085938,7ffc,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T19:44:40.089Z,22615.089844,7ffc,7 [FLog::Network] Sending disconnect with reason: 285
+2026-12-09T19:44:40.089Z,22615.089844,7ffc,7 [FLog::Network] Sending disconnect with reason: 285
+2026-12-09T19:44:40.089Z,22615.089844,7e84,7 [FLog::Network] Sending disconnect with reason: 285
+2026-12-09T19:44:40.150Z,22615.150391,7dec,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T19:44:40.283Z,22615.283203,9388,6 [FLog::SessionTransitionFSM] Teleported.
+2026-12-09T19:44:40.283Z,22615.283203,9388,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSPJSPJSPJSPJSPJSPJ
+2026-12-09T19:44:40.289Z,22615.289062,9388,6 [FLog::Output] ! Joining game '00000000-0000-4000-8000-000000000001' place 8737899170 at 10.0.0.1
+2026-12-09T19:44:40.289Z,22615.289062,9388,6 [FLog::GameJoinLoadTime] Report game_join_loadtime: placeid:8737899170, join_time:0, universeid:3317771874, referral_page:, sid:00000000-0000-4000-8000-000000000001, clienttime:0, userid:1000000001, 
+2026-12-09T19:44:40.292Z,22615.292969,9388,6 [FLog::SessionTransitionFSM] Sent play session success.
+2026-12-09T19:44:40.292Z,22615.292969,9388,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSPJSPJSPJSPJSPJSPJSP
+2026-12-09T19:44:40.292Z,22615.292969,7ffc,6 [FLog::SessionTransitionFSM] Entered play session.
+2026-12-09T20:46:25.744Z,26320.744141,9388,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T20:46:25.849Z,26320.849609,7ffc,6 [FLog::SessionTransitionFSM] Teleported.
+2026-12-09T20:46:25.849Z,26320.849609,7ffc,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSPJSPJSPJSPJSPJSPJSPJ
+2026-12-09T20:46:25.857Z,26320.857422,9388,6 [FLog::Output] ! Joining game '00000000-0000-4000-8000-000000000001' place 13764885284 at 10.0.0.1
+2026-12-09T20:46:25.857Z,26320.857422,9388,6 [FLog::GameJoinLoadTime] Report game_join_loadtime: placeid:13764885284, join_time:0, universeid:3317771874, referral_page:, sid:00000000-0000-4000-8000-000000000001, clienttime:0, userid:1000000001, 
+2026-12-09T20:46:25.861Z,26320.861328,9388,6 [FLog::SessionTransitionFSM] Sent play session success.
+2026-12-09T20:46:25.861Z,26320.861328,9388,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSPJSPJSPJSPJSPJSPJSPJSP
+2026-12-09T20:46:25.863Z,26320.863281,9388,6 [FLog::SessionTransitionFSM] Entered play session.
+2026-12-09T20:46:27.181Z,26322.181641,7ffc,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T20:46:28.535Z,26323.535156,7ffc,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T20:46:28.623Z,26323.623047,7ffc,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T20:46:28.640Z,26323.640625,051c,6 [FLog::SessionTransitionFSM] Teleported.
+2026-12-09T20:46:28.640Z,26323.640625,051c,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSPJSPJSPJSPJSPJSPJSPJSPJ
+2026-12-09T20:46:28.652Z,26323.652344,051c,6 [FLog::Output] ! Joining game '00000000-0000-4000-8000-000000000001' place 8737899170 at 10.0.0.1
+2026-12-09T20:46:28.652Z,26323.652344,051c,6 [FLog::GameJoinLoadTime] Report game_join_loadtime: placeid:8737899170, join_time:0, universeid:3317771874, referral_page:, sid:00000000-0000-4000-8000-000000000001, clienttime:0, userid:1000000001, 
+2026-12-09T20:46:28.652Z,26323.652344,051c,6 [FLog::SessionTransitionFSM] Sent play session success.
+2026-12-09T20:46:28.652Z,26323.652344,051c,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSPJSPJSPJSPJSPJSPJSPJSPJSP
+2026-12-09T20:46:28.654Z,26323.654297,051c,6 [FLog::SessionTransitionFSM] Entered play session.
+2026-12-09T20:50:08.050Z,26543.050781,7ffc,7 [FLog::Network] Client has been disconnected with reason: Lost connection to the game server, please reconnect
+2026-12-09T20:50:08.064Z,26543.064453,7ffc,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSPJSPJSPJSPJSPJSPJSPJSPJSPE
+2026-12-09T20:50:08.072Z,26543.072266,7ffc,6 [FLog::Output] Session Transition FSM: Error Occurred.
+2026-12-09T20:50:08.091Z,26543.091797,7ffc,7,Warning [FLog::Network] Lost connection with reason : Lost connection to the game server, please reconnect
+2026-12-09T20:52:42.134Z,26697.134766,8f00,6 [FLog::SessionTransitionFSM] Tearing down.
+2026-12-09T20:52:42.134Z,26697.134766,8f00,6 [FLog::SessionTransitionFSM] Session history: IPJSPJSPJSPJSPJSPJSPJSPJSPJSPJSPET
+2026-12-09T20:52:42.158Z,26697.158203,8f00,6,Info [DFLog::NetworkClient] Client:Disconnect
+2026-12-09T20:52:42.841Z,26697.841797,8f00,6,Info [DFLog::NetworkClient] Client:Disconnect

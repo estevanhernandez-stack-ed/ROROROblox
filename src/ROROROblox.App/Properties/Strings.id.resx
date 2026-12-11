@@ -1806,6 +1806,39 @@
   <data name="Shell_Status_SignInAgain" xml:space="preserve">
     <value>Roblox menolak akun ini — masuk lagi</value>
   </data>
+  <data name="Shell_Status_CheckWaiting" xml:space="preserve">
+    <value>Terhenti di verifikasi manusia</value>
+  </data>
+  <data name="Shell_Status_JoinRefused" xml:space="preserve">
+    <value>Roblox menolak upaya bergabung</value>
+  </data>
+  <data name="Shell_Status_ConnectionLost" xml:space="preserve">
+    <value>Koneksi ke game terputus</value>
+  </data>
+  <data name="Shell_Status_Dropped" xml:space="preserve">
+    <value>Diputus oleh Roblox ({0})</value>
+  </data>
+  <data name="Shell_Status_WindowStillOpen" xml:space="preserve">
+    <value>Jendelanya masih terbuka.</value>
+  </data>
+  <data name="Shell_Landing_ClearOnPhone" xml:space="preserve">
+    <value>Selesaikan di aplikasi Roblox di ponselmu.</value>
+  </data>
+  <data name="Shell_Landing_JoinRefused" xml:space="preserve">
+    <value>Roblox menolak upaya klien ini untuk bergabung ke game.</value>
+  </data>
+  <data name="Shell_Landing_Dropped" xml:space="preserve">
+    <value>Roblox memutus koneksi klien ini ({0}).</value>
+  </data>
+  <data name="Shell_Landing_ConnectionLost" xml:space="preserve">
+    <value>Roblox kehilangan koneksi ke server game.</value>
+  </data>
+  <data name="Shell_Landing_CheckUnanswered" xml:space="preserve">
+    <value>Verifikasi manusia tidak dijawab.</value>
+  </data>
+  <data name="Shell_Landing_FollowOffer" xml:space="preserve">
+    <value>Mulai sekarang, luncurkan akun ini dengan mengikuti</value>
+  </data>
   <data name="Shell_Status_InGame" xml:space="preserve">
     <value>Di dalam game</value>
   </data>
@@ -1923,6 +1956,9 @@
   <data name="Shell_Launch_Clause_Limited" xml:space="preserve">
     <value>{0} dibatasi</value>
   </data>
+  <data name="Shell_Launch_Clause_CheckPending" xml:space="preserve">
+    <value>{0} menunggu verifikasi manusia</value>
+  </data>
   <data name="Shell_Launch_Clause_Deselected" xml:space="preserve">
     <value>{0} tidak dipilih</value>
   </data>
@@ -1938,6 +1974,9 @@
   <data name="Shell_Health_SignInAgain" xml:space="preserve">
     <value>Masuk lagi</value>
   </data>
+  <data name="Shell_Health_HumanCheck" xml:space="preserve">
+    <value>Verifikasi manusia</value>
+  </data>
   <data name="Shell_Health_FollowMarked" xml:space="preserve">
     <value>Gabung dengan mengikuti</value>
   </data>
@@ -1946,6 +1985,9 @@
   </data>
   <data name="Shell_Health_Action_OpenRoblox" xml:space="preserve">
     <value>Buka Roblox untuk akun ini</value>
+  </data>
+  <data name="Shell_Health_Action_HowToClear" xml:space="preserve">
+    <value>Cara menyelesaikannya</value>
   </data>
   <data name="Shell_Health_Action_ToggleMark" xml:space="preserve">
     <value>Ubah tandanya</value>

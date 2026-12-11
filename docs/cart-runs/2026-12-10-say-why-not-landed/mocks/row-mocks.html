@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoRoRo Now 1 mocks: the row says why an account did not land</title>
+<style>
+  /* Theme slots copied from src/ROROROblox.Core/Theming/ThemeStore.cs (brand, flatline), as in the
+     2026-11-26 feeds mocks. --verify is HealthVerifyBrush (derived: the midpoint of RowExpiredAccent and
+     Magenta); --limited is HealthLimitedBrush. Flatline's two derived values are estimates. */
+  .brand    { --bg:#0F1F31; --cyan:#17D4FA; --magenta:#F22F89; --white:#FFFFFF; --muted:#9AA8B8; --divider:#1F3149;
+              --rowbg:#15263A; --accent:#F1B232; --navy:#0F1F31; --edge:#707B8B; --verify:#F2705E; --limited:#F44897; --onmagenta:#0E1C2D; }
+  .flatline { --bg:#101010; --cyan:#D4D4D4; --magenta:#6E6E6E; --white:#F5F5F5; --muted:#989898; --divider:#333333;
+              --rowbg:#2A2A2A; --accent:#D4D4D4; --navy:#101010; --edge:#808080; --verify:#A1A1A1; --limited:#B5B5B5; --onmagenta:#F5F5F5; }
+
+  /* Page chrome: fixed, so the page around a frame does not change with the theme being judged. */
+  * { box-sizing:border-box; }
+  html, body { background:#070d16; }
+  body { margin:0; padding:24px 32px 64px; color:#dfe7f1; font:14px/1.5 "Segoe UI", system-ui, sans-serif; width:1010px; }
+  h1 { font-size:22px; margin:0 0 4px; font-weight:600; }
+  h2 { font-size:17px; margin:40px 0 4px; font-weight:600; padding-top:18px; border-top:1px solid #1d2b3d; }
+  h3 { font:600 12px Consolas, "JetBrains Mono", monospace; margin:20px 0 8px; color:#9fb2c8; text-transform:uppercase; letter-spacing:.12em; }
+  p.lede { margin:0 0 10px; color:#9fb2c8; max-width:940px; }
+  .opt { margin:16px 0 6px; display:flex; align-items:baseline; gap:10px; }
+  .opt .id { font:700 12px Consolas,monospace; background:#17d4fa; color:#071019; padding:1px 7px; border-radius:3px; }
+  .opt .def { font:700 11px Consolas,monospace; border:1px solid #f22f89; color:#f22f89; padding:0 6px; border-radius:3px; }
+  .opt .what { color:#c9d6e5; }
+  .cap { color:#7f93aa; font-size:12px; margin:6px 0 0; max-width:940px; }
+  .lbl { font:11px Consolas,monospace; color:#7f93aa; margin:8px 0 2px; }
+  table.t { border-collapse:collapse; font-size:12px; margin:10px 0; }
+  table.t td, table.t th { border:1px solid #1d2b3d; padding:4px 10px; text-align:left; color:#c9d6e5; vertical-align:top; }
+  table.t th { color:#9fb2c8; font-weight:600; }
+
+  /* ---------- The mock window ---------- */
+  .win { border:1px solid var(--divider); background:var(--bg); color:var(--white); font:12px/1.35 "Segoe UI", system-ui, sans-serif; padding:10px 24px 4px; }
+  .win.w900 { width:900px; } .win.w380 { width:380px; padding:10px 12px 4px; }
+  .sym { font-family:"Segoe UI Symbol", "Segoe UI", sans-serif; }
+
+  /* Full row: MainWindow.xaml columns: 3 rule, 14 grip, 52 avatar, name (*, min 160), actions (auto). Row 2 is the facts line. */
+  .row { display:grid; grid-template-columns:3px 18px 52px minmax(160px,1fr) auto; grid-template-rows:auto auto;
+         background:var(--rowbg); border-radius:6px; padding:10px 12px; margin:0 0 6px; align-items:center; }
+  .grip { color:var(--muted); opacity:.5; text-align:center; grid-row:1 / span 2; }
+  .avatar { width:52px; height:52px; border-radius:50%; background:#3d7bd9; display:flex; align-items:center; justify-content:center; grid-row:1 / span 2; grid-column:3; }
+  .avatar i { width:44px; height:44px; border-radius:50%; background:var(--navy); display:block; }
+  .avatar.av2 { background:#46b98a; } .avatar.av3 { background:#c9792e; } .avatar.av4 { background:#8f6ad8; }
+  .namecol { grid-column:4; margin:0 14px; min-width:0; }
+  .nameline { display:flex; align-items:center; gap:8px; }
+  .exp { width:20px; height:18px; border:1px solid var(--edge); background:var(--navy); font-size:9px; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .nm { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .statusline { display:flex; align-items:center; margin-top:4px; min-width:0; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--white); margin-right:8px; flex:none; }
+  .dot.amber { background:var(--accent); }
+  .st { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; color:var(--white); }
+  .acts { grid-column:5; display:flex; align-items:center; gap:8px; }
+  .combo { border:1px solid var(--edge); background:var(--navy); padding:5px 8px; white-space:nowrap; display:flex; justify-content:space-between; gap:10px; }
+  .combo.game { width:178px; } .combo.fps { width:82px; }
+  .combo span:last-child { color:var(--muted); font-size:9px; align-self:center; }
+  .b { font:12px "Segoe UI",sans-serif; padding:6px 14px; border:1px solid transparent; white-space:nowrap; line-height:16px; display:inline-block; }
+  .b.stop { background:var(--magenta); color:var(--onmagenta); font-weight:600; }
+  .b.remove { background:transparent; color:var(--white); border-color:var(--edge); padding:6px 10px; }
+  .b.sec { background:var(--navy); color:var(--white); border-color:var(--edge); }
+  .b.sm { font-size:11px; padding:1px 8px; }
+  .facts { grid-column:4 / span 2; grid-row:2; margin:6px 0 0 14px; display:flex; flex-wrap:wrap; align-items:center; gap:0; }
+  .facts > * { margin:0 6px 3px 0; }
+  .hb { font-size:11px; font-weight:600; padding:1px 6px; }                 /* a Ghost button; colour is the child text's */
+  .hb.check { color:var(--verify); } .hb.verify { color:var(--verify); } .hb.limited { color:var(--limited); }
+  .hb.expired { color:var(--accent); } .hb.follow { color:var(--cyan); }
+  .fsay { font-size:11px; color:var(--white); }
+  .fb { font-size:11px; border:1px solid var(--divider); border-radius:3px; padding:0 6px; color:var(--white); }
+  .fb.robux { border-color:var(--cyan); color:var(--cyan); }
+  .fb.muted { color:var(--muted); }
+  .ghostlink { font-size:11px; font-weight:600; color:var(--cyan); padding:1px 6px; }
+  .tip { display:inline-block; background:var(--navy); border:1px solid var(--edge); color:var(--white); padding:5px 8px; font:12px "Segoe UI",sans-serif; max-width:560px; margin:2px 0 8px 100px; }
+
+  /* Compact row: CompactAccountTemplate. */
+  .crow { display:grid; grid-template-columns:32px minmax(0,1fr) auto; align-items:center; background:var(--rowbg); border-radius:6px; padding:8px 10px; margin:0 0 6px; }
+  .crow .av { width:32px; height:32px; border-radius:50%; background:var(--navy); }
+  .crow .mid { margin:0 10px; min-width:0; }
+  .crow .cn { font-weight:600; font-size:12px; }
+  .crow .cs { font-size:11px; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .crow .b.stop { font-size:11px; padding:4px 10px; }
+
+  .strip { display:flex; gap:4px; align-items:center; flex-wrap:wrap; background:var(--rowbg); padding:8px 12px; border-radius:6px; width:900px; }
+</style>
+</head>
+<body>
+
+<h1>The row says why an account did not land</h1>
+<p class="lede"><b>Corrected 2026-12-11, after the build.</b> These frames assumed about 290 px for the status line at 900 px. Measured in the real window it is 170 px when a row is alone and about 52 px once the batch toggle shares the line, which is any window with more than one account. So the build goes further than B: the status line is a short label ("Stopped at a human check", "Disconnected by Roblox (278)") and the facts line says everything, in whole sentences, for all five states. Built on the four recommended picks (B, O1, G2, C2), which the owner has not ruled on. The built rows, captured from the real window with made-up names, are in <code>compare/</code> beside this file.</p>
+<p class="lede">Roadmap Now 1, list item 4. Static frames, nothing clickable. Account names are made up. The name and status
+cells and the facts line follow <code>MainWindow.xaml</code>; the actions column is approximated, since nothing in it changes.
+Every frame is the 900 px window, the narrowest the app declares, because that is where a long sentence gets cut.</p>
+<p class="lede"><b>Four picks to make:</b> where the sentence sits (A or B), the offer's form (O1 or O2), the badge's
+symbol (G1 or G2), and the compact row (C1 or C2). The pink tag marks the one recommended.</p>
+
+<h2>1. A human check is waiting</h2>
+<p class="lede">Roblox's check page is on screen in that client. The window is open, and presence can still read "in a game".</p>
+
+<div class="opt"><span class="id">A</span><span class="what">As the spec has it: the whole sentence on the status line, the badge on the facts line.</span></div>
+<div class="win w900 brand">
+  <div class="row">
+    <div></div><div class="grip sym">&#x2630;</div><div class="avatar"><i></i></div>
+    <div class="namecol">
+      <div class="nameline"><span class="exp sym">&#x25B8;</span><span class="nm">MangoAlt_04</span></div>
+      <div class="statusline"><span class="dot amber"></span><span class="st">Roblox is asking this account for a human check. Clear it in the Roblox app on your phone.</span></div>
+    </div>
+    <div class="acts"><div class="combo game"><span>Pet Simulator 99</span><span>&#x25BC;</span></div><div class="combo fps"><span>60 FPS</span><span>&#x25BC;</span></div><span class="b stop">Stop</span><span class="b remove">Remove</span></div>
+    <div class="facts"><span class="hb check"><span class="sym">&#x26E8;</span> Human check</span><span class="b sec sm">Launch this account by following from now on</span><span class="fb robux">1,240 Robux</span><span class="fb">Last played 2 days ago</span></div>
+  </div>
+</div>
+<div class="lbl">the status line's tooltip carries what was cut</div>
+<div class="brand"><span class="tip">Roblox is asking this account for a human check. Clear it in the Roblox app on your phone.</span></div>
+<p class="cap">At 900 px the name column is about 290 px, so the line ends before "Clear it in the Roblox app on your phone",
+which is the half that tells the person what to do. It reads whole from about 1,150 px.</p>
+
+<div class="opt"><span class="id">B</span><span class="def">recommended</span><span class="what">The status line says what happened, short. The facts line, which has the row's width, says where it clears.</span></div>
+<div class="win w900 brand">
+  <div class="row">
+    <div></div><div class="grip sym">&#x2630;</div><div class="avatar"><i></i></div>
+    <div class="namecol">
+      <div class="nameline"><span class="exp sym">&#x25B8;</span><span class="nm">MangoAlt_04</span></div>
+      <div class="statusline"><span class="dot amber"></span><span class="st">Stopped at Roblox's human check</span></div>
+    </div>
+    <div class="acts"><div class="combo game"><span>Pet Simulator 99</span><span>&#x25BC;</span></div><div class="combo fps"><span>60 FPS</span><span>&#x25BC;</span></div><span class="b stop">Stop</span><span class="b remove">Remove</span></div>
+    <div class="facts"><span class="hb check"><span class="sym">&#x26E8;</span> Human check</span><span class="fsay">Clear it in the Roblox app on your phone.</span><span class="b sec sm">Launch this account by following from now on</span><span class="fb robux">1,240 Robux</span><span class="fb">Last played 2 days ago</span></div>
+  </div>
+</div>
+<p class="cap">Nothing is cut at 900 px. Two strings where the spec had one, in eight languages. Clicking the badge opens "How to clear it" in both A and B.</p>
+
+<h3>The offer, after a click (both forms)</h3>
+<div class="win w900 brand">
+  <div class="row">
+    <div></div><div class="grip sym">&#x2630;</div><div class="avatar"><i></i></div>
+    <div class="namecol">
+      <div class="nameline"><span class="exp sym">&#x25B8;</span><span class="nm">MangoAlt_04</span></div>
+      <div class="statusline"><span class="dot amber"></span><span class="st">Stopped at Roblox's human check</span></div>
+    </div>
+    <div class="acts"><div class="combo game"><span>Pet Simulator 99</span><span>&#x25BC;</span></div><div class="combo fps"><span>60 FPS</span><span>&#x25BC;</span></div><span class="b stop">Stop</span><span class="b remove">Remove</span></div>
+    <div class="facts"><span class="hb check"><span class="sym">&#x26E8;</span> Human check</span><span class="hb follow"><span class="sym">&#x21E2;</span> Joins by following</span><span class="fsay">Clear it in the Roblox app on your phone.</span><span class="fb robux">1,240 Robux</span><span class="fb">Last played 2 days ago</span></div>
+  </div>
+</div>
+<p class="cap">The offer is gone and the v1.36 follow badge stands in its place; clicking that badge unsets the mark, as it does today.
+An account that already carries the mark never sees the offer.</p>
+
+<div class="opt"><span class="id">O1</span><span class="def">recommended</span><span class="what">The offer is a small secondary button (the bordered one in A and B above). It reads as something to press.</span></div>
+<div class="opt"><span class="id">O2</span><span class="what">The offer is quiet cyan text with the follow symbol, the unset twin of the badge it turns into:</span></div>
+<div class="win w900 brand">
+  <div class="row">
+    <div></div><div class="grip sym">&#x2630;</div><div class="avatar"><i></i></div>
+    <div class="namecol">
+      <div class="nameline"><span class="exp sym">&#x25B8;</span><span class="nm">MangoAlt_04</span></div>
+      <div class="statusline"><span class="dot amber"></span><span class="st">Stopped at Roblox's human check</span></div>
+    </div>
+    <div class="acts"><div class="combo game"><span>Pet Simulator 99</span><span>&#x25BC;</span></div><div class="combo fps"><span>60 FPS</span><span>&#x25BC;</span></div><span class="b stop">Stop</span><span class="b remove">Remove</span></div>
+    <div class="facts"><span class="hb check"><span class="sym">&#x26E8;</span> Human check</span><span class="fsay">Clear it in the Roblox app on your phone.</span><span class="ghostlink"><span class="sym">&#x21E2;</span> Launch this account by following from now on</span><span class="fb robux">1,240 Robux</span><span class="fb">Last played 2 days ago</span></div>
+  </div>
+</div>
+<p class="cap">O2's risk: it looks enough like the set badge that the mark can read as already on.</p>
+
+<h2>2. Disconnected after the check went unanswered, window still open</h2>
+<p class="lede">The 12-09 case: Roblox dropped the client with 278 and the window sat there for three hours.</p>
+
+<div class="opt"><span class="id">A</span><span class="what">One sentence on the status line.</span></div>
+<div class="win w900 brand">
+  <div class="row">
+    <div></div><div class="grip sym">&#x2630;</div><div class="avatar av2"><i></i></div>
+    <div class="namecol">
+      <div class="nameline"><span class="exp sym">&#x25B8;</span><span class="nm">KiwiFarm_02</span></div>
+      <div class="statusline"><span class="dot amber"></span><span class="st">Roblox disconnected this client (278) after the human check went unanswered. The window is still open.</span></div>
+    </div>
+    <div class="acts"><div class="combo game"><span>Pet Simulator 99</span><span>&#x25BC;</span></div><div class="combo fps"><span>60 FPS</span><span>&#x25BC;</span></div><span class="b stop">Stop</span><span class="b remove">Remove</span></div>
+    <div class="facts"><span class="hb check"><span class="sym">&#x26E8;</span> Human check</span><span class="hb follow"><span class="sym">&#x21E2;</span> Joins by following</span><span class="fb">Last played today</span></div>
+  </div>
+</div>
+
+<div class="opt"><span class="id">B</span><span class="def">recommended</span><span class="what">What happened on the status line; why, and that the window is open, on the facts line.</span></div>
+<div class="win w900 brand">
+  <div class="row">
+    <div></div><div class="grip sym">&#x2630;</div><div class="avatar av2"><i></i></div>
+    <div class="namecol">
+      <div class="nameline"><span class="exp sym">&#x25B8;</span><span class="nm">KiwiFarm_02</span></div>
+      <div class="statusline"><span class="dot amber"></span><span class="st">Roblox disconnected this client (278)</span></div>
+    </div>
+    <div class="acts"><div class="combo game"><span>Pet Simulator 99</span><span>&#x25BC;</span></div><div class="combo fps"><span>60 FPS</span><span>&#x25BC;</span></div><span class="b stop">Stop</span><span class="b remove">Remove</span></div>
+    <div class="facts"><span class="hb check"><span class="sym">&#x26E8;</span> Human check</span><span class="hb follow"><span class="sym">&#x21E2;</span> Joins by following</span><span class="fsay">The human check went unanswered. The window is still open.</span><span class="fb">Last played today</span></div>
+  </div>
+</div>
+<p class="cap">This account already carries the follow mark, so there is no offer. The badge stays after the window closes, until
+this account's next join on this PC.</p>
+
+<h2>3. A refused join</h2>
+<p class="lede">Roblox answered the join with 403 and no check page has been drawn. No badge: the spec sets the badge only when
+a check is on screen or a drop follows one. Launch All and auto-rejoin still leave the account alone. Same in A and B.</p>
+<div class="win w900 brand">
+  <div class="row">
+    <div></div><div class="grip sym">&#x2630;</div><div class="avatar av3"><i></i></div>
+    <div class="namecol">
+      <div class="nameline"><span class="exp sym">&#x25B8;</span><span class="nm">PlumAlt_07</span></div>
+      <div class="statusline"><span class="dot amber"></span><span class="st">Roblox refused this join.</span></div>
+    </div>
+    <div class="acts"><div class="combo game"><span>Pet Simulator 99</span><span>&#x25BC;</span></div><div class="combo fps"><span>60 FPS</span><span>&#x25BC;</span></div><span class="b stop">Stop</span><span class="b remove">Remove</span></div>
+    <div class="facts"><span class="fb robux">310 Robux</span><span class="fb">Last played yesterday</span></div>
+  </div>
+</div>
+
+<h2>4. A lost connection</h2>
+<p class="lede">Seen once in the logs. No badge and no hold: it is not a check. The tail trims at 900 px and the tooltip has it. Same in A and B.</p>
+<div class="win w900 brand">
+  <div class="row">
+    <div></div><div class="grip sym">&#x2630;</div><div class="avatar av4"><i></i></div>
+    <div class="namecol">
+      <div class="nameline"><span class="exp sym">&#x25B8;</span><span class="nm">FigRunner_11</span></div>
+      <div class="statusline"><span class="dot amber"></span><span class="st">Roblox lost the connection to the game server. The window is still open.</span></div>
+    </div>
+    <div class="acts"><div class="combo game"><span>Pet Simulator 99</span><span>&#x25BC;</span></div><div class="combo fps"><span>60 FPS</span><span>&#x25BC;</span></div><span class="b stop">Stop</span><span class="b remove">Remove</span></div>
+    <div class="facts"><span class="fb">Last played today</span><span class="fb muted">farm slot 3</span></div>
+  </div>
+</div>
+<div class="lbl">a drop with a code the logs have not explained prints the number and nothing else</div>
+<div class="win w900 brand">
+  <div class="row">
+    <div></div><div class="grip sym">&#x2630;</div><div class="avatar av4"><i></i></div>
+    <div class="namecol">
+      <div class="nameline"><span class="exp sym">&#x25B8;</span><span class="nm">FigRunner_11</span></div>
+      <div class="statusline"><span class="dot amber"></span><span class="st">Roblox disconnected this client (code 277). The window is still open.</span></div>
+    </div>
+    <div class="acts"><div class="combo game"><span>Pet Simulator 99</span><span>&#x25BC;</span></div><div class="combo fps"><span>60 FPS</span><span>&#x25BC;</span></div><span class="b stop">Stop</span><span class="b remove">Remove</span></div>
+    <div class="facts"><span class="fb">Last played today</span><span class="fb muted">farm slot 3</span></div>
+  </div>
+</div>
+
+<h2>5. The compact row, human check waiting</h2>
+<p class="lede">The compact row has one status line after the game name and no facts line, so no badge and no offer. It is also
+the view left on a second monitor, which is where a check goes unseen.</p>
+<div style="display:flex; gap:28px; align-items:flex-start;">
+  <div>
+    <div class="opt"><span class="id">C1</span><span class="what">The spec's sentence.</span></div>
+    <div class="win w380 brand">
+      <div class="crow"><div class="av"></div><div class="mid"><div class="cn">MangoAlt_04</div><div class="cs">Pet Simulator 99 · Roblox is asking this account for a human check. Clear it in the Roblox app on your phone.</div></div><span class="b stop">Stop</span></div>
+      <div class="crow"><div class="av"></div><div class="mid"><div class="cn">KiwiFarm_02</div><div class="cs">Pet Simulator 99 · In Pet Simulator 99 · 2h</div></div><span class="b stop">Stop</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="opt"><span class="id">C2</span><span class="def">recommended</span><span class="what">The badge's own symbol and word, in its colour.</span></div>
+    <div class="win w380 brand">
+      <div class="crow"><div class="av"></div><div class="mid"><div class="cn">MangoAlt_04</div><div class="cs">Pet Simulator 99 · <span style="color:var(--verify); font-weight:600;"><span class="sym">&#x26E8;</span> Human check</span></div></div><span class="b stop">Stop</span></div>
+      <div class="crow"><div class="av"></div><div class="mid"><div class="cn">KiwiFarm_02</div><div class="cs">Pet Simulator 99 · In Pet Simulator 99 · 2h</div></div><span class="b stop">Stop</span></div>
+    </div>
+  </div>
+</div>
+<p class="cap">C2 fits at 380 px and adds no string: it is the badge text, which the Play as picker already shows in place of the status line for the other four states. B's short line ("Stopped at Roblox's human check") was tried here first and still trimmed. The compact row's status text is one muted colour today; C2 colours this one state, which is new for that row. Where it clears is in the tooltip and on the full row.</p>
+
+<h2>6. The fifth badge beside the other four</h2>
+<p class="lede">Word, symbol and action differ per state, so they can be told apart with colour removed. The fifth shares the
+Needs verification colour (no new theme slot); its word, symbol and action are its own.</p>
+
+<div class="opt"><span class="id">G1</span><span class="what">&#x2611; a ticked box, the "I am human" box.</span></div>
+<div class="lbl">brand</div>
+<div class="strip brand"><span class="hb expired"><span class="sym">&#x26A0;</span> Session expired</span><span class="hb verify"><span class="sym">&#x26BF;</span> Needs verification</span><span class="hb check"><span class="sym">&#x2611;</span> Human check</span><span class="hb limited"><span class="sym">&#x23F3;&#xFE0E;</span> Limited by Roblox</span><span class="hb follow"><span class="sym">&#x21E2;</span> Joins by following</span></div>
+<div class="lbl">flatline (colour removed)</div>
+<div class="strip flatline"><span class="hb expired"><span class="sym">&#x26A0;</span> Session expired</span><span class="hb verify"><span class="sym">&#x26BF;</span> Needs verification</span><span class="hb check"><span class="sym">&#x2611;</span> Human check</span><span class="hb limited"><span class="sym">&#x23F3;&#xFE0E;</span> Limited by Roblox</span><span class="hb follow"><span class="sym">&#x21E2;</span> Joins by following</span></div>
+
+<div class="opt"><span class="id">G2</span><span class="def">recommended</span><span class="what">&#x26E8; a shield with a cross. The frames above use it.</span></div>
+<div class="strip brand"><span class="hb expired"><span class="sym">&#x26A0;</span> Session expired</span><span class="hb verify"><span class="sym">&#x26BF;</span> Needs verification</span><span class="hb check"><span class="sym">&#x26E8;</span> Human check</span><span class="hb limited"><span class="sym">&#x23F3;&#xFE0E;</span> Limited by Roblox</span><span class="hb follow"><span class="sym">&#x21E2;</span> Joins by following</span></div>
+<div class="strip flatline" style="margin-top:6px;"><span class="hb expired"><span class="sym">&#x26A0;</span> Session expired</span><span class="hb verify"><span class="sym">&#x26BF;</span> Needs verification</span><span class="hb check"><span class="sym">&#x26E8;</span> Human check</span><span class="hb limited"><span class="sym">&#x23F3;&#xFE0E;</span> Limited by Roblox</span><span class="hb follow"><span class="sym">&#x21E2;</span> Joins by following</span></div>
+<p class="cap">G1 says "human check" better, and loses on the thing the ladder exists for: at 11 px the ticked box and the squared key of Needs verification are both a small box with a mark in it, they sit side by side in the order, and they share a colour. With colour removed the shield is the one that still reads as a different shape.</p>
+<p class="cap">Both symbols are in Segoe UI Symbol, the font the other four already fall back to (checked 2026-12-10), so neither draws as a colour emoji in the app.</p>
+
+<h2>What these frames assume, beyond the four picks</h2>
+<table class="t">
+  <tr><th>Assumed</th><th>Why</th></tr>
+  <tr><td>The row's dot goes amber for all five states.</td><td>Amber is already the row's "this needs you" colour (expired, the memory warning). Today a running client keeps the active dot whatever it is doing.</td></tr>
+  <tr><td>Badge word "Human check", action "How to clear it".</td><td>The owner's ruling 3 and the spec. The click opens the existing support page.</td></tr>
+  <tr><td>The offer shows on the facts line while the row shows a check and the account has no mark. No dismiss button.</td><td>It goes when the mark is set or when the account next joins. The state is not saved, so it is also gone after a restart.</td></tr>
+  <tr><td>The badge shares the Needs verification colour.</td><td>No new theme slot and no new literal colour; colour is the third carrier after word and symbol.</td></tr>
+</table>
+
+</body>
+</html>

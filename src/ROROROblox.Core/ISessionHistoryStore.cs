@@ -38,6 +38,15 @@ public interface ISessionHistoryStore
     /// </summary>
     Task UpdateGameAsync(Guid id, string? gameName, long? placeId, Guid? privateServerId);
 
+    /// <summary>
+    /// Keep what Roblox's client log said happened to one session (Roadmap Now 1): sets
+    /// <see cref="LaunchSession.LandingReason"/> and <see cref="LaunchSession.LandingCode"/> on the row
+    /// with this id and nothing else. Both null clears them, which is what a join after a cleared check
+    /// does. The end stamp and the outcome hint are untouched, so nothing reaches the stats rollup.
+    /// No-op if the row's been pruned.
+    /// </summary>
+    Task MarkLandingAsync(Guid sessionId, string? reason, int? code);
+
     /// <summary>Drop everything. UI surfaces this behind a confirmation dialog.</summary>
     Task ClearAsync();
 }

@@ -340,6 +340,7 @@ internal static class LibraryPageFixtures
         public Task MarkEndedAsync(Guid sessionId, DateTimeOffset endedAtUtc, string? outcomeHint = null) => Task.CompletedTask;
         public Task MarkOutcomeAsync(Guid sessionId, string outcomeHint) => Task.CompletedTask;
         public Task UpdateGameAsync(Guid id, string? gameName, long? placeId, Guid? privateServerId) => Task.CompletedTask;
+        public Task MarkLandingAsync(Guid sessionId, string? reason, int? code) => Task.CompletedTask;
         public Task ClearAsync() => Task.CompletedTask;
     }
 

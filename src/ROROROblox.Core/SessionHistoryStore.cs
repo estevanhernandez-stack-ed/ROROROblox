@@ -159,6 +159,33 @@ public sealed class SessionHistoryStore : ISessionHistoryStore, IDisposable
         }
     }
 
+    public async Task MarkLandingAsync(Guid sessionId, string? reason, int? code)
+    {
+        await _gate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            var blob = await LoadAsync().ConfigureAwait(false);
+            var idx = blob.Sessions.FindIndex(s => s.Id == sessionId);
+            if (idx < 0)
+            {
+                return; // pruned already; harmless.
+            }
+            var row = blob.Sessions[idx];
+            // A code with no word says nothing, so it is not kept.
+            var next = row with { LandingReason = reason, LandingCode = reason is null ? null : code };
+            if (next == row)
+            {
+                return; // nothing to write
+            }
+            blob.Sessions[idx] = next;
+            await SaveAsync(blob).ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
     public async Task ClearAsync()
     {
         await _gate.WaitAsync().ConfigureAwait(false);

@@ -392,7 +392,12 @@ internal partial class SessionHistoryPage : UserControl, IDisposable
         // before 2026-12-06, the label as text in the language of that day).
         var game = SessionGameLabel.For(row);
         var detail = game ?? Loc.Get("SessionHistoryRow_UnknownGame");
-        if (row.OutcomeHint is { Length: > 0 } hint)
+        // A launch that never ran says so (the hint); a session Roblox's client log explained says
+        // that (Roadmap Now 1). A row has one or the other: a launch that never ran wrote no log.
+        var hint = row.OutcomeHint is { Length: > 0 } never
+            ? never
+            : LandingText.ForHistory(row.LandingReason, row.LandingCode);
+        if (hint is { Length: > 0 })
         {
             detail += $"  ·  {hint}";
         }
@@ -491,7 +496,7 @@ internal partial class SessionHistoryPage : UserControl, IDisposable
             row.IsPrivateServer,
             DisplayDate.TimeOfDay(row.LaunchedAtUtc),
             FormatDuration(row),
-            row.OutcomeHint,
+            hint,
             row.PlaceId is { } placeId && _knownPlaceIds.Contains(placeId)));
 
         return border;

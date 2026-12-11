@@ -28,6 +28,14 @@ namespace ROROROblox.Core;
 /// that label into <see cref="GameName"/> as text, in whatever language was active, so rows already
 /// on disk read false here and carry the text. The App's <c>SessionGameLabel</c> recognises both.
 /// </para>
+/// <para>
+/// <see cref="LandingReason"/> and <see cref="LandingCode"/> (Roadmap Now 1, 2026-12-11) keep what
+/// Roblox's own client log said happened to the session: a human check, a refused join, a disconnect
+/// with its code, a lost connection. A word from <c>SessionLanding</c>, never a line of Roblox's log
+/// and never prose; the History page words it. It is its own field because <see cref="OutcomeHint"/>
+/// means "this launch never ran": the stats backfill treats a row with a hint and no end as one that
+/// never ran, and a session stopped at a check did run. Rows written before the field read null.
+/// </para>
 /// </remarks>
 public sealed record LaunchSession(
     Guid Id,
@@ -41,7 +49,9 @@ public sealed record LaunchSession(
     DateTimeOffset? EndedAtUtc,
     string? OutcomeHint,
     Guid? PrivateServerId = null,
-    bool IsFollow = false)
+    bool IsFollow = false,
+    string? LandingReason = null,
+    int? LandingCode = null)
 {
     /// <summary>
     /// Convenience: how long the session ran. Null if the session is still in flight or never

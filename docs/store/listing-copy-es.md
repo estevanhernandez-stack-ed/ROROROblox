@@ -92,25 +92,36 @@ Problemas conocidos de Roblox — problemas del lado de Roblox, qué hacer y la 
 Volver a unirse si se desconecta: un alt expulsado o atascado fuera del juego se cierra y vuelve a unirse solo, nunca tu cuenta principal
 ```
 
-## What's new in this version (v1.43.1.0, ≤1500 chars)
+## What's new in this version (v1.44.0.0, ≤1500 chars)
 
-> **Synced 2026-12-09** from `whats-new-1.43.1.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-11** from `whats-new-1.44.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.43.1.0
+v1.44.0.0
 
-Restablecimiento para el error 403 de Roblox al iniciar sesión
+RoRoRo ahora dice por qué una cuenta no entró
 
-• Nuevo: a veces el propio cliente de Roblox rechaza el inicio
-  de sesión de todas las cuentas de un PC (error 403). Ahora
-  RoRoRo lo dice en la parte superior de su ventana, y un botón
-  restablece el inicio de sesión guardado de Roblox y vuelve a
-  iniciar. Los juegos que tienes abiertos siguen abiertos.
-• Nuevo: un ajuste, desactivado hasta que lo actives, hace ese
-  restablecimiento por sí solo cuando no hay ningún juego
-  abierto.
-• Nuevo: cuando RoRoRo está detrás de otra ventana, una
-  notificación junto a la bandeja indica dónde está el botón.
+• Nuevo: cuando Roblox detiene una cuenta en su verificación
+  humana, la fila de la cuenta lo dice mientras la ventana
+  sigue abierta, y dice dónde resolverla: en la app de
+  Roblox en tu teléfono.
+• Nuevo: cuando Roblox desconecta una cuenta, la fila
+  muestra el código del propio Roblox y dice si antes una
+  verificación humana quedó sin responder. El historial lo
+  conserva.
+• Nuevo: la alerta de una cuenta que se cayó ahora dice el
+  motivo y sale cuando aparece la verificación, no cuando la
+  ventana por fin se cierra.
+• Nuevo: mientras una cuenta está detenida en una
+  verificación, RoRoRo no la inicia por su cuenta: ni la
+  reentrada automática, ni el inicio de todas las cuentas,
+  ni un plugin. Tu propio clic para iniciarla sigue
+  funcionando.
+
+RoRoRo lee esto del archivo de registro del propio Roblox en
+tu PC y no envía nada nuevo a ningún sitio. Nunca pulsa ni
+escribe en la ventana de Roblox. La verificación la resuelves
+tú.
 
 Sal de RoRoRo antes de actualizar desde la Store: haz clic
 derecho en el icono de la bandeja y elige «Salir». Una

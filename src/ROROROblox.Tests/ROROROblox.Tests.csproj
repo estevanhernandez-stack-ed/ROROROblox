@@ -61,4 +61,9 @@
     <None Include="Fixtures\RobloxStatus\*.json" Link="Fixtures\RobloxStatus\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Marker lines cut from six real Roblox client logs and sanitized (Fixtures\ClientLogs\PROVENANCE.md). -->
+    <None Include="Fixtures\ClientLogs\*.log" Link="Fixtures\ClientLogs\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

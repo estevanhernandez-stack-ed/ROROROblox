@@ -13,8 +13,8 @@
     "tr",
     "id"
   ],
-  "sourceCommit": "034cf3d",
-  "generatedUtc": "2026-12-06T21:59:12+00:00",
+  "sourceCommit": "5a07e6b6",
+  "generatedUtc": "2026-12-11T07:35:43+00:00",
   "sourceOfTruth": "src/ROROROblox.App/Properties/Strings.resx (en) + docs/store/translations/ui-<culture>.json — corrections are edits to the ui-<culture>.json, then re-run gen-culture-resx.py and this script",
   "fields": [
     {
@@ -8390,6 +8390,160 @@
       }
     },
     {
+      "field": "Shell_Status_CheckWaiting",
+      "en": "Stopped at a human check",
+      "translations": {
+        "fr": "Arrêté à une vérification humaine",
+        "de": "Hängt an einer Bot-Prüfung",
+        "ru": "Остановлен на проверке на робота",
+        "pt-br": "Parada em uma verificação humana",
+        "pl": "Zatrzymane na weryfikacji człowieka",
+        "es": "Detenida en una verificación humana",
+        "tr": "İnsan doğrulamasında durdu",
+        "id": "Terhenti di verifikasi manusia"
+      }
+    },
+    {
+      "field": "Shell_Status_JoinRefused",
+      "en": "Roblox refused this join",
+      "translations": {
+        "fr": "Roblox a refusé l'entrée en jeu",
+        "de": "Roblox hat den Beitritt abgelehnt",
+        "ru": "Roblox отклонил подключение",
+        "pt-br": "O Roblox recusou a entrada no jogo",
+        "pl": "Roblox odrzucił próbę dołączenia",
+        "es": "Roblox rechazó la entrada al juego",
+        "tr": "Roblox katılma isteğini reddetti",
+        "id": "Roblox menolak upaya bergabung"
+      }
+    },
+    {
+      "field": "Shell_Status_ConnectionLost",
+      "en": "Lost connection to the game",
+      "translations": {
+        "fr": "Connexion au jeu perdue",
+        "de": "Verbindung zum Spiel verloren",
+        "ru": "Соединение с игрой потеряно",
+        "pt-br": "Conexão com o jogo perdida",
+        "pl": "Utracono połączenie z grą",
+        "es": "Se perdió la conexión con el juego",
+        "tr": "Oyun bağlantısı koptu",
+        "id": "Koneksi ke game terputus"
+      }
+    },
+    {
+      "field": "Shell_Status_Dropped",
+      "en": "Disconnected by Roblox ({0})",
+      "translations": {
+        "fr": "Déconnecté par Roblox ({0})",
+        "de": "Von Roblox getrennt ({0})",
+        "ru": "Отключён Roblox ({0})",
+        "pt-br": "Desconectada pelo Roblox ({0})",
+        "pl": "Rozłączone przez Roblox ({0})",
+        "es": "Desconectada por Roblox ({0})",
+        "tr": "Roblox bağlantıyı kesti ({0})",
+        "id": "Diputus oleh Roblox ({0})"
+      }
+    },
+    {
+      "field": "Shell_Status_WindowStillOpen",
+      "en": "The window is still open.",
+      "translations": {
+        "fr": "La fenêtre est toujours ouverte.",
+        "de": "Das Fenster ist noch offen.",
+        "ru": "Окно всё ещё открыто.",
+        "pt-br": "A janela ainda está aberta.",
+        "pl": "Okno jest nadal otwarte.",
+        "es": "La ventana sigue abierta.",
+        "tr": "Pencere hâlâ açık.",
+        "id": "Jendelanya masih terbuka."
+      }
+    },
+    {
+      "field": "Shell_Landing_ClearOnPhone",
+      "en": "Clear it in the Roblox app on your phone.",
+      "translations": {
+        "fr": "Passez-la dans l'application Roblox sur votre téléphone.",
+        "de": "Löse sie in der Roblox-App auf deinem Handy.",
+        "ru": "Пройдите её в приложении Roblox на телефоне.",
+        "pt-br": "Resolva no app do Roblox no seu celular.",
+        "pl": "Przejdź ją w aplikacji Roblox na telefonie.",
+        "es": "Resuélvela en la app de Roblox en tu teléfono.",
+        "tr": "Telefonundaki Roblox uygulamasından tamamla.",
+        "id": "Selesaikan di aplikasi Roblox di ponselmu."
+      }
+    },
+    {
+      "field": "Shell_Landing_JoinRefused",
+      "en": "Roblox refused this client's attempt to join a game.",
+      "translations": {
+        "fr": "Roblox a refusé la tentative de ce client de rejoindre un jeu.",
+        "de": "Roblox hat den Beitrittsversuch dieses Clients abgelehnt.",
+        "ru": "Roblox отклонил попытку этого клиента подключиться к игре.",
+        "pt-br": "O Roblox recusou a tentativa deste cliente de entrar em um jogo.",
+        "pl": "Roblox odrzucił próbę dołączenia tego klienta do gry.",
+        "es": "Roblox rechazó el intento de este cliente de unirse a un juego.",
+        "tr": "Roblox bu istemcinin oyuna katılma isteğini reddetti.",
+        "id": "Roblox menolak upaya klien ini untuk bergabung ke game."
+      }
+    },
+    {
+      "field": "Shell_Landing_Dropped",
+      "en": "Roblox disconnected this client ({0}).",
+      "translations": {
+        "fr": "Roblox a déconnecté ce client ({0}).",
+        "de": "Roblox hat diesen Client getrennt ({0}).",
+        "ru": "Roblox отключил этот клиент ({0}).",
+        "pt-br": "O Roblox desconectou este cliente ({0}).",
+        "pl": "Roblox rozłączył tego klienta ({0}).",
+        "es": "Roblox desconectó este cliente ({0}).",
+        "tr": "Roblox bu istemcinin bağlantısını kesti ({0}).",
+        "id": "Roblox memutus koneksi klien ini ({0})."
+      }
+    },
+    {
+      "field": "Shell_Landing_ConnectionLost",
+      "en": "Roblox lost the connection to the game server.",
+      "translations": {
+        "fr": "Roblox a perdu la connexion au serveur de jeu.",
+        "de": "Roblox hat die Verbindung zum Spielserver verloren.",
+        "ru": "Roblox потерял соединение с игровым сервером.",
+        "pt-br": "O Roblox perdeu a conexão com o servidor do jogo.",
+        "pl": "Roblox utracił połączenie z serwerem gry.",
+        "es": "Roblox perdió la conexión con el servidor del juego.",
+        "tr": "Roblox oyun sunucusuyla bağlantıyı kaybetti.",
+        "id": "Roblox kehilangan koneksi ke server game."
+      }
+    },
+    {
+      "field": "Shell_Landing_CheckUnanswered",
+      "en": "The human check went unanswered.",
+      "translations": {
+        "fr": "La vérification humaine est restée sans réponse.",
+        "de": "Die Bot-Prüfung blieb unbeantwortet.",
+        "ru": "Проверка на робота осталась без ответа.",
+        "pt-br": "A verificação humana ficou sem resposta.",
+        "pl": "Weryfikacja człowieka pozostała bez odpowiedzi.",
+        "es": "La verificación humana quedó sin responder.",
+        "tr": "İnsan doğrulaması yanıtsız kaldı.",
+        "id": "Verifikasi manusia tidak dijawab."
+      }
+    },
+    {
+      "field": "Shell_Landing_FollowOffer",
+      "en": "Launch this account by following from now on",
+      "translations": {
+        "fr": "Désormais, lancer ce compte en suivant",
+        "de": "Dieses Konto ab jetzt per Folgen starten",
+        "ru": "Отныне запускать этот аккаунт следом",
+        "pt-br": "Iniciar esta conta seguindo de agora em diante",
+        "pl": "Od teraz uruchamiaj to konto przez znajomego",
+        "es": "Iniciar esta cuenta siguiendo a partir de ahora",
+        "tr": "Bundan sonra bu hesabı takip ederek başlat",
+        "id": "Mulai sekarang, luncurkan akun ini dengan mengikuti"
+      }
+    },
+    {
       "field": "Shell_Status_InGame",
       "en": "In a game",
       "translations": {
@@ -8936,6 +9090,20 @@
       }
     },
     {
+      "field": "Shell_Launch_Clause_CheckPending",
+      "en": "{0} at a human check",
+      "translations": {
+        "fr": "{0} en attente de vérification humaine",
+        "de": "{0} mit offener Bot-Prüfung",
+        "ru": "{0} с проверкой на робота",
+        "pt-br": "{0} com verificação humana pendente",
+        "pl": "{0} z oczekującą weryfikacją człowieka",
+        "es": "{0} con verificación humana pendiente",
+        "tr": "{0} insan doğrulamasında",
+        "id": "{0} menunggu verifikasi manusia"
+      }
+    },
+    {
       "field": "Shell_Launch_Clause_Deselected",
       "en": "{0} deselected",
       "translations": {
@@ -9006,6 +9174,20 @@
       }
     },
     {
+      "field": "Shell_Health_HumanCheck",
+      "en": "Human check",
+      "translations": {
+        "fr": "Vérification humaine",
+        "de": "Bot-Prüfung",
+        "ru": "Проверка на робота",
+        "pt-br": "Verificação humana",
+        "pl": "Weryfikacja człowieka",
+        "es": "Verificación humana",
+        "tr": "İnsan doğrulaması",
+        "id": "Verifikasi manusia"
+      }
+    },
+    {
       "field": "Shell_Health_FollowMarked",
       "en": "Joins by following",
       "translations": {
@@ -9045,6 +9227,20 @@
         "es": "Abrir Roblox para esta cuenta",
         "tr": "Bu hesap için Roblox'u aç",
         "id": "Buka Roblox untuk akun ini"
+      }
+    },
+    {
+      "field": "Shell_Health_Action_HowToClear",
+      "en": "How to clear it",
+      "translations": {
+        "fr": "Comment la passer",
+        "de": "So löst du sie",
+        "ru": "Как её пройти",
+        "pt-br": "Como resolver",
+        "pl": "Jak ją przejść",
+        "es": "Cómo resolverla",
+        "tr": "Nasıl tamamlanır",
+        "id": "Cara menyelesaikannya"
       }
     },
     {
@@ -17812,6 +18008,34 @@
       }
     },
     {
+      "field": "RobloxLine_SignInRefused",
+      "en": "Roblox refused the sign-in on this PC (Error 403). Resetting Roblox's saved sign-in has fixed this before.",
+      "translations": {
+        "fr": "Roblox a refusé la connexion sur ce PC (erreur 403). Réinitialiser la connexion enregistrée de Roblox a déjà permis de régler ce problème.",
+        "de": "Roblox hat die Anmeldung auf diesem PC abgelehnt (Fehler 403). Das Zurücksetzen der gespeicherten Roblox-Anmeldung hat das schon einmal behoben.",
+        "ru": "Roblox отклонил вход на этом ПК (ошибка 403). Сброс сохранённого входа Roblox уже помогал в таких случаях.",
+        "pt-br": "O Roblox recusou o login neste PC (erro 403). Redefinir o login salvo do Roblox já resolveu isso antes.",
+        "pl": "Roblox odrzucił logowanie na tym komputerze (błąd 403). Zresetowanie zapisanego logowania Roblox już to naprawiało.",
+        "es": "Roblox rechazó el inicio de sesión en este PC (error 403). Restablecer el inicio de sesión guardado de Roblox ya lo ha solucionado antes.",
+        "tr": "Roblox bu bilgisayarda girişi reddetti (403 hatası). Roblox'un kayıtlı girişini sıfırlamak bunu daha önce düzeltti.",
+        "id": "Roblox menolak login di PC ini (Error 403). Mereset login tersimpan milik Roblox pernah memperbaikinya."
+      }
+    },
+    {
+      "field": "Shell_Status_SignInRefused",
+      "en": "Roblox refused the sign-in.",
+      "translations": {
+        "fr": "Roblox a refusé la connexion.",
+        "de": "Roblox hat die Anmeldung abgelehnt.",
+        "ru": "Roblox отклонил вход.",
+        "pt-br": "O Roblox recusou o login.",
+        "pl": "Roblox odrzucił logowanie.",
+        "es": "Roblox rechazó el inicio de sesión.",
+        "tr": "Roblox girişi reddetti.",
+        "id": "Roblox menolak login."
+      }
+    },
+    {
       "field": "RobloxLine_WhatChanged",
       "en": "What changed",
       "translations": {
@@ -18131,6 +18355,244 @@
         "es": "Consulta la página de estado de Roblox y lee cuánta gente hay en tus juegos guardados. La consulta del estado va a Status.io, un tercero que aloja la página para Roblox. No se envía nada sobre ti ni sobre tus cuentas.",
         "tr": "Roblox'un durum sayfasına bakar ve kayıtlı oyunlarında kaç kişi olduğunu okur. Durum kontrolü, sayfayı Roblox için barındıran üçüncü taraf Status.io'ya gider. Senin ya da hesaplarınla ilgili hiçbir şey gönderilmez.",
         "id": "Memeriksa halaman status Roblox dan membaca berapa banyak orang di game tersimpanmu. Pemeriksaan status dikirim ke Status.io, pihak ketiga yang menghosting halaman itu untuk Roblox. Tidak ada data tentang kamu atau akunmu yang dikirim."
+      }
+    },
+    {
+      "field": "SettingsPage_AutoResetRobloxSignIn",
+      "en": "Reset Roblox's sign-in automatically when no game is open.",
+      "translations": {
+        "fr": "Réinitialiser automatiquement la connexion de Roblox quand aucun jeu n'est ouvert.",
+        "de": "Roblox-Anmeldung automatisch zurücksetzen, wenn kein Spiel offen ist.",
+        "ru": "Автоматически сбрасывать вход Roblox, когда нет открытых игр.",
+        "pt-br": "Redefinir o login do Roblox automaticamente quando nenhum jogo estiver aberto.",
+        "pl": "Resetuj logowanie Roblox automatycznie, gdy żadna gra nie jest otwarta.",
+        "es": "Restablecer el inicio de sesión de Roblox automáticamente cuando no haya ningún juego abierto.",
+        "tr": "Hiçbir oyun açık değilken Roblox girişini otomatik olarak sıfırla.",
+        "id": "Reset login Roblox secara otomatis saat tidak ada game yang terbuka."
+      }
+    },
+    {
+      "field": "SettingsPage_AutoResetRobloxSignIn_Description",
+      "en": "When Roblox refuses the sign-in on this PC (Error 403) and no Roblox game window is open, RoRoRo closes Roblox's background clients, sets Roblox's saved sign-in file aside and launches again without asking. With a game open, it asks first.",
+      "translations": {
+        "fr": "Quand Roblox refuse la connexion sur ce PC (erreur 403) et qu'aucune fenêtre Roblox n'est ouverte, RoRoRo ferme les clients Roblox en arrière-plan, met de côté le fichier de connexion enregistré de Roblox et relance sans demander. Si un jeu est ouvert, il demande d'abord.",
+        "de": "Wenn Roblox die Anmeldung auf diesem PC ablehnt (Fehler 403) und kein Roblox-Fenster offen ist, schließt RoRoRo die Hintergrund-Clients von Roblox, legt die gespeicherte Anmeldedatei von Roblox beiseite und startet ohne Nachfrage erneut. Ist ein Spiel offen, fragt es zuerst.",
+        "ru": "Если Roblox отклоняет вход на этом ПК (ошибка 403) и нет ни одного открытого окна Roblox, RoRoRo закрывает фоновые клиенты Roblox, откладывает в сторону файл сохранённого входа Roblox и запускает снова без вопросов. Если игра открыта, сначала спрашивает.",
+        "pt-br": "Quando o Roblox recusa o login neste PC (erro 403) e nenhuma janela do Roblox está aberta, o RoRoRo fecha os clientes do Roblox em segundo plano, separa o arquivo de login salvo do Roblox e inicia de novo sem perguntar. Com um jogo aberto, ele pergunta primeiro.",
+        "pl": "Gdy Roblox odrzuca logowanie na tym komputerze (błąd 403) i żadne okno Roblox nie jest otwarte, RoRoRo zamyka klienty Roblox działające w tle, odkłada na bok plik zapisanego logowania Roblox i uruchamia ponownie bez pytania. Przy otwartej grze najpierw pyta.",
+        "es": "Cuando Roblox rechaza el inicio de sesión en este PC (error 403) y no hay ninguna ventana de Roblox abierta, RoRoRo cierra los clientes de Roblox en segundo plano, aparta el archivo de inicio de sesión guardado de Roblox y vuelve a iniciar sin preguntar. Con un juego abierto, pregunta primero.",
+        "tr": "Roblox bu bilgisayarda girişi reddettiğinde (403 hatası) ve hiçbir Roblox penceresi açık olmadığında RoRoRo, Roblox'un arka plandaki istemcilerini kapatır, Roblox'un kayıtlı giriş dosyasını kenara alır ve sormadan yeniden başlatır. Açık bir oyun varsa önce sorar.",
+        "id": "Saat Roblox menolak login di PC ini (Error 403) dan tidak ada jendela Roblox yang terbuka, RoRoRo menutup klien Roblox di latar belakang, menyisihkan file login tersimpan milik Roblox, lalu meluncurkan lagi tanpa bertanya. Kalau ada game yang terbuka, RoRoRo bertanya dulu."
+      }
+    },
+    {
+      "field": "RobloxLine_SignInResetting",
+      "en": "Resetting Roblox's sign-in.",
+      "translations": {
+        "fr": "Réinitialisation de la connexion de Roblox.",
+        "de": "Die Roblox-Anmeldung wird zurückgesetzt.",
+        "ru": "Идёт сброс входа Roblox.",
+        "pt-br": "Redefinindo o login do Roblox.",
+        "pl": "Resetowanie logowania Roblox.",
+        "es": "Restableciendo el inicio de sesión de Roblox.",
+        "tr": "Roblox girişi sıfırlanıyor.",
+        "id": "Mereset login Roblox."
+      }
+    },
+    {
+      "field": "RobloxLine_SignInReset",
+      "en": "Roblox's sign-in was reset. {0} is signed in.",
+      "translations": {
+        "fr": "La connexion de Roblox a été réinitialisée. {0} est connecté.",
+        "de": "Die Roblox-Anmeldung wurde zurückgesetzt. {0} ist angemeldet.",
+        "ru": "Вход Roblox сброшен. Выполнен вход: {0}.",
+        "pt-br": "O login do Roblox foi redefinido. {0} está conectado.",
+        "pl": "Logowanie Roblox zostało zresetowane. Zalogowano jako {0}.",
+        "es": "Se restableció el inicio de sesión de Roblox. {0} ha iniciado sesión.",
+        "tr": "Roblox girişi sıfırlandı. {0} giriş yaptı.",
+        "id": "Login Roblox sudah direset. {0} sudah masuk."
+      }
+    },
+    {
+      "field": "RobloxLine_SignInStillRefused",
+      "en": "The reset did not clear it. Roblox still refuses the sign-in on this PC. Reinstalling Roblox has fixed that before.",
+      "translations": {
+        "fr": "La réinitialisation n'a rien changé. Roblox refuse toujours la connexion sur ce PC. Réinstaller Roblox a déjà permis de régler ce problème.",
+        "de": "Das Zurücksetzen hat es nicht behoben. Roblox lehnt die Anmeldung auf diesem PC weiterhin ab. Eine Neuinstallation von Roblox hat das schon einmal behoben.",
+        "ru": "Сброс не помог. Roblox по-прежнему отклоняет вход на этом ПК. Переустановка Roblox уже помогала.",
+        "pt-br": "A redefinição não resolveu. O Roblox ainda recusa o login neste PC. Reinstalar o Roblox já resolveu isso antes.",
+        "pl": "Reset tego nie naprawił. Roblox nadal odrzuca logowanie na tym komputerze. Ponowna instalacja Roblox już to naprawiała.",
+        "es": "El restablecimiento no lo solucionó. Roblox sigue rechazando el inicio de sesión en este PC. Reinstalar Roblox ya lo ha solucionado antes.",
+        "tr": "Sıfırlama sorunu gidermedi. Roblox bu bilgisayarda girişi hâlâ reddediyor. Roblox'u yeniden yüklemek bunu daha önce düzeltti.",
+        "id": "Reset tidak memperbaikinya. Roblox masih menolak login di PC ini. Menginstal ulang Roblox pernah memperbaikinya."
+      }
+    },
+    {
+      "field": "RobloxLine_SignInStillRefusedGamesOpen",
+      "en": "The reset did not clear it with Roblox windows open. Closing every Roblox window and resetting has fixed this before.",
+      "translations": {
+        "fr": "La réinitialisation n'a rien changé avec des fenêtres Roblox ouvertes. Fermer toutes les fenêtres Roblox et réinitialiser a déjà permis de régler ce problème.",
+        "de": "Das Zurücksetzen hat es bei offenen Roblox-Fenstern nicht behoben. Alle Roblox-Fenster zu schließen und zurückzusetzen hat das schon einmal behoben.",
+        "ru": "Сброс не помог при открытых окнах Roblox. Закрытие всех окон Roblox и сброс уже помогали.",
+        "pt-br": "A redefinição não resolveu com janelas do Roblox abertas. Fechar todas as janelas do Roblox e redefinir já resolveu isso antes.",
+        "pl": "Reset tego nie naprawił przy otwartych oknach Roblox. Zamknięcie wszystkich okien Roblox i reset już to naprawiały.",
+        "es": "El restablecimiento no lo solucionó con ventanas de Roblox abiertas. Cerrar todas las ventanas de Roblox y restablecer ya lo ha solucionado antes.",
+        "tr": "Sıfırlama, Roblox pencereleri açıkken sorunu gidermedi. Tüm Roblox pencerelerini kapatıp sıfırlamak bunu daha önce düzeltti.",
+        "id": "Reset tidak memperbaikinya saat jendela Roblox terbuka. Menutup semua jendela Roblox lalu mereset pernah memperbaikinya."
+      }
+    },
+    {
+      "field": "RobloxLine_SignInClientsStillRunning",
+      "en": "A Roblox window is still open, so nothing was reset. Close it, then try again.",
+      "translations": {
+        "fr": "Une fenêtre Roblox est encore ouverte, donc rien n'a été réinitialisé. Fermez-la, puis réessayez.",
+        "de": "Ein Roblox-Fenster ist noch offen, daher wurde nichts zurückgesetzt. Schließe es und versuche es erneut.",
+        "ru": "Окно Roblox всё ещё открыто, поэтому ничего не сброшено. Закройте его и повторите.",
+        "pt-br": "Uma janela do Roblox ainda está aberta, então nada foi redefinido. Feche-a e tente de novo.",
+        "pl": "Okno Roblox jest nadal otwarte, więc nic nie zresetowano. Zamknij je i spróbuj ponownie.",
+        "es": "Aún hay una ventana de Roblox abierta, así que no se restableció nada. Ciérrala y vuelve a intentarlo.",
+        "tr": "Bir Roblox penceresi hâlâ açık, bu yüzden hiçbir şey sıfırlanmadı. Kapat ve yeniden dene.",
+        "id": "Masih ada jendela Roblox yang terbuka, jadi tidak ada yang direset. Tutup dulu, lalu coba lagi."
+      }
+    },
+    {
+      "field": "RobloxLine_SignInFileBusy",
+      "en": "Roblox's saved sign-in file could not be moved, so nothing was reset. Try again.",
+      "translations": {
+        "fr": "Le fichier de connexion enregistré de Roblox n'a pas pu être déplacé, donc rien n'a été réinitialisé. Réessayez.",
+        "de": "Die gespeicherte Anmeldedatei von Roblox ließ sich nicht verschieben, daher wurde nichts zurückgesetzt. Versuche es erneut.",
+        "ru": "Не удалось переместить файл сохранённого входа Roblox, поэтому ничего не сброшено. Повторите попытку.",
+        "pt-br": "Não foi possível mover o arquivo de login salvo do Roblox, então nada foi redefinido. Tente de novo.",
+        "pl": "Nie udało się przenieść pliku zapisanego logowania Roblox, więc nic nie zresetowano. Spróbuj ponownie.",
+        "es": "No se pudo mover el archivo de inicio de sesión guardado de Roblox, así que no se restableció nada. Vuelve a intentarlo.",
+        "tr": "Roblox'un kayıtlı giriş dosyası taşınamadı, bu yüzden hiçbir şey sıfırlanmadı. Yeniden dene.",
+        "id": "File login tersimpan milik Roblox tidak bisa dipindahkan, jadi tidak ada yang direset. Coba lagi."
+      }
+    },
+    {
+      "field": "RobloxLine_SignInResetAction",
+      "en": "Reset Roblox's sign-in",
+      "translations": {
+        "fr": "Réinitialiser la connexion de Roblox",
+        "de": "Roblox-Anmeldung zurücksetzen",
+        "ru": "Сбросить вход Roblox",
+        "pt-br": "Redefinir o login do Roblox",
+        "pl": "Zresetuj logowanie Roblox",
+        "es": "Restablecer el inicio de sesión de Roblox",
+        "tr": "Roblox girişini sıfırla",
+        "id": "Reset login Roblox"
+      }
+    },
+    {
+      "field": "RobloxLine_SignInResetAction_Close_one",
+      "en": "Close {0} Roblox window and reset",
+      "translations": {
+        "fr": "Fermer {0} fenêtre Roblox et réinitialiser",
+        "de": "{0} Roblox-Fenster schließen und zurücksetzen",
+        "ru": "Закрыть {0} окно Roblox и сбросить",
+        "pt-br": "Fechar {0} janela do Roblox e redefinir",
+        "pl": "Zamknij {0} okno Roblox i zresetuj",
+        "es": "Cerrar {0} ventana de Roblox y restablecer",
+        "tr": "{0} Roblox penceresini kapat ve sıfırla",
+        "id": "Tutup {0} jendela Roblox lalu reset"
+      }
+    },
+    {
+      "field": "RobloxLine_SignInResetAction_Close_other",
+      "en": "Close {0} Roblox windows and reset",
+      "translations": {
+        "fr": "Fermer {0} fenêtres Roblox et réinitialiser",
+        "de": "{0} Roblox-Fenster schließen und zurücksetzen",
+        "ru": "Закрыть {0} окон Roblox и сбросить",
+        "pt-br": "Fechar {0} janelas do Roblox e redefinir",
+        "pl": "Zamknij {0} okien Roblox i zresetuj",
+        "es": "Cerrar {0} ventanas de Roblox y restablecer",
+        "tr": "{0} Roblox penceresini kapat ve sıfırla",
+        "id": "Tutup {0} jendela Roblox lalu reset"
+      }
+    },
+    {
+      "field": "RobloxLine_SignInResetAction_Close_few",
+      "en": "Close {0} Roblox windows and reset",
+      "translations": {
+        "fr": "Fermer {0} fenêtres Roblox et réinitialiser",
+        "de": "{0} Roblox-Fenster schließen und zurücksetzen",
+        "ru": "Закрыть {0} окна Roblox и сбросить",
+        "pt-br": "Fechar {0} janelas do Roblox e redefinir",
+        "pl": "Zamknij {0} okna Roblox i zresetuj",
+        "es": "Cerrar {0} ventanas de Roblox y restablecer",
+        "tr": "{0} Roblox penceresini kapat ve sıfırla",
+        "id": "Tutup {0} jendela Roblox lalu reset"
+      }
+    },
+    {
+      "field": "RobloxLine_SignInResetAction_Close_many",
+      "en": "Close {0} Roblox windows and reset",
+      "translations": {
+        "fr": "Fermer {0} fenêtres Roblox et réinitialiser",
+        "de": "{0} Roblox-Fenster schließen und zurücksetzen",
+        "ru": "Закрыть {0} окон Roblox и сбросить",
+        "pt-br": "Fechar {0} janelas do Roblox e redefinir",
+        "pl": "Zamknij {0} okien Roblox i zresetuj",
+        "es": "Cerrar {0} ventanas de Roblox y restablecer",
+        "tr": "{0} Roblox penceresini kapat ve sıfırla",
+        "id": "Tutup {0} jendela Roblox lalu reset"
+      }
+    },
+    {
+      "field": "RobloxLine_SignInResetAuto",
+      "en": "Roblox refused the sign-in on this PC, so its saved sign-in was reset. {0} is signed in.",
+      "translations": {
+        "fr": "Roblox a refusé la connexion sur ce PC, donc sa connexion enregistrée a été réinitialisée. {0} est connecté.",
+        "de": "Roblox hat die Anmeldung auf diesem PC abgelehnt, daher wurde die gespeicherte Roblox-Anmeldung zurückgesetzt. {0} ist angemeldet.",
+        "ru": "Roblox отклонил вход на этом ПК, поэтому сохранённый вход Roblox был сброшен. Выполнен вход: {0}.",
+        "pt-br": "O Roblox recusou o login neste PC, então o login salvo dele foi redefinido. {0} está conectado.",
+        "pl": "Roblox odrzucił logowanie na tym komputerze, więc jego zapisane logowanie zostało zresetowane. Zalogowano jako {0}.",
+        "es": "Roblox rechazó el inicio de sesión en este PC, así que se restableció su inicio de sesión guardado. {0} ha iniciado sesión.",
+        "tr": "Roblox bu bilgisayarda girişi reddetti, bu yüzden kayıtlı girişi sıfırlandı. {0} giriş yaptı.",
+        "id": "Roblox menolak login di PC ini, jadi login tersimpannya direset. {0} sudah masuk."
+      }
+    },
+    {
+      "field": "RobloxLine_SignInOptIn",
+      "en": "Do this automatically next time",
+      "translations": {
+        "fr": "Le faire automatiquement la prochaine fois",
+        "de": "Beim nächsten Mal automatisch machen",
+        "ru": "Делать это автоматически в следующий раз",
+        "pt-br": "Fazer isso automaticamente da próxima vez",
+        "pl": "Rób to automatycznie następnym razem",
+        "es": "Hacerlo automáticamente la próxima vez",
+        "tr": "Bir dahaki sefere bunu otomatik yap",
+        "id": "Lakukan otomatis lain kali"
+      }
+    },
+    {
+      "field": "SignInToast_Title",
+      "en": "Roblox refused the sign-in on this PC (Error 403)",
+      "translations": {
+        "fr": "Roblox a refusé la connexion sur ce PC (erreur 403)",
+        "de": "Roblox hat die Anmeldung auf diesem PC abgelehnt (Fehler 403)",
+        "ru": "Roblox отклонил вход на этом ПК (ошибка 403)",
+        "pt-br": "O Roblox recusou o login neste PC (erro 403)",
+        "pl": "Roblox odrzucił logowanie na tym komputerze (błąd 403)",
+        "es": "Roblox rechazó el inicio de sesión en este PC (error 403)",
+        "tr": "Roblox bu bilgisayarda girişi reddetti (403 hatası)",
+        "id": "Roblox menolak login di PC ini (Error 403)"
+      }
+    },
+    {
+      "field": "SignInToast_Body",
+      "en": "Resetting Roblox's saved sign-in has fixed this before. Click here to open RoRoRo, then press \"{0}\".",
+      "translations": {
+        "fr": "Réinitialiser la connexion enregistrée de Roblox a déjà permis de régler ce problème. Cliquez ici pour ouvrir RoRoRo, puis cliquez sur « {0} ».",
+        "de": "Das Zurücksetzen der gespeicherten Roblox-Anmeldung hat das schon einmal behoben. Klicke hier, um RoRoRo zu öffnen, und klicke dann auf „{0}“.",
+        "ru": "Сброс сохранённого входа Roblox уже помогал в таких случаях. Нажмите здесь, чтобы открыть RoRoRo, затем нажмите «{0}».",
+        "pt-br": "Redefinir o login salvo do Roblox já resolveu isso antes. Clique aqui para abrir o RoRoRo e depois clique em \"{0}\".",
+        "pl": "Zresetowanie zapisanego logowania Roblox już to naprawiało. Kliknij tutaj, aby otworzyć RoRoRo, a potem kliknij \"{0}\".",
+        "es": "Restablecer el inicio de sesión guardado de Roblox ya lo ha solucionado antes. Haz clic aquí para abrir RoRoRo y luego pulsa \"{0}\".",
+        "tr": "Roblox'un kayıtlı girişini sıfırlamak bunu daha önce düzeltti. RoRoRo'yu açmak için buraya tıkla, ardından \"{0}\" düğmesine bas.",
+        "id": "Mereset login tersimpan milik Roblox pernah memperbaikinya. Klik di sini untuk membuka RoRoRo, lalu tekan \"{0}\"."
       }
     }
   ]

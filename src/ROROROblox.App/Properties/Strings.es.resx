@@ -1806,6 +1806,39 @@
   <data name="Shell_Status_SignInAgain" xml:space="preserve">
     <value>Roblox rechaza esta cuenta: inicia sesión de nuevo</value>
   </data>
+  <data name="Shell_Status_CheckWaiting" xml:space="preserve">
+    <value>Detenida en una verificación humana</value>
+  </data>
+  <data name="Shell_Status_JoinRefused" xml:space="preserve">
+    <value>Roblox rechazó la entrada al juego</value>
+  </data>
+  <data name="Shell_Status_ConnectionLost" xml:space="preserve">
+    <value>Se perdió la conexión con el juego</value>
+  </data>
+  <data name="Shell_Status_Dropped" xml:space="preserve">
+    <value>Desconectada por Roblox ({0})</value>
+  </data>
+  <data name="Shell_Status_WindowStillOpen" xml:space="preserve">
+    <value>La ventana sigue abierta.</value>
+  </data>
+  <data name="Shell_Landing_ClearOnPhone" xml:space="preserve">
+    <value>Resuélvela en la app de Roblox en tu teléfono.</value>
+  </data>
+  <data name="Shell_Landing_JoinRefused" xml:space="preserve">
+    <value>Roblox rechazó el intento de este cliente de unirse a un juego.</value>
+  </data>
+  <data name="Shell_Landing_Dropped" xml:space="preserve">
+    <value>Roblox desconectó este cliente ({0}).</value>
+  </data>
+  <data name="Shell_Landing_ConnectionLost" xml:space="preserve">
+    <value>Roblox perdió la conexión con el servidor del juego.</value>
+  </data>
+  <data name="Shell_Landing_CheckUnanswered" xml:space="preserve">
+    <value>La verificación humana quedó sin responder.</value>
+  </data>
+  <data name="Shell_Landing_FollowOffer" xml:space="preserve">
+    <value>Iniciar esta cuenta siguiendo a partir de ahora</value>
+  </data>
   <data name="Shell_Status_InGame" xml:space="preserve">
     <value>En un juego</value>
   </data>
@@ -1923,6 +1956,9 @@
   <data name="Shell_Launch_Clause_Limited" xml:space="preserve">
     <value>{0} limitadas</value>
   </data>
+  <data name="Shell_Launch_Clause_CheckPending" xml:space="preserve">
+    <value>{0} con verificación humana pendiente</value>
+  </data>
   <data name="Shell_Launch_Clause_Deselected" xml:space="preserve">
     <value>{0} sin seleccionar</value>
   </data>
@@ -1938,6 +1974,9 @@
   <data name="Shell_Health_SignInAgain" xml:space="preserve">
     <value>Inicia sesión de nuevo</value>
   </data>
+  <data name="Shell_Health_HumanCheck" xml:space="preserve">
+    <value>Verificación humana</value>
+  </data>
   <data name="Shell_Health_FollowMarked" xml:space="preserve">
     <value>Se une siguiendo</value>
   </data>
@@ -1946,6 +1985,9 @@
   </data>
   <data name="Shell_Health_Action_OpenRoblox" xml:space="preserve">
     <value>Abrir Roblox para esta cuenta</value>
+  </data>
+  <data name="Shell_Health_Action_HowToClear" xml:space="preserve">
+    <value>Cómo resolverla</value>
   </data>
   <data name="Shell_Health_Action_ToggleMark" xml:space="preserve">
     <value>Alternar la marca</value>
