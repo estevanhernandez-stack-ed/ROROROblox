@@ -1,0 +1,56 @@
+# Run Brief: release-smoke-gate
+
+## Ask
+"Well, we need to make sure that when we do the fully automated releases that there is fully automated smoke testing. I think we have the tools available to do that, and if we don't, we can build them."
+
+"yes, do it next, spec it through Cart"
+
+## Source
+- **Kind:** the owner's requirement after 1.44.0.0 shipped with its built binary never started; planned from repo reality
+- **Location:** `evidence.md` and `design.md` in this folder. Reshapes `docs/roadmap.md` > Now 4 (the rehearsal lane) and is pulled ahead of Now 2 and 3 on the owner's word, 2026-12-11. Dashboard decision `xrL28nlhGp0jjMDT2Kxx`.
+
+## Intent
+No RoRoRo package reaches the Store commit until a script has started those exact bytes, walked the app and watched it exit cleanly, and a release run that cannot do that stops and says so instead of shipping on the unit suite alone.
+
+## Done when
+- One command takes a built package and answers pass, fail or could-not-run, with a report that names the package's SHA-256.
+- Pass means: the manifest matches the stamp, the app started on a test folder, the version it logged is the stamp, the log holds no error and no unlisted warning, every routed surface opened and closed in English, the other eight languages each showed their own words, the app exited cleanly on an outside close, and the owner's real data folder, registry values and Roblox folders did not change.
+- Every check has been watched failing on bits broken for the purpose.
+- The real packages have been installed and started on a machine that has never had RoRoRo, x64 and arm64, without the owner's PC being free.
+- A release's new surface can be shown in the running app without a real Roblox event, with no test-only code in the shipped binary, or the owner has ruled on the fallback.
+- One command answers whether a published version is live on the Store catalog for both architectures, on GitHub Latest and on the update feed.
+- The release playbook has the phase, and it says what an unattended run does when the smoke cannot run.
+
+## Out of scope
+- Anything against roblox.com, a real Roblox client or a real account. The smoke launches no account, ever.
+- The owner's real `accounts.dat`, and any run while his RoRoRo or any Roblox client is up on this PC.
+- Rehearsing a Store update landing over a running install, the Velopack N-1 to N update before publish, and the "does a dev-signed N+1 install over Store N" question: Roadmap Now 4 keeps them.
+- Themes, pixel comparison against mocks, and Store screenshots: the capture harness already does these and the gate does not need them.
+- A testers call. The owner's call, unchanged.
+- Changes to the store-listing-console beyond one refusal (item 13, held for his word).
+
+## Inferred
+Each line is something the owner did not say.
+- The gate runs the bytes inside the `.msix`, unpacked, not `dist/staging`. (from: `build-msix.ps1` deletes and rebuilds `dist/staging` on every build, so after a release it holds the sideload payload only; `evidence.md`)
+- Three answers, not two: pass, fail (the bits are bad), could-not-run (the machine was busy or the lane is missing). Only pass opens the Store commit. (from: his rule, "a release run that cannot complete the smoke stops before the Store commit")
+- The local run refuses while any `RobloxPlayerBeta` is up, not only while RoRoRo is. (from: a RoRoRo start acts on Roblox processes; the #309 rule in `CLAUDE.md`; the 2026-11-17 run that ended a tray client)
+- Because of that refusal, the lane an unattended release depends on is the isolated one, and the local run is the fast first look when the PC is free. (from: the owner's clients are usually running; my reading, open question 1)
+- Seeded accounts run with the network cut, so a made-up cookie is never sent to Roblox. The online pass runs on an empty profile. (from: "no automation against roblox.com"; the facts and presence lanes carry cookies; open question 2)
+- UI driving is `capture-ui.ps1` and its route file, extended. Not the dev connector's UI tools: those drive Ur Task's windows only. (from: `evidence.md`, read from the sibling repo's source)
+- Warnings are held by an allow-list in the repo, each entry dated with its reason; an unlisted warning fails the run. The list is seeded from a measured run, not from memory. (from: the "validate a log field before citing it" rule)
+- The new-surface rehearsal uses a stand-in client and fixture logs on the isolated machine, with no seam in the product. A gated override in the product is the fallback and needs the owner's ruling. (from: scope item 2's "cannot be reached in a shipped build"; open question 5)
+- Until an arm64 lane exists, the report says "arm64 package: not started" in those words and the submission packet repeats it. (from: this PC is AMD64; his rule against calling a run fully autonomous without naming what was never started)
+- A waiver is the owner's word only, recorded in the packet in his words. (from: the 1.41 update-day ruling, same shape)
+- Reports and evidence frames live under `dist/smoke/`, which is ignored by git. (from: the rule that captures stay out of the public repo)
+
+## Open questions for the owner
+Each has a recommendation; the run list marks which items wait on which.
+1. **Which machine does the gate rely on when this PC is busy: a GitHub runner, Windows Sandbox, or neither?** Recommended: spike both (items 8 and 9, an hour each), then the runner for the gate and Sandbox for watched rehearsals. Neither is assumed to work.
+2. **Seeded pass with the network cut?** Recommended: yes.
+3. **Refuse the local run while any Roblox client is up?** Recommended: yes. The cost is that on a farming day the local run answers could-not-run.
+4. **arm64 named as "not started" until the arm lane lands?** Recommended: yes, and the arm runner is part of the runner spike.
+5. **If the stand-in client cannot raise a new surface, may the product carry an override that only a test-data run honours?** Recommended: decide after spike 10; the default is no.
+6. **How do the unsigned Store packages reach a runner: a temporary asset on the draft release, removed before publish, or a rebuild on the runner (same source, different bytes)?** Recommended: decide after spike 8.
+
+## Mode
+attended, spec only. Stopped at the brief and list for the owner's review. Nothing built, nothing started, nothing pushed.
