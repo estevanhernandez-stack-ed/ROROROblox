@@ -22,10 +22,6 @@ name: smoke-lane
 
 on:
   workflow_dispatch:
-  # TEMPORARY while the lane is built: a workflow off the default branch cannot be started by
-  # hand. Removed before the pull request.
-  push:
-    branches: [feat/smoke-installed-lane]
 
 permissions:
   contents: read

@@ -523,6 +523,13 @@ whole smoke with `-Tag HEAD -RequireTagCommit -Installed`, then `smoke-gate.ps1 
 | Left on the runner | no package, no data folder | the same |
 | Whole job | 8 min 37 s | 9 min 23 s |
 
+Run 48883096592 at `b98ccb0c` repeated it with the workflow's last two additions: both runners
+green again (37 passed, 0 not run, gate pass, break caught), the four self-tests passed on each,
+and the check that fails the job when a RoRoRo package or data folder is left on the runner read
+none. While the lane was being built the workflow also ran on every push to its branch, because
+a workflow that is not yet on the default branch cannot be started by hand; that trigger is
+gone, so **the first run started by hand has not happened** and waits for the merge.
+
 "0 not run" is the first report in which nothing is left out: both unpacked passes, the nine
 languages and the installed package, on both architectures.
 
