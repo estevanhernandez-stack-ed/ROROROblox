@@ -150,8 +150,79 @@ Each row is a run that had to fail and did. The unbroken package exits 0 before 
 | Another commit passes | self-test fails |
 | A ref that names nothing is compared anyway | self-test fails |
 
-Not yet watched failing: an error or an unlisted warning in a real log, an unclean exit, a write
-into the real data folder, a renamed route, a missing culture folder. Those are item 7's.
+### With `scripts/smoke/breaks.ps1` (item 7)
+
+The script runs the good package, then one smoke per break, and exits 0 only when the good one
+passed and every break failed on the check it was aimed at, with the expected words in that
+check's evidence. A break is a flag, a repacked package with a file removed, or a throwaway copy
+of the smoke script with one piece of text replaced (`scripts/smoke-release.break-<name>.ps1`,
+ignored by git and deleted afterwards; a replacement whose anchor is not found exactly once is
+reported as NOT APPLIED, not as caught). Reports go to a temp folder, never `dist/smoke`.
+
+Three runs. The first, on the shipped 1.44 Store x64 package, caught five of seven and the two
+that got through were both worth having (below). The second, on the same package after the fix,
+caught four of four seeded breaks. The third, on a package built from this tree (SHA-256
+`8a0032b3...`, needed for the two new routes), caught ten of ten; the access-denied break was
+added after it and run alone. Every row is from the third run unless it says otherwise.
+
+| Break | Failed on | Evidence |
+|---|---|---|
+| (the good package) | nothing | exit 0, 25 checks passed, 2 not run |
+| The good package asked for as 1.44.1.0 | Manifest, File version, Logged version | "version is '1.44.0.0', expected '1.44.1.0'" |
+| `ROROROblox.Core.dll` removed from the package | It started | "the process exited with code -532462766" |
+| One route asks for an id the app does not have (`NavAccountsRenamed`) | Walk | "14 of 15 OK; not opened: 03a preferences-accounts; ... no [ListItem] with aid='NavAccountsRenamed'" |
+| One route closes its dialog and leaves the Settings window open | Walk | "not opened: 25 import-accounts; ... left open after its close: ShellWindow" |
+| The first instance ended by force, not closed | Clean exit, Second start | "exit code -1; ... last-exit.json: 'running'"; the next start logs "Previous session ended: unknown" |
+| A file written into the folder the run must leave alone (a decoy stands in for the real one) | Real data folder | "1 difference(s): added: ...written-during-the-run.txt" |
+| The seeded `favorites.json` gains a `null` row | Seeded log | "[WRN] ...FavoriteGameStore favorites.json had 1 unusable row(s); they were dropped and the rest kept." |
+| The seeded `favorites.json` gains a row that is not an object (`42`) | Seeded rows | "not on the main window: Smoke Saved Game" |
+| The seeded `accounts.dat` overwritten with words | Seeded log | "[WRN] ...AccountStore accounts.dat was unreadable; recovered 5 account(s) from accounts.dat.bak." |
+| `accounts.dat` and `accounts.dat.bak` both overwritten | Seeded start, Seeded rows, About page version, Seeded walk, Seeded log | "windows: MainWindow, 'Saved accounts can't be unlocked'"; all eight names missing |
+| This user denied read on the seeded `accounts.dat` (run alone, after the third run) | Seeded rows, Seeded walk, Seeded log | "[ERR] ...MainViewModel Loading the saved accounts failed (UnauthorizedAccessException)"; the walk: "23 export-accounts: ... left open after its close: ShellWindow, 'Nothing to export'" |
+
+What the two that got through the first time taught:
+
+- **A row that is not an object empties the saved games and says nothing.** With `42` in the
+  list, `JsonSerializer` throws, `FavoriteGameStore.LoadAsync` catches it and returns an empty
+  list with no log line (a `null` row or a row with no name is dropped with a warning; this is
+  the other path). The smoke still found "Smoke Test Game" on the window, because the history
+  rows carried the same name: the fixture let the check pass. The seeder now gives the saved
+  game and the played game different names and place ids ("Smoke Saved Game", "Smoke Played
+  Game"), the smoke looks for both, and `SmokeSeedTests` holds them apart. **The silent read is
+  a gap in the product, found here and not fixed here**: by the code, the next add or remove
+  reads the same empty list and saves it over the file. The favorites cases in
+  `StoreWrongShapeTests` and `StoreSalvageTests` are a `null` row and a row with no name; neither
+  uses a row that is not an object. Whether the other stores share the gap was not looked at.
+- **A damaged vault is recovered from its backup.** The break expected missing rows; the app
+  read `accounts.dat.bak`, showed all five and warned. That is the 1.39 fix working on shipped
+  bytes. The break now expects the warning, and a second break damages both files.
+
+Seen along the way, not looked for: with both vault files damaged the app shows its "Saved
+accounts can't be unlocked" dialog, and once that dialog is closed no window is left (the walk
+reports "no windows"); the dialog has no automation id. With the vault access-denied the app
+stays up with an empty list, and Export raises its stock "Nothing to export" message, which the
+harness named as left open and then closed.
+
+Not watched failing by a real run: a missing culture folder (item 6 adds it with the check it
+breaks). The listed "data folder made unwritable" break was not built as written; the
+access-denied vault stands in for it and is the one real `[ERR]` line the log scan has been
+shown.
+
+### The walk's own rules (item 4)
+
+Thirteen changes, each one replacement in a scratch copy of `smoke-release.ps1` or
+`smoke/uia-windows.ps1`, each run against both scripts' self-tests: a non-zero harness exit
+ignored, an empty plan passing, a missing surface ignored, an unplanned surface ignored, a
+surface reported twice ignored, a FAIL line ignored, a window left open ignored, surfaces
+counted instead of named, the plan ignoring the profile, the plan walking a route marked skip, a
+route's need never skipping it, a need always skipping it, an unknown need treated as met.
+Twelve failed a self-test at once. "An unplanned surface ignored" survived: no assertion had an
+extra surface with none missing. It has one now, and all thirteen fail.
+
+One limit of the stamp check, seen on the tree-built package: its binary is stamped `af57ea0c`,
+which was HEAD, and the tree had uncommitted changes when it was built. A stamp that matches
+says which commit was checked out, not that the tree was clean. The playbook's order (commit,
+land on main, build from that commit) is what covers it, not the check.
 
 ## The gate (item 13), 2026-12-11
 

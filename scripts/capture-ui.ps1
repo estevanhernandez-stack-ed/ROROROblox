@@ -68,6 +68,10 @@ param(
     # Only for a profile with no real saved accounts. The guard exists because the
     # shipped assets are captured from a live machine, not a clean VM.
     [switch]$AllowRealIdentities,
+    # -Verify only. What the running profile holds: 'accounts' (the default) or 'empty' (a first
+    # run). A route that says "needs": "accounts" is skipped, by name, on an empty one: Export on a
+    # profile with no accounts raises a "Nothing to export" message instead of its window.
+    [ValidateSet('accounts', 'empty')][string]$RunProfile = 'accounts',
     [switch]$SelfTest
 )
 
@@ -77,6 +81,11 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+
+# Which windows the app has open, and how to get it back to its main window alone. One copy,
+# shared with scripts/smoke-release.ps1.
+. (Join-Path $PSScriptRoot 'smoke\uia-windows.ps1')
+Initialize-UiaWindows
 
 # A typed exception for deny-list hits, so callers can discriminate "this route step is pointed at
 # something dangerous" from every other failure with `catch [DenyViolation]` instead of matching
@@ -681,7 +690,7 @@ function Get-CapturedSurfaces {
 }
 
 function Invoke-VerifyMode {
-    param([Parameter(Mandatory)]$Scope, [Parameter(Mandatory)]$Routes)
+    param([Parameter(Mandatory)]$Scope, [Parameter(Mandatory)]$Routes, [int]$ProcessId = 0, [string]$RunProfile = 'accounts')
 
     # Drives the UI. Static resolution cannot tell a renamed button from a closed dialog -- both
     # throw "no element matched" against a Subtree search -- which made this mode exit non-zero on
@@ -691,33 +700,61 @@ function Invoke-VerifyMode {
     # not from never clicking anything. A DenyViolation is not an ordinary per-surface failure: it
     # means a route resolved onto something that stops Roblox clients or deletes accounts, and it
     # aborts the whole run rather than being recorded and continued past.
+    #
+    # Opening is not proof on its own either. UI Automation drives straight through a modal
+    # (measured 2026-12-11), so with -ProcessId a surface counts only when the main window stood
+    # alone before the walk and stands alone again after that surface's own close steps. A surface
+    # that leaves something open fails by name, and what it left is closed so the next one starts
+    # from the main window.
     $problems = New-Object System.Collections.Generic.List[string]
     $checked = 0
+
+    if ($ProcessId -gt 0 -and -not (Test-MainWindowAlone -ProcessId $ProcessId)) {
+        Write-Host "  FAIL not started: the main window does not stand alone ($(Format-Census @(Get-AppWindowCensus -ProcessId $ProcessId)))" -ForegroundColor Red
+        return $false
+    }
 
     foreach ($surface in $Routes.surfaces) {
         if ($surface.PSObject.Properties.Name -contains 'skip') {
             Write-Host ("  SKIP {0,-4} {1}  ({2})" -f $surface.id, $surface.name, $surface.skip)
             continue
         }
+        $notOnThisProfile = Get-RouteProfileSkip -Surface $surface -RunProfile $RunProfile
+        if ($notOnThisProfile) {
+            Write-Host ("  SKIP {0,-4} {1}  ({2})" -f $surface.id, $surface.name, $notOnThisProfile)
+            continue
+        }
 
         $checked++
+        $seen = $null
+        $failure = $null
         try {
             $el = Open-Surface -Scope $Scope -Surface $surface
             $r = $el.Current.BoundingRectangle
-            Write-Host ("  OK   {0,-4} {1}  '{2}' ({3}x{4} at {5},{6})" -f `
-                $surface.id, $surface.name, $el.Current.Name, [int]$r.Width, [int]$r.Height, [int]$r.X, [int]$r.Y) -ForegroundColor Green
+            $seen = "'{0}' ({1}x{2} at {3},{4})" -f $el.Current.Name, [int]$r.Width, [int]$r.Height, [int]$r.X, [int]$r.Y
         }
         catch [DenyViolation] {
             throw
         }
         catch {
-            $problems.Add("$($surface.id) $($surface.name): $($_.Exception.Message)")
+            $failure = $_.Exception.Message
         }
         finally {
             # Always attempt the close, even after a failed open (deny violation included), so one
             # bad surface cannot leave a dialog on screen to poison every surface that runs after it.
             Close-Surface -Scope $Scope -Surface $surface
         }
+
+        if ($ProcessId -gt 0) {
+            $left = @(Get-LeftoverWindows -ProcessId $ProcessId)
+            if ($left.Count -gt 0) {
+                $leftText = "left open after its close: $($left -join ', ')"
+                $failure = if ($failure) { "$failure; $leftText" } else { $leftText }
+            }
+        }
+
+        if ($failure) { $problems.Add("$($surface.id) $($surface.name): $failure") }
+        else { Write-Host ("  OK   {0,-4} {1}  {2}" -f $surface.id, $surface.name, $seen) -ForegroundColor Green }
     }
 
     if ($checked -eq 0) { throw 'verify checked zero surfaces; the route file resolved to nothing' }
@@ -1114,6 +1151,18 @@ function Invoke-SelfTest {
     Assert-That ((Find-SecretsInText -Texts @('https://discord.com/api/webhooks/')).Count -eq 0) `
         'a webhook URL with no id or token must not trip the scan'
 
+    # Which routes a profile leaves out. A route that needs accounts is skipped on an empty
+    # profile only, and a need this harness has never heard of is never walked as if it were met.
+    $plain = [pscustomobject]@{ id = '01'; name = 'a' }
+    $needsAccounts = [pscustomobject]@{ id = '23'; name = 'b'; needs = 'accounts' }
+    $needsOther = [pscustomobject]@{ id = '99'; name = 'c'; needs = 'a-running-game' }
+    Assert-That ((Get-RouteProfileSkip -Surface $plain -RunProfile 'empty') -eq '') 'a route with no needs is walked on an empty profile'
+    Assert-That ((Get-RouteProfileSkip -Surface $plain -RunProfile 'accounts') -eq '') 'a route with no needs is walked on a profile with accounts'
+    Assert-That ((Get-RouteProfileSkip -Surface $needsAccounts -RunProfile 'empty') -ne '') 'a route that needs accounts is left out on an empty profile'
+    Assert-That ((Get-RouteProfileSkip -Surface $needsAccounts -RunProfile 'accounts') -eq '') 'a route that needs accounts is walked on a profile that has them'
+    Assert-That ((Get-RouteProfileSkip -Surface $needsOther -RunProfile 'accounts') -ne '') 'a need the harness does not know is not treated as met'
+    Assert-That ((Get-RouteProfileSkip -Surface $needsOther -RunProfile 'empty') -ne '') 'a need the harness does not know is not treated as met on an empty profile either'
+
     if ($failures.Count -gt 0) {
         $failures | ForEach-Object { Write-Host "FAIL: $_" -ForegroundColor Red }
         Write-Host "$($failures.Count) self-test failure(s)." -ForegroundColor Red
@@ -1199,7 +1248,7 @@ $appRoot = Get-AppRoot -ProcessId $proc.Id
 Write-Host "Attached to $($routes.processName) (pid $($proc.Id))."
 
 if ($Verify) {
-    $ok = Invoke-VerifyMode -Scope $appRoot -Routes $routes
+    $ok = Invoke-VerifyMode -Scope $appRoot -Routes $routes -ProcessId $proc.Id -RunProfile $RunProfile
     exit ($(if ($ok) { 0 } else { 1 }))
 }
 

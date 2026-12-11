@@ -2536,3 +2536,24 @@ One swap. The direct download has not been run.
 **Not known:** what a start does beside a live game window (the rule for it has run on made-up process lists only; it needs a day the owner has a game up and says so). Whether a GitHub runner or Windows Sandbox can show the window and drive it. Anything about arm64, an installed package, or the nine languages under the smoke. Whether 1.44's row does what the spec says at a real human check: the smoke cannot show it.
 
 **What would reopen it:** a release whose smoke passes and whose installed build fails on a customer's PC (the unpacked-payload choice); a smoke that cannot run for a reason other than a busy PC; the spikes finding that neither isolated lane can drive the UI.
+
+### 2026-12-11 — The smoke's walk is held to a ledger of every window, and its breaks are a script
+
+**Context:** the release smoke (the entry above) walked "every routed surface" with nothing saying how much of the app that was, and its breaks had been run by hand. Items 4 and 7 of `docs/cart-runs/2026-12-11-release-smoke-gate/list.md`.
+
+**Decided:**
+
+- **`docs/ui-coverage.json` lists all 23 windows and 7 shell pages**, each marked routed, needs a control change, needs a staged state, needs Roblox, or denied, with a reason. `UiCoverageLedgerTests` fails when a window joins the tree without a row, when a routed row has no walked route, and when a row that claims no route has one. A new window now needs a decision about how the smoke sees it. Routed went from 5 windows and 6 pages to 6 and 7 (the Known issues page and Import accounts; two new `AutomationId`s).
+- **A surface counts only when nothing else is open after its own close.** UI Automation drives straight through a modal, so `capture-ui.ps1 -Verify` checks the window census before the walk and after every surface, fails the surface by name, and closes what it left. The smoke passes its walk only on exactly the planned surfaces by id and name, not on a count.
+- **A route says what it needs** (`"needs": "accounts"`), and the profile decides. Export is left out on an empty profile because it raises a stock message box there, which cannot carry an id.
+- **Rename, the caption colour picker and Join by link stay unrouted.** Each opens from a context menu, a mouse handler or a per-row dropdown; an id on existing XAML does not reach them. They are in the ledger as needing a control change, not hidden.
+- **`scripts/smoke/breaks.ps1` is the proof the checks can fail.** Eleven breaks, each a flag, a repacked package or a throwaway patched copy of the smoke script; it exits 0 only when the good package passes and every break fails on the check it was aimed at.
+- **The seeder's saved game and played game have different names.** They shared one, and that let a check pass with the saved games gone.
+
+**Found by the breaks, not fixed here:** a `favorites.json` with a row that is not an object (`42`) is read as an empty list with no log line (`FavoriteGameStore.LoadAsync` catches `JsonException`); by the code the next add or remove saves that empty list over the file. A `null` row or a nameless row is dropped with a warning; this is the other path, and no favorites test uses a non-object row.
+
+**Measured:** on a package built from this tree, 15 of 15 surfaces on an empty profile and 16 of 16 seeded; eleven of eleven breaks caught and the good package passing with 25 checks; a damaged `accounts.dat` recovered from its backup with a warning on these bytes; thirteen changes to the walk's rules each failing a self-test (one survived first and has its assertion now).
+
+**Not known:** whether the other JSON stores share the non-object-row gap. What the three unrouted dialogs look like on a release, until they get a control the harness can reach.
+
+**What would reopen it:** a window that ships with a ledger row nobody could honestly write; a break that starts passing because the app changed, which means the check under it lost its teeth.

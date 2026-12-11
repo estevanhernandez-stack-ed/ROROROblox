@@ -72,6 +72,20 @@ public class SmokeSeedTests : IDisposable
         Assert.Equal(SmokeSeeder.HistoryRows, history.Count);
         Assert.All(history, s => Assert.NotNull(s.EndedAtUtc));
         Assert.All(history, s => Assert.True(s.LaunchedAtUtc < Now));
+        Assert.All(history, s => Assert.Equal(SmokeSeeder.PlayedGameName, s.GameName));
+        Assert.All(history, s => Assert.Equal(SmokeSeeder.PlayedPlaceId, s.PlaceId));
+    }
+
+    [Fact]
+    public void TheSavedGameAndThePlayedGame_ShareNeitherNameNorPlace()
+    {
+        // The smoke reads names off the main window to prove each file was read back. While the
+        // saved game and the history rows carried one name, a run that had lost its saved games
+        // still found that name through history and passed (seen 2026-12-11, in a break that was
+        // meant to fail). One name per file, and neither inside the other.
+        Assert.NotEqual(SmokeSeeder.GamePlaceId, SmokeSeeder.PlayedPlaceId);
+        Assert.DoesNotContain(SmokeSeeder.GameName, SmokeSeeder.PlayedGameName, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(SmokeSeeder.PlayedGameName, SmokeSeeder.GameName, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -187,7 +201,8 @@ public class SmokeSeedTests : IDisposable
 
         var shown = SmokeSeeder.Accounts.Select(a => a.LocalName ?? a.Name)
             .Concat(SmokeSeeder.Accounts.Where(a => a.Note is not null).Select(a => a.Note!))
-            .Append(SmokeSeeder.GameName);
+            .Append(SmokeSeeder.GameName)
+            .Append(SmokeSeeder.PlayedGameName);
 
         Assert.Equal(shown.OrderBy(x => x, StringComparer.Ordinal), lookedFor.OrderBy(x => x, StringComparer.Ordinal));
     }

@@ -193,9 +193,11 @@ public class UiRoutesSchemaTests
 
         // Vacuity floor. A file that lost most of its surfaces would otherwise pass every
         // assertion above, since they all quantify over whatever happens to be present.
-        Assert.Equal(18, all.Count);
-        Assert.True(captured.Count >= 13,
-            $"expected at least 13 captured surfaces, found {captured.Count}");
+        // 18 until 2026-12-11, when the Known issues page (24) and Import accounts (25) were routed
+        // for the release smoke; the captured floor went from 13 to 16 in the same commit.
+        Assert.Equal(20, all.Count);
+        Assert.True(captured.Count >= 16,
+            $"expected at least 16 captured surfaces, found {captured.Count}");
 
         // 04 was retired by glow wave 2 and must not come back.
         Assert.DoesNotContain(all, s => s.GetProperty("id").GetString() == "04");

@@ -67,14 +67,16 @@ $script:ExpectedLanguages = @('en-us', 'pt-br', 'fr', 'de', 'ru', 'pl', 'es', 't
 $script:ProcessName = 'ROROROblox.App'
 $script:StartTimeoutSeconds = 15      # measured: 2.8 s and 2.4 s
 $script:ExitTimeoutSeconds = 10       # measured: 0.5 s, twice
-# Routes that need a lived-in profile. On an empty one, Export raises a "Nothing to export"
-# message instead of its window. Item 4 of the run list moves this into the route file.
-$script:EmptyProfileSkips = @('23')
 # What the main window must show on a profile seeded by tools/SmokeSeed: the five rows (one by
 # its local name), the note and the saved game. SmokeSeedTests holds these to the seeder's own values.
-$script:SeededNames = @('SmokeMain', 'SmokeAltOne', 'Second alt', 'SmokeAltThree', 'SmokeAltFour', 'Made-up note for the smoke run.', 'Smoke Test Game')
+$script:SeededNames = @('SmokeMain', 'SmokeAltOne', 'Second alt', 'SmokeAltThree', 'SmokeAltFour', 'Made-up note for the smoke run.', 'Smoke Saved Game', 'Smoke Played Game')
 
 #region Pure parts (covered by -SelfTest)
+
+# Get-AppWindowCensus, Format-Census, Close-ExtraWindows, Test-MainWindowAlone and
+# Get-RouteProfileSkip: one copy, shared with scripts/capture-ui.ps1. Loading it touches nothing;
+# Initialize-UiaWindows is called once a run is certain to start.
+. (Join-Path $PSScriptRoot 'smoke\uia-windows.ps1')
 
 function Test-VersionShape { param([string]$Value) return $Value -match '^\d+\.\d+\.\d+\.0$' }
 
@@ -251,6 +253,51 @@ function Get-MissingNames {
     return @(@($Expected) | Where-Object { -not $seenSet.ContainsKey($_) })
 }
 
+function Get-WalkPlan {
+    # Which routes a walk on this profile must open, and which it leaves out and why. A route the
+    # file itself marks "skip" is no part of either list: it has no route to walk.
+    param($Routes, [string]$RunProfile)
+    $walked = New-Object System.Collections.Generic.List[string]
+    $leftOut = New-Object System.Collections.Generic.List[string]
+    foreach ($s in @($Routes.surfaces)) {
+        if ($s.PSObject.Properties.Name -contains 'skip') { continue }
+        $why = Get-RouteProfileSkip -Surface $s -RunProfile $RunProfile
+        if ($why) { $leftOut.Add("$($s.id) $($s.name) ($why)") } else { $walked.Add("$($s.id) $($s.name)") }
+    }
+    return [pscustomobject]@{ Walked = $walked.ToArray(); LeftOut = $leftOut.ToArray() }
+}
+
+function Get-WalkVerdict {
+    # The harness prints one "OK <id> <name>" line for each surface that opened and closed with
+    # nothing left open. A pass needs exactly the planned surfaces, by id and name: a count would
+    # let one surface stand in for another, and an OK for a surface nobody planned is drift too.
+    param([string[]]$Planned, [string[]]$Output, [int]$ExitCode, [string[]]$LeftOpen, [string[]]$LeftOut)
+    $okd = @(@($Output) | ForEach-Object { if ($_ -match '^\s*OK\s+(\S+)\s+(\S+)') { "$($Matches[1]) $($Matches[2])" } })
+    $bad = @(@($Output) | Where-Object { $_ -match '^\s*FAIL\s' } | ForEach-Object { $_.Trim() })
+    $missing = @(@($Planned) | Where-Object { $okd -cnotcontains $_ })
+    $extra = @($okd | Where-Object { @($Planned) -cnotcontains $_ })
+    $twice = @($okd | Group-Object | Where-Object { $_.Count -gt 1 } | ForEach-Object { $_.Name })
+    $left = @(@($LeftOpen) | Where-Object { $_ })
+    $out = @(@($LeftOut) | Where-Object { $_ })
+    $pass = ($ExitCode -eq 0 -and @($Planned).Count -gt 0 -and $missing.Count -eq 0 -and $extra.Count -eq 0 -and
+             $twice.Count -eq 0 -and $bad.Count -eq 0 -and $left.Count -eq 0)
+    if ($pass) {
+        $detail = "$($okd.Count) of $(@($Planned).Count) routed surfaces opened and closed with nothing else open: $($okd -join ', ')"
+        if ($out.Count -gt 0) { $detail += "; not walked on this profile: $($out -join ', ')" }
+    }
+    else {
+        $parts = @("harness exit $ExitCode", "$($okd.Count) of $(@($Planned).Count) OK")
+        if (@($Planned).Count -eq 0) { $parts += 'the route file planned no surface' }
+        if ($missing.Count -gt 0) { $parts += "not opened: $($missing -join ', ')" }
+        if ($extra.Count -gt 0) { $parts += "opened but not planned: $($extra -join ', ')" }
+        if ($twice.Count -gt 0) { $parts += "reported twice: $($twice -join ', ')" }
+        $parts += "left open afterwards: $(if ($left.Count) { $left -join ', ' } else { 'nothing' })"
+        if ($bad.Count -gt 0) { $parts += ($bad -join ' / ') }
+        $detail = $parts -join '; '
+    }
+    return [pscustomobject]@{ Pass = $pass; Detail = $detail }
+}
+
 function Get-Verdict {
     # Checks are {Name, Status, Detail}; Status is pass, fail, note or not-run.
     param($Checks)
@@ -383,6 +430,39 @@ function Invoke-SelfTest {
     Assert-That ((Get-Verdict @($note, $skip)) -eq 'fail') 'a run with no passing check is not a pass'
     Assert-That ((Get-Verdict @()) -eq 'fail') 'a run with no checks is not a pass'
 
+    # The walk: the plan comes from the route file and the profile; the verdict needs every
+    # planned surface by id and name.
+    $routesFx = [pscustomobject]@{ surfaces = @(
+            [pscustomobject]@{ id = '01'; name = 'main-window' },
+            [pscustomobject]@{ id = '02'; name = 'main-window-empty'; skip = 'cannot be reached' },
+            [pscustomobject]@{ id = '03'; name = 'preferences' },
+            [pscustomobject]@{ id = '23'; name = 'export-accounts'; needs = 'accounts' }) }
+    $planEmpty = Get-WalkPlan -Routes $routesFx -RunProfile 'empty'
+    $planFull = Get-WalkPlan -Routes $routesFx -RunProfile 'accounts'
+    Assert-That (($planEmpty.Walked -join '|') -eq '01 main-window|03 preferences') "an empty profile walks what needs nothing (got '$($planEmpty.Walked -join '|')')"
+    Assert-That ($planEmpty.LeftOut.Count -eq 1 -and $planEmpty.LeftOut[0] -like '23 export-accounts (*') 'an empty profile names the route it leaves out and why'
+    Assert-That (($planFull.Walked -join '|') -eq '01 main-window|03 preferences|23 export-accounts') 'a profile with accounts walks all three'
+    Assert-That ($planFull.LeftOut.Count -eq 0) 'a profile with accounts leaves nothing out'
+    $okLines = @("  OK   01   main-window  'RoRoRo' (900x600 at 0,0)", "  OK   03   preferences  'Settings' (800x600 at 5,5)", 'All 2 surfaces opened and closed cleanly.')
+    $good = Get-WalkVerdict -Planned $planEmpty.Walked -Output $okLines -ExitCode 0 -LeftOpen @() -LeftOut $planEmpty.LeftOut
+    Assert-That $good.Pass "every planned surface OK is a pass ($($good.Detail))"
+    Assert-That ($good.Detail -like '*01 main-window, 03 preferences*' -and $good.Detail -like '*not walked on this profile: 23 export-accounts*') 'a passing walk names each surface and what it left out'
+    Assert-That (-not (Get-WalkVerdict -Planned $planEmpty.Walked -Output $okLines -ExitCode 1 -LeftOpen @() -LeftOut @()).Pass) 'a non-zero harness exit fails the walk'
+    Assert-That (-not (Get-WalkVerdict -Planned $planEmpty.Walked -Output $okLines -ExitCode 0 -LeftOpen @('ShellWindow') -LeftOut @()).Pass) 'a window left open afterwards fails the walk'
+    $oneShort = Get-WalkVerdict -Planned $planFull.Walked -Output $okLines -ExitCode 0 -LeftOpen @() -LeftOut @()
+    Assert-That (-not $oneShort.Pass -and $oneShort.Detail -like '*not opened: 23 export-accounts*') 'a planned surface with no OK line fails, by name'
+    $swapped = @("  OK   01   main-window  'x' (1x1 at 0,0)", "  OK   09   plugins  'x' (1x1 at 0,0)")
+    $wrongOne = Get-WalkVerdict -Planned $planEmpty.Walked -Output $swapped -ExitCode 0 -LeftOpen @() -LeftOut @()
+    Assert-That (-not $wrongOne.Pass -and $wrongOne.Detail -like '*not opened: 03 preferences*' -and $wrongOne.Detail -like '*opened but not planned: 09 plugins*') 'the right count of the wrong surfaces fails'
+    $oneMore = @($okLines[0], $okLines[1], "  OK   23   export-accounts  'x' (1x1 at 0,0)")
+    $unplanned = Get-WalkVerdict -Planned $planEmpty.Walked -Output $oneMore -ExitCode 0 -LeftOpen @() -LeftOut $planEmpty.LeftOut
+    Assert-That (-not $unplanned.Pass -and $unplanned.Detail -like '*opened but not planned: 23 export-accounts*') 'every planned surface plus one the profile leaves out fails'
+    $doubled = @($okLines[0], $okLines[0], $okLines[1])
+    Assert-That (-not (Get-WalkVerdict -Planned $planEmpty.Walked -Output $doubled -ExitCode 0 -LeftOpen @() -LeftOut @()).Pass) 'a surface reported twice fails'
+    $withFail = @($okLines[0], $okLines[1], '  FAIL 03 preferences: left open after its close: ShellWindow')
+    Assert-That (-not (Get-WalkVerdict -Planned $planEmpty.Walked -Output $withFail -ExitCode 0 -LeftOpen @() -LeftOut @()).Pass) 'a FAIL line fails the walk even with a zero exit'
+    Assert-That (-not (Get-WalkVerdict -Planned @() -Output @() -ExitCode 0 -LeftOpen @() -LeftOut @()).Pass) 'a walk that planned nothing is not a pass'
+
     if ($failures.Count -gt 0) {
         $failures | ForEach-Object { Write-Host "  FAIL $_" -ForegroundColor Red }
         Write-Host "$($failures.Count) self-test assertion(s) failed." -ForegroundColor Red
@@ -449,74 +529,18 @@ function Get-LogLines {
 
 #region Windows (UI Automation; no keyboard, no mouse)
 
-function Initialize-Uia {
-    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-    Add-Type -Namespace RoRoRoSmoke -Name Win -MemberDefinition '[DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr h);'
-}
+# The window census lives in scripts/smoke/uia-windows.ps1, dot-sourced at the top of the pure
+# parts so the self-test can reach Get-RouteProfileSkip.
 
-function Get-AppWindowCensus {
-    # Every Window element of the process at ANY depth. An owned WPF dialog sits under its owner
-    # in the UIA tree, not at the root: a root-only listing missed the first-run Welcome (measured).
-    # A WPF Popup (class 'Popup') also reads as a Window: the first-run language notice is one, up
-    # for 10 to 20 s (measured). It is a toast, not a dialog; -IncludePopups lists it, the default
-    # leaves it out so "the main window stands alone" means no dialog is open.
-    param([int]$ProcessId, [switch]$IncludePopups)
-    $AE = [System.Windows.Automation.AutomationElement]
-    $byPid = New-Object System.Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $ProcessId)
-    $isWindow = New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::Window)
-    $seen = @{}
-    $out = New-Object System.Collections.Generic.List[object]
-    foreach ($top in @($AE::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, $byPid))) {
-        foreach ($w in @($top.FindAll([System.Windows.Automation.TreeScope]::Subtree, $isWindow))) {
-            try {
-                $hwnd = $w.Current.NativeWindowHandle
-                if ($hwnd -eq 0 -or $seen.ContainsKey($hwnd)) { continue }
-                $seen[$hwnd] = 1
-                $class = [string]$w.Current.ClassName
-                if ($class -eq 'Popup' -and -not $IncludePopups) { continue }
-                $out.Add([pscustomobject]@{
-                        Class = $class
-                        Aid = [string]$w.Current.AutomationId; Name = [string]$w.Current.Name; Hwnd = $hwnd
-                        Enabled = [RoRoRoSmoke.Win]::IsWindowEnabled([IntPtr]$hwnd); Element = $w })
-            }
-            catch { }   # a window that closed between the find and the read
-        }
-    }
-    return $out.ToArray()
-}
-
-function Format-Census {
-    param($Census)
-    $names = @(@($Census) | ForEach-Object { if ($_.Aid) { $_.Aid } else { "'$($_.Name)'" } })
-    if ($names.Count -eq 0) { return 'no windows' }
-    return ($names -join ', ')
-}
-
-function Close-ExtraWindows {
-    # Returns the app to its main window. A modal disables every other window on the thread and a
-    # close sent to a disabled window is ignored (measured), so each round closes the one window
-    # Windows reports as enabled, through its own close. Returns what it closed.
-    param([int]$ProcessId)
-    $closed = New-Object System.Collections.Generic.List[string]
-    for ($round = 0; $round -lt 12; $round++) {
-        $others = @(@(Get-AppWindowCensus -ProcessId $ProcessId) | Where-Object { $_.Aid -ne 'MainWindow' })
-        if ($others.Count -eq 0) { break }
-        $top = @($others | Where-Object { $_.Enabled })
-        if ($top.Count -eq 0) { break }
-        try {
-            $top[0].Element.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
-            $closed.Add($(if ($top[0].Aid) { $top[0].Aid } else { "'$($top[0].Name)'" }))
-        }
-        catch { break }
-        Start-Sleep -Milliseconds 1000
-    }
-    return $closed.ToArray()
-}
-
-function Test-MainWindowAlone {
-    param([int]$ProcessId)
-    $c = @(Get-AppWindowCensus -ProcessId $ProcessId)
-    return ($c.Count -eq 1 -and $c[0].Aid -eq 'MainWindow')
+function Invoke-Walk {
+    # Opens and closes every routed surface the profile allows, through the capture harness, and
+    # says which ones. Whatever is still open when the harness returns is closed and reported.
+    param([int]$ProcessId, [string]$RunProfile, [string]$Harness, [string]$RoutesPath)
+    $plan = Get-WalkPlan -Routes (Get-Content -LiteralPath $RoutesPath -Raw | ConvertFrom-Json) -RunProfile $RunProfile
+    $output = @(& pwsh -NoProfile -File $Harness -Verify -RoutesPath $RoutesPath -RunProfile $RunProfile 2>&1 | ForEach-Object { "$_" })
+    $exit = $LASTEXITCODE
+    $leftOpen = @(Close-ExtraWindows -ProcessId $ProcessId)
+    return (Get-WalkVerdict -Planned $plan.Walked -Output $output -ExitCode $exit -LeftOpen $leftOpen -LeftOut $plan.LeftOut)
 }
 
 #endregion
@@ -763,7 +787,7 @@ if ($cannot) {
     exit 2
 }
 
-Initialize-Uia
+Initialize-UiaWindows
 $allowPatterns = @((Get-Content -LiteralPath $allowPath -Raw | ConvertFrom-Json).warnings | ForEach-Object { [string]$_.pattern })
 $packageItem = Get-Item -LiteralPath $Package
 $facts.packageFile = $packageItem.Name
@@ -862,26 +886,13 @@ try {
     else { Add-Check 'First-run Welcome' 'fail' "saw Welcome: $sawWelcome; windows: $censusText; closed: $($closedFirst -join ', ')" }
 
     # 6. The walk. UI Automation drives straight through a modal (measured), so a surface only
-    # counts when the main window stood alone before the walk and stands alone after it.
+    # counts when the main window stood alone before the walk, after each surface's own close,
+    # and after the walk. The route file says which routes need a profile with accounts.
     if (Test-MainWindowAlone -ProcessId $p1.Id) {
-        $routes = Get-Content -LiteralPath $routesPath -Raw | ConvertFrom-Json
-        $routes.surfaces = @($routes.surfaces | Where-Object { $script:EmptyProfileSkips -notcontains [string]$_.id })
-        $routable = @($routes.surfaces | Where-Object { $_.PSObject.Properties.Name -notcontains 'skip' }).Count
-        $tmpRoutes = Join-Path $work 'routes-empty-profile.json'
-        $routes | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $tmpRoutes -Encoding utf8
-        $walk = @(& pwsh -NoProfile -File $harness -Verify -RoutesPath $tmpRoutes 2>&1 | ForEach-Object { "$_" })
-        $walkExit = $LASTEXITCODE
-        $ok = @($walk | Where-Object { $_ -match '^\s*OK\s' }).Count
-        $bad = @($walk | Where-Object { $_ -match '^\s*FAIL\s' })
-        $leftover = @(Close-ExtraWindows -ProcessId $p1.Id)
-        if ($walkExit -eq 0 -and $ok -eq $routable -and $leftover.Count -eq 0) {
-            Add-Check 'Walk' 'pass' "$ok of $routable routed surfaces opened and closed with nothing else open; not walked on an empty profile: route $($script:EmptyProfileSkips -join ', ')"
-        }
-        else {
-            Add-Check 'Walk' 'fail' "harness exit $walkExit; $ok of $routable OK; left open afterwards: $(if ($leftover.Count) { $leftover -join ', ' } else { 'nothing' }); $($bad -join ' / ')"
-        }
+        $walkA = Invoke-Walk -ProcessId $p1.Id -RunProfile 'empty' -Harness $harness -RoutesPath $routesPath
+        Add-Check 'Walk' $(if ($walkA.Pass) { 'pass' } else { 'fail' }) $walkA.Detail
     }
-    else { Add-Check 'Walk' 'fail' "not walked: other windows were still open ($(Format-Census @(Get-AppWindowCensus -ProcessId $p1.Id)))" }
+    else { Add-Check 'Walk' 'fail' "not walked: the main window did not stand alone ($(Format-Census @(Get-AppWindowCensus -ProcessId $p1.Id)))" }
 
     # 8. The outside close.
     $entriesBeforeSecond = @(Get-LogMessages -Lines @(Get-LogLines -DataDir $dataDir)).Count
@@ -968,17 +979,10 @@ try {
 
         # Every routed surface, on a profile that has accounts.
         if (Test-MainWindowAlone -ProcessId $pB.Id) {
-            $allRoutes = Get-Content -LiteralPath $routesPath -Raw | ConvertFrom-Json
-            $routableB = @($allRoutes.surfaces | Where-Object { $_.PSObject.Properties.Name -notcontains 'skip' }).Count
-            $walkB = @(& pwsh -NoProfile -File $harness -Verify -RoutesPath $routesPath 2>&1 | ForEach-Object { "$_" })
-            $walkBExit = $LASTEXITCODE
-            $okB = @($walkB | Where-Object { $_ -match '^\s*OK\s' }).Count
-            $badB = @($walkB | Where-Object { $_ -match '^\s*FAIL\s' })
-            $leftB = @(Close-ExtraWindows -ProcessId $pB.Id)
-            if ($walkBExit -eq 0 -and $okB -eq $routableB -and $leftB.Count -eq 0) { Add-Check 'Seeded walk' 'pass' "$okB of $routableB routed surfaces opened and closed with nothing else open" }
-            else { Add-Check 'Seeded walk' 'fail' "harness exit $walkBExit; $okB of $routableB OK; left open afterwards: $(if ($leftB.Count) { $leftB -join ', ' } else { 'nothing' }); $($badB -join ' / ')" }
+            $walkB = Invoke-Walk -ProcessId $pB.Id -RunProfile 'accounts' -Harness $harness -RoutesPath $routesPath
+            Add-Check 'Seeded walk' $(if ($walkB.Pass) { 'pass' } else { 'fail' }) $walkB.Detail
         }
-        else { Add-Check 'Seeded walk' 'fail' "not walked: other windows were still open ($(Format-Census @(Get-AppWindowCensus -ProcessId $pB.Id)))" }
+        else { Add-Check 'Seeded walk' 'fail' "not walked: the main window did not stand alone ($(Format-Census @(Get-AppWindowCensus -ProcessId $pB.Id)))" }
 
         # The feeds read 30 s after the window is first shown; stay up long enough to hear them.
         $remaining = 40 - ((Get-Date) - $windowAt).TotalSeconds

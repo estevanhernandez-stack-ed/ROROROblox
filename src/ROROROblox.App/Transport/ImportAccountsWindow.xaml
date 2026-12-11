@@ -5,6 +5,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:ROROROblox.App.Controls"
         Title="{loc:Loc ImportAccountsWindow_ImportAccounts}"
+        AutomationProperties.AutomationId="ImportAccountsWindow"
         Height="360" Width="500"
         MinHeight="340" MinWidth="460"
         WindowStartupLocation="CenterOwner"

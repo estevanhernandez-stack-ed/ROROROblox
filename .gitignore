@@ -136,3 +136,7 @@ pkg/
 
 # Playwright MCP scratch output
 .playwright-mcp/
+
+# scripts/smoke/breaks.ps1 writes a patched copy of the smoke script beside the original for
+# the length of one run and deletes it. If a run is cut short, the copy must not be committed.
+scripts/smoke-release.break-*.ps1

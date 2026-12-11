@@ -41,7 +41,15 @@ public static class SmokeSeeder
 
     public const long GamePlaceId = 9_000_000_000_101;
     public const long GameUniverseId = 9_000_000_000_201;
-    public const string GameName = "Smoke Test Game";
+    public const string GameName = "Smoke Saved Game";
+
+    /// <summary>
+    /// The game the history rows name. A different game from the saved one, with its own place id,
+    /// so each name on the window can only have come from its own file. They shared a name until
+    /// 2026-12-11, and a run whose saved games had been lost still found "the saved game" in history.
+    /// </summary>
+    public const long PlayedPlaceId = 9_000_000_000_102;
+    public const string PlayedGameName = "Smoke Played Game";
 
     /// <summary>How many session-history rows a seeded profile holds.</summary>
     public const int HistoryRows = 3;
@@ -118,8 +126,8 @@ public static class SmokeSeeder
                 AccountId: ids[i],
                 AccountDisplayName: seed.Name,
                 AccountAvatarUrl: AvatarUrl(seed.UserId),
-                GameName: GameName,
-                PlaceId: GamePlaceId,
+                GameName: PlayedGameName,
+                PlaceId: PlayedPlaceId,
                 IsPrivateServer: false,
                 LaunchedAtUtc: launched,
                 EndedAtUtc: launched.AddMinutes(40 + i * 15),
