@@ -141,6 +141,30 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Contains("2 ", warning);
     }
 
+    [Fact]
+    public async Task SessionHistory_ARowWhoseReasonThisBuildDoesNotKnow_IsKeptWhole_AndSurvivesASave()
+    {
+        // A word a later build wrote (or someone typed) is not damage: the row is good, the History
+        // page says nothing for it, and saving does not strip it.
+        var known = Session(Guid1, "One")[..^1] + ""","landingReason":"disconnected-after-check","landingCode":278}""";
+        var unknown = Session(Guid2, "Two")[..^1] + ""","landingReason":"from-a-later-build","landingCode":9}""";
+        File.WriteAllText(P("h.json"), $$"""{"version":1,"sessions":[{{known}},{{unknown}}]}""");
+        var log = new CapturingLogger<SessionHistoryStore>();
+        using var store = new SessionHistoryStore(P("h.json"), log);
+
+        var sessions = await store.ListAsync();
+        Assert.Equal(2, sessions.Count);
+        Assert.Equal(("disconnected-after-check", 278), (sessions[0].LandingReason, sessions[0].LandingCode));
+        Assert.Equal(("from-a-later-build", 9), (sessions[1].LandingReason, sessions[1].LandingCode));
+        Assert.Null(ROROROblox.Core.Diagnostics.SessionLanding.ToState(sessions[1].LandingReason, sessions[1].LandingCode));
+
+        await store.AddAsync(new LaunchSession(Guid.NewGuid(), Guid.NewGuid(), "Three", null, null, null, false, DateTimeOffset.UtcNow, null, null));
+
+        using var reopened = new SessionHistoryStore(P("h.json"));
+        Assert.Contains(await reopened.ListAsync(), s => s.LandingReason == "from-a-later-build" && s.LandingCode == 9);
+        Assert.DoesNotContain(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+    }
+
     // ---- session stats: salvage at each level ----
 
     [Fact]

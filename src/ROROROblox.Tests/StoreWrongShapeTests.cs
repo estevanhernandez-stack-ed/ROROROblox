@@ -64,6 +64,10 @@ public sealed class StoreWrongShapeTests : IDisposable
             """{"version":1,"sessions":null}""",
             """{"version":1,"sessions":[null]}""",
             $$$"""{"version":1,"sessions":[{"id":"{{{Guid1}}}"}]}""", // a row with no account name
+            // The reason the client log gave (2026-12-11), in the wrong shape: a number for the word,
+            // a word for the code.
+            $$$"""{"version":1,"sessions":[{"id":"{{{Guid1}}}","accountDisplayName":"Alt","launchedAtUtc":"2026-01-01T00:00:00+00:00","landingReason":5}]}""",
+            $$$"""{"version":1,"sessions":[{"id":"{{{Guid1}}}","accountDisplayName":"Alt","launchedAtUtc":"2026-01-01T00:00:00+00:00","landingReason":"disconnected","landingCode":"two-seven-seven"}]}""",
         ],
         ["session-stats"] = [
             """{"accounts":null}""",

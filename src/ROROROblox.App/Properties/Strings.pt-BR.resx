@@ -1806,6 +1806,39 @@
   <data name="Shell_Status_SignInAgain" xml:space="preserve">
     <value>O Roblox está recusando esta conta — entre de novo</value>
   </data>
+  <data name="Shell_Status_CheckWaiting" xml:space="preserve">
+    <value>Parada em uma verificação humana</value>
+  </data>
+  <data name="Shell_Status_JoinRefused" xml:space="preserve">
+    <value>O Roblox recusou a entrada no jogo</value>
+  </data>
+  <data name="Shell_Status_ConnectionLost" xml:space="preserve">
+    <value>Conexão com o jogo perdida</value>
+  </data>
+  <data name="Shell_Status_Dropped" xml:space="preserve">
+    <value>Desconectada pelo Roblox ({0})</value>
+  </data>
+  <data name="Shell_Status_WindowStillOpen" xml:space="preserve">
+    <value>A janela ainda está aberta.</value>
+  </data>
+  <data name="Shell_Landing_ClearOnPhone" xml:space="preserve">
+    <value>Resolva no app do Roblox no seu celular.</value>
+  </data>
+  <data name="Shell_Landing_JoinRefused" xml:space="preserve">
+    <value>O Roblox recusou a tentativa deste cliente de entrar em um jogo.</value>
+  </data>
+  <data name="Shell_Landing_Dropped" xml:space="preserve">
+    <value>O Roblox desconectou este cliente ({0}).</value>
+  </data>
+  <data name="Shell_Landing_ConnectionLost" xml:space="preserve">
+    <value>O Roblox perdeu a conexão com o servidor do jogo.</value>
+  </data>
+  <data name="Shell_Landing_CheckUnanswered" xml:space="preserve">
+    <value>A verificação humana ficou sem resposta.</value>
+  </data>
+  <data name="Shell_Landing_FollowOffer" xml:space="preserve">
+    <value>Iniciar esta conta seguindo de agora em diante</value>
+  </data>
   <data name="Shell_Status_InGame" xml:space="preserve">
     <value>Em um jogo</value>
   </data>
@@ -1941,6 +1974,9 @@
   <data name="Shell_Health_SignInAgain" xml:space="preserve">
     <value>Entrar de novo</value>
   </data>
+  <data name="Shell_Health_HumanCheck" xml:space="preserve">
+    <value>Verificação humana</value>
+  </data>
   <data name="Shell_Health_FollowMarked" xml:space="preserve">
     <value>Entra seguindo</value>
   </data>
@@ -1949,6 +1985,9 @@
   </data>
   <data name="Shell_Health_Action_OpenRoblox" xml:space="preserve">
     <value>Abrir o Roblox para esta conta</value>
+  </data>
+  <data name="Shell_Health_Action_HowToClear" xml:space="preserve">
+    <value>Como resolver</value>
   </data>
   <data name="Shell_Health_Action_ToggleMark" xml:space="preserve">
     <value>Alternar a marcação</value>

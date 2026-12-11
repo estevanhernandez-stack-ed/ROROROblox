@@ -1806,6 +1806,39 @@
   <data name="Shell_Status_SignInAgain" xml:space="preserve">
     <value>Roblox lehnt dieses Konto ab — neu anmelden</value>
   </data>
+  <data name="Shell_Status_CheckWaiting" xml:space="preserve">
+    <value>Hängt an einer Bot-Prüfung</value>
+  </data>
+  <data name="Shell_Status_JoinRefused" xml:space="preserve">
+    <value>Roblox hat den Beitritt abgelehnt</value>
+  </data>
+  <data name="Shell_Status_ConnectionLost" xml:space="preserve">
+    <value>Verbindung zum Spiel verloren</value>
+  </data>
+  <data name="Shell_Status_Dropped" xml:space="preserve">
+    <value>Von Roblox getrennt ({0})</value>
+  </data>
+  <data name="Shell_Status_WindowStillOpen" xml:space="preserve">
+    <value>Das Fenster ist noch offen.</value>
+  </data>
+  <data name="Shell_Landing_ClearOnPhone" xml:space="preserve">
+    <value>Löse sie in der Roblox-App auf deinem Handy.</value>
+  </data>
+  <data name="Shell_Landing_JoinRefused" xml:space="preserve">
+    <value>Roblox hat den Beitrittsversuch dieses Clients abgelehnt.</value>
+  </data>
+  <data name="Shell_Landing_Dropped" xml:space="preserve">
+    <value>Roblox hat diesen Client getrennt ({0}).</value>
+  </data>
+  <data name="Shell_Landing_ConnectionLost" xml:space="preserve">
+    <value>Roblox hat die Verbindung zum Spielserver verloren.</value>
+  </data>
+  <data name="Shell_Landing_CheckUnanswered" xml:space="preserve">
+    <value>Die Bot-Prüfung blieb unbeantwortet.</value>
+  </data>
+  <data name="Shell_Landing_FollowOffer" xml:space="preserve">
+    <value>Dieses Konto ab jetzt per Folgen starten</value>
+  </data>
   <data name="Shell_Status_InGame" xml:space="preserve">
     <value>In einem Spiel</value>
   </data>
@@ -1941,6 +1974,9 @@
   <data name="Shell_Health_SignInAgain" xml:space="preserve">
     <value>Neu anmelden</value>
   </data>
+  <data name="Shell_Health_HumanCheck" xml:space="preserve">
+    <value>Bot-Prüfung</value>
+  </data>
   <data name="Shell_Health_FollowMarked" xml:space="preserve">
     <value>Tritt per Folgen bei</value>
   </data>
@@ -1949,6 +1985,9 @@
   </data>
   <data name="Shell_Health_Action_OpenRoblox" xml:space="preserve">
     <value>Roblox für dieses Konto öffnen</value>
+  </data>
+  <data name="Shell_Health_Action_HowToClear" xml:space="preserve">
+    <value>So löst du sie</value>
   </data>
   <data name="Shell_Health_Action_ToggleMark" xml:space="preserve">
     <value>Markierung umschalten</value>

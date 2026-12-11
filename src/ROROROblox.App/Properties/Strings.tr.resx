@@ -1806,6 +1806,39 @@
   <data name="Shell_Status_SignInAgain" xml:space="preserve">
     <value>Roblox bu hesabı reddediyor — yeniden giriş yap</value>
   </data>
+  <data name="Shell_Status_CheckWaiting" xml:space="preserve">
+    <value>İnsan doğrulamasında durdu</value>
+  </data>
+  <data name="Shell_Status_JoinRefused" xml:space="preserve">
+    <value>Roblox katılma isteğini reddetti</value>
+  </data>
+  <data name="Shell_Status_ConnectionLost" xml:space="preserve">
+    <value>Oyun bağlantısı koptu</value>
+  </data>
+  <data name="Shell_Status_Dropped" xml:space="preserve">
+    <value>Roblox bağlantıyı kesti ({0})</value>
+  </data>
+  <data name="Shell_Status_WindowStillOpen" xml:space="preserve">
+    <value>Pencere hâlâ açık.</value>
+  </data>
+  <data name="Shell_Landing_ClearOnPhone" xml:space="preserve">
+    <value>Telefonundaki Roblox uygulamasından tamamla.</value>
+  </data>
+  <data name="Shell_Landing_JoinRefused" xml:space="preserve">
+    <value>Roblox bu istemcinin oyuna katılma isteğini reddetti.</value>
+  </data>
+  <data name="Shell_Landing_Dropped" xml:space="preserve">
+    <value>Roblox bu istemcinin bağlantısını kesti ({0}).</value>
+  </data>
+  <data name="Shell_Landing_ConnectionLost" xml:space="preserve">
+    <value>Roblox oyun sunucusuyla bağlantıyı kaybetti.</value>
+  </data>
+  <data name="Shell_Landing_CheckUnanswered" xml:space="preserve">
+    <value>İnsan doğrulaması yanıtsız kaldı.</value>
+  </data>
+  <data name="Shell_Landing_FollowOffer" xml:space="preserve">
+    <value>Bundan sonra bu hesabı takip ederek başlat</value>
+  </data>
   <data name="Shell_Status_InGame" xml:space="preserve">
     <value>Oyunda</value>
   </data>
@@ -1941,6 +1974,9 @@
   <data name="Shell_Health_SignInAgain" xml:space="preserve">
     <value>Yeniden giriş yap</value>
   </data>
+  <data name="Shell_Health_HumanCheck" xml:space="preserve">
+    <value>İnsan doğrulaması</value>
+  </data>
   <data name="Shell_Health_FollowMarked" xml:space="preserve">
     <value>Takip ederek katılır</value>
   </data>
@@ -1949,6 +1985,9 @@
   </data>
   <data name="Shell_Health_Action_OpenRoblox" xml:space="preserve">
     <value>Bu hesap için Roblox'u aç</value>
+  </data>
+  <data name="Shell_Health_Action_HowToClear" xml:space="preserve">
+    <value>Nasıl tamamlanır</value>
   </data>
   <data name="Shell_Health_Action_ToggleMark" xml:space="preserve">
     <value>İşareti aç/kapat</value>

@@ -7,8 +7,8 @@ namespace ROROROblox.Tests;
 
 /// <summary>
 /// v1.36 item 2 (spec 1.1, 1.2, 1.3): the health vocabulary. The ladder is first-match-wins; the
-/// four non-Ok states differ by word and glyph with colour removed; NeedsVerification has exactly
-/// one setter path; a 403 never marks an account for follow.
+/// five non-Ok states (Human check joined on 2026-12-11) differ by word and glyph with colour
+/// removed; NeedsVerification has exactly one setter path; a 403 never marks an account for follow.
 /// </summary>
 public class AccountHealthTests
 {
@@ -39,6 +39,9 @@ public class AccountHealthTests
         s.SessionLimited = true;
         Assert.Equal(AccountHealth.Limited, s.Health);
 
+        s.Landing = new LandingState(LandingKind.CheckWaiting);
+        Assert.Equal(AccountHealth.HumanCheck, s.Health);
+
         s.SessionNeedsVerification = true;
         Assert.Equal(AccountHealth.NeedsVerification, s.Health);
 
@@ -48,21 +51,33 @@ public class AccountHealthTests
         s.SessionExpired = false;
         Assert.Equal(AccountHealth.NeedsVerification, s.Health);
         s.SessionNeedsVerification = false;
+        Assert.Equal(AccountHealth.HumanCheck, s.Health);
+        s.Landing = LandingState.None;
         Assert.Equal(AccountHealth.Limited, s.Health);
         s.SessionLimited = false;
         Assert.Equal(AccountHealth.FollowMarked, s.Health);
     }
 
-    // ---- flatline: the four differ with colour removed --------------------------------------
+    // ---- flatline: the five differ with colour removed --------------------------------------
 
     // AccountHealth is internal, so the theory carries its name (xUnit needs public signatures).
     public static TheoryData<string> NonOkStates() => new()
     {
         nameof(AccountHealth.Expired),
         nameof(AccountHealth.NeedsVerification),
+        nameof(AccountHealth.HumanCheck),
         nameof(AccountHealth.Limited),
         nameof(AccountHealth.FollowMarked),
     };
+
+    [Fact]
+    public void TheTablesBelow_CoverEveryStateButOk()
+    {
+        // A sixth state added to the enum and not to these tests would otherwise ship with nobody
+        // having checked that its word and symbol differ from the rest.
+        var every = Enum.GetValues<AccountHealth>().Where(h => h != AccountHealth.Ok).Select(h => h.ToString());
+        Assert.Equal(every.Order(), ((IEnumerable<object[]>)NonOkStates()).Select(row => (string)row[0]).Order());
+    }
 
     [Theory]
     [MemberData(nameof(NonOkStates))]
@@ -77,18 +92,25 @@ public class AccountHealthTests
     }
 
     [Fact]
-    public void TheFourNonOkStates_HaveDistinctGlyphWordPairs()
+    public void TheFiveNonOkStates_HaveDistinctGlyphWordPairs()
     {
-        var pairs = new[]
-        {
-            AccountHealth.Expired, AccountHealth.NeedsVerification, AccountHealth.Limited, AccountHealth.FollowMarked,
-        }.Select(h => (Glyph: AccountHealthInfo.Glyph(h), Word: AccountHealthInfo.Word(h))).ToList();
+        var pairs = Enum.GetValues<AccountHealth>().Where(h => h != AccountHealth.Ok)
+            .Select(h => (Glyph: AccountHealthInfo.Glyph(h), Word: AccountHealthInfo.Word(h))).ToList();
 
-        Assert.Equal(4, pairs.Distinct().Count());
+        Assert.Equal(5, pairs.Count);
+        Assert.Equal(5, pairs.Distinct().Count());
         // Stronger than the pair: neither carrier repeats, so a glyph alone tells them apart and so
-        // does a word alone. "They never share a glyph" (PRD).
-        Assert.Equal(4, pairs.Select(p => p.Glyph).Distinct().Count());
-        Assert.Equal(4, pairs.Select(p => p.Word).Distinct().Count());
+        // does a word alone. "They never share a glyph" (PRD). Human check shares its colour with
+        // Needs verification, so for that pair the word and the glyph are all there is.
+        Assert.Equal(5, pairs.Select(p => p.Glyph).Distinct().Count());
+        Assert.Equal(5, pairs.Select(p => p.Word).Distinct().Count());
+    }
+
+    [Fact]
+    public void TheHealthKinds_AreDistinct_SoATriggerNeverPaintsTheWrongState()
+    {
+        var kinds = Enum.GetValues<AccountHealth>().Select(AccountHealthInfo.Kind).ToList();
+        Assert.Equal(kinds.Count, kinds.Distinct().Count());
     }
 
     // ---- the secondary line and the dot -----------------------------------------------------
@@ -330,6 +352,8 @@ public class AccountHealthTests
         Assert.Equal(MainViewModel.HealthAction.Reauthenticate, MainViewModel.HealthActionFor(AccountHealth.Expired));
         Assert.Equal(MainViewModel.HealthAction.Reauthenticate, MainViewModel.HealthActionFor(AccountHealth.Limited));
         Assert.Equal(MainViewModel.HealthAction.OpenRobloxHome, MainViewModel.HealthActionFor(AccountHealth.NeedsVerification));
+        // Never a launch: the app does not launch into a check, and the check is the person's to pass.
+        Assert.Equal(MainViewModel.HealthAction.OpenHumanCheckHelp, MainViewModel.HealthActionFor(AccountHealth.HumanCheck));
         Assert.Equal(MainViewModel.HealthAction.None, MainViewModel.HealthActionFor(AccountHealth.Ok));
         Assert.Equal(MainViewModel.HealthAction.None, MainViewModel.HealthActionFor(AccountHealth.FollowMarked));
     }

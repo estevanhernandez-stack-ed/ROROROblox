@@ -236,7 +236,21 @@
                                    TextTrimming="CharacterEllipsis">
                             <Run Text="{Binding SelectedGame.Name, FallbackValue='(default game)', TargetNullValue='(default game)'}" />
                             <Run Text=" · " />
-                            <Run Text="{Binding SecondaryStatusText, Mode=OneWay}" />
+                            <!-- CompactStatusText is the status line, except under a human check, where it is
+                                 the badge's own symbol and word in the badge's colour (the mock's pick C2): this row
+                                 has no facts line to carry a badge, and the sentence is cut at its width. -->
+                            <Run Text="{Binding CompactStatusText, Mode=OneWay}">
+                                <Run.Style>
+                                    <Style TargetType="Run">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CompactStatusIsHumanCheck}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource HealthVerifyBrush}" />
+                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Run.Style>
+                            </Run>
                         </TextBlock>
                         <!-- Compact mode: tags READ-ONLY — labels only, no "×", no add box. Whole
                              strip collapses when there are no tags so the compact row stays tight. -->
@@ -793,6 +807,12 @@
                                             </DataTrigger>
                                             <DataTrigger Binding="{Binding StatusDot}" Value="magenta">
                                                 <Setter Property="Fill" Value="{DynamicResource MagentaBrush}" />
+                                            </DataTrigger>
+                                            <!-- Roadmap Now 1: Roblox's client log named something (a refused join, a
+                                                 human check, a disconnect, a lost connection). Amber, the slot expired
+                                                 already uses for "this needs you", so no new theme slot and no literal. -->
+                                            <DataTrigger Binding="{Binding StatusDot}" Value="check">
+                                                <Setter Property="Fill" Value="{DynamicResource RowExpiredAccentBrush}" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -1439,6 +1459,11 @@
                                             <DataTrigger Binding="{Binding HealthKind}" Value="verify">
                                                 <Setter Property="Foreground" Value="{DynamicResource HealthVerifyBrush}" />
                                             </DataTrigger>
+                                            <!-- The Human check badge shares Needs verification's colour: colour is
+                                                 the third carrier, after the word and the symbol, which differ. -->
+                                            <DataTrigger Binding="{Binding HealthKind}" Value="check">
+                                                <Setter Property="Foreground" Value="{DynamicResource HealthVerifyBrush}" />
+                                            </DataTrigger>
                                             <DataTrigger Binding="{Binding HealthKind}" Value="limited">
                                                 <Setter Property="Foreground" Value="{DynamicResource HealthLimitedBrush}" />
                                             </DataTrigger>
@@ -1461,6 +1486,31 @@
                                        FontSize="{DynamicResource MetaFontSize}" FontWeight="SemiBold"
                                        Foreground="{DynamicResource CyanBrush}" />
                         </Button>
+                        <!-- Roadmap Now 1 (the mock's pick B, taken further): the whole account of what Roblox's client
+                             log said, on the line that has the row's width. The status line above is a short label:
+                             at 900 px with more than one account the In batches toggle leaves it about 55 px
+                             (measured 2026-12-11; the mock guessed 290), so it cannot be what the person relies on.
+                             Wraps with the panel. -->
+                        <!-- Margin 0,1,8,4 and not 0,0,8,3: a badge is its text plus a 1 px border all round, so the
+                             extra pixel above and below makes this sentence a badge's height. Without it a row whose
+                             facts line is the sentence alone came out 112 px against every badge row's 114. -->
+                        <TextBlock Text="{Binding LandingDetailText}"
+                                   Margin="0,1,8,4" VerticalAlignment="Center" TextWrapping="Wrap"
+                                   FontSize="{DynamicResource MetaFontSize}"
+                                   Foreground="{DynamicResource WhiteBrush}"
+                                   Visibility="{Binding ShowLandingDetail, Converter={StaticResource BoolToVisibilityConverter}}" />
+                        <!-- Roadmap Now 1, item 8 (pick O1): the offer of the follow mark, a small secondary button so
+                             it reads as something to press and not as the badge it turns into. Shown while the row
+                             shows a human check and the account has no mark; a click sets the mark and the follow
+                             badge above takes its place. Its text is its accessible name. -->
+                        <Button Content="{loc:Loc Shell_Landing_FollowOffer}"
+                                Command="{Binding DataContext.OfferFollowMarkCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                FontSize="{DynamicResource MetaFontSize}"
+                                Padding="8,1" Margin="0,0,6,3" MinHeight="0"
+                                VerticalAlignment="Center"
+                                Visibility="{Binding ShowFollowOffer, Converter={StaticResource BoolToVisibilityConverter}}" />
                         <!-- C2 colour (F2, 2026-11-02), all from ControlStyles.xaml: Robux is a Cyan chip with Cyan text, Plus a
                              Magenta outline with the lightened-magenta text in bold, friends online a Cyan outline with a
                              small Cyan dot before white text. The dot is decoration inside a badge that names itself. -->

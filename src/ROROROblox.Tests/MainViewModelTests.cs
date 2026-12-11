@@ -2226,6 +2226,7 @@ public class MainViewModelTests
         public Task MarkEndedAsync(Guid sessionId, DateTimeOffset endedAtUtc, string? outcomeHint = null) => throw new NotImplementedException();
         public Task MarkOutcomeAsync(Guid sessionId, string outcomeHint) => throw new NotImplementedException();
         public Task UpdateGameAsync(Guid id, string? gameName, long? placeId, Guid? privateServerId) => throw new NotImplementedException();
+        public Task MarkLandingAsync(Guid sessionId, string? reason, int? code) => throw new NotImplementedException();
         public Task ClearAsync() => throw new NotImplementedException();
     }
 
@@ -2251,6 +2252,14 @@ public class MainViewModelTests
         public Task MarkOutcomeAsync(Guid sessionId, string outcomeHint)
         { Outcomes.Add((sessionId, outcomeHint)); return Task.CompletedTask; }
         public readonly List<(Guid Id, string? GameName, long? PlaceId, Guid? ServerId)> Updated = new();
+        public readonly List<(Guid SessionId, string? Reason, int? Code)> Landings = new();
+        public Task MarkLandingAsync(Guid sessionId, string? reason, int? code)
+        {
+            Landings.Add((sessionId, reason, code));
+            var at = Added.FindIndex(r => r.Id == sessionId); // like the real store: the row carries it
+            if (at >= 0) Added[at] = Added[at] with { LandingReason = reason, LandingCode = reason is null ? null : code };
+            return Task.CompletedTask;
+        }
         public Task UpdateGameAsync(Guid id, string? gameName, long? placeId, Guid? privateServerId)
         {
             Updated.Add((id, gameName, placeId, privateServerId));
@@ -2651,6 +2660,7 @@ public class MainViewModelTests
         public Task MarkEndedAsync(Guid sessionId, DateTimeOffset endedAtUtc, string? outcomeHint = null) => throw new NotImplementedException();
         public Task MarkOutcomeAsync(Guid sessionId, string outcomeHint) => throw new NotImplementedException();
         public Task UpdateGameAsync(Guid id, string? gameName, long? placeId, Guid? privateServerId) => throw new NotImplementedException();
+        public Task MarkLandingAsync(Guid sessionId, string? reason, int? code) => throw new NotImplementedException();
         public Task ClearAsync() => throw new NotImplementedException();
     }
 

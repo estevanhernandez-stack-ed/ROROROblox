@@ -26,6 +26,14 @@ public class StatsRecordingSessionHistoryStoreTests
         public Task MarkOutcomeAsync(Guid id, string hint)
         { Outcomes.Add((id, hint)); return Task.CompletedTask; }
         public readonly List<(Guid Id, string? GameName, long? PlaceId)> Updated = new();
+        public readonly List<(Guid SessionId, string? Reason, int? Code)> Landings = new();
+        public Task MarkLandingAsync(Guid sessionId, string? reason, int? code)
+        {
+            Landings.Add((sessionId, reason, code));
+            var at = Added.FindIndex(r => r.Id == sessionId); // like the real store: the row carries it
+            if (at >= 0) Added[at] = Added[at] with { LandingReason = reason, LandingCode = reason is null ? null : code };
+            return Task.CompletedTask;
+        }
         public Task UpdateGameAsync(Guid id, string? gameName, long? placeId, Guid? privateServerId)
         {
             Updated.Add((id, gameName, placeId));

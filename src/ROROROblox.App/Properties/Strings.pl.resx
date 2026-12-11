@@ -1806,6 +1806,39 @@
   <data name="Shell_Status_SignInAgain" xml:space="preserve">
     <value>Roblox odrzuca to konto — zaloguj się ponownie</value>
   </data>
+  <data name="Shell_Status_CheckWaiting" xml:space="preserve">
+    <value>Zatrzymane na weryfikacji człowieka</value>
+  </data>
+  <data name="Shell_Status_JoinRefused" xml:space="preserve">
+    <value>Roblox odrzucił próbę dołączenia</value>
+  </data>
+  <data name="Shell_Status_ConnectionLost" xml:space="preserve">
+    <value>Utracono połączenie z grą</value>
+  </data>
+  <data name="Shell_Status_Dropped" xml:space="preserve">
+    <value>Rozłączone przez Roblox ({0})</value>
+  </data>
+  <data name="Shell_Status_WindowStillOpen" xml:space="preserve">
+    <value>Okno jest nadal otwarte.</value>
+  </data>
+  <data name="Shell_Landing_ClearOnPhone" xml:space="preserve">
+    <value>Przejdź ją w aplikacji Roblox na telefonie.</value>
+  </data>
+  <data name="Shell_Landing_JoinRefused" xml:space="preserve">
+    <value>Roblox odrzucił próbę dołączenia tego klienta do gry.</value>
+  </data>
+  <data name="Shell_Landing_Dropped" xml:space="preserve">
+    <value>Roblox rozłączył tego klienta ({0}).</value>
+  </data>
+  <data name="Shell_Landing_ConnectionLost" xml:space="preserve">
+    <value>Roblox utracił połączenie z serwerem gry.</value>
+  </data>
+  <data name="Shell_Landing_CheckUnanswered" xml:space="preserve">
+    <value>Weryfikacja człowieka pozostała bez odpowiedzi.</value>
+  </data>
+  <data name="Shell_Landing_FollowOffer" xml:space="preserve">
+    <value>Od teraz uruchamiaj to konto przez znajomego</value>
+  </data>
   <data name="Shell_Status_InGame" xml:space="preserve">
     <value>W grze</value>
   </data>
@@ -1941,6 +1974,9 @@
   <data name="Shell_Health_SignInAgain" xml:space="preserve">
     <value>Zaloguj się ponownie</value>
   </data>
+  <data name="Shell_Health_HumanCheck" xml:space="preserve">
+    <value>Weryfikacja człowieka</value>
+  </data>
   <data name="Shell_Health_FollowMarked" xml:space="preserve">
     <value>Dołącza przez znajomego</value>
   </data>
@@ -1949,6 +1985,9 @@
   </data>
   <data name="Shell_Health_Action_OpenRoblox" xml:space="preserve">
     <value>Otwórz Roblox dla tego konta</value>
+  </data>
+  <data name="Shell_Health_Action_HowToClear" xml:space="preserve">
+    <value>Jak ją przejść</value>
   </data>
   <data name="Shell_Health_Action_ToggleMark" xml:space="preserve">
     <value>Przełącz oznaczenie</value>

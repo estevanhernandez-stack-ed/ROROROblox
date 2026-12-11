@@ -1806,6 +1806,39 @@
   <data name="Shell_Status_SignInAgain" xml:space="preserve">
     <value>Roblox отклоняет этот аккаунт — войдите заново</value>
   </data>
+  <data name="Shell_Status_CheckWaiting" xml:space="preserve">
+    <value>Остановлен на проверке на робота</value>
+  </data>
+  <data name="Shell_Status_JoinRefused" xml:space="preserve">
+    <value>Roblox отклонил подключение</value>
+  </data>
+  <data name="Shell_Status_ConnectionLost" xml:space="preserve">
+    <value>Соединение с игрой потеряно</value>
+  </data>
+  <data name="Shell_Status_Dropped" xml:space="preserve">
+    <value>Отключён Roblox ({0})</value>
+  </data>
+  <data name="Shell_Status_WindowStillOpen" xml:space="preserve">
+    <value>Окно всё ещё открыто.</value>
+  </data>
+  <data name="Shell_Landing_ClearOnPhone" xml:space="preserve">
+    <value>Пройдите её в приложении Roblox на телефоне.</value>
+  </data>
+  <data name="Shell_Landing_JoinRefused" xml:space="preserve">
+    <value>Roblox отклонил попытку этого клиента подключиться к игре.</value>
+  </data>
+  <data name="Shell_Landing_Dropped" xml:space="preserve">
+    <value>Roblox отключил этот клиент ({0}).</value>
+  </data>
+  <data name="Shell_Landing_ConnectionLost" xml:space="preserve">
+    <value>Roblox потерял соединение с игровым сервером.</value>
+  </data>
+  <data name="Shell_Landing_CheckUnanswered" xml:space="preserve">
+    <value>Проверка на робота осталась без ответа.</value>
+  </data>
+  <data name="Shell_Landing_FollowOffer" xml:space="preserve">
+    <value>Отныне запускать этот аккаунт следом</value>
+  </data>
   <data name="Shell_Status_InGame" xml:space="preserve">
     <value>В игре</value>
   </data>
@@ -1941,6 +1974,9 @@
   <data name="Shell_Health_SignInAgain" xml:space="preserve">
     <value>Войти заново</value>
   </data>
+  <data name="Shell_Health_HumanCheck" xml:space="preserve">
+    <value>Проверка на робота</value>
+  </data>
   <data name="Shell_Health_FollowMarked" xml:space="preserve">
     <value>Присоединяется следом</value>
   </data>
@@ -1949,6 +1985,9 @@
   </data>
   <data name="Shell_Health_Action_OpenRoblox" xml:space="preserve">
     <value>Открыть Roblox для этого аккаунта</value>
+  </data>
+  <data name="Shell_Health_Action_HowToClear" xml:space="preserve">
+    <value>Как её пройти</value>
   </data>
   <data name="Shell_Health_Action_ToggleMark" xml:space="preserve">
     <value>Переключить отметку</value>

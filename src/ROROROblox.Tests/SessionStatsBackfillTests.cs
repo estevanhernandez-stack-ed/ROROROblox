@@ -36,6 +36,7 @@ public class SessionStatsBackfillTests : IDisposable
         public Task MarkEndedAsync(Guid id, DateTimeOffset at, string? hint = null) => Task.CompletedTask;
         public Task MarkOutcomeAsync(Guid id, string hint) => Task.CompletedTask;
         public Task UpdateGameAsync(Guid id, string? gameName, long? placeId, Guid? privateServerId) => Task.CompletedTask;
+        public Task MarkLandingAsync(Guid sessionId, string? reason, int? code) => Task.CompletedTask;
         public Task ClearAsync() => Task.CompletedTask;
     }
 

@@ -391,6 +391,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         ResetItemNameCommand = new RelayCommand(p => _ = ResetItemNameAsync(BuildRenameTarget(p)));
         RemoveGameCommand = new RelayCommand(p => _ = RemoveGameAsync(p as FavoriteGame));
         ToggleJoinViaFriendCommand = new RelayCommand(p => _ = ToggleJoinViaFriendAsync(p as AccountSummary));
+        OfferFollowMarkCommand = new RelayCommand(p => _ = SetFollowMarkAsync(p as AccountSummary));
         ToggleAutoRejoinCommand = new RelayCommand(p => _ = ToggleAutoRejoinAsync(p as AccountSummary));
         ToggleAlertsMutedCommand = new RelayCommand(p =>
         {
@@ -846,12 +847,21 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// </summary>
     public ICommand HealthActionCommand { get; }
 
-    internal enum HealthAction { None, Reauthenticate, OpenRobloxHome }
+    internal enum HealthAction { None, Reauthenticate, OpenRobloxHome, OpenHumanCheckHelp }
+
+    /// <summary>
+    /// The page the Human check badge opens ("How to clear it"): the support page in this repository,
+    /// written from the December 2026 measurements. A constant, like every address RoRoRo opens.
+    /// </summary>
+    internal const string HumanCheckHelpUrl =
+        "https://github.com/estevanhernandez-stack-ed/ROROROblox/blob/main/docs/support/roblox-human-check.md";
 
     internal static HealthAction HealthActionFor(AccountHealth health) => health switch
     {
         AccountHealth.Expired or AccountHealth.Limited => HealthAction.Reauthenticate,
         AccountHealth.NeedsVerification => HealthAction.OpenRobloxHome,
+        // Not a launch: the app never launches into a check, and the check is the person's to pass.
+        AccountHealth.HumanCheck => HealthAction.OpenHumanCheckHelp,
         _ => HealthAction.None,
     };
 
@@ -862,8 +872,34 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         {
             HealthAction.Reauthenticate => ReauthenticateAsync(summary),
             HealthAction.OpenRobloxHome => LaunchAccountAsync(summary, new LaunchTarget.Home()),
+            HealthAction.OpenHumanCheckHelp => OpenHumanCheckHelp(),
             _ => Task.CompletedTask,
         };
+    }
+
+    private Task OpenHumanCheckHelp()
+    {
+        _shellOpener.Open(HumanCheckHelpUrl);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// The row's offer under a human check: "Launch this account by following from now on" (Roadmap
+    /// Now 1, item 8). Sets the v1.36 follow mark and nothing else; the follow badge that appears is
+    /// the way to unset it, as it is today. Nothing in RoRoRo sets the mark without this click or the
+    /// existing toggle. The click also spends the offer: it is not made again in this run of checks,
+    /// whatever the person does with the mark afterwards.
+    /// </summary>
+    public ICommand OfferFollowMarkCommand { get; }
+
+    internal Task SetFollowMarkAsync(AccountSummary? summary)
+    {
+        if (summary is null)
+        {
+            return Task.CompletedTask;
+        }
+        summary.SpendFollowOffer();
+        return summary.JoinViaFriend ? Task.CompletedTask : ToggleJoinViaFriendAsync(summary);
     }
     public ICommand OpenGamesCommand { get; }
     public ICommand LaunchAllCommand { get; }
@@ -3723,6 +3759,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 IsFollow: isFollow);
 
             _pendingSessionByAccountId[summary.Id] = session.Id;
+            _latestSessionByAccountId[summary.Id] = session.Id;
             await _sessionHistory.AddAsync(session);
             if (placeId is null) _sessionsAwaitingPlace.Add(summary.Id); else _sessionsAwaitingPlace.Remove(summary.Id);
         }
@@ -4877,6 +4914,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         {
             landed.Landing = state;
         }
+        _ = RecordLandingAsync(change);
 
         if (state.Kind == LandingKind.None)
         {
@@ -4914,6 +4952,33 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                     _logDropAwaitingPresence[summary.Id] = state;
                 }
                 break;
+        }
+    }
+
+    /// <summary>
+    /// The History row of each account's latest launch. Not retired when the session ends, unlike
+    /// <see cref="_pendingSessionByAccountId"/>: the exit's last read of the client's log can be the one
+    /// that names what happened, and it arrives after the end is stamped. UI thread only.
+    /// </summary>
+    private readonly Dictionary<Guid, Guid> _latestSessionByAccountId = [];
+
+    /// <summary>
+    /// Keeps what the log said on the session's History row. A state is written when it is read. A join
+    /// clears it: the session landed after all, and whatever ends it later is new. A state that only went
+    /// away because the client closed is left: that is how the session ended.
+    /// </summary>
+    private async Task RecordLandingAsync(LandingChange change)
+    {
+        if (change.State.Kind == LandingKind.None && change.ClientClosed) return;
+        if (!_latestSessionByAccountId.TryGetValue(change.AccountId, out var sessionId)) return;
+        var (reason, code) = SessionLanding.From(change.State);
+        try
+        {
+            await _sessionHistory.MarkLandingAsync(sessionId, reason, code);
+        }
+        catch (Exception ex)
+        {
+            _log.LogDebug(ex, "Keeping the client log's reason on the session row threw for account {AccountId}; continuing.", change.AccountId);
         }
     }
 

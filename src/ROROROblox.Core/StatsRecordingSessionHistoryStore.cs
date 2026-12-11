@@ -101,6 +101,9 @@ public sealed class StatsRecordingSessionHistoryStore : ISessionHistoryStore
         }
     }
 
+    // What the client log said about a session changes no count: forward only.
+    public Task MarkLandingAsync(Guid sessionId, string? reason, int? code) => _inner.MarkLandingAsync(sessionId, reason, code);
+
     public async Task ClearAsync()
     {
         await _inner.ClearAsync().ConfigureAwait(false);
