@@ -2477,3 +2477,21 @@ One swap. The direct download has not been run.
 **Not known:** what the listing verifier says about the What's new (it needs the pushed commit; recorded in the packet when run). Whether the owner changes the privacy page, which is why the submission is held.
 
 **What would reopen it:** the owner reading the copy and wanting a line changed before he publishes (the What's new cannot change on a committed submission, so that is a new submission); a certification question about the log read.
+
+### 2026-12-11 — 1.44 submitted and held: the third all-API submission, a listing verifier overruled on a false premise
+
+**Context:** The owner's store-flow word of 2026-12-11 (entry above). PR #343 was green and `main` at `ecdf2e02` had not moved.
+
+**What happened:** PR #343 merged as `c2b32e8f`; `main`'s CI was read to the end (green); `v1.44.0.0` tagged there; `release.yml` drafted the GitHub release, which stays a draft. Store submission `1152921505702675969` was created, written (twelve `releaseNotes` fields, no image, two packages swapped in a 219 MB ZIP), verified twice and committed through the API. The reviewer letter was saved on the Additional Testing Information page and hash-matched after a reload. In certification by 02:19 CST. Publish mode is manual, so a certified submission waits for the owner.
+
+**Decisions:**
+
+- **The listing verifier's 13 findings are all overruled.** Every one says the tray's Quit label and the word Launch must stay English because the app's interface is English. The interface is localized in all eight languages and the quoted words are the shipped labels. The verifier's rubric for listing text still assumes an English UI; that is an issue for the translation-verification repo, not a copy change here.
+- **The French follow offer stays as reworded** after a second, minor revise whose suggested fix means something else.
+- **The tag stays lightweight.** Re-pushing it annotated would start `release.yml` again and draft a duplicate.
+- **This record is a pull request, not a push to `main`,** and it is not merged without the owner's word: the release did not need it.
+- **The hub privacy issue is filed with a hold on it,** because the owner kept the submission unpublished in case the privacy page changes.
+
+**Not known:** how long certification takes this time (recent ones: about 32 h for 1.41, 34 h for 1.42, 26 h for 1.43, under 11.4 h for 1.43.1). Whether a reviewer asks about the log read.
+
+**What would reopen it:** a certification failure (the API cannot fix a failed submission; Partner Center can, or a new submission); the owner changing the What's new, which needs a new submission.
