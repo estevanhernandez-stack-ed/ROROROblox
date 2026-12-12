@@ -2758,3 +2758,21 @@ One swap. The direct download has not been run.
 **Not known:** the check on a real commit. The next RoRoRo release is the first.
 
 **What would reopen it:** a release whose packages are committed from a folder the gate did not run on (the record is looked for under the console's `[paths] packages`); a second app that wants the gate.
+
+### 2026-12-12 — A map store is read entry by entry; the aside copy waits on the owner
+
+**Context:** the 2026-12-11 list-store fix left two clauses open: a file that is not JSON is still replaced by the next save, and the map-shaped stores were not examined. The owner handed both to an overnight run ("yes take it overnight while I sleep", 00:03), with a rule: nothing that adds a user-visible string, a new row in `docs/PRIVACY.md`'s table, or a change to `consent.dat` semantics is built without him.
+
+**Found:** a null entry was already salvaged in all four map stores. An entry present with a value of the wrong type was not: one typed read of the whole file threw, the catch returned an empty store with no line at Warning, and the next save wrote it down. Session stats lost every total (and the backfill then replayed 100 history rows and called it everything); streamer identities lost every friend's invented name, and also wrote in place, so a cut-short save reached the same loss; the icon cache refetched every icon, and a byte order mark did it too. Consent has the same hole. So does `settings.json`, outside the four. Detail: `docs/cart-runs/2026-12-12-store-damage-aside/examination.md`.
+
+**Decided:**
+
+- **`StoreShape.ReadMapEntries`** reads a JSON object one entry at a time: an entry that is null, not an object, holds a field of the wrong type, or has a key that does not parse is dropped and counted. Session stats and the icon cache use it; the streamer store does the same in its own loop.
+- **Session stats:** a section that is not a map costs that section; a record of the wrong type (peak, longest, streaks) costs the records, not the sections, and turns the backfill latch on when any entry survived, so the history is not counted twice.
+- **Streamer identities** save through `<file>.tmp` and a rename, as the other plain stores do. A `.tmp` that lives for one save is not a PRIVACY row; `favorites.json.tmp` already works this way.
+- **A file that is not JSON** reads as empty in all three and says so once at Warning (the icon cache said so at Debug).
+- **Not built:** the aside copy (a new file in the data folder, so a new PRIVACY row; spec and four questions in `aside-spec.md`), and anything in `consent.dat` (three choices in the examination).
+
+**Measured:** 23 new cases red on `ab9f862a` and green after (10 session stats, 7 streamer, 6 icon cache); a mutation removing the backfill-latch guard fails a test. The streamer store's atomic write is pinned by a source assertion; a cut-short write cannot be staged in-process.
+
+**What would reopen it:** a fourth map store written with a typed whole-file read; the owner's answers on the aside copy or consent; a settings fix.
