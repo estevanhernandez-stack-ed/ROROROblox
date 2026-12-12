@@ -573,6 +573,89 @@ bytes carries both lanes' reports), or this PC keeps building them and the runne
 evidence about the commit, not about the shipped bytes; and whether the Sandbox run on the
 sideload package joins Phase 4b.
 
+## A release's new surface, shown by a stand-in (item 11), 2026-12-11
+
+1.44's row for a human check appears only after Roblox stops a real client at one. No smoke of
+a fresh or seeded profile reaches it, and it shipped unseen by any automated run. The question
+was whether the shipped package could be brought to show it with no test code in the product.
+**It can.** The spike held on its first run, on the shipped 1.44.0.0 sideload package
+(`dist/RORORO-Sideload-x64-1.44.0.0.msix` of the release build, stamped `5a07e6b6`).
+
+**How.** In Windows Sandbox, with no network:
+
+1. The package is installed and its own data folder (`…\Packages\<family>\LocalCache\Local\ROROROblox`)
+   is filled with the smoke's made-up profile before the first start. The seeder runs there
+   with its own runtime, because the vault is sealed for the user who writes it. The packaged
+   app read the profile: five made-up accounts on the window.
+2. A stand-in process named `RobloxPlayerBeta` opens one window titled `Roblox - SmokeAltOne`,
+   the title RoRoRo gives that account's window. It is compiled inside the sandbox from
+   `scripts/smoke/standin/StandIn.cs` by the Windows PowerShell that machine comes with, so no
+   file by that name is ever made on this PC, and it refuses to start where Roblox is installed.
+3. RoRoRo is started by its identity. Its start-up gate counts the stand-in ("0 windowless + 1
+   windowed leftover Roblox process(es)") and shows the leftover dialog, which is answered with
+   Continue, by its whole name; the dialog's other button is "Clean up + continue" and is never
+   pressed. The startup scan then logs `Re-attached pid … to account … (title 'SmokeAltOne')`.
+4. Lines cut from `a-check-mid-session-then-278.log` are written into the sandbox's own
+   `%LOCALAPPDATA%\Roblox\logs`, their times moved so the last line is now and their join lines
+   naming the made-up account's user id. RoRoRo logs `Client log bound to account … by "JoinLine"`
+   (the log was created 2.1 to 2.9 s after the attach, inside the 10 s window).
+5. The row is read through UI Automation.
+
+| Written | RoRoRo's own log | The account's row, read back |
+|---|---|---|
+| Lines 1 to 84: nine joins and two 403s on another path, no refused join (the control) | bound by JoinLine; no state | nothing from this surface, for 46 s after the bind (longer than one of its 30 s reads) |
+| Lines 1 to 89: through the check being drawn | `CheckWaiting … request "JoinGame" #3713` | "Stopped at a human check"; the badge "Human check"; "Clear it in the Roblox app on your phone."; the button "Launch this account by following from now on" |
+| Lines 90 to 102: the disconnect | `Dropped … code 278, after a check true` | the badge "Human check"; "Roblox disconnected this client (278). The human check went unanswered. The window is still open." |
+
+Every sentence is the shipped English string (`Shell_Status_CheckWaiting`,
+`Shell_Health_HumanCheck`, `Shell_Landing_ClearOnPhone`, `Shell_Landing_FollowOffer`,
+`Shell_Landing_Dropped`, `Shell_Landing_CheckUnanswered`, `Shell_Status_WindowStillOpen`).
+Nothing from this surface appeared on any other account's row. The 4 min 53 s between the
+check and the disconnect in the real session is pressed into the half minute between the two
+writes; the first write keeps the session's own pace.
+
+**The reader was wrong once, and the control caught it.** The first control run reported a
+sentence 4 s in, before RoRoRo had read anything: the raw UI Automation view lists a button
+that is on the window and collapsed. The reader now counts only what is on screen, only in the
+account's own row (the list item naming the account that holds the most, since the account's
+name is on the window more than once), and reports what is on screen anywhere else as a
+failure and what is hidden as a count. A silent reading is taken only after RoRoRo has logged
+the bind, and lasts 45 s.
+
+**Built from it:** `scripts/smoke/rehearse.ps1` and a rehearsal file per surface under
+`scripts/smoke/rehearsals/` (the first: `1.44-human-check.json`, the table above). A file
+names a fixture, a made-up account, the words only this surface puts on a row, a control and
+the steps with what the row must then show. `sandbox-lane.ps1 -Rehearsal <file>` runs it in
+the same sandbox after the installed pass and writes `<package>.rehearsal.json` beside the
+smoke's report; a failure in either is exit 1.
+
+| Run through the lane | Result |
+|---|---|
+| The shipped 1.44.0.0 sideload package, tag `v1.44.0.0` required | rehearsal pass, 3 readings; the lane is exit 1 on the two smoke rows already recorded for those bytes against this tree (stamped `5a07e6b6`, not the tag; route 25's id is newer than 1.44) |
+| A sideload package built from `883864a3` (SHA-256 `bc3856c8…`), that commit required | exit 0 in 294 s: 18 checks passed and 3 named as not run, and 3 readings |
+| The same package, a rehearsal file broken on purpose: its one step ends at line 84, before the event, and still expects the badge and the sentence | exit 1 in 318 s: the smoke passed, the control was silent for 45 s, and the step failed after its full 90 s with "the row does not show 'Human check'" |
+
+**It refuses anywhere but a machine that is thrown away:** a Roblox folder, a RoRoRo package
+or data folder, a running client or RoRoRo, or any gateway on an interface that is up. The
+last is what keeps the made-up profile's made-up cookies off the network, and it means a
+GitHub runner refuses too. So a rehearsal is x64 and sideload only for now.
+
+**The rules were tried.** 63 changes made in place to the rehearsal's rules (the file's
+checks, the times, the reader, where it may run, the shipped-string check, the verdict), to
+the 1.44 file itself and to the lane's joining of the two answers each failed a self-test.
+Four survived the first pass (a collapsed control in the account's own row counted as shown;
+another row's sentence counted as the account's; a longer or differently capitalised name
+taken for the account; the rehearsal's exit code never written) and each got an assertion
+before the second pass. The reader's code did not change after the sandbox runs above. The
+self-test also holds every rehearsal file in the tree to its fixture, to an account the seeder
+makes, and to sentences the app ships: change a string and CI says which rehearsal waits for
+the old one.
+
+**What this is not.** A rehearsal shows that the row appears, with these words, when the
+client log says what a real log said on 2026-12-09. It does not show Roblox drawing a check,
+and a real human check read against 1.44 is still owed. The fixture's lines are the marker
+lines of the real log, not the whole log.
+
 ## Not measured by this run
 
 - **A start beside a game window.** No game was open, so ruling 3's real question (does a start
@@ -593,6 +676,10 @@ sideload package joins Phase 4b.
   run that stopped early was in a sandbox, which is thrown away. The runner job fails if a
   package or data folder is left behind.
 - Whether a connector process attached to the test instance (item 9).
+- A rehearsal on arm64, on a Store package, or anywhere with a network (it refuses there). A
+  rehearsal in any language but English. Any surface but 1.44's row: the notice a refused
+  sign-in raises, a lost connection (fixture `c`), a refused follow (fixture `b`).
+- The stand-in beside a real Roblox client: never run, by design.
 
 ## Left on the machine
 
