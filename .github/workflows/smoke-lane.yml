@@ -12,9 +12,10 @@
 #
 # Started by hand: Actions -> smoke-lane -> Run workflow, on the commit to prove. It publishes
 # nothing and signs nothing. The packages it built and their reports are kept as artifacts for
-# 14 days. Whether those packages are the ones a release ships is the owner's call
-# (docs/store/release-playbook.md); until he rules, a release is built and gated on his PC and
-# this lane is the extra evidence the local lane cannot give, arm64 included.
+# 30 days. By the owner's ruling of 2026-12-11 those packages are the ones a release ships:
+# scripts/smoke/fetch-lane-packages.ps1 brings them into dist/ on his PC with their reports and
+# refuses a file whose hash its report does not name (docs/store/release-playbook.md, Phase 3c).
+# A release starts this workflow on the release commit.
 #
 # Measured 2026-12-11 on both runners: docs/cart-runs/2026-12-11-release-smoke-gate/known-answers.md.
 
@@ -79,7 +80,7 @@ jobs:
       - name: Self-tests of the smoke scripts
         shell: pwsh
         run: |
-          foreach ($script in 'smoke-release', 'smoke-gate', 'capture-ui', 'smoke/sandbox-lane', 'smoke/rehearse') {
+          foreach ($script in 'smoke-release', 'smoke-gate', 'capture-ui', 'smoke/sandbox-lane', 'smoke/rehearse', 'smoke/fetch-lane-packages') {
             pwsh -NoProfile -File "scripts/$script.ps1" -SelfTest
             if ($LASTEXITCODE -ne 0) { throw "scripts/$script.ps1 -SelfTest failed" }
           }
@@ -146,7 +147,7 @@ jobs:
         with:
           name: smoke-lane-${{ matrix.arch }}
           path: lane-out/
-          retention-days: 14
+          retention-days: 30
 
       - name: The answer
         if: always()

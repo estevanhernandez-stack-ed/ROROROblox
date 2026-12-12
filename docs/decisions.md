@@ -2688,3 +2688,40 @@ One swap. The direct download has not been run.
 **Not done, and why:** the drill (a push to every user, the owner's word); the Discord route; ids on the hub, the plugin READMEs and the clan posts (other repos, the owner's posts); the review replies (his click, wording first).
 
 **What would reopen it:** a private attachment route on GitHub; a bundle that leaves the names and paths out by default.
+
+### 2026-12-11 — The packages a runner builds are the release's packages, and the three lanes are the release rule
+
+**Context:** The smoke gate shipped the same day with three isolated lanes "offered, not required": a GitHub runner job that builds, installs and starts the Store packages for x64 and arm64; a Windows Sandbox run that installs the signed sideload file; a rehearsal that shows a release's new surface with a stand-in client. The gate before a Store commit read none of them, and arm64 was allowed as "not started". The owner's rulings that evening: the runner-built packages become the release packages, and the lanes join the rule.
+
+**Decided:**
+
+- **The Store packages come from the lane.** `smoke-lane.yml` builds them; `scripts/smoke/fetch-lane-packages.ps1` takes both from the newest passing run on the release commit, checks each file's hash against the runner's own report, and places package and report together. Both architectures or neither. Bytes built on this PC under the same name are refused unless the caller says to set them aside.
+- **`smoke-gate.ps1 -Release` is the rule before a tag and before a Store commit.** x64 and arm64 Store packages each need a passing installed report for their bytes. The sideload file needs two: started unpacked on this PC (both profiles, the walk, nine languages) and installed in the Sandbox. The new surface needs `-Rehearsal <files>`, each with a passing report for the sideload file's bytes, or `-NoRehearsal "<why>"`. Saying nothing fails.
+- **One report name per lane** (`.runner.json`, `.sandbox.json`, `.rehearsal.json`, and the local smoke's plain name), so no lane writes over another's evidence.
+- **The local rule is unchanged** for a run that is not a release.
+
+**Mine, not the owner's, and his to overrule:** the gate takes the rehearsal as a named file or a stated sentence rather than deciding for itself whether a release has a new surface; the playbook's command runs every rehearsal file in the tree, so a surface an earlier release added is shown again by each later one.
+
+**Rejected:** rebuilding the Store packages on this PC and comparing them to the runner's (two builds of one commit are not byte-identical, so the installed report would be for other bytes); letting arm64 stay "not started" once a runner can start it; a gate that passes when no rehearsal is mentioned.
+
+**Found on the way:** two defects in the merged gate work. A rehearsal report in the report folder crashed the gate before it printed a verdict, and the Sandbox lane wrote its report over the local smoke's. Both are fixed here and both have a self-test.
+
+**Not known:** whether a runner-built package certifies (none has been submitted); whether the fetch works against a real run (it has read made-up folders only: the download was refused in the session that built it); how the rule behaves on the day the lane cannot run. The playbook says what a release does then: it waits, and its report says the packages were not started.
+
+**What would reopen it:** a certification failure traced to the runner's build; GitHub retiring the arm64 runner image; a release whose new surface cannot be cut to a fixture.
+
+### 2026-12-11 — The smoke answers the leftover-clients dialog itself, with Continue and nothing else
+
+**Context:** The owner ruled that the smoke does not refuse while Roblox clients are up, and the design said a startup dialog is answered with "Continue" only. That sentence was in the design, the playbook and the run's notes. It was not in the script. Every real run had no Roblox client up, so RoRoRo never showed the dialog. The first run beside the owner's open game failed with "no main window in 15 s": the dialog is modal and comes before the main window.
+
+**Decided:** `smoke-release.ps1` looks for the dialog on every poll for the main window, in the process it started and no other. It is found by its title in the app's nine languages, read from the resx files. It presses the one button whose name is the `Continue` string, through UI Automation's Invoke, and never a button named by the `ClearStrays` or `CleanUpContinue` strings. Two matches or none press nothing, and the run fails as it did before. Each answer is a note row in the report.
+
+**Rejected:** a setting or switch that skips the dialog on a test-data run (test-only behaviour in the shipped binary, which the owner ruled out); sending the dialog a close (Continue is also its cancel button, so a close answers the same way, but a sent close says nothing about which dialog it reached); pressing by position.
+
+**Measured:** with one game window and one tray client up, a run on a package built from main passes with 24 checks, the dialog answered on all four starts, both clients running afterwards under the same pids, and the app's log saying it kept the idle tray client because another client was running.
+
+**Not known:** the same with more than one game window; an installed package beside a game.
+
+**Owed to the product:** the dialog has no automation ids. Giving its three buttons ids would turn a match on translated words into a lookup, and it belongs in a release, not here.
+
+**What would reopen it:** a reworded title or button (the smoke then stops at "no main window", which is the safe failure); a second dialog before the main window.
