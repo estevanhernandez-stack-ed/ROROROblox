@@ -68,3 +68,16 @@ What that says and does not say:
 4. **Ask Microsoft first, or disclose and submit?** Recommendation: disclose and submit, as its own release with nothing else in it but the two defects, the paragraph at the top of the letter. If certification refuses it, the fallback is a one-constant change (the timer off, a "Check for updates" button in the Plugins window on) and a resubmission.
 5. **The reviewer paragraph and the privacy sentence** are drafted in `design.md` > 8 and 9. They change words a reviewer has read before, so they need your eyes before anything is built on them.
 6. **Which release.** Recommendation: 1.45.0.0, alone. Nothing else rides with it.
+
+## The owner's answers (2026-12-11, 8:14 PM)
+
+"Yes to all", given to the session's recommendations above, in the same message that said yes to merging #351 to #353, the known-issues push, the fetch test and this branch's push.
+
+1. Existing installs: no guessing. The row asks for one reinstall from the plugin's link.
+2. On by default, with the Settings switch, said plainly on the privacy page.
+3. An update's consent sheet keeps the capabilities granted before ticked; one the new version adds starts unticked and is marked new.
+4. Disclose and submit. The fallback is the one-constant change in `design.md`.
+5. **Still open in substance.** "Yes" accepts that the paragraph and the sentence are drafted; it is not a read of their words. Both are written into the reviewer letter and `docs/PRIVACY.md` only after the owner has read the drafts in `design.md` > 8 and 9. List item 10 stays stop-class for that reason.
+6. 1.45.0.0, alone, with the two defects.
+
+**Not asked for, and not started:** building the list. Items 1 and 12 need the owner's word on their own (a dozen anonymous GitHub requests for item 1; item 12 as written).
