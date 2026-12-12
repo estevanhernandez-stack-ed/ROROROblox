@@ -100,6 +100,8 @@ public sealed class FileStreamerIdentityStore : IStreamerIdentityStore
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
             // Through a temp file and a rename, as every other plain store saves: written in place, a save
             // cut short left half a file, which read as empty, which the next save replaced with one entry.
+            // A read that left something behind sets the file aside first (2026-12-12).
+            _shape.BeforeSave(_path);
             var tempPath = _path + ".tmp";
             await File.WriteAllTextAsync(tempPath, JsonSerializer.Serialize(map)).ConfigureAwait(false);
             File.Move(tempPath, _path, overwrite: true);
