@@ -33,7 +33,11 @@ public sealed class StoreSalvageTests : IDisposable
     private static byte[] Protect(string json) =>
         ProtectedData.Protect(Encoding.UTF8.GetBytes(json), optionalEntropy: null, DataProtectionScope.CurrentUser);
 
-    private static string Warning(CapturingLogger<FavoriteGameStore> log) => Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+    private static string Warning(CapturingLogger<FavoriteGameStore> log) => Assert.Single(log.Snapshot(), IsShapeWarning);
+
+    // The shape warning, not the line saying the damaged file was set aside before a save (StoreAsideTests).
+    private static bool IsShapeWarning(string line) =>
+        line.StartsWith("[Warning]", StringComparison.Ordinal) && !line.Contains("set aside as", StringComparison.Ordinal);
 
     private const string Guid1 = "00000000-0000-0000-0000-000000000001";
     private const string Guid2 = "00000000-0000-0000-0000-000000000002";
@@ -221,7 +225,7 @@ public sealed class StoreSalvageTests : IDisposable
 
         using var doc = JsonDocument.Parse(File.ReadAllText(P("ps.json")));
         Assert.Equal(3, doc.RootElement.GetProperty("servers").GetArrayLength());
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("ps.json", warning);
         Assert.Contains("2 ", warning);
     }
@@ -245,7 +249,7 @@ public sealed class StoreSalvageTests : IDisposable
 
         using var doc = JsonDocument.Parse(File.ReadAllText(P("ps.json")));
         Assert.Equal(3, doc.RootElement.GetProperty("servers").GetArrayLength());
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("ps.json", warning);
         Assert.Contains("1 ", warning);
     }
@@ -262,7 +266,7 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Empty(await store.ListAsync());
         Assert.Empty(await store.ListAsync());
 
-        Assert.Contains("ps.json", Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal)));
+        Assert.Contains("ps.json", Assert.Single(log.Snapshot(), IsShapeWarning));
     }
 
     // ---- session history ----
@@ -287,7 +291,7 @@ public sealed class StoreSalvageTests : IDisposable
         var rows = doc.RootElement.GetProperty("sessions").EnumerateArray().ToList();
         Assert.Equal(3, rows.Count);
         Assert.All(rows, r => Assert.Equal(JsonValueKind.Object, r.ValueKind));
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("h.json", warning);
         Assert.Contains("2 ", warning);
     }
@@ -311,7 +315,7 @@ public sealed class StoreSalvageTests : IDisposable
 
         using var doc = JsonDocument.Parse(File.ReadAllText(P("h.json")));
         Assert.Equal(3, doc.RootElement.GetProperty("sessions").GetArrayLength());
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("h.json", warning);
         Assert.Contains("1 ", warning);
     }
@@ -328,7 +332,7 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Empty(await store.ListAsync());
         Assert.Empty(await store.ListAsync());
 
-        Assert.Contains("h.json", Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal)));
+        Assert.Contains("h.json", Assert.Single(log.Snapshot(), IsShapeWarning));
     }
 
     [Fact]
@@ -352,7 +356,7 @@ public sealed class StoreSalvageTests : IDisposable
 
         using var reopened = new SessionHistoryStore(P("h.json"));
         Assert.Contains(await reopened.ListAsync(), s => s.LandingReason == "from-a-later-build" && s.LandingCode == 9);
-        Assert.DoesNotContain(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        Assert.DoesNotContain(log.Snapshot(), IsShapeWarning);
     }
 
     // ---- session stats: salvage at each level ----
@@ -384,7 +388,7 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Equal(1, doc.RootElement.GetProperty("accounts").EnumerateObject().Count());
         Assert.Equal(1, doc.RootElement.GetProperty("games").EnumerateObject().Count());
         Assert.Equal(7, doc.RootElement.GetProperty("peakConcurrentAlts").GetInt32());
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("st.json", warning);
         Assert.Contains("2 ", warning);
     }
@@ -434,7 +438,7 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Single(stats.Days);
         Assert.Single(stats.Months);
         Assert.Equal(6, stats.PeakConcurrentAlts);
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("st.json", warning);
         Assert.Contains("1 ", warning);
         Assert.DoesNotContain(_dir, warning);
@@ -463,7 +467,7 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Empty(stats.Days);
         Assert.Equal(9, Assert.Single(stats.Months).Value.Launches);
         Assert.Equal(5, stats.PeakConcurrentAlts);
-        Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal) && l.Contains("st.json"));
+        Assert.Single(log.Snapshot(), l => IsShapeWarning(l) && l.Contains("st.json"));
     }
 
     [Fact]
@@ -485,7 +489,7 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Single(stats.Months);
         Assert.Equal(0, stats.PeakConcurrentAlts);
         Assert.True(stats.Backfilled);
-        Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal) && l.Contains("st.json"));
+        Assert.Single(log.Snapshot(), l => IsShapeWarning(l) && l.Contains("st.json"));
     }
 
     [Fact]
@@ -507,7 +511,7 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Empty((await store.ReadAsync()).Accounts);
         await store.ReadAsync();
 
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("session-stats.json", warning);
         Assert.Contains("could not be read as JSON", warning);
         Assert.DoesNotContain(_dir, warning);
@@ -540,7 +544,7 @@ public sealed class StoreSalvageTests : IDisposable
 
         using var doc = JsonDocument.Parse(File.ReadAllText(P("s.dat")));
         Assert.Equal(["a", "d", "e"], doc.RootElement.EnumerateObject().Select(p => p.Name).OrderBy(n => n));
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("s.dat", warning);
         Assert.Contains("2 ", warning);
     }
@@ -566,7 +570,7 @@ public sealed class StoreSalvageTests : IDisposable
         var after = await new FileStreamerIdentityStore(P("s.dat")).LoadAllAsync();
         Assert.Equal(["a", "c", "e"], after.Keys.OrderBy(k => k));
         Assert.Equal("Alpha", after["a"].FakeName);
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("s.dat", warning);
         Assert.Contains("1 ", warning);
         Assert.DoesNotContain(_dir, warning);
@@ -582,7 +586,7 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Empty(await store.LoadAllAsync());
         Assert.Empty(await store.LoadAllAsync());
 
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("streamer-identities.dat", warning);
         Assert.Contains("could not be read as JSON", warning);
         Assert.DoesNotContain(_dir, warning);
@@ -633,7 +637,7 @@ public sealed class StoreSalvageTests : IDisposable
 
         Assert.Equal("One", cache.TryGet(1)?.Name);
         Assert.Null(cache.TryGet(2));
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("icons.json", warning);
         Assert.Contains("1 ", warning);
     }
@@ -666,7 +670,7 @@ public sealed class StoreSalvageTests : IDisposable
 
         Assert.Equal("One", cache.TryGet(1)?.Name);
         Assert.Null(cache.TryGet(2));
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("icons.json", warning);
         Assert.Contains("1 ", warning);
         Assert.DoesNotContain(_dir, warning);
@@ -697,7 +701,7 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Null(cache.TryGet(1));
         Assert.Null(cache.TryGet(2));
 
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("game-icons.json", warning);
         Assert.Contains("could not be read as JSON", warning);
         Assert.DoesNotContain(_dir, warning);
@@ -727,7 +731,7 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Equal("de", await settings.GetUiLanguageAsync());
         Assert.False(await settings.GetLaunchWindowedAsync());
         Assert.Equal("de", AppSettings.ReadUiLanguageFast(P("settings.json")));
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("settings.json", warning);
         Assert.Contains("1 ", warning);
         Assert.DoesNotContain(_dir, warning);
@@ -769,7 +773,7 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.True(await settings.GetLaunchWindowedAsync());
         Assert.Null(AppSettings.ReadUiLanguageFast(P("settings.json")));
 
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("settings.json", warning);
         Assert.Contains("could not be read as JSON", warning);
         Assert.DoesNotContain(_dir, warning);
@@ -812,7 +816,7 @@ public sealed class StoreSalvageTests : IDisposable
 
         var after = await store.ListAsync();
         Assert.Equal(["keep.me", "keep.too", "new.one"], after.Select(r => r.PluginId).OrderBy(i => i));
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("consent.dat", warning);
         Assert.Contains("5 ", warning); // null, no id, no capability list, and both rows of the repeated id
     }
@@ -846,7 +850,7 @@ public sealed class StoreSalvageTests : IDisposable
         var after = await new ConsentStore(P("consent.dat")).ListAsync();
         Assert.Equal(["keep.me", "keep.too", "new.one"], after.Select(r => r.PluginId).OrderBy(i => i));
         Assert.True(after.Single(r => r.PluginId == "keep.me").AutostartEnabled);
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("consent.dat", warning);
         Assert.Contains("1 ", warning);
         Assert.DoesNotContain(_dir, warning);
@@ -876,7 +880,7 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Empty(await store.ListAsync());
         Assert.Empty(await store.ListAsync());
 
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("consent.dat", warning);
         Assert.DoesNotContain(_dir, warning);
     }
@@ -890,7 +894,7 @@ public sealed class StoreSalvageTests : IDisposable
 
         Assert.Empty(await store.ListAsync());
 
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("consent.dat", warning);
         Assert.DoesNotContain(_dir, warning);
     }

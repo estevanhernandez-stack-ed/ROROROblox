@@ -212,12 +212,21 @@ internal readonly record struct ListFileRead<T>(ListFileState State, List<T> Row
 internal sealed class WrongShapeWarning
 {
     private readonly ILogger? _log;
+    private readonly StoreDamage _damage = new();
     private int _reported;
 
     public WrongShapeWarning(ILogger? log) => _log = log;
 
+    /// <summary>
+    /// Call first in the store's save (2026-12-12). Every report below means the read left something behind;
+    /// the file is set aside before the save replaces it (<see cref="StoreAside"/>). The log latch above does
+    /// not apply: each damaged read is noted, only the line is said once.
+    /// </summary>
+    public void BeforeSave(string path) => _damage.BeforeSave(path, _log);
+
     public void Report(string path, string treatedAs)
     {
+        _damage.Note(path);
         if (Interlocked.Exchange(ref _reported, 1) == 0)
         {
             _log?.LogWarning("{File} parsed but has the wrong shape; treating it as {TreatedAs}.", Path.GetFileName(path), treatedAs);
@@ -230,6 +239,7 @@ internal sealed class WrongShapeWarning
     /// </summary>
     public void ReportUnreadable(string path, string treatedAs)
     {
+        _damage.Note(path);
         if (Interlocked.Exchange(ref _reported, 1) == 0)
         {
             _log?.LogWarning("{File} could not be read as JSON; treating it as {TreatedAs}.", Path.GetFileName(path), treatedAs);
@@ -243,6 +253,7 @@ internal sealed class WrongShapeWarning
     /// </summary>
     public void ReportDropped(string path, int dropped)
     {
+        if (dropped > 0) _damage.Note(path);
         if (dropped > 0 && Interlocked.Exchange(ref _reported, 1) == 0)
         {
             _log?.LogWarning("{File} had {Dropped} unusable row(s); they were dropped and the rest kept.", Path.GetFileName(path), dropped);

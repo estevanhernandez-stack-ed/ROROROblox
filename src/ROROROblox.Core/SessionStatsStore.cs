@@ -384,6 +384,9 @@ public sealed class SessionStatsStore : ISessionStatsStore, IDisposable
 
     private async Task SaveAsync(Blob blob)
     {
+        // A read that left something behind sets the file aside first (2026-12-12).
+        _shape.BeforeSave(_filePath);
+
         var dir = Path.GetDirectoryName(_filePath);
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
 

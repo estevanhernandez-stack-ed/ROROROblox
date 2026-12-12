@@ -1,6 +1,6 @@
 # Spec: set a store file aside before saving over what could not be read
 
-Status: **parked for the owner** (2026-12-12). Not built: the copy is a new file in the data folder, and every file there has a row in `docs/PRIVACY.md`'s table. Everything below is ready to build from a yes.
+Status: **approved and built** (2026-12-12, 06:14: the owner took every recommendation: A1, B1, C2, D as drafted). Built as `Core/StoreAside.cs`, called first in each listed store's save; `StoreAsideTests`. Where the build differs from the text below: a file that cannot be moved is copied aside instead, and only a file that can be neither moved nor copied stops the save. The PRIVACY row names the seven stores and says the consent copy stays encrypted.
 
 ## The problem, in one line
 

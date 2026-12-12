@@ -24,6 +24,7 @@ public sealed class ConsentStore
 
     private readonly ILogger<ConsentStore>? _log;
     private int _shapeReported;
+    private readonly ROROROblox.Core.StoreDamage _damage = new();
 
     public ConsentStore(string filePath, ILogger<ConsentStore>? log = null)
     {
@@ -148,6 +149,7 @@ public sealed class ConsentStore
         {
             if (kept.Remove(id)) dropped++;
         }
+        if (dropped > 0) _damage.Note(_filePath);
         if (dropped > 0 && Interlocked.Exchange(ref _shapeReported, 1) == 0)
         {
             _log?.LogWarning("{File} had {Dropped} unusable row(s); they were dropped and the rest kept.", Path.GetFileName(_filePath), dropped);
@@ -171,6 +173,7 @@ public sealed class ConsentStore
     /// <summary>Once per store instance, the file name only: loads run on every consent check.</summary>
     private void Warn(string message)
     {
+        _damage.Note(_filePath); // every Warn is a read that left the whole file behind
         if (Interlocked.Exchange(ref _shapeReported, 1) == 0)
         {
 #pragma warning disable CA2254 // the three templates are constants in this file
@@ -181,6 +184,10 @@ public sealed class ConsentStore
 
     private async Task SaveAsync(Dictionary<string, ConsentRecord> records)
     {
+        // A read that left something behind sets the file aside first, still encrypted (the owner's ruling,
+        // 2026-12-12): a record dropped here can be recovered by hand from the aside.
+        _damage.BeforeSave(_filePath, _log);
+
         var json = JsonSerializer.SerializeToUtf8Bytes(records.Values.ToList(), JsonOptions);
         var encrypted = ProtectedData.Protect(json, optionalEntropy: null, DataProtectionScope.CurrentUser);
         Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);

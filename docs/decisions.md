@@ -2776,3 +2776,17 @@ One swap. The direct download has not been run.
 **Measured:** 23 new cases red on `ab9f862a` and green after (10 session stats, 7 streamer, 6 icon cache); a mutation removing the backfill-latch guard fails a test. The streamer store's atomic write is pinned by a source assertion; a cut-short write cannot be staged in-process.
 
 **What would reopen it:** a fourth map store written with a typed whole-file read; the owner's answers on the aside copy or consent; a settings fix.
+
+### 2026-12-12 — The owner's rulings: a damaged store file is set aside, consent and settings are read piece by piece
+
+**Context:** the overnight run parked the aside copy and consent for the owner, and found `settings.json` with the same hole. At 06:14 he took every recommendation on the aside copy, chose option 1 for consent (record by record), and said to build the settings fix.
+
+**Decided:**
+
+- **`settings.json`:** when the ordinary read throws, each setting is tried on its own; one that throws reads as its default and the rest are kept. No code per setting, so a setting added later is covered. The fast startup language read shares it. `AppSettings` takes an optional logger.
+- **`consent.dat`:** record by record. A record that cannot be read but names a plugin makes that plugin ask again even beside a good record, so an ambiguous record never grants. A file that does not decrypt or is not JSON says so once. Saves go through `<file>.tmp` and a rename. The owner did not name the temp-file save; it grants nothing new and was added on that reasoning, so drop it if he disagrees.
+- **The aside copy** (`Core/StoreAside`): before a save replaces a file whose last read left something behind (not JSON, a wrong shape, a lost section, a dropped entry), the file is renamed to `<file>.corrupt-<yyyyMMdd-HHmmss>` (UTC, the vault's stamp), once per file per run, and only if the file on disk is still the one read (length and last-write time). A file that cannot be moved is copied; one that can be neither stops the save. Seven stores: favorites, private servers, history, stats, streamer identities, settings, consent (still encrypted). Not the icon cache. Never read again, never deleted. One row in `docs/PRIVACY.md`.
+
+**Measured:** settings 7 cases and consent 9 red on the old reads, green after; the aside has 21 cases, and 9 fail with the call switched off. Mutations on the consent doubtful-record rule are caught.
+
+**What would reopen it:** a store that is damaged on every write (asides pile up; a cap would then be the answer); a read that fails with an I/O error, which still reads as empty in four stores and is not yet set aside (found during this build, not changed).

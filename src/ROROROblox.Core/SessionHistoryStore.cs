@@ -242,6 +242,9 @@ public sealed class SessionHistoryStore : ISessionHistoryStore, IDisposable
 
     private async Task SaveAsync(SessionsBlob blob)
     {
+        // A read that left something behind sets the file aside first (2026-12-12).
+        _shape.BeforeSave(_filePath);
+
         var directory = Path.GetDirectoryName(_filePath);
         if (!string.IsNullOrEmpty(directory))
         {
