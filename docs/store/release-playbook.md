@@ -348,6 +348,16 @@ $bodyPath = Join-Path $env:TEMP 'rororo-release-body.md'
     --repo $repo
 ```
 
+**Before step 3, start the Setup (built 2026-12-11).** `release.yml` built `RORORO-win-Setup.exe` when the tag was pushed, so it is the one file of a release that no earlier phase could start. `scripts/smoke/setup-lane.ps1` runs it in Windows Sandbox with no network: a silent install, the version and the commit stamped into the installed exe, the uninstall entry and the shortcuts, two starts by the Start-menu shortcut with a clean exit each, the app's log, and the quiet uninstall. About a minute; the sandbox window opens on the desktop for that long. The Setup is never run on this PC.
+
+```powershell
+# The draft's own file, into a folder of its own (about 111 MB; a download, so say so when the release is asked for).
+& $gh release download vX.Y.Z.0 --pattern RORORO-win-Setup.exe --dir dist/setup-X.Y.Z.0 --repo $repo
+pwsh scripts/smoke/setup-lane.ps1 -Setup dist/setup-X.Y.Z.0/RORORO-win-Setup.exe -Version X.Y.Z.0 -RequireTagCommit   # exit 0: pass; 1: a row failed; 2: could not run, which is not a pass
+```
+
+The report is `dist/smoke/X.Y.Z.0/RORORO-win-Setup.setup.json`, and the packet names it. **A Setup that fails is not published as Latest** until the row is understood: Latest is what `releases/latest/download/RORORO-win-Setup.exe` serves to every new direct-download user. That sentence is the session's recommendation and the owner's to overrule; `smoke-gate.ps1` does not ask for the report, because the Setup does not exist when the gate runs. What the lane does not start, and every report says so: one Setup-installed version updating to the next, the walk and the languages on the Setup-installed copy, and the interactive Setup with its SmartScreen prompt.
+
 **Step 3 waits for two things (the standing rule; a command since 2026-12-11).** Steps 1 and 2 can be done while the release is a draft. Step 3 runs only when the Store serves the version and the owner has said so:
 
 ```powershell
@@ -456,6 +466,7 @@ These are the failure modes we hit. Hit one of these again, recognize it, and mo
 - [`.github/workflows/smoke-lane.yml`](../../.github/workflows/smoke-lane.yml) — Phase 3c: builds, starts and installs the Store packages on x64 and arm64 runners
 - [`scripts/smoke/fetch-lane-packages.ps1`](../../scripts/smoke/fetch-lane-packages.ps1) — Phase 3c: brings those packages and their reports into `dist/`
 - [`scripts/smoke/sandbox-lane.ps1`](../../scripts/smoke/sandbox-lane.ps1) — Phase 4b: the sideload file installed in Windows Sandbox, and the rehearsals
+- [`scripts/smoke/setup-lane.ps1`](../../scripts/smoke/setup-lane.ps1) — Phase 6: the Velopack Setup installed, started and removed in Windows Sandbox, before GitHub Latest
 - [`scripts/verify-published.ps1`](../../scripts/verify-published.ps1) — the read before GitHub Latest, Phase 6
 - [`tools/SmokeSeed`](../../tools/SmokeSeed) — the made-up profile for the smoke's second pass
 - [`scripts/build-msix.ps1`](../../scripts/build-msix.ps1) — Phase 4 (called by finalize)

@@ -167,8 +167,9 @@ possibly Microsoft's.
 > runner-built Store packages are the ones a release ships, and `smoke-gate.ps1 -Release` asks
 > for every lane (playbook Phases 3c and 4b; no release has run under it yet). A release's new surface is
 > rehearsed there too: `sandbox-lane.ps1 -Rehearsal` showed 1.44's human-check row on the shipped
-> package with a stand-in client, the same day. Still open, and part of that run instead of this
-> section: the Velopack Setup in a lane. The nine languages joined the smoke the same day. **One line below is wrong:** the dev connector's UI tools drive Ur Task's
+> package with a stand-in client, the same day. The Velopack Setup has a lane too since that
+> evening (`scripts/smoke/setup-lane.ps1`, run before GitHub Latest); what no lane starts is one
+> Setup-installed version updating to the next. The nine languages joined the smoke the same day. **One line below is wrong:** the dev connector's UI tools drive Ur Task's
 > windows, not RoRoRo's. RoRoRo's UI driver is `scripts/capture-ui.ps1` with `docs/ui-routes.json`,
 > and walks on a test data folder now exist, inside the smoke. Run folder:
 > `docs/cart-runs/2026-12-11-release-smoke-gate/`.

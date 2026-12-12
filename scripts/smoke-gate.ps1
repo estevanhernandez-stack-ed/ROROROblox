@@ -404,6 +404,16 @@ function Invoke-SelfTest {
     try { $g = Gate @($x64) @($rehearsalShape) } catch { }
     Assert-That ($null -ne $g -and -not $g.Pass) "and a rehearsal's report alone is not a smoke report for those bytes"
     Assert-That ((Test-SmokeReport (New-Report $shaA)) -and -not (Test-SmokeReport $rehearsalShape) -and (Test-RehearsalReport $rehearsalShape) -and -not (Test-RehearsalReport (New-Report $shaA))) 'the two report shapes are told apart'
+    # ---- The Setup lane's report (scripts/smoke/setup-lane.ps1) sits in the same folder too. It
+    # is about the Setup file, which is not a Store package: neither shape, and it stops nothing.
+    $setupShape = [pscustomobject]@{ verdict = 'pass'; reason = 'r'; lane = 'setup'; version = '2.5.0.0'; setupFile = 'RORORO-win-Setup.exe'; setupSha256 = $shaA; checks = @() }
+    Assert-That (-not (Test-SmokeReport $setupShape) -and -not (Test-RehearsalReport $setupShape)) "the Setup lane's report is neither a smoke report nor a rehearsal report"
+    $g = $null
+    try { $g = Gate @($x64) @((New-Report $shaA), $setupShape) } catch { }
+    Assert-That ($null -ne $g -and $g.Pass) "a Setup lane's report beside the smoke reports does not stop the gate"
+    $g = $null
+    try { $g = Gate @($x64) @($setupShape) } catch { }
+    Assert-That ($null -ne $g -and -not $g.Pass) "and a passing Setup report with the same hash is not a smoke report for a Store package"
 
     # ---- The release rule.
     $smokeSource = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'smoke-release.ps1') -Raw

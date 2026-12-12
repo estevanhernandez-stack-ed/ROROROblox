@@ -2726,6 +2726,25 @@ One swap. The direct download has not been run.
 
 **What would reopen it:** a reworded title or button (the smoke then stops at "no main window", which is the safe failure); a second dialog before the main window.
 
+### 2026-12-11 — The Velopack Setup gets a lane of its own, before GitHub Latest
+
+**Context:** The release rule starts the Store packages and the sideload file before anything is committed to the Store. The third file a release ships, `RORORO-win-Setup.exe`, is built by `release.yml` when the tag is pushed, after the gate has run. Nothing had ever started one. The owner's five held items are going one at a time; this is the first ("yes to all, and then the next item").
+
+**Decided:** `scripts/smoke/setup-lane.ps1` runs the Setup in Windows Sandbox with no network, and only there. Inside, `scripts/smoke/setup-installed.ps1` does what a person does: a silent install, two starts by the Start-menu shortcut, an outside close each time, the quiet uninstall the uninstall entry names. It reads back the install folder, the file version, the commit stamped into the exe, the uninstall entry, the link scheme, the exit code, the app's log under the smoke's own warning allow-list, and what the uninstall left. The lane sits in Phase 6, before the release is published as Latest. Its report has its own shape and name (`<Setup name>.setup.json`), and `smoke-gate.ps1` passes over it.
+
+**Mine, not the owner's, and his to overrule:** a Setup that fails the lane is not published as Latest until the row is understood. The playbook says so in those words.
+
+**Rejected:** running the Setup on this PC (it installs beside the Store copy and starts a second RoRoRo on the real data folder); asking the gate for the Setup's report (the file does not exist when the gate runs); a runner job that installs it (the runners have a network, and with one the installed copy can fetch and stage an update, so the lane would be reading another build); copying PowerShell 7 into the kit as the Sandbox lane does (the Setup lane needs nothing from it, and the kit stays the Setup and two small files).
+
+**Measured:** the shipped 1.44.0.0 Setup passes in 56 s, 12 checks and 5 named as not run. Asked for 1.43.0.0 it fails five rows and exits 1. Run directly on this PC the inside half refuses and changes nothing.
+
+**Found on the way:** two things. Windows PowerShell 5.1 throws on `@()` around a generic list where PowerShell 7 does not; the lane's first sandbox run passed every row and then lost its report to it, with both self-tests green. The self-test runs under both shells now and hands the verdict a generic list. And **a direct-download uninstall leaves the `roblox-rororo` link registration in the user's hive, naming an exe that is gone.** The app registers it at startup and nothing clears it; `Program.cs` has no Velopack uninstall hook. `docs/PRIVACY.md` says so now. The lane reports it as a note from a short known list, and fails on any other registration left behind.
+
+**Owed to the product:** a Velopack uninstall hook that clears what the app registered (the link scheme, and the run-at-login value when that switch is on). It belongs in a release. On that day the lane's known list is emptied and the note becomes a rule.
+
+**Not known:** whether one Setup-installed version finds, stages and applies the next. Auto-update has been wired since 2026-09-05 and no lane starts it: the sandbox has no network and nothing serves it a release feed. Also not run: the interactive Setup and the SmartScreen prompt, and the walk and the nine languages on the Setup-installed copy.
+
+**What would reopen it:** a Velopack upgrade that changes the install layout or the uninstall entry (the lane then fails by name); a Setup that starts the app after a silent install; a way to serve a release feed inside the sandbox, which would let a lane start the update path.
 ### 2026-12-11 — The Store commit reads the smoke gate's answer, by package hash
 
 **Context:** The release rule ended in a sentence: the console does not run the gate, so the rule is on whoever runs the commit. The owner said yes to closing that (list item 13, held for his word because it changes another repo) and to merging when ready.
