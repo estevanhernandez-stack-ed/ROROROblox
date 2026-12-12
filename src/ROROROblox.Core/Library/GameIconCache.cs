@@ -155,19 +155,31 @@ public sealed class GameIconCache : IGameIconCache
             {
                 return [];
             }
-            var blob = JsonSerializer.Deserialize<Blob>(bytes, JsonOptions);
-            if (blob?.Games is null)
+            // One entry at a time (2026-12-12): one typed read of the whole file threw on an entry with a
+            // field of the wrong type, a key that is not a place id, or a leading byte order mark, and the
+            // whole cache was fetched again with a line at Debug only.
+            using var doc = StoreShape.TryParseDocument(bytes);
+            if (doc is null)
             {
-                // The literal null or a null map: nothing to keep. Rebuild it.
+                _shape.ReportUnreadable(_filePath, "an empty icon cache");
+                return [];
+            }
+            var root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object
+                || !root.TryGetProperty("games", out var games)
+                || games.ValueKind != JsonValueKind.Object)
+            {
+                // The literal null, a missing or null map, or one that is not a map: nothing to keep.
                 _shape.Report(_filePath, "an empty icon cache");
                 return [];
             }
-            // A null row costs that icon, which is fetched again; the rest of the cache is kept.
-            var kept = StoreShape.GoodEntries(blob.Games, out var dropped);
+            // An unusable row costs that icon, which is fetched again; the rest of the cache is kept.
+            var dropped = 0;
+            var kept = StoreShape.ReadMapEntries<long, GameIconInfo>(games, StoreShape.LongKey, JsonOptions, ref dropped);
             _shape.ReportDropped(_filePath, dropped);
             return kept;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _log.LogDebug(ex, "game-icons.json could not be read; starting with an empty icon cache.");
             return [];

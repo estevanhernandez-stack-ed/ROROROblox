@@ -651,6 +651,58 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Equal(["1", "3"], doc.RootElement.GetProperty("games").EnumerateObject().Select(p => p.Name).OrderBy(n => n));
     }
 
+    // An entry with a field of the wrong type, a key that is not a place id, or a byte order mark threw out
+    // of the one typed read, and the whole cache started empty with a line at Debug only (2026-12-12, item 4).
+    [Theory]
+    [InlineData("\"2\"", """{"name":"Two","universeId":"nine","iconUrl":"u","fetchedAtUtc":"2026-01-01T00:00:00+00:00"}""")]
+    [InlineData("\"2\"", """{"name":"Two","universeId":9,"iconUrl":"u","fetchedAtUtc":"yesterday"}""")]
+    [InlineData("\"two\"", """{"name":"Two","universeId":9,"iconUrl":"u","fetchedAtUtc":"2026-01-01T00:00:00+00:00"}""")]
+    [InlineData("\"2\"", "42")]
+    public async Task GameIcons_AWrongTypedEntry_CostsThatIcon_AndTheNextResolveKeepsTheRest(string key, string bad)
+    {
+        File.WriteAllText(P("icons.json"), $$$"""{"version":1,"games":{"1":{"name":"One","universeId":9,"iconUrl":"u","fetchedAtUtc":"2026-01-01T00:00:00+00:00"},{{{key}}}:{{{bad}}}}}""");
+        var log = new CapturingLogger<GameIconCache>();
+        var cache = new GameIconCache(new ResolvingApi(), P("icons.json"), log: log);
+
+        Assert.Equal("One", cache.TryGet(1)?.Name);
+        Assert.Null(cache.TryGet(2));
+        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        Assert.Contains("icons.json", warning);
+        Assert.Contains("1 ", warning);
+        Assert.DoesNotContain(_dir, warning);
+
+        await cache.ResolveAsync(3);
+
+        using var doc = JsonDocument.Parse(File.ReadAllText(P("icons.json")));
+        Assert.Equal(["1", "3"], doc.RootElement.GetProperty("games").EnumerateObject().Select(p => p.Name).OrderBy(n => n));
+    }
+
+    [Fact]
+    public void GameIcons_AByteOrderMark_IsNotDamage()
+    {
+        File.WriteAllText(P("icons.json"), """{"version":1,"games":{"1":{"name":"One","universeId":9,"iconUrl":"u","fetchedAtUtc":"2026-01-01T00:00:00+00:00"}}}""", new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        var log = new CapturingLogger<GameIconCache>();
+
+        Assert.Equal("One", new GameIconCache(new NoApi(), P("icons.json"), log: log).TryGet(1)?.Name);
+        Assert.Empty(log.Snapshot());
+    }
+
+    [Fact]
+    public void GameIcons_NotJson_IsAnEmptyCache_AndSaysSoOnceAtWarning()
+    {
+        File.WriteAllText(P("game-icons.json"), """{"version":1,"games":{"1":{"na""");
+        var log = new CapturingLogger<GameIconCache>();
+        var cache = new GameIconCache(new NoApi(), P("game-icons.json"), log: log);
+
+        Assert.Null(cache.TryGet(1));
+        Assert.Null(cache.TryGet(2));
+
+        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        Assert.Contains("game-icons.json", warning);
+        Assert.Contains("could not be read as JSON", warning);
+        Assert.DoesNotContain(_dir, warning);
+    }
+
     // ---- consent ----
 
     [Fact]
