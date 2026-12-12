@@ -759,6 +759,58 @@ walks.
 buttons: Clear strays, Clean up + continue, Continue), Continue was pressed once, and the main
 window was up in 9 s with the main's client re-attached.
 
+## The Setup file (item 10's open clause), 2026-12-11 evening
+
+The direct-download channel is `RORORO-win-Setup.exe`, built by `release.yml` when the tag is
+pushed. Until this evening nothing had started one. The shipped 1.44.0.0 Setup (111,492,893
+bytes, sha256 `c9aa4a6e...752174`, not signed) was downloaded once from the release, on the
+owner's word, and run in Windows Sandbox with no network. It was never run on this PC.
+
+**The spike** (a recording script, no judgement, 90 s):
+
+| Question | Answer |
+|---|---|
+| Does `Setup.exe --silent` install without a click? | Yes: exit 0 in 4.6 s. It does not start the app. |
+| Where does it install? | `%LOCALAPPDATA%\RORORO\`: `current\` (651 files), `packages\RORORO-1.44.0-full.nupkg`, `Update.exe`, a `RoRoRo.exe` stub, `velopack.log`. |
+| What version is the installed exe? | File version 1.44.0.0; product version `1.44.0.0+c2b32e8f...`, the tag's commit. |
+| How does Windows list it? | One entry under the user's own hive, key `RORORO`: RoRoRo 1.44.0, publisher `626 Labs LLC`, `Update.exe --uninstall`, and a quiet form with `--silent`. Shortcuts in the Start menu and on the desktop. |
+| Does the installed copy start? | Yes: a window titled `RoRoRo` in 4.1 s by path and 3.4 s by the Start-menu shortcut. The log names v1.44.0, the singleton name is taken, nothing at warning level or above. |
+| What does a start register? | `roblox-rororo` under `HKCU\Software\Classes`, running the installed exe with `"%1"`. No run-at-login value. |
+| Does it exit cleanly? | Yes, both times: exit code 0 within 0.3 s of an outside close, the log's exit line, `last-exit.json` clean. |
+| Does the quiet uninstall work? | Yes: exit 0 in 1.2 s. The install folder, the uninstall entry and both shortcuts are gone. |
+| What does the uninstall leave? | The data folder (`docs/PRIVACY.md` already said so) and **the `roblox-rororo` registration, naming an exe that is gone.** Nothing in the product clears it: there is no Velopack uninstall hook. |
+
+**The lane** is `scripts/smoke/setup-lane.ps1` (the host) and `scripts/smoke/setup-installed.ps1`
+(what runs in the sandbox, under the Windows PowerShell a sandbox comes with: the kit is the
+Setup, that script and the allow-list, with no copy of PowerShell 7). Its report is
+`<Setup name>.setup.json`, with the app's own log of the two starts beside it.
+
+| Run | Asked for | Answer |
+|---|---|---|
+| 1 | 1.44.0.0, `-RequireTagCommit` | Every row passed inside, then **exit 2: "exited 1 and left no report"**. Windows PowerShell 5.1 throws "Argument types do not match" on `@()` around a generic list, and the verdict was handed the rows that way. PowerShell 7 does not, so both self-tests had passed. Fixed; the self-test hands the verdict a generic list now, and runs under both. |
+| 2 | the same | **PASS, exit 0, 56 s.** 12 checks passed, 5 named as not run. |
+| 3 | 1.43.0.0 on the 1.44 Setup (the break) | **FAIL, exit 1**, six rows. Five were the break: the package name, the file version, the stamped commit (`c2b32e8f` against v1.43.0.0's `2c88a6a5`), the listed version, the logged version. The sixth was the lane's own: "the window is titled ''". The handle shows a moment before the title is set. |
+| 4 | 1.44.0.0, after the wait was fixed | PASS, exit 0, 59 s. |
+| 5 | the break again | FAIL, exit 1, the five rows and no sixth. |
+
+The rows a pass needs: install, version, registration, start, logged version, link scheme, exit,
+second start, log, removal. The stamped commit is a note unless `-RequireTagCommit` is given.
+"Setup leaves behind" is a note that names the data folder and the link registration; a
+registration left that is not on the script's short known list fails the removal row, and the
+list is emptied on the day the product clears its own.
+
+**Where it refuses.** `setup-installed.ps1` answers 2 and changes nothing on a machine with a
+Roblox folder, a RoRoRo data folder, an install folder, an uninstall entry, a RoRoRo package, a
+running client or RoRoRo, or a gateway. Run directly on this PC it refused on the Roblox folder
+(measured). This PC also holds an old `%LOCALAPPDATA%\RORORO` (a `.dead` marker and a log from
+2026-07-10), which would have refused it on its own.
+
+**Not run by this lane, and said in every report:** an older Setup-installed version finding,
+staging and applying this one (there is no network in the sandbox and nothing there serves a
+release feed, so **the update path of the direct-download channel is still started by nobody**);
+the walk and the nine languages on the Setup-installed copy; the app's network reads; the
+interactive Setup and the SmartScreen prompt on a downloaded file.
+
 ## Not measured by this run
 
 - **A start beside a game window, further than the above.** One game window and one tray client,
@@ -774,7 +826,8 @@ window was up in 9 s with the main's client re-attached.
 - The arm64 package that shipped as 1.44, and the shipped packages as the Store installs them. (An
   arm64 build made on a runner was started and passed; a registered payload and a sideload
   install were started in the spikes above, and both run in the lane now.)
-- The Velopack Setup, anywhere. A package signed by the Store. A signed install on a runner (the
+- The Velopack Setup's update path: one installed version applying the next (the Setup itself
+  is started in a sandbox now, above). A package signed by the Store. A signed install on a runner (the
   dev certificate lives on this PC). A link actually opened through a registered protocol: the
   registration is read, and nothing is launched through it, because a join link starts a launch.
 - The installed pass's clean-up after a row stops it early, on a machine that stays: the one

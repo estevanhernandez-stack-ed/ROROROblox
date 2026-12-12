@@ -80,7 +80,7 @@ jobs:
       - name: Self-tests of the release smoke scripts
         shell: pwsh
         run: |
-          foreach ($script in 'smoke-release', 'smoke-gate', 'capture-ui', 'smoke/sandbox-lane', 'smoke/rehearse', 'smoke/fetch-lane-packages') {
+          foreach ($script in 'smoke-release', 'smoke-gate', 'capture-ui', 'smoke/sandbox-lane', 'smoke/rehearse', 'smoke/fetch-lane-packages', 'smoke/setup-lane') {
             pwsh -NoProfile -File "scripts/$script.ps1" -SelfTest
             if ($LASTEXITCODE -ne 0) { throw "scripts/$script.ps1 -SelfTest failed" }
           }
