@@ -545,6 +545,83 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Contains("2 ", warning);
     }
 
+    // An entry with a field of the wrong type threw out of the one typed read; both callers caught it and
+    // returned an empty map, silently, so the next friend to get an invented name was the only one left in
+    // the file, and every other friend got a new name on the next stream (2026-12-12, item 3).
+    [Theory]
+    [InlineData("""{"FakeName":"Bravo","FakeAvatarId":5}""")]
+    [InlineData("""{"FakeName":["Bravo"],"FakeAvatarId":"2"}""")]
+    [InlineData("42")]
+    [InlineData("\"Bravo\"")]
+    public async Task Streamer_AWrongTypedEntry_CostsThatEntry_AndTheNextSaveKeepsTheRest(string bad)
+    {
+        File.WriteAllText(P("s.dat"), $$$"""{"a":{"FakeName":"Alpha","FakeAvatarId":"1"},"b":{{{bad}}},"c":{"FakeName":"Charlie","FakeAvatarId":"3"}}""");
+        var log = new CapturingLogger<FileStreamerIdentityStore>();
+        var store = new FileStreamerIdentityStore(P("s.dat"), log);
+
+        Assert.Equal(["a", "c"], (await store.LoadAllAsync()).Keys.OrderBy(k => k));
+
+        await store.SaveAsync("e", new StreamerIdentity("Echo", "5"));
+
+        var after = await new FileStreamerIdentityStore(P("s.dat")).LoadAllAsync();
+        Assert.Equal(["a", "c", "e"], after.Keys.OrderBy(k => k));
+        Assert.Equal("Alpha", after["a"].FakeName);
+        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        Assert.Contains("s.dat", warning);
+        Assert.Contains("1 ", warning);
+        Assert.DoesNotContain(_dir, warning);
+    }
+
+    [Fact]
+    public async Task Streamer_NotJson_ReadsAsEmpty_AndSaysSoOnce()
+    {
+        File.WriteAllText(P("streamer-identities.dat"), """{"a":{"FakeName":"Al""");
+        var log = new CapturingLogger<FileStreamerIdentityStore>();
+        var store = new FileStreamerIdentityStore(P("streamer-identities.dat"), log);
+
+        Assert.Empty(await store.LoadAllAsync());
+        Assert.Empty(await store.LoadAllAsync());
+
+        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        Assert.Contains("streamer-identities.dat", warning);
+        Assert.Contains("could not be read as JSON", warning);
+        Assert.DoesNotContain(_dir, warning);
+    }
+
+    [Fact]
+    public async Task Streamer_AByteOrderMark_IsNotDamage()
+    {
+        File.WriteAllText(P("s.dat"), """{"a":{"FakeName":"Alpha","FakeAvatarId":"1"}}""", new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        var log = new CapturingLogger<FileStreamerIdentityStore>();
+
+        Assert.Single(await new FileStreamerIdentityStore(P("s.dat"), log).LoadAllAsync());
+        Assert.Empty(log.Snapshot());
+    }
+
+    [Fact]
+    public async Task Streamer_ASaveLeavesNoTempFile_AndAStaleOneDoesNotStopIt()
+    {
+        // A save cut short by a crash used to leave half a file in place, which then read as empty and was
+        // replaced by the next save with one entry. The save now goes through <file>.tmp and a rename.
+        File.WriteAllText(P("s.dat.tmp"), "half a file from a save that was cut short");
+        var store = new FileStreamerIdentityStore(P("s.dat"));
+
+        await store.SaveAsync("a", new StreamerIdentity("Alpha", "1"));
+        await store.SaveAsync("b", new StreamerIdentity("Bravo", "2"));
+
+        Assert.False(File.Exists(P("s.dat.tmp")));
+        Assert.Equal(["a", "b"], (await store.LoadAllAsync()).Keys.OrderBy(k => k));
+    }
+
+    [Fact]
+    public void Streamer_SaveWritesATempFileAndRenamesIt_NeverTheFileInPlace()
+    {
+        var source = File.ReadAllText(Path.Combine(XamlStyleScanner.FindRepoRoot(), "src", "ROROROblox.Core", "StreamerMode", "FileStreamerIdentityStore.cs"));
+
+        Assert.DoesNotContain("WriteAllTextAsync(_path", source, StringComparison.Ordinal);
+        Assert.Contains("File.Move(", source, StringComparison.Ordinal);
+    }
+
     // ---- game icon cache ----
 
     [Fact]
