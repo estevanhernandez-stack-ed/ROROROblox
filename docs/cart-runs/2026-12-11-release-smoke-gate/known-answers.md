@@ -473,18 +473,125 @@ cites is still not in the local clone, whose last commit is 2026-10-18, before t
 - Either can fill the "Installed package" row: the runner by registering the payload, the
   Sandbox by a real install.
 
+## The isolated lane (item 10), 2026-12-11
+
+Built the afternoon both spikes held, on `feat/smoke-installed-lane`. One new pass inside the
+smoke, and two places it can run.
+
+**The installed pass** (`scripts/smoke/installed.ps1`, switched on by `smoke-release.ps1
+-Installed` after passes A and B, or `-InstalledOnly` alone). The package is installed, started
+through the shell by its identity, walked, closed from outside and removed. An unsigned package
+(what the Store gets) is registered from its unpacked files, which needs developer mode; a
+signed one is installed as it is. Eleven rows, each one something only an installed package has
+or does:
+
+| Row | What it holds |
+|---|---|
+| Installed identity | Windows lists one package: the frozen name, the version asked for, the manifest's architecture, the family `626LabsLLC.RoRoRoBlox_wz1chhb2h2v4a` |
+| Installed registrations | every link protocol the manifest declares (the join link among them) is associated with the package, its handler opens `<family>!ROROROblox`, and it is a link scheme for the user |
+| Installed start | the shell starts it by identity, a main window appears, and the process runs from the package |
+| Installed data folder | the data is under the package's own folder, `%LOCALAPPDATA%\ROROROblox` was not created, and `RORORO_DATA_DIR` was ignored |
+| Installed logged version | the log names the version and says "Packaged install" |
+| Installed Welcome | the first-run Welcome is up and closes by its own close |
+| Installed walk | the 15 surfaces of an empty profile, under the package's identity |
+| Installed startup task | Windows holds the run-on-login task, and it is off |
+| Installed exit | the outside close ends it: exit code 0, the log's exit line, `last-exit.json` clean |
+| Installed log | no error and no unlisted warning |
+| Installed removal | the package, its data folder and its link schemes are gone; developer mode and the signer's trust are back as they were |
+
+**It refuses anywhere a RoRoRo lives.** Every RoRoRo package has one identity, so installing over
+a real one replaces it, and a packaged build writes into `%LOCALAPPDATA%\ROROROblox` in place when
+that folder exists. Either is exit 2 before anything is changed. Measured on this PC, twice (a
+Store package with `-Installed`, the sideload package with `-InstalledOnly`): exit 2, naming
+`626LabsLLC.RoRoRoBlox_1.43.0.0_x64__wz1chhb2h2v4a`, and the Store build was still there after.
+(This PC's Store build was still 1.43.0.0 that afternoon, hours after 1.44 was published.)
+
+**Lane one: GitHub runners** (`.github/workflows/smoke-lane.yml`, started by hand). Each runner
+builds the Store package for its own architecture from the commit it is started on, runs the
+whole smoke with `-Tag HEAD -RequireTagCommit -Installed`, then `smoke-gate.ps1 -RequireInstalled
+-AllowNotStarted none`, then one break. Run 48878790838 at `883864a3`, the first try:
+
+| | `windows-latest` (x64) | `windows-11-arm` (arm64) |
+|---|---|---|
+| Smoke | exit 0, 37 passed, 0 not run, 269 s | exit 0, 37 passed, 0 not run, 237 s |
+| Registered | in 1 s, signature None | in 1 s, signature None |
+| Started by identity | main window in 2.4 s | main window in 2.3 s |
+| Data | 9 files in the package's folder, no real folder | the same |
+| Walk under identity | 15 of 15 | 15 of 15 |
+| Lane gate | pass, 37 checks | pass, 37 checks |
+| Break | caught | caught |
+| Left on the runner | no package, no data folder | the same |
+| Whole job | 8 min 37 s | 9 min 23 s |
+
+Run 48883096592 at `b98ccb0c` repeated it with the workflow's last two additions: both runners
+green again (37 passed, 0 not run, gate pass, break caught), the four self-tests passed on each,
+and the check that fails the job when a RoRoRo package or data folder is left on the runner read
+none. While the lane was being built the workflow also ran on every push to its branch, because
+a workflow that is not yet on the default branch cannot be started by hand; that trigger is
+gone, so **the first run started by hand has not happened** and waits for the merge.
+
+"0 not run" is the first report in which nothing is left out: both unpacked passes, the nine
+languages and the installed package, on both architectures.
+
+**The break carried into the lane** is `startup-task-on` in `breaks.ps1`: the manifest's
+`Enabled="false"` on the startup task is changed to `"true"`, the package is packed again, and
+the installed pass must fail. On both runners it did, on the row it was aimed at: "RoRoRo:
+state 2 (on) on a first start; run-on-login must be off until the user turns it on". It is left
+out by name on any machine where the installed pass cannot run (`-InstalledLane` runs it).
+
+**Lane two: Windows Sandbox** (`scripts/smoke/sandbox-lane.ps1`), for a signed package. The host
+builds a kit (a copy of the installed PowerShell 7, the package, the smoke's own files: 391 MB),
+starts a sandbox with no network that sees the kit read-only, and the sandbox runs
+`smoke-release.ps1 -InstalledOnly -TrustSigner` with the commit read on the host handed over.
+On a sideload package built from `883864a3` (SHA-256 `bc3856c8…84005708`, 107.7 MB, signer
+`8232F92D…`):
+
+- **Pass, 117 s end to end**, 18 checks passed and 3 listed as not run (pass A, pass B, the nine
+  languages: left out by `-InstalledOnly`, by name). Installed in 6 s, signature Developer, under
+  `C:\Program Files\WindowsApps`; main window in 6.8 s; 6 files in the package's folder; 15 of 15
+  surfaces; the signer was trusted in the sandbox's `LocalMachine\TrustedPeople` for the run and
+  removed. With no network the mutex name came from the built-in default, as it should.
+- **The same package asked for as 1.45.0.0: exit 1 in 38 s**, on Manifest, File version and
+  Installed identity, and no sandbox was left running.
+
+**The rules were tried.** 45 changes to the installed pass's verdicts, the plan that decides
+whether it may run, the manifest reader, the lane name and the gate's `-RequireInstalled` list
+were each made in place: all 45 failed a self-test, and the unchanged scripts passed. The smoke
+scripts' self-tests now run in CI as well (`ci.yml`), where before only a person ran them.
+
+**What changed from the item as written.** The item said "the nine checks on a real fresh
+profile, and three more"; the pass that was built is the eleven rows above, because pass A
+already runs the fresh-profile checks on the same bytes and the installed pass is for what
+installing changes. The acceptance asks for a report on the Velopack Setup too: **that is not
+built**. The Setup exists only as a release asset, so a lane has to fetch it from a draft
+release, which on this PC is a download that needs the owner's word and on a runner needs the
+draft to exist first. The box stays open for that clause.
+
+**Not decided (the owner's).** The lane is built and offered; the release rule is as it was.
+Still his: whether the packages a runner builds are the ones a release ships (then one set of
+bytes carries both lanes' reports), or this PC keeps building them and the runner's run is
+evidence about the commit, not about the shipped bytes; and whether the Sandbox run on the
+sideload package joins Phase 4b.
+
 ## Not measured by this run
 
 - **A start beside a game window.** No game was open, so ruling 3's real question (does a start
   beside a game and a tray client leave both alone) has no answer yet. It needs a day the owner
   has a game up and says so. The smoke script's rule for it has only run on made-up process lists.
-- The nine languages on arm64 or an installed package, and any word beyond the three probed
-  controls: the check proves the right satellite loaded, not that every string is translated.
+- The nine languages on an installed package (they run on the unpacked payload, arm64 included,
+  on a runner), and any word beyond the three probed controls: the check proves the right
+  satellite loaded, not that every string is translated.
 - The seeded pass with the proxy unset. Not run on purpose: it would send the made-up cookies to
   Roblox.
 - The arm64 package that shipped as 1.44, and the shipped packages as the Store installs them. (An
   arm64 build made on a runner was started and passed; a registered payload and a sideload
-  install were started in the spikes above.)
+  install were started in the spikes above, and both run in the lane now.)
+- The Velopack Setup, anywhere. A package signed by the Store. A signed install on a runner (the
+  dev certificate lives on this PC). A link actually opened through a registered protocol: the
+  registration is read, and nothing is launched through it, because a join link starts a launch.
+- The installed pass's clean-up after a row stops it early, on a machine that stays: the one
+  run that stopped early was in a sandbox, which is thrown away. The runner job fails if a
+  package or data folder is left behind.
 - Whether a connector process attached to the test instance (item 9).
 
 ## Left on the machine

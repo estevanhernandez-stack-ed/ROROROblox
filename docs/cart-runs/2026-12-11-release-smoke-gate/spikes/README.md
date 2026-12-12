@@ -1,6 +1,9 @@
 # Spike files (run-list items 8 and 9)
 
-Kept as the starting point for item 10. Nothing here runs from where it sits.
+Kept as the starting point for item 10. Nothing here runs from where it sits. Item 10 was built
+from them the same day: `scripts/smoke/installed.ps1`, `.github/workflows/smoke-lane.yml` and
+`scripts/smoke/sandbox-lane.ps1` are the tools; these files are the record of how the questions
+were first asked.
 
 - `runner/spike-runner-smoke.yml` is the throwaway workflow as it ran on the `spike/runner-smoke`
   branch (runs 48859565423 and 48861249472). It is outside `.github/workflows`, so GitHub does not

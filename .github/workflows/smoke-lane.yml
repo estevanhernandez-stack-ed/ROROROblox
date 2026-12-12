@@ -1,0 +1,161 @@
+# RORORO -- the isolated lane of the release smoke.
+#
+# What the local smoke cannot do: install the package. Every RoRoRo package shares one identity,
+# and the owner's PC has the Store build, so scripts/smoke-release.ps1 -Installed refuses there.
+# A runner has no RoRoRo. This workflow builds the Store package for the commit it is started on
+# (x64 on windows-latest, arm64 on windows-11-arm), runs the whole smoke on it with the
+# installed pass, and holds the result to the lane's gate: every pass of the local lane, plus the
+# package installed, started by its identity, walked, closed and removed.
+#
+# It also breaks the package one way (run-on-login turned on in the manifest) and requires the
+# installed pass to fail on it: a lane that cannot fail proves nothing.
+#
+# Started by hand: Actions -> smoke-lane -> Run workflow, on the commit to prove. It publishes
+# nothing and signs nothing. The packages it built and their reports are kept as artifacts for
+# 14 days. Whether those packages are the ones a release ships is the owner's call
+# (docs/store/release-playbook.md); until he rules, a release is built and gated on his PC and
+# this lane is the extra evidence the local lane cannot give, arm64 included.
+#
+# Measured 2026-12-11 on both runners: docs/cart-runs/2026-12-11-release-smoke-gate/known-answers.md.
+
+name: smoke-lane
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-lane-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+
+jobs:
+  smoke:
+    name: build, smoke, install (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-latest, arch: x64 }
+          - { runner: windows-11-arm, arch: arm64 }
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: The version this commit builds
+        id: version
+        shell: pwsh
+        run: |
+          $version = (Select-Xml -Path src/ROROROblox.App/ROROROblox.App.csproj -XPath '//Version').Node.InnerText.Trim()
+          if ($version -notmatch '^\d+\.\d+\.\d+\.0$') { throw "the csproj version '$version' is not a four-part version ending in .0" }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "building $version at $(git rev-parse HEAD) on $((Get-CimInstance Win32_OperatingSystem).Caption), $([Runtime.InteropServices.RuntimeInformation]::OSArchitecture)"
+          "a RoRoRo data folder here: $(Test-Path (Join-Path $env:LOCALAPPDATA 'ROROROblox')); a RoRoRo package here: $([bool](powershell -NoProfile -Command '(Get-AppxPackage -Name 626LabsLLC.RoRoRoBlox).PackageFullName'))"
+
+      - name: Build the Store package (as the playbook does)
+        shell: powershell
+        run: |
+          powershell -ExecutionPolicy Bypass -File scripts/finalize-store-build.ps1 -Version ${{ steps.version.outputs.version }} -IdentityName 626LabsLLC.RoRoRoBlox -PublisherCN "CN=177BCE59-0966-4975-9962-10E36652141F" -PublisherDisplayName "626Labs LLC" -Architecture ${{ matrix.arch }}
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem dist -Filter *.msix | ForEach-Object { "{0}  {1:N1} MB  {2}" -f $_.Name, ($_.Length / 1MB), (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
+          # The stamp check compares the binary against HEAD. Tracked files the build changed are
+          # named, so a package that is not quite this commit does not pass for one.
+          $dirty = @(git status --short)
+          if ($dirty.Count -gt 0) { Write-Host "::warning::${{ matrix.arch }}: the build changed tracked files: $($dirty -join '; ')" } else { 'the build left the tree as the commit has it' }
+
+      - name: Self-tests of the smoke scripts
+        shell: pwsh
+        run: |
+          foreach ($script in 'smoke-release', 'smoke-gate', 'capture-ui', 'smoke/sandbox-lane') {
+            pwsh -NoProfile -File "scripts/$script.ps1" -SelfTest
+            if ($LASTEXITCODE -ne 0) { throw "scripts/$script.ps1 -SelfTest failed" }
+          }
+
+      - name: Smoke, with the installed pass
+        id: smoke
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force lane-out | Out-Null
+          $package = "dist/RORORO-Store-${{ matrix.arch }}-${{ steps.version.outputs.version }}.msix"
+          $started = Get-Date
+          pwsh -NoProfile -File scripts/smoke-release.ps1 -Package $package -Version ${{ steps.version.outputs.version }} -Tag HEAD -RequireTagCommit -Installed -KeepWork 2>&1 | Tee-Object -FilePath lane-out/smoke-console.txt
+          $code = $LASTEXITCODE
+          "smoke exit $code after $([int]((Get-Date) - $started).TotalSeconds) s"
+          "exit=$code" >> $env:GITHUB_OUTPUT
+          exit 0
+
+      - name: Gate, installed pass required
+        id: gate
+        if: always()
+        shell: pwsh
+        run: |
+          pwsh -NoProfile -File scripts/smoke-gate.ps1 -Version ${{ steps.version.outputs.version }} -RequireInstalled -AllowNotStarted none 2>&1 | Tee-Object -FilePath lane-out/gate-console.txt
+          "exit=$LASTEXITCODE" >> $env:GITHUB_OUTPUT
+          exit 0
+
+      # The lane must be able to fail. One break of the installed pass, which must be caught.
+      - name: A broken package must fail the installed pass
+        id: break
+        if: always()
+        shell: pwsh
+        run: |
+          $package = "dist/RORORO-Store-${{ matrix.arch }}-${{ steps.version.outputs.version }}.msix"
+          pwsh -NoProfile -File scripts/smoke/breaks.ps1 -Package $package -Version ${{ steps.version.outputs.version }} -Only startup-task-on -SkipBaseline -InstalledLane 2>&1 | Tee-Object -FilePath lane-out/break-console.txt
+          "exit=$LASTEXITCODE" >> $env:GITHUB_OUTPUT
+          exit 0
+
+      - name: Collect the packages, the reports and the app's logs
+        id: collect
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force lane-out/reports, lane-out/logs, lane-out/packages | Out-Null
+          if (Test-Path dist/smoke) { Copy-Item dist/smoke/* lane-out/reports -Recurse -Force }
+          Get-ChildItem dist -Filter 'RORORO-Store-*.msix' -ErrorAction SilentlyContinue | Copy-Item -Destination lane-out/packages -Force
+          $n = 0
+          Get-ChildItem ([IO.Path]::GetTempPath()) -Directory -Filter 'rororo-smoke-*' -ErrorAction SilentlyContinue | ForEach-Object {
+            Get-ChildItem $_.FullName -Recurse -File -Include *.log, last-exit.json -ErrorAction SilentlyContinue |
+              Where-Object { $_.Length -lt 5MB -and $_.FullName -notmatch '\\payload\\' } | ForEach-Object {
+                $n++
+                Copy-Item $_.FullName (Join-Path lane-out/logs ("{0:D2}-{1}-{2}" -f $n, $_.Directory.Name, $_.Name)) -Force
+              }
+          }
+          "collected $n log file(s)"
+          # Whatever the passes and the break did, the runner must end as it began.
+          $package = [string](powershell -NoProfile -Command '(Get-AppxPackage -Name 626LabsLLC.RoRoRoBlox).PackageFullName')
+          $folder = Test-Path (Join-Path $env:LOCALAPPDATA 'ROROROblox')
+          "left behind after the run: a RoRoRo package: '$package'; a RoRoRo data folder: $folder"
+          "clean=$(if (-not $package -and -not $folder) { 'yes' } else { 'no' })" >> $env:GITHUB_OUTPUT
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-lane-${{ matrix.arch }}
+          path: lane-out/
+          retention-days: 14
+
+      - name: The answer
+        if: always()
+        shell: pwsh
+        run: |
+          $bad = @()
+          if ('${{ steps.smoke.outputs.exit }}' -ne '0') { $bad += "the smoke did not pass (exit '${{ steps.smoke.outputs.exit }}')" }
+          if ('${{ steps.gate.outputs.exit }}' -ne '0') { $bad += "the lane gate did not pass (exit '${{ steps.gate.outputs.exit }}')" }
+          if ('${{ steps.break.outputs.exit }}' -ne '0') { $bad += "the broken package was not caught (exit '${{ steps.break.outputs.exit }}')" }
+          if ('${{ steps.collect.outputs.clean }}' -ne 'yes') { $bad += 'a RoRoRo package or data folder was left on the runner' }
+          if ($bad.Count -gt 0) { foreach ($b in $bad) { Write-Host "::error::${{ matrix.arch }}: $b" }; exit 1 }
+          "${{ matrix.arch }}: the package this commit builds started, walked, installed, ran by its identity and was removed; the lane gate passed; the broken package was caught; nothing was left on the runner."

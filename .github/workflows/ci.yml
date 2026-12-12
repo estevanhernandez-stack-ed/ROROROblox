@@ -74,6 +74,17 @@ jobs:
       - name: Test (full solution -- unit + integration harness)
         run: dotnet test ROROROblox.slnx --configuration Release --no-build --logger "console;verbosity=minimal"
 
+      # The scripts that stand before a Store commit carry self-tests of their own rules
+      # (what passes, what the gate refuses, what the installed pass may do to a machine).
+      # Until 2026-12-11 only a person ran them. They start no app and change nothing.
+      - name: Self-tests of the release smoke scripts
+        shell: pwsh
+        run: |
+          foreach ($script in 'smoke-release', 'smoke-gate', 'capture-ui', 'smoke/sandbox-lane') {
+            pwsh -NoProfile -File "scripts/$script.ps1" -SelfTest
+            if ($LASTEXITCODE -ne 0) { throw "scripts/$script.ps1 -SelfTest failed" }
+          }
+
   # Native Arm64 coverage for the Store's arm64 MSIX flavor. Same full-solution suite,
   # executed on Arm silicon so the managed surface (DPAPI, named-pipe gRPC harness, Win32
   # P/Invoke declarations) is proven on the architecture we ship — the only Arm64 testing
