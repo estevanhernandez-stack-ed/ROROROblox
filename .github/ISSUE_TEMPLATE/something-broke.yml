@@ -1,0 +1,79 @@
+name: Something broke
+description: RoRoRo did something wrong, or stopped doing something it used to do.
+title: "Broke: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public.** Anyone can read what you post here.
+
+        - Never paste a cookie, a password or a private server link.
+        - **Don't attach the support bundle or a log file here.** RoRoRo never writes cookies or passwords to them, and they do hold your account names, Roblox user ids and your Windows user name. If we need them we will ask, and you can email them to support@626labs.dev instead.
+        - Blur or crop account names out of a screenshot if you would rather not show them.
+  - type: input
+    id: version
+    attributes:
+      label: RoRoRo version
+      description: Tools, then About, shows it.
+      placeholder: 1.44.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Where you got it
+      options:
+        - Microsoft Store
+        - Direct download (Setup.exe from GitHub)
+        - Built from source
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Press Win+R, type winver, press Enter.
+      placeholder: Windows 11 24H2
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you saw, and what you expected. Copy the exact words RoRoRo or Roblox showed, such as the line at the top of the window or an error code.
+    validations:
+      required: true
+  - type: dropdown
+    id: often
+    attributes:
+      label: How often
+      options:
+        - Every time
+        - Sometimes
+        - Once so far
+    validations:
+      required: true
+  - type: input
+    id: clients
+    attributes:
+      label: Roblox windows open at the time
+      description: A number is enough. Leave it empty if you don't know.
+      placeholder: "4"
+  - type: textarea
+    id: snapshot
+    attributes:
+      label: The snapshot (optional, and it helps)
+      description: |
+        Tools, then Diagnostics, then "Save support bundle (.zip)". Open the zip and paste the text of snapshot.txt here. Leave out its last two lines, "Logs path" and "Data path": they show your Windows user name. Keep the zip in case we ask for it by email.
+      render: text
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you post
+      options:
+        - label: Nothing here has a cookie, a password or a private server link in it.
+          required: true
+        - label: I did not attach the support bundle or a log file.
+          required: true

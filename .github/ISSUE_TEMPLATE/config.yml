@@ -1,0 +1,10 @@
+# The chooser a person sees after "New issue". Blank issues are off so a report arrives with a
+# version and a channel; people with write access can still open a blank one.
+blank_issues_enabled: false
+contact_links:
+  - name: Questions people ask
+    url: https://estevanhernandez-stack-ed.github.io/ROROROblox/support/faq/
+    about: Only one window opened, "Error Code 403", SmartScreen, Roblox already running. Look here first.
+  - name: Roblox keeps asking an account to prove it's human
+    url: https://estevanhernandez-stack-ed.github.io/ROROROblox/support/roblox-human-check/
+    about: Press and hold that never passes. The check is Roblox's, and this page is what got our accounts back.

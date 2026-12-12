@@ -1,0 +1,29 @@
+name: An idea
+description: Something RoRoRo should do, or do differently.
+title: "Idea: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public.** Anyone can read what you post here, so no cookies, passwords or private server links.
+
+        Two things RoRoRo itself does not do, so you don't spend time writing them up: it does not send clicks or keys to Roblox or change the Roblox client (plugins such as Ur Task do input, each with your say-so), and it has no telemetry.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should it do
+      description: Say it the way you would tell a friend. One idea per issue.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What you do today instead
+      description: The clicks, the workaround, the other tool. This tells us how much the idea would save.
+  - type: input
+    id: accounts
+    attributes:
+      label: How many accounts you usually run
+      description: Optional. A two-account setup and a twenty-account one want different things.
+      placeholder: "8"

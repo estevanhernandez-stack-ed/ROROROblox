@@ -396,6 +396,8 @@ These are the failure modes we hit. Hit one of these again, recognize it, and mo
 ## Reference
 
 - [`submission-checklist.md`](submission-checklist.md) — first-submission bringup (run once)
+- [`incident-playbook.md`](incident-playbook.md) — the day Roblox breaks: telling the cases apart, the first 30 minutes, when a binary is warranted
+- [`campaign-ids.md`](campaign-ids.md) — the `?cid=` on every Store link RoRoRo controls; a new link gets a row
 - [`listing-copy.md`](listing-copy.md) — Store listing copy; its short-description, long-description, and features blocks are audited every release in Phase 2
 - [`localization-plan.md`](localization-plan.md) — listing-language expansion (Este's cross-app ruling 2026-09-05): listing translations first, manifest languages never before real UI localization; once listing languages exist, Phase 2 translates each release's whats-new per language
 - [`reviewer-letter.md`](reviewer-letter.md) — Notes-for-cert template

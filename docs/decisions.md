@@ -2667,3 +2667,24 @@ One swap. The direct download has not been run.
 **Not known:** a rehearsal on arm64 or a Store package; whether Roblox's real log for the next surface can be cut to marker lines the same way; the row in any language but English.
 
 **What would reopen it:** RoRoRo matching a client by more than its process name and window title (the stand-in would stop attaching, and the rehearsal says so as "could not run", not as a pass); Roblox changing the client log's line format; the owner ruling that rehearsals join the release rule, which needs the gate to read `<package>.rehearsal.json`.
+
+### 2026-12-11 — A public issue does not take the support bundle; the FAQ, the issue forms and the incident playbook exist
+
+**Context:** Roadmap Now 2 ("be ready for the day Roblox breaks, and reachable when it does") asked for two issue templates, an FAQ, an incident playbook, a drill, a Discord route and campaign ids. The ready-for-100k board said the bundle's contents had to be checked before a public form asked for it. An issue opened from About was a blank form.
+
+**The check (a source read, `dpapi-cookie-blast-radius`, then read again by hand):** `BuildSupportBundle` writes `snapshot.txt` and the three newest log files. No log call was found that writes a cookie, a ticket, a CSRF token, a webhook URL or a phone-alert key; the launch line carries only a four-byte fingerprint of the cookie. The redactor covers only a line that names `.ROBLOSECURITY`. What the zip does hold: Roblox usernames, display names and user ids (the add-account and launch lines), the Windows user name (the snapshot's `Logs path` and `Data path`, and logged paths), and the code from a pasted share link when its resolve fails (`MainViewModel`, two lines). Up to three 25 MB files.
+
+**Decided:**
+
+- **The "something broke" form asks for the version, the channel, the Windows version and the snapshot's text without its two path lines.** It says not to attach the bundle or a log, and gives support@626labs.dev for them. Two required checkboxes say so again. Blank issues are off.
+- **The FAQ says the same**, and names the email as the route for someone with no GitHub account. It answers what people write: one window where two were launched, Roblox already running, SmartScreen, "Error Code: 403", the human check, same server and a different world, how to report.
+- **The incident playbook** (`docs/store/incident-playbook.md`) tells six cases apart, puts the feeds first and a binary second, and says which of its parts have never been run.
+- **Campaign ids** have a table (`docs/store/campaign-ids.md`); the site's two Store links and the FAQ's now carry one.
+
+**Rejected:** asking for the full bundle with a warning (a warning does not take a posted user id back); a Discord link in the forms or the FAQ (the bot's credential detector is still not verified).
+
+**Left for a release, not done here:** the in-app sentence that says the bundle "contains no secrets" and names Discord only; the share-link code in two log lines; the snapshot's two path lines; a link to the FAQ from About (a new string in nine languages) and from the listing (a Store write).
+
+**Not done, and why:** the drill (a push to every user, the owner's word); the Discord route; ids on the hub, the plugin READMEs and the clan posts (other repos, the owner's posts); the review replies (his click, wording first).
+
+**What would reopen it:** a private attachment route on GitHub; a bundle that leaves the names and paths out by default.

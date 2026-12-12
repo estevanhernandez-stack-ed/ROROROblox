@@ -94,6 +94,18 @@ only. Route the design through Vibe Cartographer.
 
 ### 2. Be ready for the day Roblox breaks, and reachable when it does (S, mostly documents)
 
+> **The documents were written 2026-12-11** (branch `docs/ready-for-roblox-day`): two issue forms
+> under `.github/ISSUE_TEMPLATE/`, [support/faq.md](support/faq.md),
+> [store/incident-playbook.md](store/incident-playbook.md) and
+> [store/campaign-ids.md](store/campaign-ids.md). **One line below changed on the way:** the "something
+> broke" form does not ask for the support bundle. A source read the same day found the bundle
+> holds account names, Roblox user ids and the Windows user name (no cookie path was found), so a
+> public issue takes the version, the channel and the snapshot's text, and the bundle goes by email
+> to support@626labs.dev. **Still open:** the FAQ's links from About and the Store listing (a
+> release and a listing write), the drill (the owner's word), the Discord route (the bot's
+> credential detector is still not verified), campaign ids on the hub, the plugin READMEs and the
+> clan posts (other repos, and the owner's posts), and the seven review replies.
+
 **What.** Pieces from the ready-for-100k board that are still not in the tree, plus two small ones
 the cross-project sweep turned up:
 
