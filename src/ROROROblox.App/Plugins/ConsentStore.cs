@@ -75,54 +75,107 @@ public sealed class ConsentStore
             return new Dictionary<string, ConsentRecord>();
         }
 
+        byte[] decrypted;
         try
         {
             var encrypted = await File.ReadAllBytesAsync(_filePath).ConfigureAwait(false);
-            var decrypted = ProtectedData.Unprotect(encrypted, optionalEntropy: null, DataProtectionScope.CurrentUser);
-            var list = JsonSerializer.Deserialize<List<ConsentRecord>>(decrypted, JsonOptions);
-            if (list is null)
-            {
-                return new Dictionary<string, ConsentRecord>();
-            }
-            // One bad row (null, no plugin id, no capability list, or an id that appears twice) costs
-            // that plugin's record and nothing else. A dropped record means that plugin asks for consent
-            // again: the safe direction, since consent is never granted by a row going missing.
-            var kept = new Dictionary<string, ConsentRecord>(list.Count, StringComparer.Ordinal);
-            var dropped = 0;
-            var repeated = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var record in list)
-            {
-                if (record is null || record.PluginId is null || record.GrantedCapabilities is null)
-                {
-                    dropped++;
-                }
-                else if (!kept.TryAdd(record.PluginId, record))
-                {
-                    repeated.Add(record.PluginId);
-                    dropped++;
-                }
-            }
-            // Two rows for one plugin cannot both be believed, and neither is a grant the user can be
-            // shown to have made, so that plugin asks again.
-            foreach (var id in repeated)
-            {
-                kept.Remove(id);
-                dropped++;
-            }
-            if (dropped > 0 && Interlocked.Exchange(ref _shapeReported, 1) == 0)
-            {
-                _log?.LogWarning("{File} had {Dropped} unusable row(s); they were dropped and the rest kept.", Path.GetFileName(_filePath), dropped);
-            }
-            return kept;
+            decrypted = ProtectedData.Unprotect(encrypted, optionalEntropy: null, DataProtectionScope.CurrentUser);
         }
         catch (CryptographicException)
         {
-            // Tampered or wrong-user envelope. Treat as empty.
+            // Tampered, cut short, or another user's envelope. Every plugin asks again.
+            Warn("{File} could not be decrypted; every plugin will ask for consent again.");
             return new Dictionary<string, ConsentRecord>();
+        }
+
+        // Record by record (the owner's ruling, 2026-12-12). One typed read of the whole list threw on a
+        // record with a field of the wrong type, the catch returned nothing, and the next grant wrote a file
+        // holding only that plugin, so every other plugin's record was gone for good.
+        // RoRoRo writes these bytes itself, inside the envelope, so there is no byte order mark to strip.
+        JsonDocument doc;
+        try
+        {
+            doc = JsonDocument.Parse(decrypted);
         }
         catch (JsonException)
         {
+            Warn("{File} could not be read as JSON; every plugin will ask for consent again.");
             return new Dictionary<string, ConsentRecord>();
+        }
+        using var _ = doc;
+        if (doc.RootElement.ValueKind != JsonValueKind.Array)
+        {
+            Warn("{File} parsed but has the wrong shape; every plugin will ask for consent again.");
+            return new Dictionary<string, ConsentRecord>();
+        }
+
+        // One bad record (unreadable, null, no plugin id, no capability list, or an id that appears twice)
+        // costs that plugin's record and nothing else. A dropped record means that plugin asks for consent
+        // again: the safe direction, since consent is never granted by a record going missing.
+        var kept = new Dictionary<string, ConsentRecord>(StringComparer.Ordinal);
+        var dropped = 0;
+        var doubtful = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var element in doc.RootElement.EnumerateArray())
+        {
+            ConsentRecord? record = null;
+            if (element.ValueKind == JsonValueKind.Object)
+            {
+                try
+                {
+                    record = element.Deserialize<ConsentRecord>(JsonOptions);
+                }
+                catch (JsonException)
+                {
+                    // A field of the wrong type, or a required one missing. If the record still names a
+                    // plugin, that plugin's other record is no longer believed either.
+                    if (NamedPlugin(element) is { } named) doubtful.Add(named);
+                }
+            }
+
+            if (record is null || record.PluginId is null || record.GrantedCapabilities is null)
+            {
+                dropped++;
+            }
+            else if (!kept.TryAdd(record.PluginId, record))
+            {
+                doubtful.Add(record.PluginId);
+                dropped++;
+            }
+        }
+        // Two records for one plugin cannot both be believed, and neither is a grant the user can be shown
+        // to have made, so that plugin asks again. A record that names it and cannot be read counts as one.
+        foreach (var id in doubtful)
+        {
+            if (kept.Remove(id)) dropped++;
+        }
+        if (dropped > 0 && Interlocked.Exchange(ref _shapeReported, 1) == 0)
+        {
+            _log?.LogWarning("{File} had {Dropped} unusable row(s); they were dropped and the rest kept.", Path.GetFileName(_filePath), dropped);
+        }
+        return kept;
+    }
+
+    private static string? NamedPlugin(JsonElement record)
+    {
+        foreach (var property in record.EnumerateObject())
+        {
+            if (string.Equals(property.Name, nameof(ConsentRecord.PluginId), StringComparison.OrdinalIgnoreCase)
+                && property.Value.ValueKind == JsonValueKind.String)
+            {
+                return property.Value.GetString();
+            }
+        }
+        return null;
+    }
+
+    /// <summary>Once per store instance, the file name only: loads run on every consent check.</summary>
+    private void Warn(string message)
+    {
+        if (Interlocked.Exchange(ref _shapeReported, 1) == 0)
+        {
+#pragma warning disable CA2254 // the three templates are constants in this file
+            _log?.LogWarning(message, Path.GetFileName(_filePath));
+#pragma warning restore CA2254
         }
     }
 
@@ -131,7 +184,11 @@ public sealed class ConsentStore
         var json = JsonSerializer.SerializeToUtf8Bytes(records.Values.ToList(), JsonOptions);
         var encrypted = ProtectedData.Protect(json, optionalEntropy: null, DataProtectionScope.CurrentUser);
         Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
-        await File.WriteAllBytesAsync(_filePath, encrypted).ConfigureAwait(false);
+        // Through a temp file and a rename: written in place, a save cut short left an envelope that does
+        // not decrypt, and every plugin's record with it.
+        var tempPath = _filePath + ".tmp";
+        await File.WriteAllBytesAsync(tempPath, encrypted).ConfigureAwait(false);
+        File.Move(tempPath, _filePath, overwrite: true);
     }
 }
 
