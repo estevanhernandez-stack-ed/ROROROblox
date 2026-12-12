@@ -48,18 +48,8 @@ internal static class StoreShape
     /// </summary>
     public static ListFileRead<T> ReadListFile<T>(byte[] bytes, string listProperty, JsonSerializerOptions options) where T : class
     {
-        ReadOnlyMemory<byte> json = bytes;
-        if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
-        {
-            json = json[3..];
-        }
-
-        JsonDocument doc;
-        try
-        {
-            doc = JsonDocument.Parse(json);
-        }
-        catch (JsonException)
+        var doc = TryParseDocument(bytes);
+        if (doc is null)
         {
             return new ListFileRead<T>(ListFileState.Unreadable, [], 0, null);
         }
@@ -100,6 +90,82 @@ internal static class StoreShape
             }
 
             return new ListFileRead<T>(ListFileState.Rows, rows, dropped, version);
+        }
+    }
+
+    /// <summary>Reads a map key written as a JSON property name; false when the text is not a key of that type.</summary>
+    public delegate bool KeyParser<TKey>(string text, out TKey key);
+
+    /// <summary>A <see cref="Guid"/> key, as System.Text.Json writes one.</summary>
+    public static bool GuidKey(string text, out Guid key) => Guid.TryParse(text, out key);
+
+    /// <summary>A whole-number key, as System.Text.Json writes one: digits, invariant culture.</summary>
+    public static bool LongKey(string text, out long key) =>
+        long.TryParse(text, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out key);
+
+    /// <summary>A string key: every property name is one.</summary>
+    public static bool StringKey(string text, out string key)
+    {
+        key = text;
+        return true;
+    }
+
+    /// <summary>
+    /// Reads a JSON object as a map one entry at a time. A typed read of the whole map throws on the first
+    /// entry whose value has a field of the wrong type, or whose key is not a key of that type, and the
+    /// caller's catch then loses every entry; found 2026-12-12 in the session stats, the streamer identities
+    /// and the icon cache, after the list stores were fixed the day before. Here such an entry is dropped and
+    /// added to <paramref name="dropped"/>, and so is a null value or one that is not an object. A repeated
+    /// key keeps its last value, as a typed read does.
+    /// </summary>
+    public static Dictionary<TKey, TValue> ReadMapEntries<TKey, TValue>(
+        JsonElement map, KeyParser<TKey> parseKey, JsonSerializerOptions? options, ref int dropped)
+        where TKey : notnull where TValue : class
+    {
+        var kept = new Dictionary<TKey, TValue>();
+        foreach (var entry in map.EnumerateObject())
+        {
+            TValue? value = null;
+            if (entry.Value.ValueKind == JsonValueKind.Object && parseKey(entry.Name, out var key))
+            {
+                try
+                {
+                    value = entry.Value.Deserialize<TValue>(options);
+                }
+                catch (JsonException)
+                {
+                    // A field of the wrong type: this entry's loss, nobody else's.
+                }
+
+                if (value is not null)
+                {
+                    kept[key] = value;
+                    continue;
+                }
+            }
+            dropped++;
+        }
+        return kept;
+    }
+
+    /// <summary>
+    /// Parses store bytes as a document, without the leading UTF-8 byte order mark that Windows PowerShell's
+    /// <c>Set-Content -Encoding UTF8</c> writes. Null when the bytes are not JSON.
+    /// </summary>
+    public static JsonDocument? TryParseDocument(byte[] bytes)
+    {
+        ReadOnlyMemory<byte> json = bytes;
+        if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
+        {
+            json = json[3..];
+        }
+        try
+        {
+            return JsonDocument.Parse(json);
+        }
+        catch (JsonException)
+        {
+            return null;
         }
     }
 
