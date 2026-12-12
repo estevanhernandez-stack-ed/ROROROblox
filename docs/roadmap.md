@@ -197,6 +197,15 @@ shipped part of its work without one.
 
 ### 5. Measure what RoRoRo costs while idle, then cut it (S to measure, M to fix)
 
+> **Measured 2026-12-11, and nothing to cut.** RoRoRo idles at about 1% of one core with zero,
+> one or two Roblox clients (0.59% on an empty profile, 0.86% with one client, 0.94% with two),
+> and minimising saves nothing. The one lead for the hangs from the code read, a title write to
+> a frozen client's window with no time limit, was tested and is wrong: the write returns in
+> under 10 ms on a window that has stopped answering. No fix is proposed. Not measured: eight
+> clients (the second launch drew a human check and launching stopped), a slow PC, and
+> RoRoRo's own UI thread during a session. What the hang count is made of is still not known.
+> Record: [investigations/2026-12-11-idle-cost.md](investigations/2026-12-11-idle-cost.md).
+
 **What.** The measurements the 2026-11-16 board left open, on one PC with zero, one and eight
 clients: the per-client title and caption writes every 1.5 seconds whether or not anything changed,
 the full process snapshot every 5 seconds, input sampled at 10 Hz with no accounts, and presence
