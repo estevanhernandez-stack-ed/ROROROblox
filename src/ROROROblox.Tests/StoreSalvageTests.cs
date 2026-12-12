@@ -33,7 +33,11 @@ public sealed class StoreSalvageTests : IDisposable
     private static byte[] Protect(string json) =>
         ProtectedData.Protect(Encoding.UTF8.GetBytes(json), optionalEntropy: null, DataProtectionScope.CurrentUser);
 
-    private static string Warning(CapturingLogger<FavoriteGameStore> log) => Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+    private static string Warning(CapturingLogger<FavoriteGameStore> log) => Assert.Single(log.Snapshot(), IsShapeWarning);
+
+    // The shape warning, not the line saying the damaged file was set aside before a save (StoreAsideTests).
+    private static bool IsShapeWarning(string line) =>
+        line.StartsWith("[Warning]", StringComparison.Ordinal) && !line.Contains("set aside as", StringComparison.Ordinal);
 
     private const string Guid1 = "00000000-0000-0000-0000-000000000001";
     private const string Guid2 = "00000000-0000-0000-0000-000000000002";
@@ -221,7 +225,7 @@ public sealed class StoreSalvageTests : IDisposable
 
         using var doc = JsonDocument.Parse(File.ReadAllText(P("ps.json")));
         Assert.Equal(3, doc.RootElement.GetProperty("servers").GetArrayLength());
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("ps.json", warning);
         Assert.Contains("2 ", warning);
     }
@@ -245,7 +249,7 @@ public sealed class StoreSalvageTests : IDisposable
 
         using var doc = JsonDocument.Parse(File.ReadAllText(P("ps.json")));
         Assert.Equal(3, doc.RootElement.GetProperty("servers").GetArrayLength());
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("ps.json", warning);
         Assert.Contains("1 ", warning);
     }
@@ -262,7 +266,7 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Empty(await store.ListAsync());
         Assert.Empty(await store.ListAsync());
 
-        Assert.Contains("ps.json", Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal)));
+        Assert.Contains("ps.json", Assert.Single(log.Snapshot(), IsShapeWarning));
     }
 
     // ---- session history ----
@@ -287,7 +291,7 @@ public sealed class StoreSalvageTests : IDisposable
         var rows = doc.RootElement.GetProperty("sessions").EnumerateArray().ToList();
         Assert.Equal(3, rows.Count);
         Assert.All(rows, r => Assert.Equal(JsonValueKind.Object, r.ValueKind));
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("h.json", warning);
         Assert.Contains("2 ", warning);
     }
@@ -311,7 +315,7 @@ public sealed class StoreSalvageTests : IDisposable
 
         using var doc = JsonDocument.Parse(File.ReadAllText(P("h.json")));
         Assert.Equal(3, doc.RootElement.GetProperty("sessions").GetArrayLength());
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("h.json", warning);
         Assert.Contains("1 ", warning);
     }
@@ -328,7 +332,7 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Empty(await store.ListAsync());
         Assert.Empty(await store.ListAsync());
 
-        Assert.Contains("h.json", Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal)));
+        Assert.Contains("h.json", Assert.Single(log.Snapshot(), IsShapeWarning));
     }
 
     [Fact]
@@ -352,7 +356,7 @@ public sealed class StoreSalvageTests : IDisposable
 
         using var reopened = new SessionHistoryStore(P("h.json"));
         Assert.Contains(await reopened.ListAsync(), s => s.LandingReason == "from-a-later-build" && s.LandingCode == 9);
-        Assert.DoesNotContain(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        Assert.DoesNotContain(log.Snapshot(), IsShapeWarning);
     }
 
     // ---- session stats: salvage at each level ----
@@ -384,7 +388,7 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Equal(1, doc.RootElement.GetProperty("accounts").EnumerateObject().Count());
         Assert.Equal(1, doc.RootElement.GetProperty("games").EnumerateObject().Count());
         Assert.Equal(7, doc.RootElement.GetProperty("peakConcurrentAlts").GetInt32());
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("st.json", warning);
         Assert.Contains("2 ", warning);
     }
@@ -399,6 +403,129 @@ public sealed class StoreSalvageTests : IDisposable
 
         Assert.Empty(stats.Accounts);
         Assert.Equal(9, Assert.Single(stats.Months).Value.Launches);
+    }
+
+    // An entry present but holding a value of the wrong type threw out of the one typed read of the whole
+    // file, and the catch returned an empty rollup with no log line: the next session end wrote that empty
+    // rollup over every total (found 2026-12-12, store-damage-aside item 2).
+    [Theory]
+    [InlineData("accounts", $$$"""{"{{{Guid2}}}":{"launches":"four"}}""")]
+    [InlineData("accounts", """{"not-a-guid":{"launches":1}}""")]
+    [InlineData("accounts", $$$"""{"{{{Guid2}}}":42}""")]
+    [InlineData("games", """{"2":{"launches":1,"lastPlayedUtc":"not a date"}}""")]
+    [InlineData("games", """{"two":{"launches":1}}""")]
+    [InlineData("days", """{"2026-01-02":{"uptimeTicks":"long"}}""")]
+    [InlineData("months", """{"2025-11":{"daysPlayed":true}}""")]
+    public async Task SessionStats_AWrongTypedEntry_CostsThatEntry_AndTheNextSaveKeepsTheRest(string section, string badSection)
+    {
+        // Every section holds one good entry; the section under test also holds the bad one.
+        var sections = new Dictionary<string, string>
+        {
+            ["accounts"] = $$$"""{"{{{Guid1}}}":{"launches":4}}""",
+            ["games"] = """{"1":{"launches":2}}""",
+            ["days"] = """{"2026-01-01":{"launches":1}}""",
+            ["months"] = """{"2025-12":{"launches":9,"daysPlayed":3}}""",
+        };
+        sections[section] = sections[section][..^1] + "," + badSection[1..];
+        File.WriteAllText(P("st.json"), "{" + string.Join(",", sections.Select(kv => $"\"{kv.Key}\":{kv.Value}")) + ""","peakConcurrentAlts":6,"backfilled":true}""");
+        var log = new CapturingLogger<SessionStatsStore>();
+        using var store = new SessionStatsStore(P("st.json"), log);
+
+        var stats = await store.ReadAsync();
+
+        Assert.Equal(4, Assert.Single(stats.Accounts).Value.Launches);
+        Assert.Equal(2, Assert.Single(stats.Games).Value.Launches);
+        Assert.Single(stats.Days);
+        Assert.Single(stats.Months);
+        Assert.Equal(6, stats.PeakConcurrentAlts);
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
+        Assert.Contains("st.json", warning);
+        Assert.Contains("1 ", warning);
+        Assert.DoesNotContain(_dir, warning);
+
+        await store.ApplyAsync(new StatsEvent.ConcurrencyObserved(7));
+
+        using var reopened = new SessionStatsStore(P("st.json"));
+        var after = await reopened.ReadAsync();
+        Assert.Equal(4, Assert.Single(after.Accounts).Value.Launches);
+        Assert.Single(after.Games);
+        Assert.Single(after.Days);
+        Assert.Single(after.Months);
+        Assert.Equal(7, after.PeakConcurrentAlts);
+        Assert.True(after.Backfilled);
+    }
+
+    [Fact]
+    public async Task SessionStats_ASectionThatIsNotAnObject_IsEmpty_AndTheOtherSectionsAreKept()
+    {
+        File.WriteAllText(P("st.json"), """{"days":42,"months":{"2025-12":{"launches":9,"daysPlayed":3}},"peakConcurrentAlts":5}""");
+        var log = new CapturingLogger<SessionStatsStore>();
+        using var store = new SessionStatsStore(P("st.json"), log);
+
+        var stats = await store.ReadAsync();
+
+        Assert.Empty(stats.Days);
+        Assert.Equal(9, Assert.Single(stats.Months).Value.Launches);
+        Assert.Equal(5, stats.PeakConcurrentAlts);
+        Assert.Single(log.Snapshot(), l => IsShapeWarning(l) && l.Contains("st.json"));
+    }
+
+    [Fact]
+    public async Task SessionStats_AWrongTypedRecord_CostsTheRecords_NotTheSections_AndDoesNotReopenTheBackfill()
+    {
+        // The backfill replays the surviving history into the rollup when its latch is off. A rollup that
+        // kept its totals but lost the latch with the records would count those sessions twice.
+        File.WriteAllText(P("st.json"), $$$"""
+            {"accounts":{"{{{Guid1}}}":{"launches":4}},
+             "months":{"2025-12":{"launches":9,"daysPlayed":3}},
+             "peakConcurrentAlts":"six","backfilled":true}
+            """);
+        var log = new CapturingLogger<SessionStatsStore>();
+        using var store = new SessionStatsStore(P("st.json"), log);
+
+        var stats = await store.ReadAsync();
+
+        Assert.Equal(4, Assert.Single(stats.Accounts).Value.Launches);
+        Assert.Single(stats.Months);
+        Assert.Equal(0, stats.PeakConcurrentAlts);
+        Assert.True(stats.Backfilled);
+        Assert.Single(log.Snapshot(), l => IsShapeWarning(l) && l.Contains("st.json"));
+    }
+
+    [Fact]
+    public async Task SessionStats_AWrongTypedRecord_InAFileWithNoRows_LeavesTheBackfillToRun()
+    {
+        File.WriteAllText(P("st.json"), """{"peakConcurrentAlts":"six","backfilled":true}""");
+        using var store = new SessionStatsStore(P("st.json"));
+
+        Assert.False((await store.ReadAsync()).Backfilled);
+    }
+
+    [Fact]
+    public async Task SessionStats_NotJson_ReadsAsEmpty_AndSaysSoOnce()
+    {
+        File.WriteAllText(P("session-stats.json"), """{"accounts":{"00000000-0000-0000-0000-0000""");
+        var log = new CapturingLogger<SessionStatsStore>();
+        using var store = new SessionStatsStore(P("session-stats.json"), log);
+
+        Assert.Empty((await store.ReadAsync()).Accounts);
+        await store.ReadAsync();
+
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
+        Assert.Contains("session-stats.json", warning);
+        Assert.Contains("could not be read as JSON", warning);
+        Assert.DoesNotContain(_dir, warning);
+    }
+
+    [Fact]
+    public async Task SessionStats_AByteOrderMark_IsNotDamage()
+    {
+        File.WriteAllText(P("st.json"), $$$$"""{"accounts":{"{{{{Guid1}}}}":{"launches":4}}}""", new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        var log = new CapturingLogger<SessionStatsStore>();
+        using var store = new SessionStatsStore(P("st.json"), log);
+
+        Assert.Equal(4, Assert.Single((await store.ReadAsync()).Accounts).Value.Launches);
+        Assert.Empty(log.Snapshot());
     }
 
     // ---- streamer identities ----
@@ -417,9 +544,86 @@ public sealed class StoreSalvageTests : IDisposable
 
         using var doc = JsonDocument.Parse(File.ReadAllText(P("s.dat")));
         Assert.Equal(["a", "d", "e"], doc.RootElement.EnumerateObject().Select(p => p.Name).OrderBy(n => n));
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("s.dat", warning);
         Assert.Contains("2 ", warning);
+    }
+
+    // An entry with a field of the wrong type threw out of the one typed read; both callers caught it and
+    // returned an empty map, silently, so the next friend to get an invented name was the only one left in
+    // the file, and every other friend got a new name on the next stream (2026-12-12, item 3).
+    [Theory]
+    [InlineData("""{"FakeName":"Bravo","FakeAvatarId":5}""")]
+    [InlineData("""{"FakeName":["Bravo"],"FakeAvatarId":"2"}""")]
+    [InlineData("42")]
+    [InlineData("\"Bravo\"")]
+    public async Task Streamer_AWrongTypedEntry_CostsThatEntry_AndTheNextSaveKeepsTheRest(string bad)
+    {
+        File.WriteAllText(P("s.dat"), $$$"""{"a":{"FakeName":"Alpha","FakeAvatarId":"1"},"b":{{{bad}}},"c":{"FakeName":"Charlie","FakeAvatarId":"3"}}""");
+        var log = new CapturingLogger<FileStreamerIdentityStore>();
+        var store = new FileStreamerIdentityStore(P("s.dat"), log);
+
+        Assert.Equal(["a", "c"], (await store.LoadAllAsync()).Keys.OrderBy(k => k));
+
+        await store.SaveAsync("e", new StreamerIdentity("Echo", "5"));
+
+        var after = await new FileStreamerIdentityStore(P("s.dat")).LoadAllAsync();
+        Assert.Equal(["a", "c", "e"], after.Keys.OrderBy(k => k));
+        Assert.Equal("Alpha", after["a"].FakeName);
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
+        Assert.Contains("s.dat", warning);
+        Assert.Contains("1 ", warning);
+        Assert.DoesNotContain(_dir, warning);
+    }
+
+    [Fact]
+    public async Task Streamer_NotJson_ReadsAsEmpty_AndSaysSoOnce()
+    {
+        File.WriteAllText(P("streamer-identities.dat"), """{"a":{"FakeName":"Al""");
+        var log = new CapturingLogger<FileStreamerIdentityStore>();
+        var store = new FileStreamerIdentityStore(P("streamer-identities.dat"), log);
+
+        Assert.Empty(await store.LoadAllAsync());
+        Assert.Empty(await store.LoadAllAsync());
+
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
+        Assert.Contains("streamer-identities.dat", warning);
+        Assert.Contains("could not be read as JSON", warning);
+        Assert.DoesNotContain(_dir, warning);
+    }
+
+    [Fact]
+    public async Task Streamer_AByteOrderMark_IsNotDamage()
+    {
+        File.WriteAllText(P("s.dat"), """{"a":{"FakeName":"Alpha","FakeAvatarId":"1"}}""", new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        var log = new CapturingLogger<FileStreamerIdentityStore>();
+
+        Assert.Single(await new FileStreamerIdentityStore(P("s.dat"), log).LoadAllAsync());
+        Assert.Empty(log.Snapshot());
+    }
+
+    [Fact]
+    public async Task Streamer_ASaveLeavesNoTempFile_AndAStaleOneDoesNotStopIt()
+    {
+        // A save cut short by a crash used to leave half a file in place, which then read as empty and was
+        // replaced by the next save with one entry. The save now goes through <file>.tmp and a rename.
+        File.WriteAllText(P("s.dat.tmp"), "half a file from a save that was cut short");
+        var store = new FileStreamerIdentityStore(P("s.dat"));
+
+        await store.SaveAsync("a", new StreamerIdentity("Alpha", "1"));
+        await store.SaveAsync("b", new StreamerIdentity("Bravo", "2"));
+
+        Assert.False(File.Exists(P("s.dat.tmp")));
+        Assert.Equal(["a", "b"], (await store.LoadAllAsync()).Keys.OrderBy(k => k));
+    }
+
+    [Fact]
+    public void Streamer_SaveWritesATempFileAndRenamesIt_NeverTheFileInPlace()
+    {
+        var source = File.ReadAllText(Path.Combine(XamlStyleScanner.FindRepoRoot(), "src", "ROROROblox.Core", "StreamerMode", "FileStreamerIdentityStore.cs"));
+
+        Assert.DoesNotContain("WriteAllTextAsync(_path", source, StringComparison.Ordinal);
+        Assert.Contains("File.Move(", source, StringComparison.Ordinal);
     }
 
     // ---- game icon cache ----
@@ -433,7 +637,7 @@ public sealed class StoreSalvageTests : IDisposable
 
         Assert.Equal("One", cache.TryGet(1)?.Name);
         Assert.Null(cache.TryGet(2));
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("icons.json", warning);
         Assert.Contains("1 ", warning);
     }
@@ -449,6 +653,143 @@ public sealed class StoreSalvageTests : IDisposable
 
         using var doc = JsonDocument.Parse(File.ReadAllText(P("icons.json")));
         Assert.Equal(["1", "3"], doc.RootElement.GetProperty("games").EnumerateObject().Select(p => p.Name).OrderBy(n => n));
+    }
+
+    // An entry with a field of the wrong type, a key that is not a place id, or a byte order mark threw out
+    // of the one typed read, and the whole cache started empty with a line at Debug only (2026-12-12, item 4).
+    [Theory]
+    [InlineData("\"2\"", """{"name":"Two","universeId":"nine","iconUrl":"u","fetchedAtUtc":"2026-01-01T00:00:00+00:00"}""")]
+    [InlineData("\"2\"", """{"name":"Two","universeId":9,"iconUrl":"u","fetchedAtUtc":"yesterday"}""")]
+    [InlineData("\"two\"", """{"name":"Two","universeId":9,"iconUrl":"u","fetchedAtUtc":"2026-01-01T00:00:00+00:00"}""")]
+    [InlineData("\"2\"", "42")]
+    public async Task GameIcons_AWrongTypedEntry_CostsThatIcon_AndTheNextResolveKeepsTheRest(string key, string bad)
+    {
+        File.WriteAllText(P("icons.json"), $$$"""{"version":1,"games":{"1":{"name":"One","universeId":9,"iconUrl":"u","fetchedAtUtc":"2026-01-01T00:00:00+00:00"},{{{key}}}:{{{bad}}}}}""");
+        var log = new CapturingLogger<GameIconCache>();
+        var cache = new GameIconCache(new ResolvingApi(), P("icons.json"), log: log);
+
+        Assert.Equal("One", cache.TryGet(1)?.Name);
+        Assert.Null(cache.TryGet(2));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
+        Assert.Contains("icons.json", warning);
+        Assert.Contains("1 ", warning);
+        Assert.DoesNotContain(_dir, warning);
+
+        await cache.ResolveAsync(3);
+
+        using var doc = JsonDocument.Parse(File.ReadAllText(P("icons.json")));
+        Assert.Equal(["1", "3"], doc.RootElement.GetProperty("games").EnumerateObject().Select(p => p.Name).OrderBy(n => n));
+    }
+
+    [Fact]
+    public void GameIcons_AByteOrderMark_IsNotDamage()
+    {
+        File.WriteAllText(P("icons.json"), """{"version":1,"games":{"1":{"name":"One","universeId":9,"iconUrl":"u","fetchedAtUtc":"2026-01-01T00:00:00+00:00"}}}""", new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        var log = new CapturingLogger<GameIconCache>();
+
+        Assert.Equal("One", new GameIconCache(new NoApi(), P("icons.json"), log: log).TryGet(1)?.Name);
+        Assert.Empty(log.Snapshot());
+    }
+
+    [Fact]
+    public void GameIcons_NotJson_IsAnEmptyCache_AndSaysSoOnceAtWarning()
+    {
+        File.WriteAllText(P("game-icons.json"), """{"version":1,"games":{"1":{"na""");
+        var log = new CapturingLogger<GameIconCache>();
+        var cache = new GameIconCache(new NoApi(), P("game-icons.json"), log: log);
+
+        Assert.Null(cache.TryGet(1));
+        Assert.Null(cache.TryGet(2));
+
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
+        Assert.Contains("game-icons.json", warning);
+        Assert.Contains("could not be read as JSON", warning);
+        Assert.DoesNotContain(_dir, warning);
+    }
+
+    // ---- settings ----
+
+    // One typed read of the whole file: one setting of the wrong type threw, the catch returned every
+    // default with no log line, and the next change wrote the defaults over every setting (found
+    // 2026-12-12; the owner's word to build it the same morning).
+    private const string GoodSettings = "\"version\":1,\"compactMode\":true,\"idleWarnThresholdMinutes\":12,\"uiLanguage\":\"de\",\"launchWindowed\":false";
+
+    [Theory]
+    [InlineData("""{"mainWindowLeft":"left"}""")]
+    [InlineData("""{"memoryCapMb":[1]}""")]
+    [InlineData("""{"edgeRemediationAnswers":{"brand":null}}""")]
+    [InlineData("""{"streamerMode":"yes"}""")]
+    [InlineData("""{"alertCadenceMinutes":5.5}""")]
+    public async Task Settings_OneWrongTypedSetting_CostsThatSetting_AndTheNextChangeKeepsTheRest(string bad)
+    {
+        File.WriteAllText(P("settings.json"), "{" + GoodSettings + "," + bad[1..]);
+        var log = new CapturingLogger<AppSettings>();
+        using var settings = new AppSettings(P("settings.json"), log);
+
+        Assert.True(await settings.GetCompactModeAsync());
+        Assert.Equal(12, await settings.GetIdleWarnThresholdMinutesAsync());
+        Assert.Equal("de", await settings.GetUiLanguageAsync());
+        Assert.False(await settings.GetLaunchWindowedAsync());
+        Assert.Equal("de", AppSettings.ReadUiLanguageFast(P("settings.json")));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
+        Assert.Contains("settings.json", warning);
+        Assert.Contains("1 ", warning);
+        Assert.DoesNotContain(_dir, warning);
+
+        await settings.SetCompactModeAsync(false);
+
+        using var reopened = new AppSettings(P("settings.json"));
+        Assert.False(await reopened.GetCompactModeAsync());
+        Assert.Equal(12, await reopened.GetIdleWarnThresholdMinutesAsync());
+        Assert.Equal("de", await reopened.GetUiLanguageAsync());
+        Assert.False(await reopened.GetLaunchWindowedAsync());
+        // The bad value is not written back: its setting is the default now.
+        using var badDoc = JsonDocument.Parse(bad);
+        var badField = badDoc.RootElement.EnumerateObject().Single();
+        using var saved = JsonDocument.Parse(File.ReadAllText(P("settings.json")));
+        Assert.False(saved.RootElement.TryGetProperty(badField.Name, out var written) && written.GetRawText() == badField.Value.GetRawText());
+    }
+
+    [Fact]
+    public async Task Settings_AByteOrderMark_IsNotDamage()
+    {
+        File.WriteAllText(P("settings.json"), "{" + GoodSettings + "}", new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        var log = new CapturingLogger<AppSettings>();
+        using var settings = new AppSettings(P("settings.json"), log);
+
+        Assert.True(await settings.GetCompactModeAsync());
+        Assert.Equal("de", AppSettings.ReadUiLanguageFast(P("settings.json")));
+        Assert.Empty(log.Snapshot());
+    }
+
+    [Fact]
+    public async Task Settings_NotJson_ReadsAsDefaults_AndSaysSoOnce()
+    {
+        File.WriteAllText(P("settings.json"), """{"version":1,"compactMode":tr""");
+        var log = new CapturingLogger<AppSettings>();
+        using var settings = new AppSettings(P("settings.json"), log);
+
+        Assert.False(await settings.GetCompactModeAsync());
+        Assert.True(await settings.GetLaunchWindowedAsync());
+        Assert.Null(AppSettings.ReadUiLanguageFast(P("settings.json")));
+
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
+        Assert.Contains("settings.json", warning);
+        Assert.Contains("could not be read as JSON", warning);
+        Assert.DoesNotContain(_dir, warning);
+    }
+
+    [Fact]
+    public async Task Settings_AHealthyFile_SaysNothing()
+    {
+        File.WriteAllText(P("settings.json"), "{" + GoodSettings + "}");
+        var log = new CapturingLogger<AppSettings>();
+        using var settings = new AppSettings(P("settings.json"), log);
+
+        Assert.True(await settings.GetCompactModeAsync());
+        await settings.SetCompactModeAsync(false);
+        Assert.False(await settings.GetCompactModeAsync());
+        Assert.Empty(log.Snapshot());
     }
 
     // ---- consent ----
@@ -475,9 +816,102 @@ public sealed class StoreSalvageTests : IDisposable
 
         var after = await store.ListAsync();
         Assert.Equal(["keep.me", "keep.too", "new.one"], after.Select(r => r.PluginId).OrderBy(i => i));
-        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
         Assert.Contains("consent.dat", warning);
         Assert.Contains("5 ", warning); // null, no id, no capability list, and both rows of the repeated id
+    }
+
+    // A record with a field of the wrong type threw out of the one typed read; the catch returned no
+    // records, so every plugin asked again (safe), and the next grant wrote a file holding that one plugin,
+    // so every other plugin's record and autostart switch was gone for good. The owner's ruling
+    // (2026-12-12, option 1): read record by record, one bad record costs that plugin's consent.
+    [Theory]
+    [InlineData("""{"PluginId":"bad.one","GrantedCapabilities":"a"}""")]
+    [InlineData("""{"PluginId":"bad.one","GrantedCapabilities":["a"],"AutostartEnabled":"yes"}""")]
+    [InlineData("""{"PluginId":7,"GrantedCapabilities":["a"]}""")]
+    [InlineData("42")]
+    [InlineData("\"bad.one\"")]
+    public async Task Consent_AWrongTypedRecord_CostsThatPlugin_AndTheNextGrantKeepsTheOthers(string bad)
+    {
+        File.WriteAllBytes(P("consent.dat"), Protect($$$"""
+            [{"PluginId":"keep.me","GrantedCapabilities":["a"],"AutostartEnabled":true},
+             {{{bad}}},
+             {"PluginId":"keep.too","GrantedCapabilities":[]}]
+            """));
+        var log = new CapturingLogger<ConsentStore>();
+        var store = new ConsentStore(P("consent.dat"), log);
+
+        var records = await store.ListAsync();
+        Assert.Equal(["keep.me", "keep.too"], records.Select(r => r.PluginId).OrderBy(i => i));
+        Assert.True(records.Single(r => r.PluginId == "keep.me").AutostartEnabled);
+
+        await store.GrantAsync("new.one", ["c"]);
+
+        var after = await new ConsentStore(P("consent.dat")).ListAsync();
+        Assert.Equal(["keep.me", "keep.too", "new.one"], after.Select(r => r.PluginId).OrderBy(i => i));
+        Assert.True(after.Single(r => r.PluginId == "keep.me").AutostartEnabled);
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
+        Assert.Contains("consent.dat", warning);
+        Assert.Contains("1 ", warning);
+        Assert.DoesNotContain(_dir, warning);
+    }
+
+    [Fact]
+    public async Task Consent_AnUnreadableRecordThatNamesAPlugin_MakesThatPluginAskAgain_EvenBesideAGoodOne()
+    {
+        // Two records for one plugin cannot both be believed; one that cannot be read is no better.
+        File.WriteAllBytes(P("consent.dat"), Protect("""
+            [{"PluginId":"twice","GrantedCapabilities":["a"]},
+             {"PluginId":"twice","GrantedCapabilities":"everything"},
+             {"PluginId":"keep.me","GrantedCapabilities":["a"]}]
+            """));
+        var store = new ConsentStore(P("consent.dat"));
+
+        Assert.Equal(["keep.me"], (await store.ListAsync()).Select(r => r.PluginId));
+    }
+
+    [Fact]
+    public async Task Consent_NotJsonInsideTheEnvelope_IsEmpty_AndSaysSoOnce()
+    {
+        File.WriteAllBytes(P("consent.dat"), Protect("""[{"PluginId":"keep.me","Gran"""));
+        var log = new CapturingLogger<ConsentStore>();
+        var store = new ConsentStore(P("consent.dat"), log);
+
+        Assert.Empty(await store.ListAsync());
+        Assert.Empty(await store.ListAsync());
+
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
+        Assert.Contains("consent.dat", warning);
+        Assert.DoesNotContain(_dir, warning);
+    }
+
+    [Fact]
+    public async Task Consent_AnEnvelopeThatDoesNotDecrypt_IsEmpty_AndSaysSoOnce()
+    {
+        File.WriteAllBytes(P("consent.dat"), Encoding.UTF8.GetBytes("not a DPAPI envelope"));
+        var log = new CapturingLogger<ConsentStore>();
+        var store = new ConsentStore(P("consent.dat"), log);
+
+        Assert.Empty(await store.ListAsync());
+
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
+        Assert.Contains("consent.dat", warning);
+        Assert.DoesNotContain(_dir, warning);
+    }
+
+    [Fact]
+    public async Task Consent_ASaveLeavesNoTempFile_AndIsNeverWrittenInPlace()
+    {
+        var store = new ConsentStore(P("consent.dat"));
+        await store.GrantAsync("a", ["x"]);
+        await store.GrantAsync("b", ["y"]);
+
+        Assert.False(File.Exists(P("consent.dat.tmp")));
+        Assert.Equal(["a", "b"], (await store.ListAsync()).Select(r => r.PluginId).OrderBy(i => i));
+
+        var source = File.ReadAllText(Path.Combine(XamlStyleScanner.FindRepoRoot(), "src", "ROROROblox.App", "Plugins", "ConsentStore.cs"));
+        Assert.DoesNotContain("WriteAllBytesAsync(_filePath", source, StringComparison.Ordinal);
+        Assert.Contains("File.Move(", source, StringComparison.Ordinal);
     }
 
     private sealed class NoApi : IRobloxApi

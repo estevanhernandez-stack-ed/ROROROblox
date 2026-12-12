@@ -1161,7 +1161,9 @@ public partial class App : Application
                 sp.GetRequiredService<Tray.BuiltTray>().Set(tray);
                 return tray;
             }));
-        services.AddSingleton<IAppSettings>(_ => new AppSettings());
+        // The logger is how a settings file that lost a setting says so (2026-12-12); GetService, so a
+        // graph without logging still starts.
+        services.AddSingleton<IAppSettings>(sp => new AppSettings(AppSettings.DefaultPath(), sp.GetService<Microsoft.Extensions.Logging.ILogger<AppSettings>>()));
         services.AddSingleton<IFavoriteGameStore>(sp => new FavoriteGameStore(FavoriteGameStore.DefaultPath(), sp.GetService<ILogger<FavoriteGameStore>>()));
         services.AddSingleton<IPrivateServerStore>(sp => new PrivateServerStore(PrivateServerStore.DefaultPath(), sp.GetService<ILogger<PrivateServerStore>>()));
         services.AddSingleton<ISessionStatsStore>(sp => new SessionStatsStore(SessionStatsStore.DefaultPath(), sp.GetService<ILogger<SessionStatsStore>>()));

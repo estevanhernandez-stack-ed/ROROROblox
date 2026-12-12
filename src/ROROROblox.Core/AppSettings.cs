@@ -1,6 +1,7 @@
 ﻿using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.Logging;
 
 namespace ROROROblox.Core;
 
@@ -21,17 +22,19 @@ public sealed class AppSettings : IAppSettings, IDisposable
 
     private readonly string _filePath;
     private readonly SemaphoreSlim _gate = new(initialCount: 1, maxCount: 1);
+    private readonly WrongShapeWarning _shape;
     private bool _disposed;
 
     public AppSettings() : this(DefaultPath()) { }
 
-    public AppSettings(string filePath)
+    public AppSettings(string filePath, ILogger<AppSettings>? log = null)
     {
         if (string.IsNullOrWhiteSpace(filePath))
         {
             throw new ArgumentException("File path must not be empty.", nameof(filePath));
         }
         _filePath = filePath;
+        _shape = new WrongShapeWarning(log);
     }
 
     public static string DefaultPath()
@@ -635,8 +638,9 @@ public sealed class AppSettings : IAppSettings, IDisposable
             if (!File.Exists(path)) return null;
             var bytes = File.ReadAllBytes(path);
             if (bytes.Length == 0) return null;
-            var blob = JsonSerializer.Deserialize<SettingsBlob>(bytes, JsonOptions);
-            return string.IsNullOrWhiteSpace(blob?.UiLanguage) ? null : blob!.UiLanguage;
+            // Same salvage as the async read, so one bad setting elsewhere cannot flip the language.
+            var blob = ReadBlob(bytes, path, shape: null);
+            return string.IsNullOrWhiteSpace(blob.UiLanguage) ? null : blob.UiLanguage;
         }
         catch
         {
@@ -674,21 +678,87 @@ public sealed class AppSettings : IAppSettings, IDisposable
             return new SettingsBlob(Version: 1, LaunchMainOnStartup: false, ActiveThemeId: null);
         }
 
+        return ReadBlob(bytes, _filePath, _shape);
+    }
+
+    /// <summary>
+    /// Reads the settings file, keeping every setting that can be read (2026-12-12). It was one typed read:
+    /// one setting of the wrong type threw, the catch returned every default with no log line, and the
+    /// next change wrote the defaults over every setting. The ordinary read runs first and is the whole
+    /// cost on a healthy file; only when it throws is each setting tried on its own, the ones that throw
+    /// are dropped (they read as their default) and the rest are read together. Needs no code per setting,
+    /// so a setting added later is covered. A leading byte order mark is not damage. A file that is not
+    /// JSON reads as defaults and says so once. Never throws: it runs at startup.
+    /// </summary>
+    private static SettingsBlob ReadBlob(byte[] bytes, string path, WrongShapeWarning? shape)
+    {
+        var defaults = new SettingsBlob(Version: 1, LaunchMainOnStartup: false, ActiveThemeId: null);
         try
         {
-            return JsonSerializer.Deserialize<SettingsBlob>(bytes, JsonOptions)
-                ?? new SettingsBlob(Version: 1);
+            var whole = JsonSerializer.Deserialize<SettingsBlob>(bytes, JsonOptions);
+            if (whole is null)
+            {
+                shape?.Report(path, "defaults"); // the literal null
+                return defaults;
+            }
+            return whole;
         }
         catch (JsonException)
         {
-            // Corrupt settings file — return defaults rather than fail. The user can re-set in
-            // the settings UI; we log nothing because we have no logger surface in Core yet.
-            return new SettingsBlob(Version: 1, LaunchMainOnStartup: false, ActiveThemeId: null);
+            // Fall through to the salvage below.
+        }
+
+        using var doc = StoreShape.TryParseDocument(bytes);
+        if (doc is null)
+        {
+            shape?.ReportUnreadable(path, "defaults");
+            return defaults;
+        }
+        var root = doc.RootElement;
+        if (root.ValueKind != JsonValueKind.Object)
+        {
+            shape?.Report(path, "defaults");
+            return defaults;
+        }
+
+        var kept = new System.Text.Json.Nodes.JsonObject();
+        var dropped = 0;
+        foreach (var setting in root.EnumerateObject())
+        {
+            var one = new System.Text.Json.Nodes.JsonObject
+            {
+                [setting.Name] = System.Text.Json.Nodes.JsonNode.Parse(setting.Value.GetRawText()),
+            };
+            try
+            {
+                one.Deserialize<SettingsBlob>(JsonOptions);
+                kept[setting.Name] = System.Text.Json.Nodes.JsonNode.Parse(setting.Value.GetRawText());
+            }
+            catch (JsonException)
+            {
+                dropped++; // this setting's loss, nobody else's
+            }
+        }
+
+        try
+        {
+            var salvaged = kept.Deserialize<SettingsBlob>(JsonOptions) ?? defaults;
+            shape?.ReportDropped(path, dropped);
+            return salvaged;
+        }
+        catch (JsonException)
+        {
+            // Each setting read on its own and they still do not read together: keep the old answer.
+            shape?.Report(path, "defaults");
+            return defaults;
         }
     }
 
     private async Task SaveAsync(SettingsBlob blob)
     {
+        // A read that left something behind sets the file aside first (2026-12-12).
+        _shape.BeforeSave(_filePath);
+
         var directory = Path.GetDirectoryName(_filePath);
         if (!string.IsNullOrEmpty(directory))
         {
