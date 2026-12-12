@@ -47,3 +47,15 @@ Full ledger: `decisions.md`. Highest stakes:
 - Your checkout stayed on `main` at `ab9f862a`. This run folder also sits there untracked, as the run helper made it; the committed copy is on `cart/store-damage-aside`.
 - Worktrees: `Projects\_scratch\cwt\rororoblox-store-damage-aside\int` (integration). Item worktrees were removed as they merged. `cart-run.js cleanup --run docs/cart-runs/2026-12-12-store-damage-aside` after your review.
 - Nothing launched: no RoRoRo, no Roblox, no Sandbox, no download. Your Store RoRoRo, your main and its tray client were not touched.
+
+## Morning addendum (06:14 onward, owner present)
+
+The owner answered: aside copy as recommended (A1, B1, C2, D as drafted), consent option 1, and build the settings fix. Items 5 and 6 are superseded by three new items, all merged on this branch:
+
+- **Item 7** `46aae932` fix(settings): one wrong-typed setting costs that setting, not all. 7 cases red on the old read.
+- **Item 8** `bb645768` fix(consent): one bad record costs that plugin's consent, not all. 9 cases red on the old read; the "ambiguous record grants nothing" rule is mutation-checked. Includes a `.tmp` save the owner did not name (grants nothing new; drop it if unwanted).
+- **Item 9** `07c3ae5a` feat(stores): set a damaged store file aside before saving over it. 21 cases, 9 fail with the call off. PRIVACY row added. Differs from the spec text in one place: a file held open is copied aside instead of stopping the save; only a file that can be neither moved nor copied stops it.
+
+Full suite after item 9: 4,967 unit + 27 harness pass.
+
+**Found while building, not changed:** favorites, private servers, history and settings still read an I/O error (the file locked by another program at that moment) as empty, and the next save writes over every row. Not set aside either, since nothing was read. The next hole.
