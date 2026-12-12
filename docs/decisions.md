@@ -2725,3 +2725,17 @@ One swap. The direct download has not been run.
 **Owed to the product:** the dialog has no automation ids. Giving its three buttons ids would turn a match on translated words into a lookup, and it belongs in a release, not here.
 
 **What would reopen it:** a reworded title or button (the smoke then stops at "no main window", which is the safe failure); a second dialog before the main window.
+
+### 2026-12-11 — The Store commit reads the smoke gate's answer, by package hash
+
+**Context:** The release rule ended in a sentence: the console does not run the gate, so the rule is on whoever runs the commit. The owner said yes to closing that (list item 13, held for his word because it changes another repo) and to merging when ready.
+
+**Decided:** `scripts/smoke-gate.ps1` leaves `smoke-gate.json` beside the reports on every run: the version, whether it ran under `-Release`, pass or fail, each Store package by hash, the lines it printed. It deletes the old record first, so a run that stops early leaves none rather than an earlier pass. The listing console's `commit` (store-listing-console, `engine/smoke_gate.py`), for an app whose config sets `[release] smoke_gate` (RoRoRo only), hashes every package file it is committing and refuses before any request unless the record is a `-Release` pass for this version naming each hash. The one way past is `--smoke-waiver "<the owner's words>"`, at least a sentence, printed and written with the problems it waived to the console's `out/release-log.jsonl`.
+
+**Rejected:** the console running the gate itself (it would need pwsh, this repo's path, the rehearsal list and the sideload file, all of which belong to the release worktree); a flag that turns the check off (the waiver is the only door, and it leaves a line); matching by file name (two builds of one commit share a name and not their bytes).
+
+**Found on the way:** `ship.py --commit-only` called the commit without `--payload`, so it read a default file no app writes. Fixed in the same console PR; without it the gate would never have been seen on that path.
+
+**Not known:** the check on a real commit. The next RoRoRo release is the first.
+
+**What would reopen it:** a release whose packages are committed from a folder the gate did not run on (the record is looked for under the console's `[paths] packages`); a second app that wants the gate.
