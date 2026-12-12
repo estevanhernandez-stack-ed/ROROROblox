@@ -283,6 +283,20 @@ function Get-GateVerdict {
 
 #endregion
 
+function New-GateRecord {
+    # What the gate leaves beside the reports, for the Store commit to read
+    # (store-listing-console, `submit_write.py commit`, for an app whose config asks for it).
+    # Written on every run, pass or fail, so a later failure always replaces an earlier pass.
+    # The commit takes only release = true and pass = true, and compares each package it
+    # uploaded with the hashes here. Packages: {Name, Sha256, Architecture}.
+    param([string]$Version, [bool]$Release, [bool]$Pass, $Packages, [string[]]$Lines, [string]$At)
+    return [ordered]@{
+        kind = 'rororo-smoke-gate'; version = $Version; release = $Release; pass = $Pass; at = $At
+        packages = @(@($Packages) | Where-Object { $_ } | ForEach-Object { [ordered]@{ name = $_.Name; sha256 = $_.Sha256; architecture = $_.Architecture } })
+        lines = @($Lines)
+    }
+}
+
 #region SelfTest
 
 function Invoke-SelfTest {
@@ -458,6 +472,18 @@ function Invoke-SelfTest {
     $r = Get-RehearsalGateVerdict -Package $null -RehearsalReports @(New-RehearsalReport $shaC @('one')) -Required @('one') -NoRehearsal ''
     Assert-That (-not $r.Pass) 'a rehearsal with no sideload file to match fails'
 
+    # ---- The record the Store commit reads.
+    $pk = @([pscustomobject]@{ Name = 'RORORO-Store-x64-2.5.0.0.msix'; Sha256 = ('a' * 64); Architecture = 'x64' }, [pscustomobject]@{ Name = 'RORORO-Store-arm64-2.5.0.0.msix'; Sha256 = ('b' * 64); Architecture = 'arm64' })
+    $rec = New-GateRecord -Version '2.5.0.0' -Release $true -Pass $true -Packages $pk -Lines @('PASS    x64', 'PASS    arm64') -At '2026-01-01T00:00:00Z'
+    $back = $rec | ConvertTo-Json -Depth 5 | ConvertFrom-Json
+    Assert-That ($back.kind -ceq 'rororo-smoke-gate' -and $back.version -ceq '2.5.0.0' -and $back.release -eq $true -and $back.pass -eq $true) 'the record names itself, the version, the rule it ran under and the answer'
+    Assert-That (@($back.packages).Count -eq 2 -and $back.packages[0].sha256 -ceq ('a' * 64) -and $back.packages[1].architecture -ceq 'arm64') 'the record names each package by its hash'
+    Assert-That (-not (Test-SmokeReport $back) -and -not (Test-RehearsalReport $back)) "the record in the report folder is neither a smoke report nor a rehearsal report, so the next run passes over it"
+    $back = New-GateRecord -Version '2.5.0.0' -Release $false -Pass $true -Packages @($pk[0]) -Lines @() -At 'x' | ConvertTo-Json -Depth 5 | ConvertFrom-Json
+    Assert-That ($back.release -eq $false -and @($back.packages).Count -eq 1) 'a run without -Release says so, and the commit refuses it'
+    $back = New-GateRecord -Version '2.5.0.0' -Release $true -Pass $false -Packages @() -Lines @('FAIL    no Store package') -At 'x' | ConvertTo-Json -Depth 5 | ConvertFrom-Json
+    Assert-That ($back.pass -eq $false -and @($back.packages).Count -eq 0) 'a failing run is written too, with no packages if none was found'
+
     if ($failures.Count -gt 0) {
         $failures | ForEach-Object { Write-Host "  FAIL $_" -ForegroundColor Red }
         Write-Host "$($failures.Count) self-test assertion(s) failed." -ForegroundColor Red
@@ -478,6 +504,18 @@ if (-not (Test-VersionShape $Version)) { throw "'$Version' is not a four-part ve
 $repoRoot = Split-Path $PSScriptRoot -Parent
 if (-not $DistDir) { $DistDir = Join-Path $repoRoot 'dist' }
 if (-not $ReportDir) { $ReportDir = Join-Path $DistDir "smoke\$Version" }
+
+# The record the Store commit reads. An old one goes first, so a run that stops before its
+# answer leaves no record at all rather than an earlier pass.
+$recordPath = Join-Path $ReportDir 'smoke-gate.json'
+if (Test-Path -LiteralPath $recordPath) { Remove-Item -LiteralPath $recordPath -Force }
+function Write-GateRecord {
+    param([bool]$Pass, [string[]]$Lines)
+    New-Item -ItemType Directory -Path $ReportDir -Force | Out-Null
+    $record = New-GateRecord -Version $Version -Release ([bool]$Release) -Pass $Pass -Packages $packages -Lines $Lines -At ((Get-Date).ToUniversalTime().ToString('o'))
+    [IO.File]::WriteAllText($recordPath, ($record | ConvertTo-Json -Depth 5), (New-Object Text.UTF8Encoding $false))
+    Write-Host "record: $recordPath"
+}
 
 $packages = @()
 if (Test-Path -LiteralPath $DistDir) {
@@ -538,6 +576,7 @@ foreach ($line in $allLines) {
     Write-Host "  $line" -ForegroundColor $colour
 }
 Write-Host ''
+Write-GateRecord -Pass $allPass -Lines $allLines
 if ($allPass) {
     Write-Host 'GATE: pass.' -ForegroundColor Green
     if (@($gate.NotStarted).Count -gt 0) { Write-Host "Shipping without a start: $($gate.NotStarted -join ', '). The release report must say so." -ForegroundColor Yellow }

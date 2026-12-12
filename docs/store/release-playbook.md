@@ -387,8 +387,16 @@ The catalog lags the Publish click by seven or eight minutes (1.43.1, 1.44). Aft
 > and **no commit**. Until the ruling of 2026-12-11 the command was the same without
 > `-Release`, and arm64 went through as NOT STARTED; without the switch it still answers that
 > way, and that answer no longer opens a Store commit. Paste the gate's output into the
-> packet's Smoke section. The listing console does not run the gate itself yet, so the rule is on whoever runs
-> the commit. The only way past a failing gate is the owner's waiver, quoted in the packet.
+> packet's Smoke section. **Every run leaves `dist/smoke/X.Y.Z.0/smoke-gate.json`** (version,
+> whether it ran under `-Release`, pass or fail, each Store package by hash), and a run that stops
+> early leaves none: the old record is deleted first. **Since 2026-12-11 the listing console's
+> `commit` reads it** (store-listing-console, `engine/smoke_gate.py`, on for RoRoRo by
+> `[release] smoke_gate`): it hashes every package file it is committing and refuses, before any
+> request, unless the record is a `-Release` pass for this version naming each hash. The record
+> must sit under the folder the console's `[paths] packages` points at, so run the gate with the
+> `-DistDir` the packages came from. The only way past a failing gate is the owner's waiver:
+> `commit ... --smoke-waiver "<his words>"`, which the console prints and writes to its
+> `out/release-log.jsonl`; quote that line in the packet.
 
 1. Open Partner Center → Apps → RORORO → **Packages**.
 2. Drag BOTH `dist/RORORO-Store-x64-<version>.msix` and `dist/RORORO-Store-arm64-<version>.msix` into the Packages slot. Wait for upload + validation. If validation fails on version (4th component non-zero), bump and re-run from Phase 3.
