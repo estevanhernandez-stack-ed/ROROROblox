@@ -703,6 +703,91 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.DoesNotContain(_dir, warning);
     }
 
+    // ---- settings ----
+
+    // One typed read of the whole file: one setting of the wrong type threw, the catch returned every
+    // default with no log line, and the next change wrote the defaults over every setting (found
+    // 2026-12-12; the owner's word to build it the same morning).
+    private const string GoodSettings = "\"version\":1,\"compactMode\":true,\"idleWarnThresholdMinutes\":12,\"uiLanguage\":\"de\",\"launchWindowed\":false";
+
+    [Theory]
+    [InlineData("""{"mainWindowLeft":"left"}""")]
+    [InlineData("""{"memoryCapMb":[1]}""")]
+    [InlineData("""{"edgeRemediationAnswers":{"brand":null}}""")]
+    [InlineData("""{"streamerMode":"yes"}""")]
+    [InlineData("""{"alertCadenceMinutes":5.5}""")]
+    public async Task Settings_OneWrongTypedSetting_CostsThatSetting_AndTheNextChangeKeepsTheRest(string bad)
+    {
+        File.WriteAllText(P("settings.json"), "{" + GoodSettings + "," + bad[1..]);
+        var log = new CapturingLogger<AppSettings>();
+        using var settings = new AppSettings(P("settings.json"), log);
+
+        Assert.True(await settings.GetCompactModeAsync());
+        Assert.Equal(12, await settings.GetIdleWarnThresholdMinutesAsync());
+        Assert.Equal("de", await settings.GetUiLanguageAsync());
+        Assert.False(await settings.GetLaunchWindowedAsync());
+        Assert.Equal("de", AppSettings.ReadUiLanguageFast(P("settings.json")));
+        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        Assert.Contains("settings.json", warning);
+        Assert.Contains("1 ", warning);
+        Assert.DoesNotContain(_dir, warning);
+
+        await settings.SetCompactModeAsync(false);
+
+        using var reopened = new AppSettings(P("settings.json"));
+        Assert.False(await reopened.GetCompactModeAsync());
+        Assert.Equal(12, await reopened.GetIdleWarnThresholdMinutesAsync());
+        Assert.Equal("de", await reopened.GetUiLanguageAsync());
+        Assert.False(await reopened.GetLaunchWindowedAsync());
+        // The bad value is not written back: its setting is the default now.
+        using var badDoc = JsonDocument.Parse(bad);
+        var badField = badDoc.RootElement.EnumerateObject().Single();
+        using var saved = JsonDocument.Parse(File.ReadAllText(P("settings.json")));
+        Assert.False(saved.RootElement.TryGetProperty(badField.Name, out var written) && written.GetRawText() == badField.Value.GetRawText());
+    }
+
+    [Fact]
+    public async Task Settings_AByteOrderMark_IsNotDamage()
+    {
+        File.WriteAllText(P("settings.json"), "{" + GoodSettings + "}", new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        var log = new CapturingLogger<AppSettings>();
+        using var settings = new AppSettings(P("settings.json"), log);
+
+        Assert.True(await settings.GetCompactModeAsync());
+        Assert.Equal("de", AppSettings.ReadUiLanguageFast(P("settings.json")));
+        Assert.Empty(log.Snapshot());
+    }
+
+    [Fact]
+    public async Task Settings_NotJson_ReadsAsDefaults_AndSaysSoOnce()
+    {
+        File.WriteAllText(P("settings.json"), """{"version":1,"compactMode":tr""");
+        var log = new CapturingLogger<AppSettings>();
+        using var settings = new AppSettings(P("settings.json"), log);
+
+        Assert.False(await settings.GetCompactModeAsync());
+        Assert.True(await settings.GetLaunchWindowedAsync());
+        Assert.Null(AppSettings.ReadUiLanguageFast(P("settings.json")));
+
+        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        Assert.Contains("settings.json", warning);
+        Assert.Contains("could not be read as JSON", warning);
+        Assert.DoesNotContain(_dir, warning);
+    }
+
+    [Fact]
+    public async Task Settings_AHealthyFile_SaysNothing()
+    {
+        File.WriteAllText(P("settings.json"), "{" + GoodSettings + "}");
+        var log = new CapturingLogger<AppSettings>();
+        using var settings = new AppSettings(P("settings.json"), log);
+
+        Assert.True(await settings.GetCompactModeAsync());
+        await settings.SetCompactModeAsync(false);
+        Assert.False(await settings.GetCompactModeAsync());
+        Assert.Empty(log.Snapshot());
+    }
+
     // ---- consent ----
 
     [Fact]
