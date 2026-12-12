@@ -10,7 +10,7 @@
 
 > **A certified submission waits for a click (written down 2026-12-10, on 1.43.1).** RoRoRo's publish mode is manual. Through the API a certified submission reads `Release` with `targetPublishMode` `Manual`: that is certified and held, not rolling out, and the public catalog keeps serving the old version until **Publish now** is clicked on the Application overview page. The click is the owner's unless he delegates it by name. After it the API reads `Certification` again for a while; the public catalog is the proof (1.43.1 took about eight minutes). **The compat run after a release is only for a changed feed:** when `known-issues.json` and `roblox-compat.json` are the same on `main` as at the tag, the pair `release.yml` signed is current and nothing needs re-signing.
 
-> **Nothing goes to the Store that was not started (the owner's rule, 2026-12-11).** 1.44.0.0 was certified and published on a green suite with its built binary never started by anyone. Four things changed that day. The version is stamped and committed **before** the packages are built, so the commit written into the binary is the release commit (Phase 3). The built x64 packages are started by `scripts/smoke-release.ps1` (Phase 4b). `scripts/smoke-gate.ps1` stands before the Store commit (Phase 7). `scripts/verify-published.ps1` stands before GitHub Latest (Phase 6). **The order a release runs in is 1, 2, 3, 4, 4b, 5, 7, then, once the Store serves the version, the last step of 6, and 8.** On this PC nothing starts the arm64 package or an installed package; two isolated lanes built the same day can (Phase 4b, "The isolated lanes"), they are not yet part of the rule, and every release's packet says in plain words what was started and where. First record: [`smoke-2026-12-11-release-1.44.0.0.md`](smoke-2026-12-11-release-1.44.0.0.md), made after 1.44 shipped.
+> **Nothing goes to the Store that was not started (the owner's rule, 2026-12-11).** 1.44.0.0 was certified and published on a green suite with its built binary never started by anyone. Four things changed that day. The version is stamped and committed **before** the packages are built, so the commit written into the binary is the release commit (Phase 3). The built x64 packages are started by `scripts/smoke-release.ps1` (Phase 4b). `scripts/smoke-gate.ps1` stands before the Store commit (Phase 7). `scripts/verify-published.ps1` stands before GitHub Latest (Phase 6). **The order a release runs in is 1, 2, 3, 4, 4b, 5, 7, then, once the Store serves the version, the last step of 6, and 8.** On this PC nothing starts the arm64 package or an installed package; two isolated lanes built the same day do (Phase 4b, "The isolated lanes"). **They joined the rule on the owner's ruling that evening:** the Store packages a release ships are the ones the runner lane built, started and installed (Phase 3c); the signed sideload file is started unpacked here and installed in Windows Sandbox; and what a release adds that shows only after a Roblox event is rehearsed there, or the packet says the release adds nothing of the kind. `smoke-gate.ps1 -Release` asks for all of it. No release has run under this rule yet, and the first one says so in its packet. Every release's packet says in plain words what was started and where. First record: [`smoke-2026-12-11-release-1.44.0.0.md`](smoke-2026-12-11-release-1.44.0.0.md), made after 1.44 shipped.
 
 ---
 
@@ -115,7 +115,21 @@ git commit -m "chore(release): bump version to X.Y.Z.0"
 
 Straight to `main` or through a pull request, whichever the release uses. Either way read `main`'s own CI run to the end before going on (`ci.yml`, which has the `guards` job that `release.yml` does not run). The commit `main` ends on is **the release commit**: the packages are built from it and Phase 5 tags it. With a pull request that is the merge commit, not the branch's.
 
-**3c. Build from the release commit.** Check out `main` at that commit with a clean tree (`git status` empty), then run the command below as written, and again with `-Architecture arm64`. Run from there it finds nothing left to stamp, and `git status` is still empty afterwards. If it is not, stop: what is being built is not the commit.
+**3c. The runners build the Store packages from the release commit** (the owner's ruling, 2026-12-11; through 1.44 they were built on this PC). The bytes that go to the Store are the bytes a clean machine built, started, installed, walked and removed, on x64 and on arm64. A package built again here is other bytes, and nothing on this PC can install it.
+
+```powershell
+gh workflow run smoke-lane.yml --ref main          # main's tip is the release commit
+gh run watch                                       # about nine minutes; Phase 4 can go on meanwhile
+pwsh scripts/smoke/fetch-lane-packages.ps1 -Version X.Y.Z.0
+```
+
+`fetch-lane-packages.ps1` takes the newest `smoke-lane` run that succeeded on `HEAD`, downloads its two artifacts (about 110 MB each), and for each architecture requires a passing runner report whose `packageSha256` is the hash of the file that came down. Then it puts `RORORO-Store-<arch>-X.Y.Z.0.msix` in `dist/` and the report in `dist/smoke/X.Y.Z.0/` as `<package>.runner.json`. Either both architectures land or neither does. A run on another commit, a run that did not succeed, a missing file, or a hash its report does not name: exit 1, and nothing is put in `dist/`. It does not write over a Store package already in `dist/` with other bytes unless told `-ReplaceLocal`, which moves that file aside. The artifacts are kept for 30 days.
+
+**If the lane cannot run** (Actions is down, a runner image is broken), nothing on this PC stands in for the installed pass. The release waits, or the owner waives in his own words, quoted in the packet.
+
+**Not yet known (2026-12-11).** No runner-built package has been through certification: the runner runs the same script this PC ran, with whatever .NET 10 SDK patch and Windows SDK its image carries that day. And the fetch has been run on made-up folders only, not yet against a real run. The first release under this rule records both.
+
+What each runner runs is the command below with `-Architecture` set to its own, from a clean checkout of the release commit. The stamp is already in that commit, so the build should leave the tree as the commit has it; the lane prints a warning naming any tracked file it changed.
 
 `finalize-store-build.ps1` patches the manifest to Partner Center identity, patches the csproj `<Version>`, runs `build-msix.ps1 -Store`, leaves the MSIX at `dist/RORORO-Store-<arch>-<version>.msix` (unsigned — Partner Center signs after upload).
 
@@ -132,11 +146,10 @@ The four identity values are constants — copy them as-is. The Publisher CN is 
 **Self-contained runtime is on by default.** The MSIX bundles .NET 10 Desktop Runtime → ~77 MB instead of ~5 MB, but installs cleanly on a fresh Win11 box without the user having to chase down a .NET install. Don't flip it off (we tried framework-dependent in earlier builds; it broke on systems without .NET 10).
 
 **After this completes successfully:**
-- `dist/RORORO-Store-x64-<version>.msix` and `dist/RORORO-Store-arm64-<version>.msix` are your Partner Center upload artifacts, both of them
-- `src/ROROROblox.App/Package.appxmanifest` is now patched to Partner Center identity (Publisher = `CN=177BCE59-...`)
-- `src/ROROROblox.App/ROROROblox.App.csproj` is patched to the version you just shipped
+- `dist/RORORO-Store-x64-<version>.msix` and `dist/RORORO-Store-arm64-<version>.msix` are the submission's packages, both of them, each with its runner report under `dist/smoke/<version>/`
+- `src/ROROROblox.App/Package.appxmanifest` (Partner Center identity, Publisher = `CN=177BCE59-...`) and the csproj `<Version>` are already in their release state in the commit (3a, 3b); this step patches nothing on this PC
 
-The stamp is already committed (3b), so nothing here waits for Phase 5. Sideload build next, then the smoke, then the tag.
+The stamp is already committed (3b), so nothing here waits for Phase 5. The sideload build is next and does not wait for the lane; then the smoke, then the tag.
 
 ---
 
@@ -188,14 +201,23 @@ default they agree by construction.
 > Spec, measurements and every break the script was watched failing:
 > `docs/cart-runs/2026-12-11-release-smoke-gate/`.
 
-Two commands, about three and a half minutes each (3 min 34 s measured with the nine languages), before anything is tagged. A failure here costs nothing yet.
+> **Changed 2026-12-11, evening: the Store packages arrive already started.** The runner lane
+> ran both passes and the installed pass on them (3c). What is started on this PC is the signed
+> sideload file: unpacked here, then installed in Windows Sandbox with the rehearsals. In this
+> phase's first form the Store x64 package was started here too; a release no longer needs
+> that run. If it is made anyway its report is `<package>.json`, beside the runner's
+> `<package>.runner.json`, and does not replace it.
+
+Three commands before anything is tagged: about three and a half minutes (3 min 34 s measured with the nine languages), about five in the Sandbox, and the gate. A failure here costs nothing yet.
 
 ```powershell
-pwsh scripts/smoke-release.ps1 -Package dist/RORORO-Store-x64-X.Y.Z.0.msix    -Version X.Y.Z.0 -Tag HEAD -RequireTagCommit
 pwsh scripts/smoke-release.ps1 -Package dist/RORORO-Sideload-x64-X.Y.Z.0.msix -Version X.Y.Z.0 -Tag HEAD -RequireTagCommit
+$rehearsals = (Get-ChildItem scripts/smoke/rehearsals -Filter *.json).FullName -join ','
+pwsh scripts/smoke/sandbox-lane.ps1 -Package dist/RORORO-Sideload-x64-X.Y.Z.0.msix -Version X.Y.Z.0 -Tag HEAD -RequireTagCommit -Rehearsal $rehearsals
+pwsh scripts/smoke-gate.ps1 -Version X.Y.Z.0 -Release -Rehearsal $rehearsals
 ```
 
-Each unpacks the `.msix` and starts the app inside it on a test data folder, in two passes. **Pass A** is a first run on an empty profile with the network on: the manifest, the file version, the commit stamp, the window, the logged version, the signed compat feed read with the key these bytes ship, the first-run Welcome, a walk of every routed surface, a clean exit, a second start and the log. **Pass B** is a profile of five made-up accounts written by `tools/SmokeSeed`, with the network cut: the rows, the About page's version, the walk again with the surfaces that need accounts, the nine languages (each picked through the app's own picker and read back on three controls against its resx, then a close and a start that must come up in the last one picked), the exit and the log, while a proxy inside the script answers every request with 502 and a sampler watches for any connection that leaves the PC. Then it compares the real data folder, the registry values, Roblox's `LocalStorage` and the list of Roblox clients with what they were before. The report is `dist/smoke/X.Y.Z.0/<package name>.json` with a `.md` beside it, and it carries the package's SHA-256.
+The gate's part is set out under "The release rule" below. The first command unpacks the `.msix` and starts the app inside it on a test data folder, in two passes. **Pass A** is a first run on an empty profile with the network on: the manifest, the file version, the commit stamp, the window, the logged version, the signed compat feed read with the key these bytes ship, the first-run Welcome, a walk of every routed surface, a clean exit, a second start and the log. **Pass B** is a profile of five made-up accounts written by `tools/SmokeSeed`, with the network cut: the rows, the About page's version, the walk again with the surfaces that need accounts, the nine languages (each picked through the app's own picker and read back on three controls against its resx, then a close and a start that must come up in the last one picked), the exit and the log, while a proxy inside the script answers every request with 502 and a sampler watches for any connection that leaves the PC. Then it compares the real data folder, the registry values, Roblox's `LocalStorage` and the list of Roblox clients with what they were before. The report is `dist/smoke/X.Y.Z.0/<package name>.json` with a `.md` beside it, and it carries the package's SHA-256.
 
 `-Tag HEAD -RequireTagCommit` holds the build to Phase 3's order. The tag does not exist yet, so the ref is `HEAD`, which is the release commit; a binary stamped with anything else, or with nothing, fails. The gate in Phase 7 reads that row: a report whose commit stamp is only noted (a run without these two switches) is refused, so the switches are not optional for a release.
 
@@ -205,9 +227,9 @@ Each unpacks the `.msix` and starts the app inside it on a test data folder, in 
 | 1 | fail | Stop. Nothing is tagged. The report names the check. A fix is a new commit, so it is Phase 3b again: new packages are new bytes, and the gate in Phase 7 compares hashes, so an old report does not cover them. |
 | 2 | could not run | RoRoRo is open on this PC, or a tool is missing. Never a pass and never a skip. See below. |
 
-**What it does not start, named in the packet every release:** the arm64 package (no lane on this PC runs it), an installed package (identity, protocol handlers and the startup task are not exercised by an unpacked payload), and whatever the release adds that needs a real Roblox event. The first two are what the isolated lanes below are for; a packet names them as not started unless a lane's report is quoted.
+**What the smoke on this PC does not start:** the arm64 package, an installed package (identity, protocol handlers and the startup task are not exercised by an unpacked payload), and whatever the release adds that needs a real Roblox event. The isolated lanes below start the first two and rehearse the third, and since 2026-12-11 a release needs their reports. **What no lane starts, named in the packet every release:** the Velopack Setup, and a real Roblox event (a rehearsal is a stand-in).
 
-**The isolated lanes (built 2026-12-11; offered, not yet required).** `smoke-release.ps1 -Installed` installs the package, starts it by its identity, walks it and removes it (eleven more rows: identity, link protocols, the run-on-login task, where the data lands, a clean removal). It answers 2 on any machine with a RoRoRo package or the real data folder, which is this PC, so it runs in one of two places:
+**The isolated lanes (built 2026-12-11; required since the owner's ruling that evening).** `smoke-release.ps1 -Installed` installs the package, starts it by its identity, walks it and removes it (eleven more rows: identity, link protocols, the run-on-login task, where the data lands, a clean removal). It answers 2 on any machine with a RoRoRo package or the real data folder, which is this PC, so it runs in one of two places:
 
 ```powershell
 # The Store packages, x64 and arm64, built from the release commit and registered on clean runners (about nine minutes):
@@ -216,9 +238,9 @@ gh workflow run smoke-lane.yml --ref <the release commit's branch>     # then: g
 pwsh scripts/smoke/sandbox-lane.ps1 -Package dist/RORORO-Sideload-x64-X.Y.Z.0.msix -Version X.Y.Z.0 -Tag HEAD -RequireTagCommit
 ```
 
-The runner job passes only when the smoke passed with nothing left out, `smoke-gate.ps1 -RequireInstalled` passed, a package broken on purpose was caught, and nothing was left on the runner. **What a runner's pass is evidence about:** the release commit, on both architectures, installed. It is not evidence about the bytes in `dist/` on this PC, because the runner built its own; the gate before the Store commit (Phase 7) still reads this PC's reports. Whether the runner's packages become the ones that ship is the owner's call and is not made. The Sandbox run is evidence about the sideload file itself. Neither lane starts the Velopack Setup.
+The runner job passes only when the smoke passed with nothing left out, `smoke-gate.ps1 -RequireInstalled` passed, a package broken on purpose was caught, and nothing was left on the runner. **What a runner's pass is evidence about:** the release commit, on both architectures, installed. Since the ruling its packages are the ones that ship, so its reports are evidence about the bytes in `dist/`: `fetch-lane-packages.ps1` brings both down and refuses a file whose hash its report does not name (3c). The Sandbox run is evidence about the sideload file itself; its report is filed as `<package>.sandbox.json`, beside the local smoke's `<package>.json` (until 2026-12-11 it was written over that file, and a release that ran both kept one). Neither lane starts the Velopack Setup.
 
-**A release's new surface (built 2026-12-11; offered, not yet required).** What a release adds that shows only after a real Roblox event is not reached by any pass above. `sandbox-lane.ps1 -Rehearsal` brings it up on the installed sideload package with a stand-in client and a client log cut from a fixture, and reads the row back:
+**A release's new surface (built 2026-12-11; required since the owner's ruling that evening when a release adds one).** What a release adds that shows only after a real Roblox event is not reached by any pass above. `sandbox-lane.ps1 -Rehearsal` brings it up on the installed sideload package with a stand-in client and a client log cut from a fixture, and reads the row back:
 
 ```powershell
 pwsh scripts/smoke/sandbox-lane.ps1 -Package dist/RORORO-Sideload-x64-X.Y.Z.0.msix -Version X.Y.Z.0 -Tag HEAD -RequireTagCommit -Rehearsal scripts/smoke/rehearsals/1.44-human-check.json
@@ -226,9 +248,20 @@ pwsh scripts/smoke/sandbox-lane.ps1 -Package dist/RORORO-Sideload-x64-X.Y.Z.0.ms
 
 About five minutes; the report is `dist/smoke/X.Y.Z.0/<package>.rehearsal.json`. A release whose new surface needs a Roblox event adds a rehearsal file for it under `scripts/smoke/rehearsals/` (a fixture cut from a real log, a control, the sentences the row must show), or its packet says why it has none. Earlier files keep running: each is a surface that must still appear. It runs only in the sandbox: it refuses where Roblox or RoRoRo lives or where there is a network, so never on this PC and not on a runner. **A rehearsal is not the event.** The packet says "rehearsed", never "seen live", and a real occurrence read against the release is still owed.
 
+**The release rule (the owner's ruling, 2026-12-11).** `smoke-gate.ps1 -Release` is the one command that says a release was started everywhere it can be. It exits 0 only when all of this is in `dist/` and `dist/smoke/X.Y.Z.0/`:
+
+| What | Evidence it asks for | Where it comes from |
+|---|---|---|
+| Store x64 and Store arm64, both present | a passing report for each file's own bytes with both passes and all eleven installed rows; nothing may be listed as not started | the runner lane, fetched in 3c |
+| The signed sideload file, started | a passing report with passes A and B and the commit stamp | `smoke-release.ps1` on this PC |
+| The signed sideload file, installed | a passing report for the same bytes with the eleven installed rows and the commit stamp | `sandbox-lane.ps1` |
+| The new surface | `-Rehearsal <files>`: each file's name in a passing rehearsal report for the sideload file's bytes. Or `-NoRehearsal "<why>"`: the release's own sentence that it ran none | `sandbox-lane.ps1 -Rehearsal` |
+
+Give the gate every rehearsal file the lane ran; the command above runs all of them, because each is a surface an earlier release added and this one should still show. A release that adds a surface needing a Roblox event adds its file first. A release that adds none says so in its packet. `-NoRehearsal` is for a release that ran no rehearsal at all: its sentence is printed by the gate and goes into the packet, and with files in `scripts/smoke/rehearsals/` leaving them out is the owner's call. Saying nothing fails the gate. The same command stands before the Store commit (Phase 7).
+
 **When it could not run because RoRoRo is open.** The smoke never closes a RoRoRo it did not start. Attended: quit RoRoRo from the tray and run it again. Unattended: the tag waits. Prepare the Store submission as far as `verify --media` if that helps (it stays uncommitted and can be thrown away), send the owner **one** phone notification that names what to close ("RoRoRo is open. Close it and the release smoke runs."), then check again on a timer without closing anything. One notification, not one per check. If the run ends without the smoke, the first line of the release report says the built packages were not started, in those words, and neither the tag nor the Store commit has happened.
 
-**It does not refuse while Roblox clients are up** (the owner's ruling, 2026-12-11). It records every client before and after, answers a leftover-clients dialog with "Continue" and nothing else, and fails the run if a windowed client ended, or a windowless one ended while a game was open. A RoRoRo start with no game window open ends a lone tray client; that is the app's design and the report notes it. As of 2026-12-11 the script's rule has been run against made-up process lists only: every real run so far had no Roblox client up, and the one start that did end an idle tray client was made by hand before the script existed.
+**It does not refuse while Roblox clients are up** (the owner's ruling, 2026-12-11). It records every client before and after, answers a leftover-clients dialog with "Continue" and nothing else, and fails the run if a windowed client ended, or a windowless one ended while a game was open. A RoRoRo start with no game window open ends a lone tray client; that is the app's design and the report notes it. Measured 2026-12-11 with one game window and one tray client up: the first run failed, because the answer to the dialog had been written here and never built; with it built, a run passes, the dialog is answered on every start (four in a run) and both clients are running afterwards under the same pids. The dialog is found by its title and its Continue button by its name, in the app's nine languages, so a reworded title or button stops the run at "no main window" rather than pressing the wrong thing. Not run: a start beside more than one game window, and the script beside a lone tray client (the one start that ended an idle tray client was made by hand before the script existed).
 
 **Never start the seeded folder by hand.** Its cookies are made-up words, and with the network on the app would still send them to Roblox. The script starts it only behind its own cut.
 
@@ -239,15 +272,18 @@ About five minutes; the report is `dist/smoke/X.Y.Z.0/<package>.rehearsal.json`.
 ```markdown
 ## Smoke
 
-| Package | SHA-256 | Verdict | Checks |
-|---|---|---|---|
-| `RORORO-Store-x64-X.Y.Z.0.msix` | `<hash>` | pass | N passed, N not run |
-| `RORORO-Sideload-x64-X.Y.Z.0.msix` | `<hash>` | pass | N passed, N not run |
-| `RORORO-Store-arm64-X.Y.Z.0.msix` | `<hash>` | not started | no lane runs arm64 |
+| Package | SHA-256 | Lane | Verdict | Checks |
+|---|---|---|---|---|
+| `RORORO-Store-x64-X.Y.Z.0.msix` | `<hash>` | runner, run <id>: both passes, installed | pass | N passed, 0 not run |
+| `RORORO-Store-arm64-X.Y.Z.0.msix` | `<hash>` | runner, run <id>: both passes, installed | pass | N passed, 0 not run |
+| `RORORO-Sideload-x64-X.Y.Z.0.msix` | `<hash>` | this PC, unpacked | pass | N passed, N not run |
+| `RORORO-Sideload-x64-X.Y.Z.0.msix` | `<hash>` | Windows Sandbox, installed | pass | N passed, N not run |
 
+- **Rehearsed (a stand-in, not the event):** <each rehearsal's name; or the sentence given to -NoRehearsal>
+- **New surface needing a Roblox event in this release:** <its rehearsal file, or "none">
 - **Not run in the reports:** <the not-run rows, by name>
-- **Not started at all:** <arm64, an installed package, the release's new surface, ...>
-- **Gate:** <the output of smoke-gate.ps1, pasted>
+- **Not started at all:** <the Velopack Setup, a real Roblox event, ...>
+- **Gate:** <the output of smoke-gate.ps1 -Release, pasted>
 - **Waiver:** none. <or the owner's words and the date>
 ```
 
@@ -329,15 +365,19 @@ The catalog lags the Publish click by seven or eight minutes (1.43.1, 1.44). Aft
 > **The gate before the commit (since 2026-12-11).** Before `submit_write.py commit`, from this repo:
 >
 > ```powershell
-> pwsh scripts/smoke-gate.ps1 -Version X.Y.Z.0
+> pwsh scripts/smoke-gate.ps1 -Version X.Y.Z.0 -Release -Rehearsal $rehearsals     # as in Phase 4b
 > ```
 >
-> It hashes each `RORORO-Store-*-X.Y.Z.0.msix` in `dist/` and exits 0 only when a passing, complete
-> Phase 4b report names that hash. No report, a failing or could-not-run report, a report for
-> other bytes or another version, a report that left out the seeded pass or the nine languages, or a report whose commit stamp is not a pass: exit 1, and **no
-> commit**. The arm64 package has no lane, so the gate lets it through and prints it as NOT
-> STARTED; that line goes into the packet. Paste the gate's output into the packet's Smoke
-> section. The listing console does not run the gate itself yet, so the rule is on whoever runs
+> It hashes each `RORORO-Store-*-X.Y.Z.0.msix` and the sideload file in `dist/` and exits 0 only
+> when the release rule holds (Phase 4b, "The release rule"): both Store packages with a
+> runner report that includes the installed pass, the sideload file started here and installed
+> in Windows Sandbox, and the rehearsals named or a stated reason for none. No report, a failing
+> or could-not-run report, a report for other bytes or another version, a report that left out
+> a pass it needs, a report whose commit stamp is not a pass, a missing architecture: exit 1,
+> and **no commit**. Until the ruling of 2026-12-11 the command was the same without
+> `-Release`, and arm64 went through as NOT STARTED; without the switch it still answers that
+> way, and that answer no longer opens a Store commit. Paste the gate's output into the
+> packet's Smoke section. The listing console does not run the gate itself yet, so the rule is on whoever runs
 > the commit. The only way past a failing gate is the owner's waiver, quoted in the packet.
 
 1. Open Partner Center → Apps → RORORO → **Packages**.
@@ -404,7 +444,10 @@ These are the failure modes we hit. Hit one of these again, recognize it, and mo
 - [`release-notes-1.23.0.0.md`](release-notes-1.23.0.0.md) — most recent release notes (model new ones after this)
 - [`scripts/finalize-store-build.ps1`](../../scripts/finalize-store-build.ps1) — Phase 3 (`-StampOnly` for 3a)
 - [`scripts/smoke-release.ps1`](../../scripts/smoke-release.ps1) — Phase 4b; `-SelfTest` runs its rules on made-up inputs
-- [`scripts/smoke-gate.ps1`](../../scripts/smoke-gate.ps1) — the gate before the Store commit, Phase 7
+- [`scripts/smoke-gate.ps1`](../../scripts/smoke-gate.ps1) — the gate before the Store commit, Phase 7 (`-Release` is the release rule)
+- [`.github/workflows/smoke-lane.yml`](../../.github/workflows/smoke-lane.yml) — Phase 3c: builds, starts and installs the Store packages on x64 and arm64 runners
+- [`scripts/smoke/fetch-lane-packages.ps1`](../../scripts/smoke/fetch-lane-packages.ps1) — Phase 3c: brings those packages and their reports into `dist/`
+- [`scripts/smoke/sandbox-lane.ps1`](../../scripts/smoke/sandbox-lane.ps1) — Phase 4b: the sideload file installed in Windows Sandbox, and the rehearsals
 - [`scripts/verify-published.ps1`](../../scripts/verify-published.ps1) — the read before GitHub Latest, Phase 6
 - [`tools/SmokeSeed`](../../tools/SmokeSeed) — the made-up profile for the smoke's second pass
 - [`scripts/build-msix.ps1`](../../scripts/build-msix.ps1) — Phase 4 (called by finalize)

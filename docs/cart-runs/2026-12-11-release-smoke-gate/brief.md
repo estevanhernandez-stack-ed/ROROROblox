@@ -48,7 +48,12 @@ His words are quoted; the reading after each is mine.
 3. **Refuse the local run while any Roblox client is up.** "No, I don't think so. I think if I start you on the path, I know what's going to happen." Reading: the smoke runs beside his Roblox clients. It still cannot run beside his RoRoRo (one instance at a time), and that is the busy case in ruling 1. What the smoke does instead of refusing: it records every Roblox client before and after, answers a startup dialog with "Continue" and nothing else, and fails the run if a windowed client ended, or a windowless one ended while a game was open.
 4. **arm64 named as "not started" until an arm lane exists.** "Yes."
 5. **A test-data-only override in the product as a fallback.** "No. Decide after the spike."
-6. **How Store packages reach a runner.** Decided after the spike.
+6. **How Store packages reach a runner.** Decided after the spike. Ruled that evening: 7 below.
+
+## Rulings from the owner, 2026-12-11, evening
+Asked after the lanes were built and merged. His words are quoted; the reading after each is mine.
+7. **Do the packages the runner lane built become the release packages?** "1 yes." Reading: the Store packages a release submits, x64 and arm64, are the files `smoke-lane.yml` built on the release commit, because those are the bytes the lane started, installed and gated. They are fetched with their reports and checked by hash; a Store package is not built again on his PC. This answers question 6, and it ends ruling 4: an arm lane exists, so arm64 is no longer let through as not started.
+8. **Do the lanes join the release rule?** "2 Explain this one to me." After the explanation, and a recommendation to require all three, "I'm okay with your recommendations." Reading: a release needs the runner lane's report for each Store package, the Sandbox lane's report for the signed sideload file, and a rehearsal when the release adds a surface that shows only after a Roblox event; a release that adds none says so. `smoke-gate.ps1 -Release` is that rule as a command, and it is what stands before the Store commit. What the recommendation did not say and the build chose: the gate is told which rehearsals a release must show (`-Rehearsal`), or told in a sentence that it ran none (`-NoRehearsal`), and saying nothing fails; the playbook's command runs every rehearsal file in the repo, since each is a surface a release should still show.
 
 ## Mode
 attended. Specced first and stopped at the brief and list for the owner's review; he ruled on the six questions the same morning (2026-12-11).

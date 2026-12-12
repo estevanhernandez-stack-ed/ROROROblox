@@ -163,7 +163,9 @@ possibly Microsoft's.
 > before GitHub Latest; the release playbook has the phase (4b). The isolated lane was built the
 > same day, both ways: `.github/workflows/smoke-lane.yml` builds and installs the Store package on
 > x64 and arm64 runners, and `scripts/smoke/sandbox-lane.ps1` installs the signed sideload package
-> in Windows Sandbox. Whether it joins the release rule is the owner's call. A release's new surface is
+> in Windows Sandbox. It joined the release rule on the owner's ruling the same evening: the
+> runner-built Store packages are the ones a release ships, and `smoke-gate.ps1 -Release` asks
+> for every lane (playbook Phases 3c and 4b; no release has run under it yet). A release's new surface is
 > rehearsed there too: `sandbox-lane.ps1 -Rehearsal` showed 1.44's human-check row on the shipped
 > package with a stand-in client, the same day. Still open, and part of that run instead of this
 > section: the Velopack Setup in a lane. The nine languages joined the smoke the same day. **One line below is wrong:** the dev connector's UI tools drive Ur Task's
