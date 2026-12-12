@@ -401,6 +401,129 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Equal(9, Assert.Single(stats.Months).Value.Launches);
     }
 
+    // An entry present but holding a value of the wrong type threw out of the one typed read of the whole
+    // file, and the catch returned an empty rollup with no log line: the next session end wrote that empty
+    // rollup over every total (found 2026-12-12, store-damage-aside item 2).
+    [Theory]
+    [InlineData("accounts", $$$"""{"{{{Guid2}}}":{"launches":"four"}}""")]
+    [InlineData("accounts", """{"not-a-guid":{"launches":1}}""")]
+    [InlineData("accounts", $$$"""{"{{{Guid2}}}":42}""")]
+    [InlineData("games", """{"2":{"launches":1,"lastPlayedUtc":"not a date"}}""")]
+    [InlineData("games", """{"two":{"launches":1}}""")]
+    [InlineData("days", """{"2026-01-02":{"uptimeTicks":"long"}}""")]
+    [InlineData("months", """{"2025-11":{"daysPlayed":true}}""")]
+    public async Task SessionStats_AWrongTypedEntry_CostsThatEntry_AndTheNextSaveKeepsTheRest(string section, string badSection)
+    {
+        // Every section holds one good entry; the section under test also holds the bad one.
+        var sections = new Dictionary<string, string>
+        {
+            ["accounts"] = $$$"""{"{{{Guid1}}}":{"launches":4}}""",
+            ["games"] = """{"1":{"launches":2}}""",
+            ["days"] = """{"2026-01-01":{"launches":1}}""",
+            ["months"] = """{"2025-12":{"launches":9,"daysPlayed":3}}""",
+        };
+        sections[section] = sections[section][..^1] + "," + badSection[1..];
+        File.WriteAllText(P("st.json"), "{" + string.Join(",", sections.Select(kv => $"\"{kv.Key}\":{kv.Value}")) + ""","peakConcurrentAlts":6,"backfilled":true}""");
+        var log = new CapturingLogger<SessionStatsStore>();
+        using var store = new SessionStatsStore(P("st.json"), log);
+
+        var stats = await store.ReadAsync();
+
+        Assert.Equal(4, Assert.Single(stats.Accounts).Value.Launches);
+        Assert.Equal(2, Assert.Single(stats.Games).Value.Launches);
+        Assert.Single(stats.Days);
+        Assert.Single(stats.Months);
+        Assert.Equal(6, stats.PeakConcurrentAlts);
+        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        Assert.Contains("st.json", warning);
+        Assert.Contains("1 ", warning);
+        Assert.DoesNotContain(_dir, warning);
+
+        await store.ApplyAsync(new StatsEvent.ConcurrencyObserved(7));
+
+        using var reopened = new SessionStatsStore(P("st.json"));
+        var after = await reopened.ReadAsync();
+        Assert.Equal(4, Assert.Single(after.Accounts).Value.Launches);
+        Assert.Single(after.Games);
+        Assert.Single(after.Days);
+        Assert.Single(after.Months);
+        Assert.Equal(7, after.PeakConcurrentAlts);
+        Assert.True(after.Backfilled);
+    }
+
+    [Fact]
+    public async Task SessionStats_ASectionThatIsNotAnObject_IsEmpty_AndTheOtherSectionsAreKept()
+    {
+        File.WriteAllText(P("st.json"), """{"days":42,"months":{"2025-12":{"launches":9,"daysPlayed":3}},"peakConcurrentAlts":5}""");
+        var log = new CapturingLogger<SessionStatsStore>();
+        using var store = new SessionStatsStore(P("st.json"), log);
+
+        var stats = await store.ReadAsync();
+
+        Assert.Empty(stats.Days);
+        Assert.Equal(9, Assert.Single(stats.Months).Value.Launches);
+        Assert.Equal(5, stats.PeakConcurrentAlts);
+        Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal) && l.Contains("st.json"));
+    }
+
+    [Fact]
+    public async Task SessionStats_AWrongTypedRecord_CostsTheRecords_NotTheSections_AndDoesNotReopenTheBackfill()
+    {
+        // The backfill replays the surviving history into the rollup when its latch is off. A rollup that
+        // kept its totals but lost the latch with the records would count those sessions twice.
+        File.WriteAllText(P("st.json"), $$$"""
+            {"accounts":{"{{{Guid1}}}":{"launches":4}},
+             "months":{"2025-12":{"launches":9,"daysPlayed":3}},
+             "peakConcurrentAlts":"six","backfilled":true}
+            """);
+        var log = new CapturingLogger<SessionStatsStore>();
+        using var store = new SessionStatsStore(P("st.json"), log);
+
+        var stats = await store.ReadAsync();
+
+        Assert.Equal(4, Assert.Single(stats.Accounts).Value.Launches);
+        Assert.Single(stats.Months);
+        Assert.Equal(0, stats.PeakConcurrentAlts);
+        Assert.True(stats.Backfilled);
+        Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal) && l.Contains("st.json"));
+    }
+
+    [Fact]
+    public async Task SessionStats_AWrongTypedRecord_InAFileWithNoRows_LeavesTheBackfillToRun()
+    {
+        File.WriteAllText(P("st.json"), """{"peakConcurrentAlts":"six","backfilled":true}""");
+        using var store = new SessionStatsStore(P("st.json"));
+
+        Assert.False((await store.ReadAsync()).Backfilled);
+    }
+
+    [Fact]
+    public async Task SessionStats_NotJson_ReadsAsEmpty_AndSaysSoOnce()
+    {
+        File.WriteAllText(P("session-stats.json"), """{"accounts":{"00000000-0000-0000-0000-0000""");
+        var log = new CapturingLogger<SessionStatsStore>();
+        using var store = new SessionStatsStore(P("session-stats.json"), log);
+
+        Assert.Empty((await store.ReadAsync()).Accounts);
+        await store.ReadAsync();
+
+        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        Assert.Contains("session-stats.json", warning);
+        Assert.Contains("could not be read as JSON", warning);
+        Assert.DoesNotContain(_dir, warning);
+    }
+
+    [Fact]
+    public async Task SessionStats_AByteOrderMark_IsNotDamage()
+    {
+        File.WriteAllText(P("st.json"), $$$$"""{"accounts":{"{{{{Guid1}}}}":{"launches":4}}}""", new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        var log = new CapturingLogger<SessionStatsStore>();
+        using var store = new SessionStatsStore(P("st.json"), log);
+
+        Assert.Equal(4, Assert.Single((await store.ReadAsync()).Accounts).Value.Launches);
+        Assert.Empty(log.Snapshot());
+    }
+
     // ---- streamer identities ----
 
     [Fact]
