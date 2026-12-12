@@ -817,6 +817,99 @@ public sealed class StoreSalvageTests : IDisposable
         Assert.Contains("5 ", warning); // null, no id, no capability list, and both rows of the repeated id
     }
 
+    // A record with a field of the wrong type threw out of the one typed read; the catch returned no
+    // records, so every plugin asked again (safe), and the next grant wrote a file holding that one plugin,
+    // so every other plugin's record and autostart switch was gone for good. The owner's ruling
+    // (2026-12-12, option 1): read record by record, one bad record costs that plugin's consent.
+    [Theory]
+    [InlineData("""{"PluginId":"bad.one","GrantedCapabilities":"a"}""")]
+    [InlineData("""{"PluginId":"bad.one","GrantedCapabilities":["a"],"AutostartEnabled":"yes"}""")]
+    [InlineData("""{"PluginId":7,"GrantedCapabilities":["a"]}""")]
+    [InlineData("42")]
+    [InlineData("\"bad.one\"")]
+    public async Task Consent_AWrongTypedRecord_CostsThatPlugin_AndTheNextGrantKeepsTheOthers(string bad)
+    {
+        File.WriteAllBytes(P("consent.dat"), Protect($$$"""
+            [{"PluginId":"keep.me","GrantedCapabilities":["a"],"AutostartEnabled":true},
+             {{{bad}}},
+             {"PluginId":"keep.too","GrantedCapabilities":[]}]
+            """));
+        var log = new CapturingLogger<ConsentStore>();
+        var store = new ConsentStore(P("consent.dat"), log);
+
+        var records = await store.ListAsync();
+        Assert.Equal(["keep.me", "keep.too"], records.Select(r => r.PluginId).OrderBy(i => i));
+        Assert.True(records.Single(r => r.PluginId == "keep.me").AutostartEnabled);
+
+        await store.GrantAsync("new.one", ["c"]);
+
+        var after = await new ConsentStore(P("consent.dat")).ListAsync();
+        Assert.Equal(["keep.me", "keep.too", "new.one"], after.Select(r => r.PluginId).OrderBy(i => i));
+        Assert.True(after.Single(r => r.PluginId == "keep.me").AutostartEnabled);
+        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        Assert.Contains("consent.dat", warning);
+        Assert.Contains("1 ", warning);
+        Assert.DoesNotContain(_dir, warning);
+    }
+
+    [Fact]
+    public async Task Consent_AnUnreadableRecordThatNamesAPlugin_MakesThatPluginAskAgain_EvenBesideAGoodOne()
+    {
+        // Two records for one plugin cannot both be believed; one that cannot be read is no better.
+        File.WriteAllBytes(P("consent.dat"), Protect("""
+            [{"PluginId":"twice","GrantedCapabilities":["a"]},
+             {"PluginId":"twice","GrantedCapabilities":"everything"},
+             {"PluginId":"keep.me","GrantedCapabilities":["a"]}]
+            """));
+        var store = new ConsentStore(P("consent.dat"));
+
+        Assert.Equal(["keep.me"], (await store.ListAsync()).Select(r => r.PluginId));
+    }
+
+    [Fact]
+    public async Task Consent_NotJsonInsideTheEnvelope_IsEmpty_AndSaysSoOnce()
+    {
+        File.WriteAllBytes(P("consent.dat"), Protect("""[{"PluginId":"keep.me","Gran"""));
+        var log = new CapturingLogger<ConsentStore>();
+        var store = new ConsentStore(P("consent.dat"), log);
+
+        Assert.Empty(await store.ListAsync());
+        Assert.Empty(await store.ListAsync());
+
+        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        Assert.Contains("consent.dat", warning);
+        Assert.DoesNotContain(_dir, warning);
+    }
+
+    [Fact]
+    public async Task Consent_AnEnvelopeThatDoesNotDecrypt_IsEmpty_AndSaysSoOnce()
+    {
+        File.WriteAllBytes(P("consent.dat"), Encoding.UTF8.GetBytes("not a DPAPI envelope"));
+        var log = new CapturingLogger<ConsentStore>();
+        var store = new ConsentStore(P("consent.dat"), log);
+
+        Assert.Empty(await store.ListAsync());
+
+        var warning = Assert.Single(log.Snapshot(), l => l.StartsWith("[Warning]", StringComparison.Ordinal));
+        Assert.Contains("consent.dat", warning);
+        Assert.DoesNotContain(_dir, warning);
+    }
+
+    [Fact]
+    public async Task Consent_ASaveLeavesNoTempFile_AndIsNeverWrittenInPlace()
+    {
+        var store = new ConsentStore(P("consent.dat"));
+        await store.GrantAsync("a", ["x"]);
+        await store.GrantAsync("b", ["y"]);
+
+        Assert.False(File.Exists(P("consent.dat.tmp")));
+        Assert.Equal(["a", "b"], (await store.ListAsync()).Select(r => r.PluginId).OrderBy(i => i));
+
+        var source = File.ReadAllText(Path.Combine(XamlStyleScanner.FindRepoRoot(), "src", "ROROROblox.App", "Plugins", "ConsentStore.cs"));
+        Assert.DoesNotContain("WriteAllBytesAsync(_filePath", source, StringComparison.Ordinal);
+        Assert.Contains("File.Move(", source, StringComparison.Ordinal);
+    }
+
     private sealed class NoApi : IRobloxApi
     {
         public Task<GameMetadata?> GetGameMetadataByPlaceIdAsync(long placeId) => throw new NotSupportedException();
