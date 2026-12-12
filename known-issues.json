@@ -11,6 +11,15 @@
       "links": [ { "label": "Step by step", "url": "https://estevanhernandez-stack-ed.github.io/ROROROblox/support/roblox-human-check/" } ]
     },
     {
+      "id": "signin-403-on-this-pc-2026-12",
+      "postedAt": "2026-12-11",
+      "notify": false,
+      "title": "Roblox says Error Code: 403 on every launch",
+      "symptom": "Every account gets Roblox's box \"Error Code: 403. An error was encountered during authentication\", launched from RoRoRo or from a browser. Restarting Windows does not clear it. Your accounts are fine: it is Roblox's own saved sign-in on this PC.",
+      "workaround": "In RoRoRo 1.43.1 or newer, bring RoRoRo forward and click Reset Roblox's sign-in on the line at the top of the window. That first reset leaves your open games alone. If Roblox still refuses, the button says how many Roblox windows the next click closes.",
+      "links": [ { "label": "Step by step", "url": "https://estevanhernandez-stack-ed.github.io/ROROROblox/support/faq/#roblox-says-error-code-403-on-every-launch" } ]
+    },
+    {
       "id": "window-freeze-on-drag-2026-09",
       "postedAt": "2026-09-23",
       "notify": true,
