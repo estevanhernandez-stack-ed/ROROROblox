@@ -2080,7 +2080,7 @@ public partial class App : Application
             (manifest, requestedBy) => ROROROblox.App.Plugins.ConsentSheet.ShowAndAwaitDecisionAsync(
                 (Window?)_shell ?? Current.MainWindow, manifest, null,
                 new ROROROblox.App.Plugins.ConsentRequest(requestedBy)));
-        return new Plugins.PluginsPage(vm);
+        return new Plugins.PluginsPage(vm, _services.GetRequiredService<IShellOpener>());
     }
 
     /// <summary>
