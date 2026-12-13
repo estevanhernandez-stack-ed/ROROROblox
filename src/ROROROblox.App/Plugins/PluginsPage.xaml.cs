@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using ROROROblox.Core;
 
 namespace ROROROblox.App.Plugins;
 
@@ -14,10 +15,12 @@ namespace ROROROblox.App.Plugins;
 internal partial class PluginsPage : UserControl, IDisposable
 {
     private readonly PluginsViewModel _vm;
+    private readonly IShellOpener _shellOpener;
 
-    public PluginsPage(PluginsViewModel vm)
+    public PluginsPage(PluginsViewModel vm, IShellOpener shellOpener)
     {
         _vm = vm ?? throw new ArgumentNullException(nameof(vm));
+        _shellOpener = shellOpener ?? throw new ArgumentNullException(nameof(shellOpener));
         DataContext = _vm;
         InitializeComponent();
         Loaded += OnLoaded;
@@ -35,6 +38,10 @@ internal partial class PluginsPage : UserControl, IDisposable
             // The (now-empty) list + empty state is the right fallback.
         }
     }
+
+    // Store build only: open the web marketplace in the browser.
+    private void OnWebMarketplaceClick(object sender, RoutedEventArgs e)
+        => _shellOpener.Open(PluginsViewModel.WebMarketplaceUrl);
 
     // Detach the supervisor handler so the VM doesn't outlive the shell.
     public void Dispose() => _vm.Dispose();

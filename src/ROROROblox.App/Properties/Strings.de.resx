@@ -723,6 +723,9 @@
   <data name="PluginsPage_Autostart" xml:space="preserve">
     <value>Autostart</value>
   </data>
+  <data name="PluginsPage_BrowsePluginsOnTheWeb" xml:space="preserve">
+    <value>Plugins im Web-Marktplatz ansehen und Installationslinks kopieren.</value>
+  </data>
   <data name="PluginsPage_EachPluginRunsInIts" xml:space="preserve">
     <value>Jedes Plugin läuft in seinem eigenen Prozess und sieht nur, was du erlaubst.</value>
   </data>

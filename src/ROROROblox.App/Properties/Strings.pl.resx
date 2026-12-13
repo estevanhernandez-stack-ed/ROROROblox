@@ -723,6 +723,9 @@
   <data name="PluginsPage_Autostart" xml:space="preserve">
     <value>Automatyczne uruchamianie</value>
   </data>
+  <data name="PluginsPage_BrowsePluginsOnTheWeb" xml:space="preserve">
+    <value>Przeglądaj wtyczki i kopiuj linki instalacyjne w sklepie internetowym.</value>
+  </data>
   <data name="PluginsPage_EachPluginRunsInIts" xml:space="preserve">
     <value>Każda wtyczka działa we własnym procesie i widzi tylko to, na co zezwolisz.</value>
   </data>

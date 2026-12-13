@@ -723,6 +723,9 @@
   <data name="PluginsPage_Autostart" xml:space="preserve">
     <value>Mulai otomatis</value>
   </data>
+  <data name="PluginsPage_BrowsePluginsOnTheWeb" xml:space="preserve">
+    <value>Jelajahi plugin dan salin tautan instalasi di marketplace web.</value>
+  </data>
   <data name="PluginsPage_EachPluginRunsInIts" xml:space="preserve">
     <value>Setiap plugin berjalan di prosesnya sendiri dan hanya melihat apa yang kamu izinkan.</value>
   </data>
