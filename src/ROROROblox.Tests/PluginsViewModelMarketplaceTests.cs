@@ -82,6 +82,23 @@ public class PluginsViewModelMarketplaceTests : IDisposable
         Assert.False(Assert.Single(vm.Plugins).UpdateAvailable); // no update state applied when packaged
     }
 
+    [Theory]
+    [InlineData(true, true)]   // Store build: no in-app marketplace, so the web link shows
+    [InlineData(false, false)] // direct download: Available is in the app, no link needed
+    public void WebMarketplaceLink_ShowsOnlyWhereTheInAppMarketplaceIsOff(bool isPackaged, bool expected)
+    {
+        var vm = BuildVm(isPackaged);
+
+        Assert.Equal(expected, vm.ShowWebMarketplaceLink);
+        Assert.NotEqual(vm.MarketplaceEnabled, vm.ShowWebMarketplaceLink);
+    }
+
+    [Fact]
+    public void WebMarketplaceUrl_IsTheHttpsPageTheReadmeLinks()
+    {
+        Assert.Equal("https://626labs.dev/rororo-plugins.html", PluginsViewModel.WebMarketplaceUrl);
+    }
+
     private sealed class FakeDistributionMode(bool packaged) : IDistributionMode
     {
         public bool IsPackaged => packaged;

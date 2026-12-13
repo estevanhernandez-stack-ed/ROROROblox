@@ -2001,7 +2001,7 @@ public partial class App : Application
             catalogClient,
             typeof(App).Assembly.GetName().Version ?? new Version(0, 0, 0, 0),
             _services.GetRequiredService<ILogger<ROROROblox.App.Plugins.PluginsViewModel>>());
-        return new Plugins.PluginsPage(vm);
+        return new Plugins.PluginsPage(vm, _services.GetRequiredService<IShellOpener>());
     }
 
     /// <summary>

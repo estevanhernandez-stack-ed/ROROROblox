@@ -723,6 +723,9 @@
   <data name="PluginsPage_Autostart" xml:space="preserve">
     <value>Início automático</value>
   </data>
+  <data name="PluginsPage_BrowsePluginsOnTheWeb" xml:space="preserve">
+    <value>Veja os plugins e copie os links de instalação no marketplace da web.</value>
+  </data>
   <data name="PluginsPage_EachPluginRunsInIts" xml:space="preserve">
     <value>Cada plugin roda em seu próprio processo e só vê o que você concede.</value>
   </data>

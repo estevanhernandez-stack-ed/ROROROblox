@@ -136,6 +136,15 @@
                            Foreground="{DynamicResource MutedTextBrush}"
                            TextWrapping="Wrap"
                            Margin="0,6,0,0" />
+                <!-- Store build only: the in-app marketplace is off there (policy 10.2.2), so point
+                     at the web marketplace instead. A link to a page, never a fetch. -->
+                <TextBlock FontSize="{DynamicResource BodyFontSize}"
+                           TextWrapping="Wrap"
+                           Margin="0,6,0,0"
+                           Visibility="{Binding ShowWebMarketplaceLink, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Hyperlink x:Name="WebMarketplaceLink" Foreground="{DynamicResource WhiteBrush}"
+                               Click="OnWebMarketplaceClick"><Run Text="{loc:Loc PluginsPage_BrowsePluginsOnTheWeb}" /></Hyperlink>
+                </TextBlock>
             </StackPanel>
         </Border>
 

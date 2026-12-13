@@ -723,6 +723,9 @@
   <data name="PluginsPage_Autostart" xml:space="preserve">
     <value>Otomatik başlat</value>
   </data>
+  <data name="PluginsPage_BrowsePluginsOnTheWeb" xml:space="preserve">
+    <value>Eklentilere göz at ve yükleme bağlantılarını web pazar yerinden kopyala.</value>
+  </data>
   <data name="PluginsPage_EachPluginRunsInIts" xml:space="preserve">
     <value>Her eklenti kendi işleminde çalışır ve yalnızca izin verdiğin şeyleri görür.</value>
   </data>

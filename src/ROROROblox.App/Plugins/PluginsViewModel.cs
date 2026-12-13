@@ -93,6 +93,17 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
     /// </summary>
     public bool MarketplaceEnabled => !_distributionMode.IsPackaged;
 
+    /// <summary>
+    /// The web marketplace: the same catalog as the in-app Available section, on 626labs.dev.
+    /// The packaged build links to it instead of fetching the catalog itself. A link the user
+    /// clicks opens a page in their browser; nothing is read from a server inside RoRoRo, so the
+    /// 10.2.2 line above holds. Installing still goes through Install from URL and the consent sheet.
+    /// </summary>
+    public const string WebMarketplaceUrl = "https://626labs.dev/rororo-plugins.html";
+
+    /// <summary>The web marketplace link shows only where the in-app marketplace does not.</summary>
+    public bool ShowWebMarketplaceLink => !MarketplaceEnabled;
+
     public ICommand UpdatePluginCommand { get; }
     public ICommand InstallFromCatalogCommand { get; }
 

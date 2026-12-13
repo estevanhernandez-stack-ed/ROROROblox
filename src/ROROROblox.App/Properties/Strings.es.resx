@@ -723,6 +723,9 @@
   <data name="PluginsPage_Autostart" xml:space="preserve">
     <value>Inicio automático</value>
   </data>
+  <data name="PluginsPage_BrowsePluginsOnTheWeb" xml:space="preserve">
+    <value>Explora complementos y copia enlaces de instalación en el mercado web.</value>
+  </data>
   <data name="PluginsPage_EachPluginRunsInIts" xml:space="preserve">
     <value>Cada complemento se ejecuta en su propio proceso y solo ve lo que le concedes.</value>
   </data>
