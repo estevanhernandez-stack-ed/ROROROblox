@@ -40,26 +40,54 @@ public sealed class FileStreamerIdentityStore : IStreamerIdentityStore
         finally { _gate.Release(); }
     }
 
-    // A struct row deserializes from {} with null names, which a reader then dereferences, and a null entry
-    // would stop the parse; both are dropped, and the good entries kept. A null map is a wrong shape and
-    // reads as empty, the same as an unparseable file.
+    // One entry at a time (2026-12-12). It was one typed read of the whole map, so an entry with a field of
+    // the wrong type threw, and both callers caught it and returned an empty map: the next save then wrote
+    // one entry over every friend's invented name. Now an entry that is not an object, holds a field of the
+    // wrong type, or (a struct row reads {} as null names) is missing a name, is dropped and counted, and
+    // the good entries are kept. A root that is not a map is a wrong shape and reads as empty; a file that
+    // is not JSON reads as empty too, and says so once. ReadAllText takes a byte order mark off.
     private Dictionary<string, StreamerIdentity> ParseOrEmpty(string json)
     {
-        var map = JsonSerializer.Deserialize<Dictionary<string, StreamerIdentity?>>(json);
-        if (map is null)
+        JsonDocument doc;
+        try
         {
-            _shape.Report(_path, "empty");
+            doc = JsonDocument.Parse(json);
+        }
+        catch (JsonException)
+        {
+            _shape.ReportUnreadable(_path, "empty");
             return new Dictionary<string, StreamerIdentity>();
         }
-        var kept = new Dictionary<string, StreamerIdentity>(map.Count);
-        var dropped = 0;
-        foreach (var (key, value) in map)
+        using (doc)
         {
-            if (value is { FakeName: not null, FakeAvatarId: not null } identity) { kept[key] = identity; }
-            else { dropped++; }
+            var root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object)
+            {
+                _shape.Report(_path, "empty");
+                return new Dictionary<string, StreamerIdentity>();
+            }
+            var kept = new Dictionary<string, StreamerIdentity>();
+            var dropped = 0;
+            foreach (var entry in root.EnumerateObject())
+            {
+                StreamerIdentity? value = null;
+                if (entry.Value.ValueKind == JsonValueKind.Object)
+                {
+                    try
+                    {
+                        value = entry.Value.Deserialize<StreamerIdentity>();
+                    }
+                    catch (JsonException)
+                    {
+                        // A field of the wrong type: this friend's name, nobody else's.
+                    }
+                }
+                if (value is { FakeName: not null, FakeAvatarId: not null } identity) { kept[entry.Name] = identity; }
+                else { dropped++; }
+            }
+            _shape.ReportDropped(_path, dropped);
+            return kept;
         }
-        _shape.ReportDropped(_path, dropped);
-        return kept;
     }
 
     public async Task SaveAsync(string key, StreamerIdentity identity)
@@ -70,7 +98,13 @@ public sealed class FileStreamerIdentityStore : IStreamerIdentityStore
             var map = await ReadExistingOrEmptyAsync().ConfigureAwait(false);
             map[key] = identity;
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            await File.WriteAllTextAsync(_path, JsonSerializer.Serialize(map)).ConfigureAwait(false);
+            // Through a temp file and a rename, as every other plain store saves: written in place, a save
+            // cut short left half a file, which read as empty, which the next save replaced with one entry.
+            // A read that left something behind sets the file aside first (2026-12-12).
+            _shape.BeforeSave(_path);
+            var tempPath = _path + ".tmp";
+            await File.WriteAllTextAsync(tempPath, JsonSerializer.Serialize(map)).ConfigureAwait(false);
+            File.Move(tempPath, _path, overwrite: true);
         }
         finally { _gate.Release(); }
     }

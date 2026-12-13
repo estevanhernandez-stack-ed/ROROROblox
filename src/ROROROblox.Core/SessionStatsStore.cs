@@ -273,46 +273,120 @@ public sealed class SessionStatsStore : ISessionStatsStore, IDisposable
 
     private async Task<Blob> LoadAsync()
     {
+        string json;
         try
         {
             if (!File.Exists(_filePath)) return new Blob();
-            var json = await File.ReadAllTextAsync(_filePath).ConfigureAwait(false);
-            if (string.IsNullOrWhiteSpace(json)) return new Blob();
-            var blob = JsonSerializer.Deserialize<Blob>(json, JsonOptions);
-            if (blob is null)
-            {
-                _shape.Report(_filePath, "empty");
-                return new Blob();
-            }
-            // Salvage at each level: a null row costs that row, a null section costs that section, and
-            // the sections around it are kept.
-            var dropped = 0;
-            var missing = false;
-            Dictionary<TK, TV> Level<TK, TV>(Dictionary<TK, TV>? map) where TK : notnull where TV : class
-            {
-                missing |= map is null;
-                var kept = StoreShape.GoodEntries(map, out var n);
-                dropped += n;
-                return kept;
-            }
-            blob.Accounts = Level(blob.Accounts);
-            blob.Games = Level(blob.Games);
-            blob.Days = Level(blob.Days);
-            blob.Months = Level(blob.Months);
-            if (missing) _shape.Report(_filePath, "empty in the section that was missing, keeping the rest");
-            else _shape.ReportDropped(_filePath, dropped);
-            return blob;
+            // ReadAllText takes a leading byte order mark off, so a BOM is not damage here.
+            json = await File.ReadAllTextAsync(_filePath).ConfigureAwait(false);
         }
-        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // Stats are the least important thing this app does — a bad file must never block a
             // launch, so start fresh rather than throwing (§5).
             return new Blob();
         }
+        if (string.IsNullOrWhiteSpace(json)) return new Blob();
+
+        JsonDocument doc;
+        try
+        {
+            doc = JsonDocument.Parse(json);
+        }
+        catch (JsonException)
+        {
+            // Not JSON. Empty, as before, and now said once where it used to be silent.
+            _shape.ReportUnreadable(_filePath, "empty");
+            return new Blob();
+        }
+        using (doc)
+        {
+            return Salvage(doc.RootElement);
+        }
+    }
+
+    private static readonly string[] SectionNames = ["accounts", "games", "days", "months"];
+
+    /// <summary>
+    /// Reads the rollup one entry at a time (2026-12-12). It was one typed read of the whole file, so one
+    /// entry with a field of the wrong type threw, the catch returned an empty rollup with no log line, and
+    /// the next session end wrote that empty rollup over every total. Now an unusable entry costs that entry,
+    /// a section that is null or not an object costs that section, and a record of the wrong type costs the
+    /// records (peak, longest, streaks), never the sections.
+    /// </summary>
+    private Blob Salvage(JsonElement root)
+    {
+        if (root.ValueKind != JsonValueKind.Object)
+        {
+            // The literal null, a list, a number: nothing to keep.
+            _shape.Report(_filePath, "empty");
+            return new Blob();
+        }
+
+        // The records and latches, read together without the four sections.
+        var rest = new System.Text.Json.Nodes.JsonObject();
+        foreach (var property in root.EnumerateObject())
+        {
+            if (!SectionNames.Contains(property.Name, StringComparer.Ordinal))
+            {
+                rest[property.Name] = System.Text.Json.Nodes.JsonNode.Parse(property.Value.GetRawText());
+            }
+        }
+        Blob blob;
+        var recordsLost = false;
+        try
+        {
+            blob = rest.Deserialize<Blob>(JsonOptions) ?? new Blob();
+        }
+        catch (JsonException)
+        {
+            blob = new Blob();
+            recordsLost = true;
+        }
+
+        var dropped = 0;
+        var sectionLost = false;
+        Dictionary<TK, TV> Section<TK, TV>(string name, StoreShape.KeyParser<TK> key) where TK : notnull where TV : class
+        {
+            if (!root.TryGetProperty(name, out var section))
+            {
+                return new Dictionary<TK, TV>(); // never written: nothing lost
+            }
+            if (section.ValueKind != JsonValueKind.Object)
+            {
+                sectionLost = true; // null, or not a map at all
+                return new Dictionary<TK, TV>();
+            }
+            return StoreShape.ReadMapEntries<TK, TV>(section, key, JsonOptions, ref dropped);
+        }
+        blob.Accounts = Section<Guid, AccountRow>("accounts", StoreShape.GuidKey);
+        blob.Games = Section<long, GameRow>("games", StoreShape.LongKey);
+        blob.Days = Section<string, DayRow>("days", StoreShape.StringKey);
+        blob.Months = Section<string, MonthRow>("months", StoreShape.StringKey);
+
+        if (recordsLost && blob.Accounts.Count + blob.Games.Count + blob.Days.Count + blob.Months.Count > 0)
+        {
+            // The latch went with the records. Left off, the next start would replay the surviving history
+            // on top of totals that already hold it, and count those sessions twice.
+            blob.Backfilled = true;
+        }
+
+        if (sectionLost || recordsLost)
+        {
+            _shape.Report(_filePath, "empty in the part that could not be read, keeping the rest");
+        }
+        else
+        {
+            _shape.ReportDropped(_filePath, dropped);
+        }
+        return blob;
     }
 
     private async Task SaveAsync(Blob blob)
     {
+        // A read that left something behind sets the file aside first (2026-12-12).
+        _shape.BeforeSave(_filePath);
+
         var dir = Path.GetDirectoryName(_filePath);
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
 
