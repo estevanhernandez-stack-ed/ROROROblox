@@ -15,6 +15,9 @@ internal partial class PluginsPage : UserControl, IDisposable
 {
     private readonly PluginsViewModel _vm;
 
+    /// <summary>The page's view model, for the app to hand a plugin's install request to.</summary>
+    internal PluginsViewModel ViewModel => _vm;
+
     public PluginsPage(PluginsViewModel vm)
     {
         _vm = vm ?? throw new ArgumentNullException(nameof(vm));

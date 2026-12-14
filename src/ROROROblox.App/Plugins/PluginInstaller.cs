@@ -137,6 +137,40 @@ public sealed class PluginInstaller
             manifest.Id, manifest.Version, manifest.MinHostVersion ?? "none", _hostVersion);
     }
 
+    /// <summary>What <see cref="CheckHostVersion"/> found.</summary>
+    internal enum HostVersionCheck
+    {
+        /// <summary>No <c>minHostVersion</c>, or one this host meets.</summary>
+        Ok,
+
+        /// <summary><c>minHostVersion</c> is above this host.</summary>
+        HostTooOld,
+
+        /// <summary><c>minHostVersion</c> is not a version.</summary>
+        Unreadable,
+    }
+
+    /// <summary>
+    /// The same test as <see cref="EnsureHostCanRun"/>, answered instead of thrown, so a caller can tell
+    /// "needs a newer RoRoRo" from "the manifest is wrong". Logs nothing.
+    /// </summary>
+    internal HostVersionCheck CheckHostVersion(PluginManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        if (string.IsNullOrWhiteSpace(manifest.MinHostVersion))
+        {
+            return HostVersionCheck.Ok;
+        }
+        if (!TryParseHostVersion(manifest.MinHostVersion, out var minVersion))
+        {
+            return HostVersionCheck.Unreadable;
+        }
+        return _hostVersion < minVersion ? HostVersionCheck.HostTooOld : HostVersionCheck.Ok;
+    }
+
+    /// <summary>The folder a plugin with this id installs into (it may not exist).</summary>
+    internal string InstallDirFor(string pluginId) => Path.Combine(_pluginsRoot, pluginId);
+
     public async Task<InstalledPlugin> InstallAsync(string baseUrl, IReadOnlyList<string> requireCapabilities)
     {
         baseUrl = NormalizeAddress(baseUrl);

@@ -3198,6 +3198,9 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
   <data name="Plugin_Cap_RequestLaunch" xml:space="preserve">
     <value>Pozwól wtyczce poprosić RoRoRo o uruchomienie konta Roblox.</value>
   </data>
+  <data name="Plugin_Cap_RequestInstall" xml:space="preserve">
+    <value>Prosić RoRoRo o instalowanie innych wtyczek. RoRoRo pokazuje własne okno zgody dla każdej z nich i nic nie instaluje się bez twojego kliknięcia.</value>
+  </data>
   <data name="Plugin_Cap_LaunchTarget" xml:space="preserve">
     <value>Pozwól wtyczce uruchomić jedno z twoich kont na wybranym przez nią serwerze Roblox: z linku, dołączając do znajomego lub na jednym konkretnym serwerze.</value>
   </data>
@@ -3251,6 +3254,9 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
   </data>
   <data name="Plugin_Consent_HostEnforced" xml:space="preserve">
     <value>RoRoRo wymusza to przy każdym wywołaniu.</value>
+  </data>
+  <data name="Plugin_Consent_RequestedBy" xml:space="preserve">
+    <value>Zażądano przez: {0}</value>
   </data>
   <data name="Plugin_Consent_SystemLocal" xml:space="preserve">
     <value>Działa na twoim komputerze -- RoRoRo nie może tego izolować w piaskownicy.</value>

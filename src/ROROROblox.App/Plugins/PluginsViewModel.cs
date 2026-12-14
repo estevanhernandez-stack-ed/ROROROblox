@@ -27,7 +27,7 @@ namespace ROROROblox.App.Plugins;
 /// testable and the install flow re-usable from the future "install from clipboard URL"
 /// shortcut.
 /// </summary>
-internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
+internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable, IPluginInstallSurface
 {
     private readonly PluginRegistry _registry;
     private readonly InstalledPluginsLookupAdapter _registryAdapter;
@@ -36,6 +36,7 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
     private readonly PluginProcessSupervisor _supervisor;
     private readonly Func<PluginManifest, Task<IReadOnlyList<string>?>> _showConsentSheet;
     private readonly Func<PluginManifest, ConsentPrefill, Task<IReadOnlyList<string>?>>? _showUpdateConsentSheet;
+    private readonly Func<PluginManifest, string, Task<IReadOnlyList<string>?>>? _showRequestedConsentSheet;
     private readonly ILogger<PluginsViewModel> _log;
     private readonly IDistributionMode _distributionMode;
     private readonly PluginCatalogClient _catalogClient;
@@ -64,9 +65,11 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
         Func<PluginManifest, ConsentPrefill, Task<IReadOnlyList<string>?>>? showUpdateConsentSheet = null,
         PluginUpdateStore? updateStore = null,
         Func<Task>? checkNow = null,
-        PluginUpdateCheckMode updateMode = PluginUpdateCheck.Mode)
+        PluginUpdateCheckMode updateMode = PluginUpdateCheck.Mode,
+        Func<PluginManifest, string, Task<IReadOnlyList<string>?>>? showRequestedConsentSheet = null)
     {
         _showUpdateConsentSheet = showUpdateConsentSheet;
+        _showRequestedConsentSheet = showRequestedConsentSheet;
         _updateStore = updateStore;
         _checkNow = checkNow;
         _updateMode = updateMode;
@@ -300,36 +303,7 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
                 return;
             }
 
-            _log.LogInformation(
-                "Plugin consent: granted {GrantedCount}/{DeclaredCount} capabilities to {PluginId} v{Version} at install: [{Granted}].",
-                granted.Count, installed.Manifest.Capabilities.Count, installed.Manifest.Id,
-                installed.Manifest.Version, string.Join(", ", granted));
-            await _consentStore.GrantAsync(installed.Manifest.Id, granted, installed.Consent.InstallSource).ConfigureAwait(true);
-            await ClearUpdateRowAsync(installed.Manifest.Id).ConfigureAwait(true);
-            _registryAdapter.Refresh();
-            await LoadAsync().ConfigureAwait(true);
-
-            // Start the plugin process now — no RoRoRo restart needed. The per-row
-            // Autostart toggle only governs whether it ALSO launches on future RoRoRo
-            // starts. A start failure here is non-fatal: the plugin is installed, and
-            // the user can still toggle autostart and restart RoRoRo. InstalledPlugin
-            // .ExecutablePath is a computed property (InstallDir + id + ".exe"), so the
-            // installer's return value is sufficient — no rescan needed.
-            try
-            {
-                // LoadAsync above already rebuilt Plugins; StartRow marks the matching row running
-                // so the Launch button disables immediately, and reports whether it still is.
-                var newRow = Plugins.FirstOrDefault(p => p.Plugin.Manifest.Id == installed.Manifest.Id);
-                if (StartRow(newRow, installed, PluginLaunchReason.Install))
-                {
-                    StatusBanner = Loc.Format("Plugin_InstalledRunning", installed.Manifest.Name);
-                }
-            }
-            catch (Exception startEx)
-            {
-                _log.LogWarning(startEx, "Plugin {PluginId} installed but post-install start failed.", installed.Manifest.Id);
-                StatusBanner = Loc.Format("Plugin_InstalledStartFailed", installed.Manifest.Name, SafeMessage(startEx));
-            }
+            await CompleteInstallAsync(installed, granted).ConfigureAwait(true);
 
             InstallUrlInput = string.Empty;
         }
@@ -359,6 +333,165 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
             IsBusy = false;
         }
     }
+
+    /// <summary>
+    /// The steps after a person has granted a fresh install: write the consent record (with the address the
+    /// install used), clear any stored update check, refresh, and start the plugin. Shared by the pasted-link
+    /// install and the install a plugin asked for.
+    /// </summary>
+    private async Task CompleteInstallAsync(InstalledPlugin installed, IReadOnlyList<string> granted)
+    {
+        _log.LogInformation(
+            "Plugin consent: granted {GrantedCount}/{DeclaredCount} capabilities to {PluginId} v{Version} at install: [{Granted}].",
+            granted.Count, installed.Manifest.Capabilities.Count, installed.Manifest.Id,
+            installed.Manifest.Version, string.Join(", ", granted));
+        await _consentStore.GrantAsync(installed.Manifest.Id, granted, installed.Consent.InstallSource).ConfigureAwait(true);
+        await ClearUpdateRowAsync(installed.Manifest.Id).ConfigureAwait(true);
+        _registryAdapter.Refresh();
+        await LoadAsync().ConfigureAwait(true);
+
+        // Start the plugin process now — no RoRoRo restart needed. The per-row
+        // Autostart toggle only governs whether it ALSO launches on future RoRoRo
+        // starts. A start failure here is non-fatal: the plugin is installed, and
+        // the user can still toggle autostart and restart RoRoRo. InstalledPlugin
+        // .ExecutablePath is a computed property (InstallDir + id + ".exe"), so the
+        // installer's return value is sufficient — no rescan needed.
+        try
+        {
+            // LoadAsync above already rebuilt Plugins; StartRow marks the matching row running
+            // so the Launch button disables immediately, and reports whether it still is.
+            var newRow = Plugins.FirstOrDefault(p => p.Plugin.Manifest.Id == installed.Manifest.Id);
+            if (StartRow(newRow, installed, PluginLaunchReason.Install))
+            {
+                StatusBanner = Loc.Format("Plugin_InstalledRunning", installed.Manifest.Name);
+            }
+        }
+        catch (Exception startEx)
+        {
+            _log.LogWarning(startEx, "Plugin {PluginId} installed but post-install start failed.", installed.Manifest.Id);
+            StatusBanner = Loc.Format("Plugin_InstalledStartFailed", installed.Manifest.Name, SafeMessage(startEx));
+        }
+    }
+
+    /// <summary>
+    /// The install a plugin asked for (<c>RequestInstall</c>, design section 13): the pasted-link install with
+    /// four differences. An installed id answers <c>already-installed</c> and nothing changes (an update goes
+    /// through <see cref="UpdatePluginAsync"/>); a manifest that needs a newer RoRoRo answers
+    /// <c>needs-newer-rororo</c> before the zip is downloaded; the consent sheet names the asking plugin;
+    /// and every capability on it arrives unticked. The address becomes the plugin's <c>InstallSource</c>,
+    /// and it is in no log line and no answer: the answer's detail is a constant.
+    /// </summary>
+    public async Task<PluginInstallResult> InstallRequestedAsync(string requestedBy, string url)
+    {
+        if (_showRequestedConsentSheet is null)
+        {
+            // Without the sheet there is no install: this path never installs on its own say-so.
+            return PluginInstallResult.Failed(PluginInstallDetails.NotWired);
+        }
+        if (IsBusy)
+        {
+            return PluginInstallResult.Failed(PluginInstallDetails.WindowBusy);
+        }
+
+        string address;
+        try
+        {
+            address = PluginInstaller.NormalizeAddress((url ?? string.Empty).Trim());
+        }
+        catch (PluginInstallerException)
+        {
+            return PluginInstallResult.Failed(PluginInstallDetails.NotHttps);
+        }
+
+        IsBusy = true;
+        StatusBanner = null;
+        InstalledPlugin? installed = null;
+        try
+        {
+            // 1. The manifest only. Nothing is downloaded beyond it until the id and the host version are checked.
+            PluginManifest manifest;
+            try
+            {
+                manifest = await _installer.ReadManifestAsync(address).ConfigureAwait(true);
+            }
+            catch (Exception ex)
+            {
+                var reason = RequestSafeReason(ex);
+                _log.LogWarning("Plugin install request: the manifest could not be read: {ExceptionType}: {Reason}.",
+                    ex.GetType().Name, reason);
+                StatusBanner = Loc.Format("Plugin_InstallFailed", reason);
+                return PluginInstallResult.Failed(PluginInstallDetails.ManifestUnreadable);
+            }
+
+            // 2. An installed id is never installed again by this route. Checked on disk as well as in the
+            // registry: a folder the registry cannot read is still a folder this install would swap over.
+            var installDir = _installer.InstallDirFor(manifest.Id);
+            var known = (await _registry.ScanAsync().ConfigureAwait(true)).Any(p => p.Manifest.Id == manifest.Id);
+            if (known || Directory.Exists(installDir) || Plugins.Any(p => p.Plugin.Manifest.Id == manifest.Id))
+            {
+                _log.LogInformation("Plugin install request: {PluginId} is already installed; nothing changed.", manifest.Id);
+                return new PluginInstallResult(PluginInstallOutcomes.AlreadyInstalled, PluginInstallDetails.AlreadyInstalled);
+            }
+
+            // 3. A manifest that needs a newer RoRoRo is refused before the zip is fetched.
+            switch (_installer.CheckHostVersion(manifest))
+            {
+                case PluginInstaller.HostVersionCheck.HostTooOld:
+                    _log.LogInformation("Plugin install request: {PluginId} v{Version} needs a newer RoRoRo ({MinHost}).",
+                        manifest.Id, manifest.Version, manifest.MinHostVersion);
+                    StatusBanner = Loc.Format("Plugin_InstallFailed",
+                        $"This plugin requires RoRoRo {manifest.MinHostVersion} or newer.");
+                    return new PluginInstallResult(PluginInstallOutcomes.NeedsNewerRoRoRo, PluginInstallDetails.NeedsNewerRoRoRo);
+                case PluginInstaller.HostVersionCheck.Unreadable:
+                    return PluginInstallResult.Failed(PluginInstallDetails.ManifestInvalid);
+            }
+
+            // 4. Download, SHA-256, unpack: the same steps a pasted link takes.
+            installed = await _installer.InstallManifestAsync(address, manifest).ConfigureAwait(true);
+
+            // 5. The sheet. It names the asker and ticks nothing. Null is a decline: the folder goes.
+            var granted = await _showRequestedConsentSheet(installed.Manifest, requestedBy).ConfigureAwait(true);
+            if (granted is null)
+            {
+                _log.LogInformation(
+                    "Plugin consent: sheet declined for {PluginId} v{Version} (asked for by {RequestedBy}) — install dir rolled back.",
+                    installed.Manifest.Id, installed.Manifest.Version, requestedBy);
+                TryDeleteInstallDir(installed.InstallDir);
+                StatusBanner = Loc.Get("Plugin_InstallCancelled");
+                return new PluginInstallResult(PluginInstallOutcomes.Declined, string.Empty);
+            }
+
+            await CompleteInstallAsync(installed, granted).ConfigureAwait(true);
+            return PluginInstallResult.Installed();
+        }
+        catch (Exception ex)
+        {
+            if (installed is not null)
+            {
+                TryDeleteInstallDir(installed.InstallDir);
+            }
+            var safeReason = RequestSafeReason(ex);
+            _log.LogWarning("Plugin install request failed: {ExceptionType}: {Reason}; install dir rolled back if present.",
+                ex.GetType().Name, safeReason);
+            StatusBanner = Loc.Format("Plugin_InstallFailed", safeReason);
+            return PluginInstallResult.Failed(PluginInstallDetails.InstallFailed);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    /// <summary>
+    /// What a failed requested install may say in a log line or a banner. The installer's own messages are
+    /// written for the user and scrubbed of addresses; any other exception (an HTTP failure names the host,
+    /// which is part of the address) shows its type only.
+    /// </summary>
+    private static string RequestSafeReason(Exception ex)
+        => ex is PluginInstallerException ? SafeMessage(ex) : ex.GetType().Name;
+
+    Task<PluginInstallResult> IPluginInstallSurface.InstallRequestedAsync(string requestedBy, string url)
+        => InstallRequestedAsync(requestedBy, url);
 
     /// <summary>
     /// An update asks first and replaces second (design section 5). The new version's consent sheet

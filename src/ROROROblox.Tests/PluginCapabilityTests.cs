@@ -42,6 +42,17 @@ public class PluginCapabilityTests
     }
 
     [Fact]
+    public void RequestInstall_IsKnown_HostEnforced_AndHasItsConsentLine()
+    {
+        Assert.Equal("host.commands.request-install", PluginCapability.HostCommandsRequestInstall);
+        Assert.True(PluginCapability.IsKnown(PluginCapability.HostCommandsRequestInstall));
+        Assert.True(PluginCapability.IsHostEnforced(PluginCapability.HostCommandsRequestInstall));
+        var line = PluginCapability.Display(PluginCapability.HostCommandsRequestInstall);
+        Assert.DoesNotContain("Unknown capability", line, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("nothing installs without your click", line, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void Display_ReturnsHumanReadableExplanation_ForReadScreen()
     {
         var explanation = PluginCapability.Display("system.read-screen");

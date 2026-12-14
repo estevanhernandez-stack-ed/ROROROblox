@@ -19,7 +19,7 @@ internal partial class ConsentSheet : Window
 {
     private readonly List<CapabilityRow> _rows;
 
-    public ConsentSheet(PluginManifest manifest, ConsentPrefill? prefill = null)
+    public ConsentSheet(PluginManifest manifest, ConsentPrefill? prefill = null, ConsentRequest? request = null)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         InitializeComponent();
@@ -29,9 +29,20 @@ internal partial class ConsentSheet : Window
         HeaderPublisher.Text = manifest.Publisher;
         HeaderDescription.Text = manifest.Description;
 
-        _rows = manifest.Capabilities.Select(c => new CapabilityRow(c, prefill)).ToList();
+        // Another plugin asked for this install (RequestInstall): the sheet says who, and every row
+        // arrives unticked. The line is hidden on every other path.
+        if (request is not null)
+        {
+            RequestedByText.Text = RequestedByLine(request.RequestedBy);
+            RequestedByText.Visibility = Visibility.Visible;
+        }
+
+        _rows = manifest.Capabilities.Select(c => new CapabilityRow(c, prefill, request is not null)).ToList();
         CapabilityList.ItemsSource = _rows;
     }
+
+    /// <summary>The "Requested by {name}" line, in the current UI culture.</summary>
+    internal static string RequestedByLine(string pluginName) => Loc.Format("Plugin_Consent_RequestedBy", pluginName);
 
     public IReadOnlyList<string> GrantedCapabilities { get; private set; } = Array.Empty<string>();
 
@@ -41,9 +52,9 @@ internal partial class ConsentSheet : Window
     /// modals are blocking.
     /// </summary>
     public static Task<IReadOnlyList<string>?> ShowAndAwaitDecisionAsync(
-        Window? owner, PluginManifest manifest, ConsentPrefill? prefill = null)
+        Window? owner, PluginManifest manifest, ConsentPrefill? prefill = null, ConsentRequest? request = null)
     {
-        var sheet = new ConsentSheet(manifest, prefill);
+        var sheet = new ConsentSheet(manifest, prefill, request);
         if (owner is not null && owner.IsLoaded)
         {
             sheet.Owner = owner;
@@ -71,12 +82,18 @@ internal partial class ConsentSheet : Window
     /// </summary>
     internal sealed class CapabilityRow
     {
-        public CapabilityRow(string id, ConsentPrefill? prefill = null)
+        public CapabilityRow(string id, ConsentPrefill? prefill = null, bool requested = false)
         {
             Id = id;
             Display = PluginCapability.Display(id);
             IsHostEnforced = PluginCapability.IsHostEnforced(id);
-            if (prefill is null)
+            if (requested)
+            {
+                // Another plugin asked for this install. The person grants each capability with their
+                // own click; the request pre-ticks nothing, host.* included.
+                IsGranted = false;
+            }
+            else if (prefill is null)
             {
                 IsGranted = IsHostEnforced; // host.* default-on, system.* default-off
             }
@@ -119,3 +136,10 @@ internal partial class ConsentSheet : Window
 /// the capabilities that version declared and the ones its user granted.
 /// </summary>
 internal sealed record ConsentPrefill(IReadOnlySet<string> Declared, IReadOnlySet<string> Granted);
+
+/// <summary>
+/// Marks a consent sheet as shown for an install another plugin asked for (<c>RequestInstall</c>):
+/// <see cref="RequestedBy"/> is the asking plugin's name, shown on the sheet, and every capability
+/// arrives unticked.
+/// </summary>
+internal sealed record ConsentRequest(string RequestedBy);

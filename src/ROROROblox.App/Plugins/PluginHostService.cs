@@ -84,6 +84,18 @@ public sealed partial class PluginHostService : RoRoRoHost.RoRoRoHostBase
     private readonly IHostBuildIdentity _buildIdentity;
     private readonly ROROROblox.Core.Diagnostics.ILastExitSource? _lastExit;
 
+    /// <summary>
+    /// Where <c>RequestInstall</c> goes (contract 0.15.0). Optional for the same reason as
+    /// <see cref="_themePalettes"/>: 30 construction sites, 29 of which do not care. Null makes the RPC
+    /// answer <c>failed</c> rather than throw, because an unwired host and a refused install are both
+    /// "nothing was installed", and the caller reads the outcome either way.
+    /// <c>PluginInstallRequestWiringTests</c> asserts the production registration supplies it.
+    /// </summary>
+    private readonly IPluginInstallRequests? _installRequests;
+
+    /// <summary><see cref="_installRequests"/>, for tests only: the fact worth guarding is that the production factory hands it over.</summary>
+    internal IPluginInstallRequests? InstallRequestsForTests => _installRequests;
+
     public PluginHostService(
         IInstalledPluginsLookup registry,
         string hostVersion,
@@ -100,7 +112,8 @@ public sealed partial class PluginHostService : RoRoRoHost.RoRoRoHostBase
         ISavedAccountsProvider? savedAccounts = null,
         IMetricReportSink? metricSink = null,
         IHostBuildIdentity? buildIdentity = null,
-        ROROROblox.Core.Diagnostics.ILastExitSource? lastExit = null)
+        ROROROblox.Core.Diagnostics.ILastExitSource? lastExit = null,
+        IPluginInstallRequests? installRequests = null)
     {
         _registry = registry ?? throw new ArgumentNullException(nameof(registry));
         _hostVersion = hostVersion ?? throw new ArgumentNullException(nameof(hostVersion));
@@ -120,6 +133,7 @@ public sealed partial class PluginHostService : RoRoRoHost.RoRoRoHostBase
         // real probe (dev flavour under xUnit), so GetHostInfo always answers the new fields.
         _buildIdentity = buildIdentity ?? new HostBuildIdentity();
         _lastExit = lastExit;
+        _installRequests = installRequests;
     }
 
     // =====================================================================
@@ -680,6 +694,34 @@ public sealed partial class PluginHostService : RoRoRoHost.RoRoRoHostBase
             ReasonCode = reasonCode ?? string.Empty,
         };
     }
+
+    // =====================================================================
+    // RequestInstall (contract 0.15.0). A plugin hands the host ONE install
+    // link; the host runs the pasted-link install behind its own consent sheet
+    // and answers when the person has answered it. Capability gate
+    // (host.commands.request-install) is enforced upstream by the
+    // CapabilityInterceptor via RpcMethodCapabilityMap.
+    //
+    // Nothing from the request or from an exception goes into the answer's
+    // detail: it comes from PluginInstallDetails, so the address (which can
+    // carry a secret in its query string) cannot leak through it.
+    // =====================================================================
+
+    public override async Task<InstallResult> RequestInstall(InstallRequest request, ServerCallContext context)
+    {
+        if (_installRequests is null)
+        {
+            return ToInstallResult(PluginInstallResult.Failed(PluginInstallDetails.NotWired));
+        }
+
+        var result = await _installRequests
+            .RequestInstallAsync(ResolveCurrentPluginId(context), request.Url ?? string.Empty)
+            .ConfigureAwait(false);
+        return ToInstallResult(result);
+    }
+
+    private static InstallResult ToInstallResult(PluginInstallResult result) =>
+        new() { Outcome = result.Outcome, Detail = result.Detail };
 
     public override async Task<LaunchResult> RequestLaunchTarget(LaunchTargetRequest request, ServerCallContext context)
     {

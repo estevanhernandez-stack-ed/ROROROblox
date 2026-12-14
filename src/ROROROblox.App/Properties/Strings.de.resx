@@ -3198,6 +3198,9 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   <data name="Plugin_Cap_RequestLaunch" xml:space="preserve">
     <value>Dem Plugin erlauben, RoRoRo zu bitten, ein Roblox-Konto zu starten.</value>
   </data>
+  <data name="Plugin_Cap_RequestInstall" xml:space="preserve">
+    <value>RoRoRo bitten, andere Plugins zu installieren. RoRoRo zeigt dir für jedes Plugin ein eigenes Einwilligungsfenster, und ohne deinen Klick wird nichts installiert.</value>
+  </data>
   <data name="Plugin_Cap_LaunchTarget" xml:space="preserve">
     <value>Dem Plugin erlauben, eines deiner Konten in einen Roblox-Server zu starten, den es auswählt: über einen Link, einen Freund oder einen bestimmten Server.</value>
   </data>
@@ -3251,6 +3254,9 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   </data>
   <data name="Plugin_Consent_HostEnforced" xml:space="preserve">
     <value>RoRoRo setzt dies bei jedem Aufruf durch.</value>
+  </data>
+  <data name="Plugin_Consent_RequestedBy" xml:space="preserve">
+    <value>Angefordert von {0}</value>
   </data>
   <data name="Plugin_Consent_SystemLocal" xml:space="preserve">
     <value>Läuft auf deinem Rechner — RoRoRo kann es nicht in einer Sandbox ausführen.</value>
