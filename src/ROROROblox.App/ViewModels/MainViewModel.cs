@@ -7675,7 +7675,15 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    public bool PluginUpdateButtonVisible => _pluginUpdateList.Count > 0;
+    /// <summary>
+    /// How RoRoRo learns of a plugin's newer version. The shipped constant by default; a test (or the click-only
+    /// fallback) sets it. In <see cref="ROROROblox.App.Plugins.PluginUpdateCheckMode.OnRequest"/> the header
+    /// button never shows, even with a <c>newer</c> row stored (design section 7).
+    /// </summary>
+    internal ROROROblox.App.Plugins.PluginUpdateCheckMode PluginUpdateMode { get; set; } = ROROROblox.App.Plugins.PluginUpdateCheck.Mode;
+
+    public bool PluginUpdateButtonVisible =>
+        ROROROblox.App.Plugins.PluginUpdateCheck.ShowsHeaderButton(PluginUpdateMode) && _pluginUpdateList.Count > 0;
 
     public string PluginUpdateButtonLabel => Loc.Plural("MainWindow_PluginUpdate", _pluginUpdateList.Count);
 

@@ -495,6 +495,7 @@
   "Plugin_UpdateCancelled": "Mise à jour annulée. {0} reste inchangé.",
   "Plugin_Updated": "{0} mis à jour vers {1}.",
   "PluginsPage_Autostart": "Démarrage automatique",
+  "PluginsPage_CheckForUpdates": "Rechercher des mises à jour",
   "PluginsPage_EachPluginRunsInIts": "Chaque plugin s'exécute dans son propre processus et ne voit que ce que vous accordez.",
   "PluginsPage_Install": "Installer",
   "PluginsPage_InstallFromUrl": "INSTALLER DEPUIS UNE URL",

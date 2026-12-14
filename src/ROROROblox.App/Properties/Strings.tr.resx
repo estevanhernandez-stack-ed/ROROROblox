@@ -726,6 +726,9 @@
   <data name="PluginsPage_Autostart" xml:space="preserve">
     <value>Otomatik başlat</value>
   </data>
+  <data name="PluginsPage_CheckForUpdates" xml:space="preserve">
+    <value>Güncellemeleri denetle</value>
+  </data>
   <data name="PluginsPage_EachPluginRunsInIts" xml:space="preserve">
     <value>Her eklenti kendi işleminde çalışır ve yalnızca izin verdiğin şeyleri görür.</value>
   </data>

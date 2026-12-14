@@ -14,7 +14,7 @@ public enum PluginUpdateCheckMode
     /// <summary>A timer, and a read when the Plugins window opens. Everything in design section 3.</summary>
     Scheduled,
 
-    /// <summary>No timer and no automatic read; a button in the Plugins window runs one pass (built in item 8).</summary>
+    /// <summary>No timer and no automatic read; a button in the Plugins window runs one pass (<see cref="PluginUpdateScheduler.RunNowAsync"/>).</summary>
     OnRequest,
 }
 
@@ -22,6 +22,15 @@ public static class PluginUpdateCheck
 {
     /// <summary>The shipped mode. The scheduler is handed this by default and arms nothing in any other mode.</summary>
     public const PluginUpdateCheckMode Mode = PluginUpdateCheckMode.Scheduled;
+
+    /// <summary>The main window's "Plugin update" header button: only when RoRoRo looks on its own.</summary>
+    public static bool ShowsHeaderButton(PluginUpdateCheckMode mode) => mode == PluginUpdateCheckMode.Scheduled;
+
+    /// <summary>The Settings switch and its description: nothing to switch off when nothing runs on its own.</summary>
+    public static bool ShowsSetting(PluginUpdateCheckMode mode) => mode == PluginUpdateCheckMode.Scheduled;
+
+    /// <summary>The Plugins window's "Check for updates" button: the only trigger in the click-only mode.</summary>
+    public static bool ShowsCheckButton(PluginUpdateCheckMode mode) => mode == PluginUpdateCheckMode.OnRequest;
 }
 
 /// <summary>The wire names <c>plugin-updates.json</c> uses for <see cref="PluginUpdateOutcome"/>.</summary>
@@ -165,6 +174,29 @@ public sealed class PluginUpdateScheduler : IDisposable
         }
 
         return Start(RunWindowOpenAsync);
+    }
+
+    /// <summary>
+    /// The "Check for updates" button (click-only mode, design section 7). Runs one pass now over every installed
+    /// plugin that has an address, one at a time, regardless of mode and of the 23-hour skip. It does not read
+    /// <c>CheckPluginUpdates</c>: in the mode that has this button the switch is not shown, so there is nothing to
+    /// consult. A pass already running makes this a no-op. Returns the pass; it never throws.
+    /// </summary>
+    public Task RunNowAsync() => Start(RunNowBodyAsync);
+
+    private async Task RunNowBodyAsync(CancellationToken ct)
+    {
+        try
+        {
+            await RunPassAsync(skipFresh: false, ct).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            _log.LogDebug(ex, "Plugin update pass (on request) threw; nothing changed.");
+        }
     }
 
     private Task Start(Func<CancellationToken, Task> body)

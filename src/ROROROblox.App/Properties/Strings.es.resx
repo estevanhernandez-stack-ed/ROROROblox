@@ -726,6 +726,9 @@
   <data name="PluginsPage_Autostart" xml:space="preserve">
     <value>Inicio automático</value>
   </data>
+  <data name="PluginsPage_CheckForUpdates" xml:space="preserve">
+    <value>Buscar actualizaciones</value>
+  </data>
   <data name="PluginsPage_EachPluginRunsInIts" xml:space="preserve">
     <value>Cada complemento se ejecuta en su propio proceso y solo ve lo que le concedes.</value>
   </data>

@@ -257,7 +257,7 @@
                             </StackPanel>
 
                             <!-- 1.45 - the daily re-read of an installed plugin's manifest. On by default; a label alone. -->
-                            <StackPanel Margin="0,14,0,0">
+                            <StackPanel x:Name="CheckPluginUpdatesPanel" Margin="0,14,0,0">
                                 <CheckBox x:Name="CheckPluginUpdatesToggle"
                                           Foreground="{DynamicResource WhiteBrush}"
                                           FontSize="{DynamicResource HeadingFontSize}"

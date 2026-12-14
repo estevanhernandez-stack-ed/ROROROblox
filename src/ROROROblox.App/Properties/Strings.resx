@@ -964,6 +964,10 @@
     <value>Autostart</value>
     <comment>src/ROROROblox.App/Plugins/PluginsPage.xaml:221 xaml-text</comment>
   </data>
+  <data name="PluginsPage_CheckForUpdates" xml:space="preserve">
+    <value>Check for updates</value>
+    <comment>src/ROROROblox.App/Plugins/PluginsPage.xaml xaml-text; shown only in the click-only update mode (design section 7)</comment>
+  </data>
   <data name="PluginsPage_EachPluginRunsInIts" xml:space="preserve">
     <value>Each plugin runs in its own process and only sees what you grant.</value>
     <comment>src/ROROROblox.App/Plugins/PluginsPage.xaml:31 xaml-text</comment>
