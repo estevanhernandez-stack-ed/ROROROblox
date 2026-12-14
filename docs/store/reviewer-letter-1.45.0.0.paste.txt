@@ -1,0 +1,98 @@
+Hello reviewer,
+
+WHAT CHANGED IN PLUGINS, AND WHAT DID NOT (POLICY 10.2.2)
+
+One sentence in our earlier letters changes with this version, so we are
+stating it first.
+
+Before: the app never contacted a plugin's address after the user installed
+it.
+
+Now: for a plugin the user has already installed by pasting its link, the app
+re-reads that plugin's manifest.json from the same link about once a day, and
+shows "Plugin update" in its main window when the version there is newer.
+That is the whole change. The manifest is a small JSON file; no code is
+fetched. Nothing is downloaded beyond it and nothing is installed until the
+user clicks Update, and the update shows the same consent sheet as an
+install, before any file is replaced. A switch in Settings turns the daily
+read off.
+
+Unchanged: the Store edition ships no plugin catalog and no discovery
+surface. It never reads a curated list from a server and never contacts an
+address the user did not paste. Plugins are separate programs the user
+chooses, verified against the author's SHA-256 before extraction, run
+out-of-process, and limited to the capabilities the user grants.
+
+To see it: Plugins > paste a plugin's link > Install. The daily read needs a
+newer release at that link to show anything; the manifest request is visible
+in any network trace as a GET of manifest.json from the pasted address.
+
+[ITEM 14: RequestInstall sentence]
+
+RoRoRo is a launcher that runs several Roblox clients side by side, each
+signed in as a different account the user saved. This is v1.45.0.0.
+Certification last saw v1.44.0.0, so this is one version's delta: the plugin
+update notice above, two plugin fixes, and one change to how the app treats
+a damaged data file. No new capability, and no input sent to any window.
+
+1. WHAT ELSE CHANGED
+
+- NEW: the switch is in Settings, named "Check installed plugins for
+  updates." It is on by default. The main window shows "Plugin update" only
+  while a newer version is out. The Update button is on the plugin's row.
+- FIX: a plugin that exits with code 0 right after starting is no longer
+  shown as a crash. Its row says it closed itself and that another copy may
+  be running. Banners with no Restart button now say where Launch is.
+- NEW: when the app cannot read all of a file in its own data folder
+  (favorites, private servers, history, session stats, streamer names,
+  settings, plugin consent), it now renames that file to
+  "<name>.corrupt-<time>" before it saves, and it keeps every row it could
+  read. Before, the saved file replaced the damaged one. The app never
+  reads or deletes the renamed copy.
+- Release test scripts and CI were added. They are not in the package.
+
+2. WHAT A CODE REVIEW WOULD FIND
+
+The check is App/Plugins/PluginUpdateScheduler.cs. The first read comes 60
+seconds after the main window is first shown, then about every 24 hours
+while the app runs. It skips a plugin read in the last 23 hours, and reads
+one plugin at a time. Opening the Plugins window also reads, if the last read
+is over 10 minutes old. With the switch off, none of these read anything.
+Each read is one GET of manifest.json, capped at 64 KB, with redirects only
+to https. The address is never logged. It sends no account, cookie or
+identifier.
+
+The address is kept per plugin in consent.dat, encrypted with DPAPI.
+plugin-updates.json keeps the time of the last read and the newest version
+seen, with no address. A plugin installed before v1.45 has no address and is
+not read. The Update click reads manifest.json once more, shows the consent
+sheet, then downloads plugin.zip and its SHA-256, unpacks beside the old
+files and swaps. If any step fails, the old version stays. A click-only
+variant exists in the code and is off in this build.
+
+3. NOTHING ELSE MOVED
+
+Measured against the v1.44.0.0 tag on the 1.45 tree, not assumed:
+
+  - Package.appxmanifest, plugin_contract.proto and both NativeMethods.txt:
+    unchanged. No capability, consent prompt or RPC.
+  - Network: no new host. In every added line of shipped source there is no
+    new web address. The one new request is the manifest.json read above.
+  - Input synthesis and native calls: in every added line of shipped source
+    the count of SendInput, keybd_event, mouse_event, SetWindowsHookEx,
+    SendMessage, PostMessage, WriteProcessMemory, OpenProcess, DllImport and
+    LibraryImport is zero.
+  - Registry: no added line of shipped source touches it.
+  - Process starts and ends: one. An update stops the plugin the app itself
+    started, then starts it again if it was running.
+  - File writes: only in the app's own data folder and plugin folder.
+  - Text: 14 new English strings and 3 reworded, each in the eight other
+    languages.
+
+The app still launches the official Roblox client unmodified and injects into
+nothing. It is not affiliated with, endorsed by, or sponsored by Roblox
+Corporation.
+
+Thank you,
+626 Labs LLC
+support@626labs.dev
