@@ -6248,6 +6248,14 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     }
 
     private Feeds.RobloxFeeds? _robloxFeeds;
+
+    /// <summary>
+    /// Set once by the App at startup; null in tests that do not exercise it. The window's visibility is
+    /// pushed to it (<see cref="SetMainWindowVisible"/>), and its first-shown instant arms the daily check.
+    /// Nothing in a launch path touches it.
+    /// </summary>
+    internal ROROROblox.App.Plugins.PluginUpdateScheduler? PluginUpdates { get; set; }
+
     private ROROROblox.Core.Library.IGamePulseService? _gamePulse;
     private bool _mainWindowVisible;
     private DateTimeOffset? _pulseGate;
@@ -6344,6 +6352,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     {
         _mainWindowVisible = visible;
         _robloxFeeds?.SetWindowVisible(visible);
+        PluginUpdates?.NoteWindowVisible(visible);
         SyncPulseGate();
         foreach (var account in AccountsSnapshot) account.Panel?.SetMainWindowVisible(visible);
     }

@@ -1329,5 +1329,6 @@
   "SignInToast_Body": "Réinitialiser la connexion enregistrée de Roblox a déjà permis de régler ce problème. Cliquez ici pour ouvrir RoRoRo, puis cliquez sur « {0} ».",
   "SettingsPage_AutoResetRobloxSignIn": "Réinitialiser automatiquement la connexion de Roblox quand aucun jeu n'est ouvert.",
   "SettingsPage_AutoResetRobloxSignIn_Description": "Quand Roblox refuse la connexion sur ce PC (erreur 403) et qu'aucune fenêtre Roblox n'est ouverte, RoRoRo ferme les clients Roblox en arrière-plan, met de côté le fichier de connexion enregistré de Roblox et relance sans demander. Si un jeu est ouvert, il demande d'abord.",
-  "Plugin_ClosedAtStartupBanner": "{0} s'est fermé tout seul juste après le démarrage. Une autre copie tourne peut-être déjà. Fermez-la, puis cliquez sur Lancer sur sa ligne."
+  "Plugin_ClosedAtStartupBanner": "{0} s'est fermé tout seul juste après le démarrage. Une autre copie tourne peut-être déjà. Fermez-la, puis cliquez sur Lancer sur sa ligne.",
+  "SettingsPage_CheckPluginUpdates": "Rechercher des mises à jour pour les plugins installés."
 }

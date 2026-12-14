@@ -1329,5 +1329,6 @@
   "SignInToast_Body": "Mereset login tersimpan milik Roblox pernah memperbaikinya. Klik di sini untuk membuka RoRoRo, lalu tekan \"{0}\".",
   "SettingsPage_AutoResetRobloxSignIn": "Reset login Roblox secara otomatis saat tidak ada game yang terbuka.",
   "SettingsPage_AutoResetRobloxSignIn_Description": "Saat Roblox menolak login di PC ini (Error 403) dan tidak ada jendela Roblox yang terbuka, RoRoRo menutup klien Roblox di latar belakang, menyisihkan file login tersimpan milik Roblox, lalu meluncurkan lagi tanpa bertanya. Kalau ada game yang terbuka, RoRoRo bertanya dulu.",
-  "Plugin_ClosedAtStartupBanner": "{0} tertutup sendiri tepat setelah dimulai. Salinan lain mungkin sudah berjalan. Tutup salinan itu, lalu tekan Luncurkan di barisnya."
+  "Plugin_ClosedAtStartupBanner": "{0} tertutup sendiri tepat setelah dimulai. Salinan lain mungkin sudah berjalan. Tutup salinan itu, lalu tekan Luncurkan di barisnya.",
+  "SettingsPage_CheckPluginUpdates": "Periksa pembaruan untuk plugin yang terpasang."
 }

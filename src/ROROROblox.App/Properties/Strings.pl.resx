@@ -3963,6 +3963,9 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
   <data name="RobloxLine_More_Name_many" xml:space="preserve">
     <value>Jeszcze {0} powiadomień Roblox</value>
   </data>
+  <data name="SettingsPage_CheckPluginUpdates" xml:space="preserve">
+    <value>Sprawdzaj aktualizacje zainstalowanych pluginów.</value>
+  </data>
   <data name="SettingsPage_RobloxFeeds" xml:space="preserve">
     <value>Pokazuj status Roblox i aktywność w grach.</value>
   </data>

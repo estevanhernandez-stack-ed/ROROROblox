@@ -1329,5 +1329,6 @@
   "SignInToast_Body": "Das Zurücksetzen der gespeicherten Roblox-Anmeldung hat das schon einmal behoben. Klicke hier, um RoRoRo zu öffnen, und klicke dann auf „{0}“.",
   "SettingsPage_AutoResetRobloxSignIn": "Roblox-Anmeldung automatisch zurücksetzen, wenn kein Spiel offen ist.",
   "SettingsPage_AutoResetRobloxSignIn_Description": "Wenn Roblox die Anmeldung auf diesem PC ablehnt (Fehler 403) und kein Roblox-Fenster offen ist, schließt RoRoRo die Hintergrund-Clients von Roblox, legt die gespeicherte Anmeldedatei von Roblox beiseite und startet ohne Nachfrage erneut. Ist ein Spiel offen, fragt es zuerst.",
-  "Plugin_ClosedAtStartupBanner": "{0} hat sich direkt nach dem Start selbst beendet. Vielleicht läuft schon eine andere Kopie davon. Schließ diese, dann klick in der Zeile auf Starten."
+  "Plugin_ClosedAtStartupBanner": "{0} hat sich direkt nach dem Start selbst beendet. Vielleicht läuft schon eine andere Kopie davon. Schließ diese, dann klick in der Zeile auf Starten.",
+  "SettingsPage_CheckPluginUpdates": "Installierte Plugins auf Updates prüfen."
 }

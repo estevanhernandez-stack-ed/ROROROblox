@@ -1329,5 +1329,6 @@
   "SignInToast_Body": "Restablecer el inicio de sesión guardado de Roblox ya lo ha solucionado antes. Haz clic aquí para abrir RoRoRo y luego pulsa \"{0}\".",
   "SettingsPage_AutoResetRobloxSignIn": "Restablecer el inicio de sesión de Roblox automáticamente cuando no haya ningún juego abierto.",
   "SettingsPage_AutoResetRobloxSignIn_Description": "Cuando Roblox rechaza el inicio de sesión en este PC (error 403) y no hay ninguna ventana de Roblox abierta, RoRoRo cierra los clientes de Roblox en segundo plano, aparta el archivo de inicio de sesión guardado de Roblox y vuelve a iniciar sin preguntar. Con un juego abierto, pregunta primero.",
-  "Plugin_ClosedAtStartupBanner": "{0} se cerró solo justo después de iniciarse. Puede que ya haya otra copia en marcha. Ciérrala y pulsa Iniciar en su fila."
+  "Plugin_ClosedAtStartupBanner": "{0} se cerró solo justo después de iniciarse. Puede que ya haya otra copia en marcha. Ciérrala y pulsa Iniciar en su fila.",
+  "SettingsPage_CheckPluginUpdates": "Buscar actualizaciones de los plugins instalados."
 }

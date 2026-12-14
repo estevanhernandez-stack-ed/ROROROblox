@@ -3963,6 +3963,9 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
   <data name="RobloxLine_More_Name_many" xml:space="preserve">
     <value>{0} pemberitahuan Roblox lagi</value>
   </data>
+  <data name="SettingsPage_CheckPluginUpdates" xml:space="preserve">
+    <value>Periksa pembaruan untuk plugin yang terpasang.</value>
+  </data>
   <data name="SettingsPage_RobloxFeeds" xml:space="preserve">
     <value>Tampilkan status Roblox dan aktivitas game.</value>
   </data>

@@ -1329,5 +1329,6 @@
   "SignInToast_Body": "Redefinir o login salvo do Roblox já resolveu isso antes. Clique aqui para abrir o RoRoRo e depois clique em \"{0}\".",
   "SettingsPage_AutoResetRobloxSignIn": "Redefinir o login do Roblox automaticamente quando nenhum jogo estiver aberto.",
   "SettingsPage_AutoResetRobloxSignIn_Description": "Quando o Roblox recusa o login neste PC (erro 403) e nenhuma janela do Roblox está aberta, o RoRoRo fecha os clientes do Roblox em segundo plano, separa o arquivo de login salvo do Roblox e inicia de novo sem perguntar. Com um jogo aberto, ele pergunta primeiro.",
-  "Plugin_ClosedAtStartupBanner": "{0} fechou sozinho logo depois de iniciar. Outra cópia dele pode já estar rodando. Feche essa e aperte Iniciar na linha dele."
+  "Plugin_ClosedAtStartupBanner": "{0} fechou sozinho logo depois de iniciar. Outra cópia dele pode já estar rodando. Feche essa e aperte Iniciar na linha dele.",
+  "SettingsPage_CheckPluginUpdates": "Verificar atualizações dos plugins instalados."
 }

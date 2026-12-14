@@ -36,7 +36,7 @@ public sealed class StoreAsideTests : IDisposable
     public static IEnumerable<object[]> Stores() =>
     [
         ["favorites.json"], ["private-servers.json"], ["session-history.json"], ["session-stats.json"],
-        ["streamer-identities.dat"], ["settings.json"], ["consent.dat"],
+        ["streamer-identities.dat"], ["settings.json"], ["consent.dat"], ["plugin-updates.json"],
     ];
 
     private async Task<IReadOnlyList<string>> SaveOnce(string file)
@@ -97,6 +97,18 @@ public sealed class StoreAsideTests : IDisposable
                 var log = new CapturingLogger<ConsentStore>();
                 await new ConsentStore(path, log).GrantAsync("p", ["a"]);
                 Assert.NotEmpty(await new ConsentStore(path).ListAsync());
+                return log.Snapshot();
+            }
+            case "plugin-updates.json":
+            {
+                var log = new CapturingLogger<ROROROblox.Core.Plugins.PluginUpdateStore>();
+                using var s = new ROROROblox.Core.Plugins.PluginUpdateStore(path, log);
+                await s.SaveRowAsync("a.b", new ROROROblox.Core.Plugins.PluginUpdateRow
+                {
+                    CheckedAtUtc = DateTimeOffset.UtcNow,
+                    Outcome = ROROROblox.Core.Plugins.PluginUpdateStore.Current,
+                });
+                Assert.NotEmpty(await new ROROROblox.Core.Plugins.PluginUpdateStore(path).ReadAsync());
                 return log.Snapshot();
             }
             default:

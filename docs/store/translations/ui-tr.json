@@ -1329,5 +1329,6 @@
   "SignInToast_Body": "Roblox'un kayıtlı girişini sıfırlamak bunu daha önce düzeltti. RoRoRo'yu açmak için buraya tıkla, ardından \"{0}\" düğmesine bas.",
   "SettingsPage_AutoResetRobloxSignIn": "Hiçbir oyun açık değilken Roblox girişini otomatik olarak sıfırla.",
   "SettingsPage_AutoResetRobloxSignIn_Description": "Roblox bu bilgisayarda girişi reddettiğinde (403 hatası) ve hiçbir Roblox penceresi açık olmadığında RoRoRo, Roblox'un arka plandaki istemcilerini kapatır, Roblox'un kayıtlı giriş dosyasını kenara alır ve sormadan yeniden başlatır. Açık bir oyun varsa önce sorar.",
-  "Plugin_ClosedAtStartupBanner": "{0} başladıktan hemen sonra kendi kendine kapandı. Başka bir kopyası zaten çalışıyor olabilir. Onu kapat, sonra satırındaki Başlat'a bas."
+  "Plugin_ClosedAtStartupBanner": "{0} başladıktan hemen sonra kendi kendine kapandı. Başka bir kopyası zaten çalışıyor olabilir. Onu kapat, sonra satırındaki Başlat'a bas.",
+  "SettingsPage_CheckPluginUpdates": "Yüklü eklentileri güncellemeler için denetle."
 }
