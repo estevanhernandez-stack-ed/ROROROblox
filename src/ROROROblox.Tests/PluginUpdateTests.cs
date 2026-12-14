@@ -146,6 +146,26 @@ public class PluginUpdateTests : IDisposable
         Assert.Equal("0.1.0", Assert.Single(await _registry.ScanAsync()).Manifest.Version);
     }
 
+    [Theory]
+    [InlineData("0.0.9")]     // older than the installed 0.1.0
+    [InlineData("0.1.0")]     // same
+    [InlineData("banana")]    // does not parse: never newer (was "any difference", before 1.45)
+    public async Task NotNewerOfferedVersion_ShowsNoSheet_AndDownloadsNothing(string offered)
+    {
+        var sheetShown = false;
+        var (vm, row) = await BuildAsync((_, _) => { sheetShown = true; return Task.FromResult<IReadOnlyList<string>?>(null); });
+        using var vmGuard = vm;
+        var before = Snapshot(_installDir);
+        QueueNewVersion(offered);
+
+        await vm.UpdatePluginAsync(row);
+
+        Assert.False(sheetShown);
+        Assert.Single(_http.Requests); // the manifest, and nothing downloaded
+        Assert.Empty(_stops);
+        AssertUntouched(before);
+    }
+
     [Fact]
     public async Task HashMismatch_LeavesOldFolderAndPluginRunning()
     {
