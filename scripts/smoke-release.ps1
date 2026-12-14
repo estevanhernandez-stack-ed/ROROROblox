@@ -94,6 +94,8 @@ $script:ExitTimeoutSeconds = 10       # measured: 0.5 s, twice
 # What the main window must show on a profile seeded by tools/SmokeSeed: the five rows (one by
 # its local name), the note and the saved game. SmokeSeedTests holds these to the seeder's own values.
 $script:SeededNames = @('SmokeMain', 'SmokeAltOne', 'Second alt', 'SmokeAltThree', 'SmokeAltFour', 'Made-up note for the smoke run.', 'Smoke Saved Game', 'Smoke Played Game')
+# The made-up plugin tools/SmokeSeed installs (1.45): the version on disk, then the newer version its stored check has seen. SmokeSeedTests holds these to the seeder's own.
+$script:SeededPluginVersions = @('0.1.0', '0.2.0')
 
 #region Pure parts (covered by -SelfTest)
 
@@ -280,6 +282,21 @@ function Get-NetworkCutVerdict {
     $hosts = @($Asked | ForEach-Object { Get-AskedHost $_ } | Where-Object { $_ } | Sort-Object -Unique)
     $summary = "$($Asked.Count) request(s) to $($hosts.Count) host(s), each answered 502 and never forwarded ($($hosts -join ', ')); 0 outside connections over $Samples samples"
     return [pscustomobject]@{ Failures = $failures.ToArray(); Hosts = $hosts; Summary = $summary }
+}
+
+function Get-PluginUpdateVerdict {
+    # The 1.45 plugin update notice, as seen on a profile with one made-up plugin whose stored check says
+    # newer. Seen: what Read-PluginUpdateSurfaces read. The button must be on the main window and on
+    # screen, reading ExpectedButton; the Plugins page must carry a text reading ExpectedRow.
+    param($Seen, [string]$ExpectedButton, [string]$ExpectedRow)
+    $problems = New-Object System.Collections.Generic.List[string]
+    if (-not $Seen.ButtonFound) { $problems.Add('the header button ToolbarPluginUpdate is not on the main window') }
+    elseif (-not $Seen.ButtonOnScreen) { $problems.Add('the header button ToolbarPluginUpdate is in the tree but not on screen') }
+    elseif ($Seen.ButtonName -cne $ExpectedButton) { $problems.Add("the header button reads '$($Seen.ButtonName)', expected '$ExpectedButton'") }
+    if (-not $Seen.RowFound) { $problems.Add("the Plugins page shows no row label '$ExpectedRow'") }
+    if ($Seen.Failure) { $problems.Add($Seen.Failure) }
+    $detail = if ($problems.Count -eq 0) { "the header button reads '$($Seen.ButtonName)' and the Plugins row reads '$ExpectedRow'" } else { $problems -join '; ' }
+    return [pscustomobject]@{ Pass = ($problems.Count -eq 0); Detail = $detail }
 }
 
 function Get-MissingNames {
@@ -607,6 +624,15 @@ function Invoke-SelfTest {
     Assert-That ($n.Failures.Count -eq 1 -and $n.Failures[0] -like 'the compat feed was read*') 'a feed that still read the network fails the cut'
 
     Assert-That (@(Get-MissingNames -Expected @('One', 'Two') -Seen @('Two', 'Other', 'One')).Count -eq 0) 'every expected name seen is nothing missing'
+    $pluginOk = [pscustomobject]@{ ButtonFound = $true; ButtonOnScreen = $true; ButtonName = 'Plugin update'; RowFound = $true; Failure = '' }
+    Assert-That (Get-PluginUpdateVerdict -Seen $pluginOk -ExpectedButton 'Plugin update' -ExpectedRow 'Update available (0.1.0 to 0.2.0)').Pass 'a button and a row label as expected pass'
+    $noButton = [pscustomobject]@{ ButtonFound = $false; ButtonOnScreen = $false; ButtonName = ''; RowFound = $true; Failure = '' }
+    $v = Get-PluginUpdateVerdict -Seen $noButton -ExpectedButton 'Plugin update' -ExpectedRow 'r'
+    Assert-That (-not $v.Pass -and $v.Detail.Contains('ToolbarPluginUpdate')) 'a missing header button fails and names it'
+    $noRow = [pscustomobject]@{ ButtonFound = $true; ButtonOnScreen = $true; ButtonName = 'Plugin update'; RowFound = $false; Failure = '' }
+    Assert-That (-not (Get-PluginUpdateVerdict -Seen $noRow -ExpectedButton 'Plugin update' -ExpectedRow 'r').Pass) 'a missing row label fails'
+    $wrongName = [pscustomobject]@{ ButtonFound = $true; ButtonOnScreen = $true; ButtonName = '2 plugin updates'; RowFound = $true; Failure = '' }
+    Assert-That (-not (Get-PluginUpdateVerdict -Seen $wrongName -ExpectedButton 'Plugin update' -ExpectedRow 'r').Pass) 'a button with another label fails'
     $missing = @(Get-MissingNames -Expected @('One', 'Two') -Seen @('Two'))
     Assert-That ($missing.Count -eq 1 -and $missing[0] -eq 'One') 'a name not on the window is named'
     Assert-That (@(Get-MissingNames -Expected @('One') -Seen @()).Count -eq 1) 'an empty window is missing everything'
@@ -958,6 +984,46 @@ function Read-AboutVersion {
     $value = if ($text) { [string]$text.Current.Name } else { $script:AboutFailure = 'the About page opened no element with the id VersionText'; '' }
     [void](Close-ExtraWindows -ProcessId $ProcessId)
     return $value
+}
+
+function Read-PluginUpdateSurfaces {
+    # Reads the header button, then opens the Plugins page (by the button when it is there, by the Tools
+    # menu when it is not, so the row is judged on its own) and looks for the row label. Closes what it
+    # opened. Read-only on the app: it invokes only the button and the menu entry a person would use.
+    param([int]$ProcessId, [string]$RowLabel)
+    $AE = [System.Windows.Automation.AutomationElement]
+    $seen = [pscustomobject]@{ ButtonFound = $false; ButtonOnScreen = $false; ButtonName = ''; RowFound = $false; Failure = '' }
+    $button = $null
+    for ($i = 0; $i -lt 75 -and -not $button; $i++) { $button = Find-InProcess -ProcessId $ProcessId -AutomationId 'ToolbarPluginUpdate'; if (-not $button) { Start-Sleep -Milliseconds 200 } }
+    if ($button) {
+        $seen.ButtonFound = $true
+        $seen.ButtonName = [string]$button.Current.Name
+        $seen.ButtonOnScreen = -not $button.Current.IsOffscreen
+        try { $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
+        catch { $seen.Failure = "the header button could not be invoked: $($_.Exception.Message)"; return $seen }
+    }
+    else {
+        $tools = Find-InProcess -ProcessId $ProcessId -AutomationId 'ToolbarTools'
+        if (-not $tools) { $seen.Failure = 'no Tools button to open the Plugins page by'; return $seen }
+        $tools.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+        $entry = $null
+        for ($i = 0; $i -lt 15 -and -not $entry; $i++) { Start-Sleep -Milliseconds 200; $entry = Find-InProcess -ProcessId $ProcessId -AutomationId 'ToolsPlugins' }
+        if (-not $entry) { $seen.Failure = 'no Plugins entry in the Tools menu'; return $seen }
+        $entry.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    }
+    $isText = New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::Text)
+    $byPid = New-Object System.Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $ProcessId)
+    for ($i = 0; $i -lt 125 -and -not $seen.RowFound; $i++) {
+        Start-Sleep -Milliseconds 200
+        foreach ($top in @($AE::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, $byPid))) {
+            foreach ($e in @($top.FindAll([System.Windows.Automation.TreeScope]::Descendants, $isText))) {
+                try { if ([string]$e.Current.Name -ceq $RowLabel) { $seen.RowFound = $true; break } } catch { }
+            }
+            if ($seen.RowFound) { break }
+        }
+    }
+    [void](Close-ExtraWindows -ProcessId $ProcessId)
+    return $seen
 }
 
 function Invoke-Seeder {
@@ -1317,6 +1383,15 @@ try {
         $aboutText = Read-AboutVersion -ProcessId $pB.Id
         if ($aboutText -eq "v$three") { Add-Check 'About page version' 'pass' $aboutText }
         else { Add-Check 'About page version' 'fail' "About shows '$aboutText', expected 'v$three'. $script:AboutFailure" }
+
+        # The 1.45 plugin update notice: the seeded plugin has a stored check that says newer, so the header
+        # button must show and the Plugins row must carry the update label. The words come from this tree's
+        # resx, the way the nine-languages check gets its own.
+        $pluginWords = Read-ResxStrings -Folder $resxFolder -Culture 'en' -Keys @('MainWindow_PluginUpdate_one', 'Plugin_UpdateAvailable')
+        $pluginRowLabel = [string]::Format($pluginWords['Plugin_UpdateAvailable'], $script:SeededPluginVersions[0], $script:SeededPluginVersions[1])
+        $pluginSeen = Read-PluginUpdateSurfaces -ProcessId $pB.Id -RowLabel $pluginRowLabel
+        $pluginVerdict = Get-PluginUpdateVerdict -Seen $pluginSeen -ExpectedButton $pluginWords['MainWindow_PluginUpdate_one'] -ExpectedRow $pluginRowLabel
+        Add-Check 'Plugin update notice' $(if ($pluginVerdict.Pass) { 'pass' } else { 'fail' }) $pluginVerdict.Detail
 
         # Every routed surface, on a profile that has accounts.
         if (Test-MainWindowAlone -ProcessId $pB.Id) {

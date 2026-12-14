@@ -2,6 +2,7 @@ using System.IO;
 using System.Text.RegularExpressions;
 using ROROROblox.App.About;
 using ROROROblox.App.Localization;
+using ROROROblox.App.Plugins;
 using ROROROblox.Core;
 using ROROROblox.SmokeSeed;
 
@@ -101,6 +102,51 @@ public class SmokeSeedTests : IDisposable
         Assert.Equal(SmokeSeeder.AccountsFile, Path.GetFileName(AccountStore.DefaultPath()));
         Assert.Equal(SmokeSeeder.FavoritesFile, Path.GetFileName(FavoriteGameStore.DefaultPath()));
         Assert.Equal(SmokeSeeder.HistoryFile, Path.GetFileName(SessionHistoryStore.DefaultPath()));
+    }
+
+    [Fact]
+    public async Task SeededPlugin_IsInstalled_WithAnAddress_AndTheStoredCheckSaysNewer()
+    {
+        Assert.True((await SmokeSeeder.SeedAsync(_target, _real, Now)).Ok);
+
+        var consent = new ConsentStore(Path.Combine(_target, SmokeSeeder.ConsentFile));
+        var registry = new PluginRegistry(Path.Combine(_target, SmokeSeeder.PluginsFolder), consent);
+        var installed = Assert.Single(await registry.ScanAsync());
+        Assert.Equal(SmokeSeeder.PluginId, installed.Manifest.Id);
+        Assert.Equal(SmokeSeeder.PluginInstalledVersion, installed.Manifest.Version);
+        Assert.Equal(SmokeSeeder.PluginInstallSource, installed.Consent.InstallSource);
+        Assert.False(installed.Consent.AutostartEnabled);
+        Assert.Empty(installed.Consent.GrantedCapabilities);
+
+        // The same join the header button reads: the store, then the installed list.
+        using var store = new ROROROblox.Core.Plugins.PluginUpdateStore(Path.Combine(_target, ROROROblox.Core.Plugins.PluginUpdateStore.FileName));
+        using var notices = new PluginUpdateNotices(store, () => registry.ScanAsync());
+        var notice = Assert.Single(await notices.GetAsync());
+        Assert.Equal(SmokeSeeder.PluginId, notice.PluginId);
+        Assert.Equal(SmokeSeeder.PluginInstalledVersion, notice.InstalledVersion);
+        Assert.Equal(SmokeSeeder.PluginSeenVersion, notice.NewVersion);
+
+        var row = (await store.ReadAsync())[SmokeSeeder.PluginId];
+        Assert.Equal(ROROROblox.Core.Plugins.PluginUpdateStore.Newer, row.Outcome);
+        Assert.True(Now - row.CheckedAtUtc < TimeSpan.FromMinutes(10), "a recent check, so no scheduled read is due");
+    }
+
+    [Fact]
+    public async Task SeededPlugin_CannotStart_NoExecutableAndAnEntrypointThatIsNotThere()
+    {
+        Assert.True((await SmokeSeeder.SeedAsync(_target, _real, Now)).Ok);
+
+        var dir = Path.Combine(_target, SmokeSeeder.PluginsFolder, SmokeSeeder.PluginId);
+        var files = Directory.GetFiles(dir, "*", SearchOption.AllDirectories).Select(Path.GetFileName).ToList();
+        Assert.Equal(new[] { "manifest.json" }, files);
+        var manifest = PluginManifest.Parse(await File.ReadAllTextAsync(Path.Combine(dir, "manifest.json")));
+        Assert.Equal(SmokeSeeder.PluginEntrypoint, manifest.Entrypoint);
+        Assert.False(File.Exists(Path.Combine(dir, manifest.Entrypoint!)));
+        Assert.Equal("off", manifest.AutostartDefault);
+        Assert.Empty(manifest.Capabilities);
+        Assert.Equal("example.invalid", new Uri(SmokeSeeder.PluginInstallSource).Host);
+        Assert.Equal(SmokeSeeder.PluginsFolder, Path.GetFileName(PluginRegistry.DefaultPluginsRoot));
+        Assert.Equal(ROROROblox.Core.Plugins.PluginUpdateStore.FileName, Path.GetFileName(ROROROblox.Core.Plugins.PluginUpdateStore.DefaultPath()));
     }
 
     [Fact]
@@ -205,5 +251,18 @@ public class SmokeSeedTests : IDisposable
             .Append(SmokeSeeder.PlayedGameName);
 
         Assert.Equal(shown.OrderBy(x => x, StringComparer.Ordinal), lookedFor.OrderBy(x => x, StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void TheSmokeScript_LooksForTheVersionsTheSeededPluginHas()
+    {
+        var dir = AppContext.BaseDirectory;
+        while (dir is not null && !Directory.GetFiles(dir, "ROROROblox.slnx").Any()) dir = Path.GetDirectoryName(dir);
+        Assert.False(dir is null, "Could not locate ROROROblox.slnx.");
+        var script = File.ReadAllText(Path.Combine(dir!, "scripts", "smoke-release.ps1"));
+        var line = Regex.Match(script, @"^\$script:SeededPluginVersions = @\('([^']+)', '([^']+)'\)\s*$", RegexOptions.Multiline);
+        Assert.True(line.Success, "smoke-release.ps1 no longer declares $script:SeededPluginVersions on one line");
+        Assert.Equal(SmokeSeeder.PluginInstalledVersion, line.Groups[1].Value);
+        Assert.Equal(SmokeSeeder.PluginSeenVersion, line.Groups[2].Value);
     }
 }
