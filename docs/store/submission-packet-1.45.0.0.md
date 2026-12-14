@@ -33,9 +33,8 @@ issue's merge, or the clan post. Those wait for him. The commit also waits for `
    with each sheet's own Settings name and register; verifier result in section 7.
 3. **Copy you have not read:** the What's new (nine blocks) and the release notes. The reviewer
    letter is the one you approved in #364.
-4. **Owed on submission day, from the letter:** the network trace of one check needs a dev build
-   started with a plugin installed from a link, which means real requests to that plugin's address.
-   Not done without your word.
+4. **Network trace: done 2026-12-14, on the owner's word** ("yes run the trace with Ur Score"). See
+   "Letter, owed on submission day", item 2.
 5. **The header button screenshot review** against the mock: the release smoke's walk captures the
    main window; no one has compared it to the mock yet.
 
@@ -161,7 +160,35 @@ new sentence in any language.
    effective 2026-10-22). It still bars changing or extending the described functionality through
    dynamic inclusion of code. The letter cites the section and quotes none of its text, so nothing
    it says has changed under it.
-2. **Network trace:** owed; see Open items.
+2. **Network trace, run 2026-12-14 13:19 to 13:21 CST** (after the commit). It used a dev Release
+   build of the 1.45 code on a test data folder (`RORORO_DATA_DIR`) with no accounts, beside the
+   owner's 3 Roblox clients; all 3 were still running after. Ur Score was installed from
+   `https://github.com/estevanhernandez-stack-ed/Ur-Score/releases/latest/download/`, with both
+   capabilities ticked on the consent sheet. Then the Plugins window was closed and reopened 20 s
+   later. A sampler listed RoRoRo's TCP connections about once a second, 71 samples in all.
+   - **The check ran, and it ran once.** Before the reopen, `plugin-updates.json` did not exist: the
+     install wrote no row. The reopen wrote one row, `checkedAtUtc` 19:20:42.31Z, `seenVersion`
+     0.7.0, `outcome` current. This matches the letter's window-open read, which fires when no row
+     is newer than 10 minutes.
+   - **Hosts.** The only new remote address during the check was a second `github.com` front end
+     (140.82.112.4). The redirect host, `release-assets.githubusercontent.com`, was already
+     connected from the app's own start-up reads. No host appeared that the letter does not name.
+     Also seen across the run: `api.status.io` (the status feed; the log has its 200) and one
+     Akamai address (23.9.49.75). The Akamai address was open before the check, and its name was
+     not established; the Roblox feeds sit behind Akamai.
+   - **The address is never logged.** No file in the data folder holds the link as text. That
+     covers the log (28 lines), `plugin-updates.json` and `settings.json`. `consent.dat` holds it
+     encrypted.
+   - **Not shown:** request headers. The trace saw hosts, not bytes. The no-cookie and no-account
+     claims rest on `PluginUpdateCheck_PrimaryHandler_HasUseCookiesFalseAndFollowsHttpsOnly` and
+     the code. The sampler sees a connection only while it is open, at about 1 sample a second, and
+     kept-alive connections carry over between phases.
+   - **Correction to the plan given to the owner:** the plan said Ur Score would be installed and
+     never launched. In fact, an install starts the plugin at once (`CompleteInstallAsync`, by
+     design). Ur Score ran 42 s on the test host with no accounts, and it ended with the app. Its
+     own process was not sampled.
+   - Record: `dist/smoke/1.45.0.0/trace-1.45.json` (local only). The trace script was a one-off and is
+     not in the repo.
 3. **Section 3 re-measured on the stamped tree** against `v1.44.0.0`: the manifest differs only by
    the version; both `NativeMethods.txt` unchanged; the `.proto` adds one RPC, `RequestInstall`; in
    the added lines of shipped source, 0 input-synthesis or native calls, 0 web addresses, 0
@@ -188,4 +215,4 @@ new sentence in any language.
    and found no problems.
 5. **Still owed:** the Publish click after certification; then GitHub Phase 6 (sideload file and
    `dev-cert.cer`, release body, Latest), the hub privacy merge and the clan post. The network trace
-   is not run.
+   ran after the commit; see "Letter, owed on submission day", item 2.
