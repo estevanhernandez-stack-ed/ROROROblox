@@ -158,6 +158,8 @@ public class PluginInstallRequestTests : IDisposable
 
         Assert.Equal(PluginInstallOutcomes.Declined, result.Outcome);
         Assert.Equal(string.Empty, result.Detail);
+        // The manifest and nothing else: a decline downloads no hash and no zip (the owner's ruling, 2026-12-14).
+        Assert.Single(_http.Requests);
         // No plugin folder, no .incoming, no .previous: the plugins folder is exactly as it started.
         Assert.Empty(Directory.GetFileSystemEntries(_pluginsRoot));
         Assert.Empty(await _consentStore.ListAsync());
@@ -222,9 +224,33 @@ public class PluginInstallRequestTests : IDisposable
         Assert.Equal(PluginInstallOutcomes.Failed, result.Outcome);
         Assert.Equal(PluginInstallDetails.InstallFailed, result.Detail);
         Assert.Empty(Directory.GetFileSystemEntries(_pluginsRoot));
-        Assert.Empty(_sheets);
+        // The sheet came first and was granted; the download after it failed, so no grant is stored.
+        Assert.Single(_sheets);
+        Assert.Empty(await _consentStore.ListAsync());
+        Assert.Empty(_starter.Started);
         AssertNoSecret(AllLogLines());
         AssertNoSecret([result.Detail, vm.StatusBanner ?? string.Empty]);
+    }
+
+    [Fact]
+    public async Task TheSheet_ShowsBeforeAnythingPastTheManifestIsFetched()
+    {
+        QueueInstall();
+        var requestsWhenTheSheetShowed = -1;
+        var entriesWhenTheSheetShowed = -1;
+        using var vm = NewVm((m, by) =>
+        {
+            requestsWhenTheSheetShowed = _http.Requests.Count;
+            entriesWhenTheSheetShowed = Directory.GetFileSystemEntries(_pluginsRoot).Length;
+            return Sheet(m, by, [HostCap]);
+        });
+
+        var result = await vm.InstallRequestedAsync("RoRoRo Library", Url);
+
+        Assert.Equal(PluginInstallOutcomes.Installed, result.Outcome);
+        Assert.Equal(1, requestsWhenTheSheetShowed);  // manifest.json only
+        Assert.Equal(0, entriesWhenTheSheetShowed);   // nothing on disk yet
+        Assert.Equal(3, _http.Requests.Count);        // then the hash and the zip
     }
 
     [Fact]

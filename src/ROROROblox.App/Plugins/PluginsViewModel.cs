@@ -377,8 +377,9 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable, IP
     /// The install a plugin asked for (<c>RequestInstall</c>, design section 13): the pasted-link install with
     /// four differences. An installed id answers <c>already-installed</c> and nothing changes (an update goes
     /// through <see cref="UpdatePluginAsync"/>); a manifest that needs a newer RoRoRo answers
-    /// <c>needs-newer-rororo</c> before the zip is downloaded; the consent sheet names the asking plugin;
-    /// and every capability on it arrives unticked. The address becomes the plugin's <c>InstallSource</c>,
+    /// <c>needs-newer-rororo</c> before the zip is downloaded; the consent sheet names the asking plugin,
+    /// every capability on it arrives unticked, and it shows before anything past the manifest is fetched
+    /// (the update path's order, the owner's ruling 2026-12-14), so a decline leaves nothing on disk. The address becomes the plugin's <c>InstallSource</c>,
     /// and it is in no log line and no answer: the answer's detail is a constant.
     /// </summary>
     public async Task<PluginInstallResult> InstallRequestedAsync(string requestedBy, string url)
@@ -446,20 +447,21 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable, IP
                     return PluginInstallResult.Failed(PluginInstallDetails.ManifestInvalid);
             }
 
-            // 4. Download, SHA-256, unpack: the same steps a pasted link takes.
-            installed = await _installer.InstallManifestAsync(address, manifest).ConfigureAwait(true);
-
-            // 5. The sheet. It names the asker and ticks nothing. Null is a decline: the folder goes.
-            var granted = await _showRequestedConsentSheet(installed.Manifest, requestedBy).ConfigureAwait(true);
+            // 4. The sheet, before any download (the owner's ruling, 2026-12-14: the update path's order).
+            // It names the asker and ticks nothing. Null is a decline: nothing past the manifest was fetched,
+            // and nothing is on disk.
+            var granted = await _showRequestedConsentSheet(manifest, requestedBy).ConfigureAwait(true);
             if (granted is null)
             {
                 _log.LogInformation(
-                    "Plugin consent: sheet declined for {PluginId} v{Version} (asked for by {RequestedBy}) — install dir rolled back.",
-                    installed.Manifest.Id, installed.Manifest.Version, requestedBy);
-                TryDeleteInstallDir(installed.InstallDir);
+                    "Plugin consent: sheet declined for {PluginId} v{Version} (asked for by {RequestedBy}) — nothing downloaded.",
+                    manifest.Id, manifest.Version, requestedBy);
                 StatusBanner = Loc.Get("Plugin_InstallCancelled");
                 return new PluginInstallResult(PluginInstallOutcomes.Declined, string.Empty);
             }
+
+            // 5. Only after the click: download, SHA-256, unpack, the same steps a pasted link takes.
+            installed = await _installer.InstallManifestAsync(address, manifest).ConfigureAwait(true);
 
             await CompleteInstallAsync(installed, granted).ConfigureAwait(true);
             return PluginInstallResult.Installed();

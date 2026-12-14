@@ -20,13 +20,15 @@
 >    tree before the version stamp.
 > 4. If the conflict below changes any words, re-count the paste file's characters (limit 6,000).
 >
-> **Conflict for the owner (item 14, 2026-12-14): the approved "Unchanged" words versus
-> RequestInstall.** The paragraph says the app "never contacts an address the user did not paste".
-> With RequestInstall, the app fetches a plugin from an address another plugin handed it, which the
-> user did not paste; and on that path the zip is downloaded and unpacked before the consent sheet
-> (ledger D13, point 1). Neither approved sentence was changed. Decide the words, or the order of
-> the request path, before this letter is submitted. PRIVACY.md's "never fetches a plugin you did
-> not install" has the same conflict.
+> **Conflict, half settled (item 14, 2026-12-14).** The owner chose the request order: a requested
+> install now shows the consent sheet after reading `manifest.json` and before any download, so
+> "nothing installs without the user's click" holds, and a decline leaves nothing on disk. **Still
+> open:** the approved "Unchanged" paragraph says the app "never contacts an address the user did not
+> paste", and a request still makes one GET of `manifest.json` at an address a plugin handed it, before
+> the click (the sheet needs the manifest to list what the plugin asks for). PRIVACY.md's "never
+> fetches a plugin you did not install" is true now (a manifest is not the plugin) but close. The
+> approved words are unchanged; the owner decides whether that sentence needs "unless an installed
+> plugin with the right asks" before submission.
 >
 > **Mismatch kept visible.** The approved paragraph says "about once a day". The code also reads when
 > the user opens the Plugins window, if the last read is over 10 minutes old (and the switch is on).
