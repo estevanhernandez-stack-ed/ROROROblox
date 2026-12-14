@@ -92,36 +92,32 @@ Problemas conocidos de Roblox — problemas del lado de Roblox, qué hacer y la 
 Volver a unirse si se desconecta: un alt expulsado o atascado fuera del juego se cierra y vuelve a unirse solo, nunca tu cuenta principal
 ```
 
-## What's new in this version (v1.44.0.0, ≤1500 chars)
+## What's new in this version (v1.45.0.0, ≤1500 chars)
 
-> **Synced 2026-12-11** from `whats-new-1.44.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-14** from `whats-new-1.45.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.44.0.0
+v1.45.0.0
 
-RoRoRo ahora dice por qué una cuenta no entró
+RoRoRo ahora te avisa cuando un plugin tiene una actualización
 
-• Nuevo: cuando Roblox detiene una cuenta en su verificación
-  humana, la fila de la cuenta lo dice mientras la ventana
-  sigue abierta, y dice dónde resolverla: en la app de
-  Roblox en tu teléfono.
-• Nuevo: cuando Roblox desconecta una cuenta, la fila
-  muestra el código del propio Roblox y dice si antes una
-  verificación humana quedó sin responder. El historial lo
-  conserva.
-• Nuevo: la alerta de una cuenta que se cayó ahora dice el
-  motivo y sale cuando aparece la verificación, no cuando la
-  ventana por fin se cierra.
-• Nuevo: mientras una cuenta está detenida en una
-  verificación, RoRoRo no la inicia por su cuenta: ni la
-  reentrada automática, ni el inicio de todas las cuentas,
-  ni un plugin. Tu propio clic para iniciarla sigue
-  funcionando.
+• Nuevo: cuando un plugin que instalaste desde un enlace tiene
+  una versión más nueva, aparece el botón «Actualización de
+  plugin» en la ventana principal. La actualización pide tu
+  consentimiento antes, como una instalación, y si algo falla
+  se queda la versión anterior.
+• Nuevo: un plugin al que se lo permitiste puede pedirle a
+  RoRoRo que instale otro plugin. RoRoRo muestra su propia
+  ventana de consentimiento y nada se instala sin tu clic.
+• Nuevo: si RoRoRo no puede leer entero uno de sus propios
+  archivos, conserva las filas que pudo leer y aparta el
+  archivo en vez de sobrescribirlo.
+• Corregido: un plugin que se cierra solo justo después de
+  iniciarse ya no aparece como un fallo.
 
-RoRoRo lee esto del archivo de registro del propio Roblox en
-tu PC y no envía nada nuevo a ningún sitio. Nunca pulsa ni
-escribe en la ventana de Roblox. La verificación la resuelves
-tú.
+La comprobación lee el manifiesto de cada plugin desde el
+enlace con el que lo instalaste, más o menos una vez al día.
+Un ajuste la desactiva.
 
 Sal de RoRoRo antes de actualizar desde la Store: haz clic
 derecho en el icono de la bandeja y elige «Salir». Una

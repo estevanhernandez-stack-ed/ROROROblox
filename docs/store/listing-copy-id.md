@@ -73,35 +73,33 @@ Masalah Roblox yang diketahui: masalah di sisi Roblox, cara mengatasinya, dan fi
 Gabung lagi kalau terputus: alt yang tertendang atau tersangkut di luar game ditutup dan bergabung lagi sendiri, tidak pernah akun utama
 ```
 
-## What's new in this version (v1.44.0.0, ≤1500 chars)
+## What's new in this version (v1.45.0.0, ≤1500 chars)
 
-> **Synced 2026-12-11** from `whats-new-1.44.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-14** from `whats-new-1.45.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.44.0.0
+v1.45.0.0
 
-RoRoRo sekarang memberi tahu kenapa sebuah akun tidak masuk
+RoRoRo sekarang memberi tahu saat plugin punya pembaruan
 
-• Baru: saat Roblox menghentikan sebuah akun di verifikasi
-  manusia, baris akun itu memberitahukannya selagi jendela
-  masih terbuka, dan menunjukkan tempat menyelesaikannya:
-  di aplikasi Roblox di ponselmu.
-• Baru: saat Roblox memutus koneksi sebuah akun, barisnya
-  menampilkan kode dari Roblox sendiri dan memberi tahu
-  apakah sebelumnya ada verifikasi manusia yang tidak
-  dijawab. Riwayat menyimpannya.
-• Baru: peringatan untuk akun yang terputus sekarang
-  menyebutkan sebabnya, dan dikirim saat verifikasi muncul,
-  bukan saat jendela akhirnya tertutup.
-• Baru: selama sebuah akun terhenti di verifikasi, RoRoRo
-  tidak meluncurkannya sendiri: tidak lewat gabung ulang
-  otomatis, tidak lewat peluncuran semua akun, tidak lewat
-  plugin. Klikmu sendiri untuk meluncurkannya tetap jalan.
+• Baru: saat plugin yang kamu pasang dari sebuah tautan punya
+  versi lebih baru, tombol “Pembaruan plugin” muncul di
+  jendela utama. Pembaruan meminta persetujuanmu dulu, sama
+  seperti pemasangan, dan versi lama tetap ada jika ada yang
+  gagal.
+• Baru: plugin yang sudah kamu izinkan bisa meminta RoRoRo
+  memasang plugin lain. RoRoRo menampilkan layar
+  persetujuannya sendiri, dan tidak ada yang terpasang tanpa
+  klikmu.
+• Baru: jika RoRoRo tidak bisa membaca seluruh salah satu
+  filenya sendiri, RoRoRo menyimpan baris yang bisa dibaca dan
+  menyisihkan file itu alih-alih menimpanya.
+• Perbaikan: plugin yang menutup sendiri tepat setelah dimulai
+  tidak lagi ditampilkan sebagai mogok.
 
-RoRoRo membaca ini dari file log milik Roblox di PC-mu dan
-tidak mengirim hal baru ke mana pun. RoRoRo tidak pernah
-menekan atau mengetik di jendela Roblox. Verifikasinya kamu
-sendiri yang menyelesaikan.
+Pemeriksaan ini membaca manifest setiap plugin dari tautan
+tempat kamu memasangnya, kira-kira sekali sehari. Sebuah
+pengaturan bisa mematikannya.
 
 Keluar dari RoRoRo sebelum memperbarui dari Store: klik kanan
 ikon baki sistem dan pilih Keluar. Pembaruan yang masuk saat

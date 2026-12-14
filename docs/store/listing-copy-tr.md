@@ -73,35 +73,32 @@ Bilinen Roblox sorunları: Roblox tarafındaki sorunlar, ne yapmalı ve yardımc
 Düşerse yeniden katıl: oyunun dışına atılan ya da takılan bir alt hesap kapatılır ve kendiliğinden yeniden katılır, ana hesabın asla
 ```
 
-## What's new in this version (v1.44.0.0, ≤1500 chars)
+## What's new in this version (v1.45.0.0, ≤1500 chars)
 
-> **Synced 2026-12-11** from `whats-new-1.44.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-14** from `whats-new-1.45.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.44.0.0
+v1.45.0.0
 
-RoRoRo artık bir hesabın neden oyuna giremediğini söylüyor
+RoRoRo artık bir eklentinin güncellemesi olduğunda söylüyor
 
-• Yeni: Roblox bir hesabı insan doğrulamasında durdurduğunda,
-  hesabın satırı pencere hâlâ açıkken bunu söylüyor ve
-  nereden tamamlayacağını gösteriyor: telefonundaki Roblox
-  uygulamasından.
-• Yeni: Roblox bir hesabın bağlantısını kestiğinde, satır
-  Roblox'un kendi kodunu gösteriyor ve öncesinde bir insan
-  doğrulamasının yanıtsız kalıp kalmadığını söylüyor. Geçmiş
-  bunu saklıyor.
-• Yeni: oyundan düşen bir hesabın uyarısı artık nedenini
-  söylüyor ve pencere sonunda kapandığında değil, doğrulama
-  göründüğünde geliyor.
-• Yeni: bir hesap doğrulamada dururken RoRoRo onu
-  kendiliğinden başlatmıyor: otomatik yeniden katılma da,
-  tüm hesapların başlatılması da, bir eklenti de. Senin
-  kendi tıklamanla başlatman yine geçerli.
+• Yeni: bir bağlantıdan yüklediğin bir eklentinin daha yeni
+  bir sürümü çıktığında, ana pencerede “Eklenti güncellemesi”
+  düğmesi görünüyor. Güncelleme, bir yükleme gibi önce onayını
+  istiyor ve bir şey ters giderse eski sürüm kalıyor.
+• Yeni: izin verdiğin bir eklenti, RoRoRo'dan başka bir
+  eklentiyi yüklemesini isteyebiliyor. RoRoRo kendi onay
+  ekranını gösteriyor ve senin tıklaman olmadan hiçbir şey
+  yüklenmiyor.
+• Yeni: RoRoRo kendi dosyalarından birini tamamen okuyamazsa,
+  okuyabildiği satırları tutuyor ve dosyanın üzerine yazmak
+  yerine onu bir kenara ayırıyor.
+• Düzeltme: başladıktan hemen sonra kendini kapatan bir
+  eklenti artık çökme olarak gösterilmiyor.
 
-RoRoRo bunu bilgisayarındaki Roblox'un kendi günlük
-dosyasından okuyor ve hiçbir yere yeni bir şey göndermiyor.
-Roblox penceresinde asla basmıyor veya yazmıyor. Doğrulamayı
-sen geçersin.
+Denetim, her eklentinin manifest dosyasını onu yüklediğin
+bağlantıdan günde yaklaşık bir kez okuyor. Bir ayarla
+kapatabilirsin.
 
 Store'dan güncellemeden önce RoRoRo'dan çık: tepsi simgesine
 sağ tıkla ve Çıkış'ı seç. RoRoRo çalışırken gelen bir güncelleme
