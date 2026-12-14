@@ -1329,5 +1329,6 @@
   "SignInToast_Body": "Zresetowanie zapisanego logowania Roblox już to naprawiało. Kliknij tutaj, aby otworzyć RoRoRo, a potem kliknij \"{0}\".",
   "SettingsPage_AutoResetRobloxSignIn": "Resetuj logowanie Roblox automatycznie, gdy żadna gra nie jest otwarta.",
   "SettingsPage_AutoResetRobloxSignIn_Description": "Gdy Roblox odrzuca logowanie na tym komputerze (błąd 403) i żadne okno Roblox nie jest otwarte, RoRoRo zamyka klienty Roblox działające w tle, odkłada na bok plik zapisanego logowania Roblox i uruchamia ponownie bez pytania. Przy otwartej grze najpierw pyta.",
-  "Plugin_ClosedAtStartupBanner": "{0} zakończył działanie zaraz po uruchomieniu. Inna jego kopia może już działać. Zamknij ją, a potem naciśnij Uruchom w jego wierszu."
+  "Plugin_ClosedAtStartupBanner": "{0} zakończył działanie zaraz po uruchomieniu. Inna jego kopia może już działać. Zamknij ją, a potem naciśnij Uruchom w jego wierszu.",
+  "SettingsPage_CheckPluginUpdates": "Sprawdzaj aktualizacje zainstalowanych pluginów."
 }

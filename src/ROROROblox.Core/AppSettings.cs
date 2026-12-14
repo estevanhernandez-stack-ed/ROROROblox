@@ -830,6 +830,24 @@ public sealed class AppSettings : IAppSettings, IDisposable
         finally { _gate.Release(); }
     }
 
+    public async Task<bool> GetCheckPluginUpdatesAsync()
+    {
+        await _gate.WaitAsync().ConfigureAwait(false);
+        try { return (await LoadAsync().ConfigureAwait(false)).CheckPluginUpdates; }
+        finally { _gate.Release(); }
+    }
+
+    public async Task SetCheckPluginUpdatesAsync(bool enabled)
+    {
+        await _gate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            var s = await LoadAsync().ConfigureAwait(false);
+            await SaveAsync(s with { CheckPluginUpdates = enabled }).ConfigureAwait(false);
+        }
+        finally { _gate.Release(); }
+    }
+
     public async Task<bool> GetAutoResetRobloxSignInAsync()
     {
         await _gate.WaitAsync().ConfigureAwait(false);
@@ -880,5 +898,6 @@ public sealed class AppSettings : IAppSettings, IDisposable
         string LibraryView = "grid",
         string LibraryFilters = "",
         bool RobloxFeedsEnabled = true,
-        bool AutoResetRobloxSignIn = false);
+        bool AutoResetRobloxSignIn = false,
+        bool CheckPluginUpdates = true);
 }

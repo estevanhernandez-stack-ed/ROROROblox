@@ -234,6 +234,83 @@ public class NoFeedInLaunchPathFenceTests
         Assert.Empty(ReadingTheClientLog(allowed));
     }
 
+    // The plugin update check (1.45 item 6). The scheduler is told the window was shown and a Plugins window
+    // opened, and reads on its own timer. A launch may not name it, its reader, its probe or its store: a
+    // launch that waited on a plugin author's server would wait on a third party to open a game.
+    private static readonly string[] PluginUpdateNames =
+    {
+        "PluginUpdateScheduler", "PluginUpdateEvaluator", "IPluginUpdateReader", "ManifestProbe", "PluginUpdateStore", "PluginUpdates",
+        "NotePluginsWindowOpened", "NoteWindowVisible",
+    };
+
+    private static List<string> NamingThePluginUpdateCheck(IEnumerable<KeyValuePair<string, string>> methods) =>
+        methods
+            .Where(kv => PluginUpdateNames.Any(n => kv.Value.Contains(n, StringComparison.Ordinal)))
+            .Select(kv => kv.Key)
+            .ToList();
+
+    [Fact]
+    public void NoLaunchMethodOfTheViewModel_NamesThePluginUpdateCheck()
+    {
+        var code = Code("ROROROblox.App", "ViewModels", "MainViewModel.cs");
+        var methods = LaunchMethods(code);
+
+        Assert.True(methods.Count >= 10, $"only {methods.Count} launch-named methods found; the scan is blind.");
+
+        var offenders = NamingThePluginUpdateCheck(methods);
+        Assert.True(offenders.Count == 0,
+            $"A launch method names the plugin update check: {string.Join(", ", offenders)}. The scheduler is told "
+            + "the window was shown (SetMainWindowVisible) and reads on its own timer; a launch never touches it.");
+
+        // Positive control: the one non-launch method that DOES tell it, by the name the scan looks for.
+        Assert.Contains("PluginUpdates?.NoteWindowVisible(visible)", code, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RobloxLauncher_NamesNoPartOfThePluginUpdateCheck()
+    {
+        var code = Code("ROROROblox.Core", "RobloxLauncher.cs");
+
+        foreach (var name in PluginUpdateNames)
+        {
+            Assert.DoesNotContain(name, code, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void ThePluginUpdateScheduler_ArmsItsTimerOnlyAfterTheWindowIsShown_AndNothingStartupAwaitsIt()
+    {
+        var scheduler = Code("ROROROblox.App", "Plugins", "PluginUpdateScheduler.cs");
+        var app = Code("ROROROblox.App", "App.xaml.cs");
+
+        // Positive control on the timer body: the timer is created in one place, after the shown flag, behind the switch.
+        var arm = scheduler.IndexOf("private async Task ArmIfAllowedAsync", StringComparison.Ordinal);
+        Assert.True(arm >= 0, "the arming method moved; this fence is blind.");
+        var body = scheduler[arm..];
+        var timer = body.IndexOf("_time.CreateTimer(", StringComparison.Ordinal);
+        Assert.True(timer > 0, "the timer is no longer created in ArmIfAllowedAsync.");
+        Assert.True(body.IndexOf("_enabled()", StringComparison.Ordinal) is > 0 and var enabledAt && enabledAt < timer, "the switch is not read before the timer is created.");
+        Assert.True(body.IndexOf("!_shown", StringComparison.Ordinal) is > 0 and var shownAt && shownAt < timer, "the shown flag is not checked before the timer is created.");
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(scheduler, @"CreateTimer\(").Count);
+
+        // Startup hands it over (a property set) and never awaits it, and arms nothing itself.
+        Assert.DoesNotMatch(@"await\s+[^;(]*PluginUpdate", app);
+        Assert.DoesNotMatch(@"await\s+[^;(]*NotePluginsWindowOpened", app);
+        Assert.DoesNotContain("NoteWindowVisible", app, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ThePluginUpdateFence_CanFail()
+    {
+        const string poisoned =
+            "    private async Task LaunchPoisonedAsync()\n    {\n        await _pluginUpdateScheduler.NotePluginsWindowOpened();\n    }\n";
+        Assert.Equal(new[] { "LaunchPoisonedAsync" }, NamingThePluginUpdateCheck(LaunchMethods(poisoned)).ToArray());
+
+        const string tolerated =
+            "    private void LaunchAllowedAsync()\n    {\n        var x = 1;\n    }\n";
+        Assert.Empty(NamingThePluginUpdateCheck(LaunchMethods(tolerated)));
+    }
+
     [Theory]
     [InlineData("await RobloxFeeds.SomethingAsync();")]
     [InlineData("var x = await _robloxFeeds!.ReadAsync().ConfigureAwait(true);")]

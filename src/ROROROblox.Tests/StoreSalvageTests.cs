@@ -42,6 +42,56 @@ public sealed class StoreSalvageTests : IDisposable
     private const string Guid1 = "00000000-0000-0000-0000-000000000001";
     private const string Guid2 = "00000000-0000-0000-0000-000000000002";
 
+    // ---- plugin-updates.json ----
+
+    private const string GoodUpdateRow = """{"checkedAtUtc":"2026-12-13T08:00:00+00:00","seenVersion":"0.13.1","outcome":"newer"}""";
+
+    [Theory]
+    [InlineData("null")]
+    [InlineData("42")]
+    [InlineData("[1]")]
+    [InlineData("""{"checkedAtUtc":"not a date","seenVersion":"1","outcome":"newer"}""")]
+    [InlineData("""{"checkedAtUtc":"2026-12-13T08:00:00+00:00","outcome":7}""")]
+    [InlineData("""{"checkedAtUtc":"2026-12-13T08:00:00+00:00","outcome":"surprise"}""")]
+    [InlineData("""{"seenVersion":"1","outcome":"newer"}""")]
+    public async Task PluginUpdates_OneBadRow_KeepsTheGoodRow_AndWarnsOnceWithTheFileName(string badRow)
+    {
+        File.WriteAllText(P("pu.json"), $$$"""{"version":1,"plugins":{"good.one":{{{GoodUpdateRow}}},"bad.one":{{{badRow}}}}}""");
+        var log = new CapturingLogger<ROROROblox.Core.Plugins.PluginUpdateStore>();
+        using var store = new ROROROblox.Core.Plugins.PluginUpdateStore(P("pu.json"), log);
+
+        var rows = await store.ReadAsync();
+        await store.ReadAsync();
+
+        var kept = Assert.Single(rows);
+        Assert.Equal("good.one", kept.Key);
+        Assert.Equal("0.13.1", kept.Value.SeenVersion);
+        Assert.Equal("newer", kept.Value.Outcome);
+        var warning = Assert.Single(log.Snapshot(), IsShapeWarning);
+        Assert.Contains("pu.json", warning);
+        Assert.Contains("1 ", warning);
+        Assert.DoesNotContain(_dir, warning);
+    }
+
+    [Fact]
+    public async Task PluginUpdates_TheNextSaveWritesOnlyGoodRows_AndNoAddress()
+    {
+        File.WriteAllText(P("pu.json"), $$$"""{"version":1,"plugins":{"good.one":{{{GoodUpdateRow}}},"bad.one":null}}""");
+        using var store = new ROROROblox.Core.Plugins.PluginUpdateStore(P("pu.json"));
+
+        await store.SaveRowAsync("other.one", new ROROROblox.Core.Plugins.PluginUpdateRow
+        {
+            CheckedAtUtc = new DateTimeOffset(2026, 12, 13, 9, 0, 0, TimeSpan.Zero),
+            Outcome = "current",
+            SeenVersion = "1.0.0",
+        });
+
+        using var doc = JsonDocument.Parse(File.ReadAllText(P("pu.json")));
+        var plugins = doc.RootElement.GetProperty("plugins").EnumerateObject().Select(p => p.Name).Order().ToList();
+        Assert.Equal(["good.one", "other.one"], plugins);
+        Assert.DoesNotContain("http", File.ReadAllText(P("pu.json")), StringComparison.OrdinalIgnoreCase);
+    }
+
     // ---- favorites ----
 
     private const string GoodFavorite = """{"placeId":10,"universeId":1,"name":"Good","thumbnailUrl":"","isDefault":false,"addedAt":"2026-01-01T00:00:00+00:00"}""";

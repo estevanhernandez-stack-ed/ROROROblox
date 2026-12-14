@@ -3963,6 +3963,9 @@ RoRoRo спрашивает про обводку кнопок только дл
   <data name="RobloxLine_More_Name_many" xml:space="preserve">
     <value>Ещё {0} уведомлений Roblox</value>
   </data>
+  <data name="SettingsPage_CheckPluginUpdates" xml:space="preserve">
+    <value>Проверять обновления установленных плагинов.</value>
+  </data>
   <data name="SettingsPage_RobloxFeeds" xml:space="preserve">
     <value>Показывать статус Roblox и активность в играх.</value>
   </data>

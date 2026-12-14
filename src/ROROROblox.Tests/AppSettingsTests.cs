@@ -402,6 +402,30 @@ public class AppSettingsTests : IDisposable
     }
 
     [Fact]
+    public async Task CheckPluginUpdates_DefaultsTrue_AndAV144FileWithNoSuchKey_ReadsTrue_AndRoundTripsOffAcrossInstances()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), $"rororo-cpu-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var path = Path.Combine(dir, "settings.json");
+            File.WriteAllText(path, """{"version":1,"robloxFeedsEnabled":false}""");
+            using (var first = new AppSettings(path))
+            {
+                Assert.True(await first.GetCheckPluginUpdatesAsync());
+                await first.SetCheckPluginUpdatesAsync(false);
+                Assert.False(await first.GetCheckPluginUpdatesAsync());
+            }
+            using var second = new AppSettings(path);
+            Assert.False(await second.GetCheckPluginUpdatesAsync());
+        }
+        finally
+        {
+            try { Directory.Delete(dir, recursive: true); } catch (IOException) { }
+        }
+    }
+
+    [Fact]
     public async Task AutoResetRobloxSignIn_DefaultsFalse_AndRoundTripsOnAcrossInstances()
     {
         {

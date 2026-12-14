@@ -15,6 +15,12 @@ public enum PluginUpdateOutcome
     Unreadable,
 }
 
+/// <summary>The seam the scheduler reads through, so a test supplies a stub and no request is ever made.</summary>
+public interface IPluginUpdateReader
+{
+    Task<PluginUpdateResult> CheckAsync(string pluginId, string installedVersion, string address, CancellationToken ct = default);
+}
+
 /// <param name="Outcome">One of the six outcomes.</param>
 /// <param name="SeenVersion">The version the address named, when the manifest was read and was this plugin.</param>
 public sealed record PluginUpdateResult(PluginUpdateOutcome Outcome, string? SeenVersion);
@@ -24,7 +30,7 @@ public sealed record PluginUpdateResult(PluginUpdateOutcome Outcome, string? See
 /// the capped bytes (<see cref="ManifestProbe"/>); the parse and every comparison live here. A failure
 /// is logged at Debug with the plugin id and the outcome, never the address.
 /// </summary>
-public sealed class PluginUpdateEvaluator
+public sealed class PluginUpdateEvaluator : IPluginUpdateReader
 {
     private readonly ManifestProbe _probe;
     private readonly Version _hostVersion;
