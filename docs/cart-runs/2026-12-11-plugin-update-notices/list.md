@@ -73,14 +73,14 @@ Stop classes: **go** needs nothing more than the word to start the list. **hold*
   What to build: the three changes to `docs/PRIVACY.md`; `docs/plugins/AUTHOR_GUIDE.md`; `PluginInstaller`'s header comment; `docs/features.md`, `docs/architecture.md`, `docs/decisions.md`, CLAUDE.md (the redirect exception; consent before replace). The listing's one privacy sentence in the six listing-copy sheets, held for the release's own listing pass. (S)
   Acceptance: Done when a grep for "Never auto-fetched" and "never polls" in `docs/PRIVACY.md` finds neither, each replaced by the sentence in the design; the hosts table and the stored-data table each have their row; the author guide says what makes an update noticeable.
   Verify: read the page against the code built in items 5 and 6: the cadence, the file names and the switch's label are the shipped ones.
-  Stop class: **hold** for question 5: the owner reads the privacy sentence and the reviewer paragraph before they are written into the tree.
+  Stop class: go. Question 5 answered 2026-12-13: the owner approved the drafts.
 
 - [ ] **10. The reviewer letter's paragraph**
   Spec ref: `design.md` > 9; `brief.md` > "The policy read"
   What to build: `docs/store/reviewer-letter-<version>.md` and its paste file, with the paragraph first. The live policy page is read again on the day, and the letter quotes nothing from it that has changed. (S)
   Acceptance: Done when the letter states the changed sentence before anything else, in the words the owner approved, and names what is unchanged.
   Verify: the letter's claims against the build: a network trace of a test run shows one GET of `manifest.json` per plugin and nothing else from the check.
-  Stop class: **stop**. The owner's wording, and question 4 (ask Microsoft first, or disclose and submit).
+  Stop class: go. The wording was approved 2026-12-13 and question 4 was answered (disclose and submit). Read the live policy page again on the day.
 
 - [ ] **11. The smoke shows the notice on the built package**
   Spec ref: `design.md` > 11, last row
@@ -110,7 +110,7 @@ Stop classes: **go** needs nothing more than the word to start the list. **hold*
   What to build: the reviewer paragraph's added sentence and the PRIVACY sentence, with items 9 and 10.
   Acceptance: Done when both read as in the design, in the words the owner approved.
   Verify: against the build of item 13.
-  Stop class: **hold** for question 5, with items 9 and 10.
+  Stop class: go. Approved with items 9 and 10, 2026-12-13.
 
 ## Not this run
 

@@ -96,3 +96,7 @@ Rulings on #362 that this run inherits:
 Still open:
 - **7. What else rides 1.45: answered.** The owner, 2026-12-13 8:13 PM: "ride along". Main's unreleased work since 1.44 (#357 the store-damage set-aside, #347, the smoke lanes) and PR #360 once merged ship in 1.45 with Now 3 and RequestInstall. No 1.44.x first. The reviewer letter therefore covers more than plugins: the plugin paragraph stays first, and the rest follows it.
 - The library plugin's own repo, name and spec are not part of this run. It ships after 1.45 is live.
+
+## Question 5 answered (2026-12-13, 8:55 PM)
+
+The owner read `design.md` sections 8, 9 and 13 on a review page and answered "approved". The privacy page changes, the listing sentence, the reviewer paragraph and the RequestInstall sentence go into the tree in those words. Items 9, 10 and 14 lose their question-5 hold. Item 10 keeps one step: the live policy page is read again on the day the letter is written.
