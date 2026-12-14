@@ -11,8 +11,12 @@ namespace ROROROblox.App.Plugins;
 /// SHA-verifies the zip, parses + validates the manifest (including required-capability
 /// presence check), stops any running instance of the plugin, then unpacks to
 /// <c>%LOCALAPPDATA%\ROROROblox\plugins\&lt;id&gt;\</c>.
-/// User-initiated only — the call originates from the plugin install dialog,
-/// never from auto-discovery or background polling. Store-policy 10.2.2 clean.
+/// Installs stay user-initiated: the call originates from the plugin install dialog or the Update
+/// click, never from auto-discovery. Store-policy 10.2.2 clean. The one request RoRoRo makes on its
+/// own is a re-read of <c>manifest.json</c> from the link a plugin was installed from, about once a
+/// day: <c>ROROROblox.Core.Plugins.ManifestProbe</c> does the read and <c>PluginUpdateScheduler</c>
+/// decides when. It downloads nothing else and installs nothing. Nothing is downloaded, replaced or
+/// stopped until the user answers the consent sheet.
 /// </summary>
 public sealed class PluginInstaller
 {
