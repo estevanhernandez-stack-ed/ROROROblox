@@ -12,6 +12,7 @@ The link: `https://apps.microsoft.com/detail/9NMJCS390KWB?cid=<id>`
 | `github-pages` | `docs/index.md`, the hero button and the Install section | added 2026-12-11, live when that merges |
 | `github-faq` | `docs/support/faq.md` | added 2026-12-11, live when that merges |
 | `youtube` | the video description (`docs/videos/youtube-1.36.md`) | written there; whether the posted description carries it was not checked |
+| `youtube-urtask` | the Ur Task walkthrough's description (upload sheet in the private ps99-ops repo, `docs/video/2026-12-13-walkthrough-youtube-upload.md`) | written 2026-12-13; the upload is the owner's |
 | `tiktok` | the hook clip's caption (`docs/videos/hook-cut/rororo-hook-script.md`) | written; the clip is the owner's post |
 | `discord` | clan release posts | **owed:** the posts are the owner's, and the template in the release playbook's Phase 8 does not carry one yet |
 | `hub` | the product page on 626labs.dev | **owed:** another repo |
