@@ -464,10 +464,10 @@
   "Plugin_CapabilityChip_other": "{0} Berechtigungen",
   "Plugin_Consent_HostEnforced": "RoRoRo setzt dies bei jedem Aufruf durch.",
   "Plugin_Consent_SystemLocal": "Läuft auf deinem Rechner — RoRoRo kann es nicht in einer Sandbox ausführen.",
-  "Plugin_CouldNotStartBanner": "{0} kann auf diesem PC nicht starten. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626 Labs.",
+  "Plugin_CouldNotStartBanner": "{0} kann auf diesem PC nicht starten. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626 Labs. Starten ist in der Zeile in der Liste.",
   "Plugin_Dup_Multi": "{0} Plugin-Ordner werden ignoriert, weil ein anderer Ordner bereits dieselbe ID deklariert ({1}). Ignoriert: {2}. Lösche die ungenutzten Kopien — meist sind es übrig gebliebene Sicherungsordner.",
   "Plugin_Dup_Single": "Zwei Ordner deklarieren das Plugin „{0}“. RoRoRo führt die Kopie in {1} aus und ignoriert {2}. Lösche die ungenutzte Kopie — meist ist es ein übrig gebliebener Sicherungsordner.",
-  "Plugin_Health_ClosedAtStartup": "Hat sich direkt nach dem Start selbst beendet.",
+  "Plugin_Health_ClosedAtStartup": "Hat sich direkt nach dem Start selbst beendet. Vielleicht läuft schon eine andere Kopie.",
   "Plugin_Health_CouldNotStart": "Konnte auf diesem PC nicht starten (Code {0}). Ein Neustart behebt das nicht.",
   "Plugin_Health_Crashed": "Abgestürzt (Code {0}).",
   "Plugin_Health_CrashedWhileStarting": "Beim Starten abgestürzt (Code {0}).",
@@ -477,7 +477,7 @@
   "Plugin_InstallFailed": "Installation fehlgeschlagen: {0}",
   "Plugin_InstalledRunning": "{0} installiert und läuft.",
   "Plugin_InstalledStartFailed": "{0} installiert — Start fehlgeschlagen: {1}",
-  "Plugin_KeepsFailingBanner": "{0} bricht beim Starten immer wieder ab. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626 Labs.",
+  "Plugin_KeepsFailingBanner": "{0} bricht beim Starten immer wieder ab. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626 Labs. Starten ist in der Zeile in der Liste.",
   "Plugin_LaunchFailed": "Start fehlgeschlagen: {0}",
   "Plugin_Launching": "{0} wird gestartet...",
   "Plugin_NeedsHost": "Benötigt RoRoRo {0}+",
@@ -1325,5 +1325,6 @@
   "SignInToast_Title": "Roblox hat die Anmeldung auf diesem PC abgelehnt (Fehler 403)",
   "SignInToast_Body": "Das Zurücksetzen der gespeicherten Roblox-Anmeldung hat das schon einmal behoben. Klicke hier, um RoRoRo zu öffnen, und klicke dann auf „{0}“.",
   "SettingsPage_AutoResetRobloxSignIn": "Roblox-Anmeldung automatisch zurücksetzen, wenn kein Spiel offen ist.",
-  "SettingsPage_AutoResetRobloxSignIn_Description": "Wenn Roblox die Anmeldung auf diesem PC ablehnt (Fehler 403) und kein Roblox-Fenster offen ist, schließt RoRoRo die Hintergrund-Clients von Roblox, legt die gespeicherte Anmeldedatei von Roblox beiseite und startet ohne Nachfrage erneut. Ist ein Spiel offen, fragt es zuerst."
+  "SettingsPage_AutoResetRobloxSignIn_Description": "Wenn Roblox die Anmeldung auf diesem PC ablehnt (Fehler 403) und kein Roblox-Fenster offen ist, schließt RoRoRo die Hintergrund-Clients von Roblox, legt die gespeicherte Anmeldedatei von Roblox beiseite und startet ohne Nachfrage erneut. Ist ein Spiel offen, fragt es zuerst.",
+  "Plugin_ClosedAtStartupBanner": "{0} hat sich direkt nach dem Start selbst beendet. Vielleicht läuft schon eine andere Kopie davon. Schließ diese, dann klick in der Zeile auf Starten."
 }

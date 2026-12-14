@@ -464,10 +464,10 @@
   "Plugin_CapabilityChip_other": "{0} permisos",
   "Plugin_Consent_HostEnforced": "RoRoRo lo aplica en cada llamada.",
   "Plugin_Consent_SystemLocal": "Se ejecuta en tu máquina: RoRoRo no puede aislarlo en un entorno protegido.",
-  "Plugin_CouldNotStartBanner": "{0} no puede iniciarse en este PC. Reiniciarlo no lo arreglará: envía tu registro de RoRoRo a 626 Labs.",
+  "Plugin_CouldNotStartBanner": "{0} no puede iniciarse en este PC. Reiniciarlo no lo arreglará: envía tu registro de RoRoRo a 626 Labs. Iniciar está en su fila de la lista.",
   "Plugin_Dup_Multi": "Se están ignorando {0} carpetas de plugins porque otra carpeta ya declara el mismo id ({1}). Ignoradas: {2}. Elimina las copias que no uses: suelen ser carpetas de copia de seguridad sobrantes.",
   "Plugin_Dup_Single": "Dos carpetas declaran el plugin \"{0}\". RoRoRo está usando la copia de {1} e ignorando {2}. Elimina la copia que no uses: suele ser una carpeta de copia de seguridad sobrante.",
-  "Plugin_Health_ClosedAtStartup": "Se cerró solo justo después de iniciarse.",
+  "Plugin_Health_ClosedAtStartup": "Se cerró solo justo después de iniciarse. Puede que ya haya otra copia en marcha.",
   "Plugin_Health_CouldNotStart": "No pudo iniciarse en este PC (código {0}). Reiniciarlo no lo arreglará.",
   "Plugin_Health_Crashed": "Falló (código {0}).",
   "Plugin_Health_CrashedWhileStarting": "Falló al iniciarse (código {0}).",
@@ -477,7 +477,7 @@
   "Plugin_InstallFailed": "Error al instalar: {0}",
   "Plugin_InstalledRunning": "{0} instalado y en ejecución.",
   "Plugin_InstalledStartFailed": "{0} instalado: error al iniciar: {1}",
-  "Plugin_KeepsFailingBanner": "{0} se detiene una y otra vez al iniciarse. Reiniciarlo no lo arreglará: envía tu registro de RoRoRo a 626 Labs.",
+  "Plugin_KeepsFailingBanner": "{0} se detiene una y otra vez al iniciarse. Reiniciarlo no lo arreglará: envía tu registro de RoRoRo a 626 Labs. Iniciar está en su fila de la lista.",
   "Plugin_LaunchFailed": "Error al iniciar: {0}",
   "Plugin_Launching": "Iniciando {0}...",
   "Plugin_NeedsHost": "Necesita RoRoRo {0}+",
@@ -1325,5 +1325,6 @@
   "SignInToast_Title": "Roblox rechazó el inicio de sesión en este PC (error 403)",
   "SignInToast_Body": "Restablecer el inicio de sesión guardado de Roblox ya lo ha solucionado antes. Haz clic aquí para abrir RoRoRo y luego pulsa \"{0}\".",
   "SettingsPage_AutoResetRobloxSignIn": "Restablecer el inicio de sesión de Roblox automáticamente cuando no haya ningún juego abierto.",
-  "SettingsPage_AutoResetRobloxSignIn_Description": "Cuando Roblox rechaza el inicio de sesión en este PC (error 403) y no hay ninguna ventana de Roblox abierta, RoRoRo cierra los clientes de Roblox en segundo plano, aparta el archivo de inicio de sesión guardado de Roblox y vuelve a iniciar sin preguntar. Con un juego abierto, pregunta primero."
+  "SettingsPage_AutoResetRobloxSignIn_Description": "Cuando Roblox rechaza el inicio de sesión en este PC (error 403) y no hay ninguna ventana de Roblox abierta, RoRoRo cierra los clientes de Roblox en segundo plano, aparta el archivo de inicio de sesión guardado de Roblox y vuelve a iniciar sin preguntar. Con un juego abierto, pregunta primero.",
+  "Plugin_ClosedAtStartupBanner": "{0} se cerró solo justo después de iniciarse. Puede que ya haya otra copia en marcha. Ciérrala y pulsa Iniciar en su fila."
 }

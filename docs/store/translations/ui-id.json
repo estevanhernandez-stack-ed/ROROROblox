@@ -464,10 +464,10 @@
   "Plugin_CapabilityChip_other": "{0} kemampuan",
   "Plugin_Consent_HostEnforced": "RoRoRo memberlakukan ini di setiap panggilan.",
   "Plugin_Consent_SystemLocal": "Berjalan di komputermu -- RoRoRo tidak bisa mengisolasinya.",
-  "Plugin_CouldNotStartBanner": "{0} tidak bisa berjalan di PC ini. Memulai ulang tidak akan memperbaikinya: kirim log RoRoRo-mu ke 626 Labs.",
+  "Plugin_CouldNotStartBanner": "{0} tidak bisa berjalan di PC ini. Memulai ulang tidak akan memperbaikinya: kirim log RoRoRo-mu ke 626 Labs. Tombol Luncurkan ada di barisnya dalam daftar.",
   "Plugin_Dup_Multi": "{0} folder plugin diabaikan karena folder lain sudah mendeklarasikan id yang sama ({1}). Diabaikan: {2}. Hapus salinan yang tidak dipakai — biasanya itu folder cadangan yang tertinggal.",
   "Plugin_Dup_Single": "Dua folder mendeklarasikan plugin \"{0}\". RoRoRo menjalankan salinan di {1} dan mengabaikan {2}. Hapus salinan yang tidak dipakai — biasanya itu folder cadangan yang tertinggal.",
-  "Plugin_Health_ClosedAtStartup": "Tertutup sendiri tepat setelah dimulai.",
+  "Plugin_Health_ClosedAtStartup": "Tertutup sendiri tepat setelah dimulai. Salinan lain mungkin sudah berjalan.",
   "Plugin_Health_CouldNotStart": "Tidak bisa berjalan di PC ini (kode {0}). Memulai ulang tidak akan memperbaikinya.",
   "Plugin_Health_Crashed": "Crash (kode {0}).",
   "Plugin_Health_CrashedWhileStarting": "Crash saat dimulai (kode {0}).",
@@ -477,7 +477,7 @@
   "Plugin_InstallFailed": "Instalasi gagal: {0}",
   "Plugin_InstalledRunning": "{0} terinstal dan berjalan.",
   "Plugin_InstalledStartFailed": "{0} terinstal — gagal dimulai: {1}",
-  "Plugin_KeepsFailingBanner": "{0} terus berhenti saat dimulai. Memulai ulang tidak akan memperbaikinya: kirim log RoRoRo-mu ke 626 Labs.",
+  "Plugin_KeepsFailingBanner": "{0} terus berhenti saat dimulai. Memulai ulang tidak akan memperbaikinya: kirim log RoRoRo-mu ke 626 Labs. Tombol Luncurkan ada di barisnya dalam daftar.",
   "Plugin_LaunchFailed": "Peluncuran gagal: {0}",
   "Plugin_Launching": "Meluncurkan {0}...",
   "Plugin_NeedsHost": "Butuh RoRoRo {0}+",
@@ -1325,5 +1325,6 @@
   "SignInToast_Title": "Roblox menolak login di PC ini (Error 403)",
   "SignInToast_Body": "Mereset login tersimpan milik Roblox pernah memperbaikinya. Klik di sini untuk membuka RoRoRo, lalu tekan \"{0}\".",
   "SettingsPage_AutoResetRobloxSignIn": "Reset login Roblox secara otomatis saat tidak ada game yang terbuka.",
-  "SettingsPage_AutoResetRobloxSignIn_Description": "Saat Roblox menolak login di PC ini (Error 403) dan tidak ada jendela Roblox yang terbuka, RoRoRo menutup klien Roblox di latar belakang, menyisihkan file login tersimpan milik Roblox, lalu meluncurkan lagi tanpa bertanya. Kalau ada game yang terbuka, RoRoRo bertanya dulu."
+  "SettingsPage_AutoResetRobloxSignIn_Description": "Saat Roblox menolak login di PC ini (Error 403) dan tidak ada jendela Roblox yang terbuka, RoRoRo menutup klien Roblox di latar belakang, menyisihkan file login tersimpan milik Roblox, lalu meluncurkan lagi tanpa bertanya. Kalau ada game yang terbuka, RoRoRo bertanya dulu.",
+  "Plugin_ClosedAtStartupBanner": "{0} tertutup sendiri tepat setelah dimulai. Salinan lain mungkin sudah berjalan. Tutup salinan itu, lalu tekan Luncurkan di barisnya."
 }

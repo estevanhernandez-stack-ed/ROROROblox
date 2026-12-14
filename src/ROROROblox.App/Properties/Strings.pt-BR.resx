@@ -3700,7 +3700,7 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
     <value>Travou ao iniciar (código {0}).</value>
   </data>
   <data name="Plugin_Health_ClosedAtStartup" xml:space="preserve">
-    <value>Fechou sozinho logo depois de iniciar.</value>
+    <value>Fechou sozinho logo depois de iniciar. Outra cópia pode já estar rodando.</value>
   </data>
   <data name="Plugin_Health_Crashed" xml:space="preserve">
     <value>Travou (código {0}).</value>
@@ -3708,11 +3708,14 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
   <data name="Plugin_Health_Stopped" xml:space="preserve">
     <value>Parado.</value>
   </data>
+  <data name="Plugin_ClosedAtStartupBanner" xml:space="preserve">
+    <value>{0} fechou sozinho logo depois de iniciar. Outra cópia dele pode já estar rodando. Feche essa e aperte Iniciar na linha dele.</value>
+  </data>
   <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
-    <value>{0} não consegue iniciar neste PC. Reiniciar não vai resolver: mande o seu log do RoRoRo para a 626 Labs.</value>
+    <value>{0} não consegue iniciar neste PC. Reiniciar não vai resolver: mande o seu log do RoRoRo para a 626 Labs. Iniciar fica na linha dele na lista.</value>
   </data>
   <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
-    <value>{0} continua parando ao iniciar. Reiniciar não vai resolver: mande o seu log do RoRoRo para a 626 Labs.</value>
+    <value>{0} continua parando ao iniciar. Reiniciar não vai resolver: mande o seu log do RoRoRo para a 626 Labs. Iniciar fica na linha dele na lista.</value>
   </data>
   <data name="Library_Box_Placeholder" xml:space="preserve">
     <value>Pesquise seus jogos ou cole um link do Roblox</value>

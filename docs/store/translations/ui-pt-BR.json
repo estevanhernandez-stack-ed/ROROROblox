@@ -464,10 +464,10 @@
   "Plugin_CapabilityChip_other": "{0} capacidades",
   "Plugin_Consent_HostEnforced": "O RoRoRo impõe isso em cada chamada.",
   "Plugin_Consent_SystemLocal": "Roda na sua máquina -- o RoRoRo não consegue isolá-lo em sandbox.",
-  "Plugin_CouldNotStartBanner": "{0} não consegue iniciar neste PC. Reiniciar não vai resolver: mande o seu log do RoRoRo para a 626 Labs.",
+  "Plugin_CouldNotStartBanner": "{0} não consegue iniciar neste PC. Reiniciar não vai resolver: mande o seu log do RoRoRo para a 626 Labs. Iniciar fica na linha dele na lista.",
   "Plugin_Dup_Multi": "{0} pastas de plugin estão sendo ignoradas porque outra pasta já declara o mesmo id ({1}). Ignoradas: {2}. Exclua as cópias não usadas — geralmente são pastas de backup que sobraram.",
   "Plugin_Dup_Single": "Duas pastas declaram o plugin \"{0}\". O RoRoRo está rodando a cópia em {1} e ignorando {2}. Exclua a cópia não usada — geralmente é uma pasta de backup que sobrou.",
-  "Plugin_Health_ClosedAtStartup": "Fechou sozinho logo depois de iniciar.",
+  "Plugin_Health_ClosedAtStartup": "Fechou sozinho logo depois de iniciar. Outra cópia pode já estar rodando.",
   "Plugin_Health_CouldNotStart": "Não conseguiu iniciar neste PC (código {0}). Reiniciar não vai resolver.",
   "Plugin_Health_Crashed": "Travou (código {0}).",
   "Plugin_Health_CrashedWhileStarting": "Travou ao iniciar (código {0}).",
@@ -477,7 +477,7 @@
   "Plugin_InstallFailed": "Falha na instalação: {0}",
   "Plugin_InstalledRunning": "{0} instalado e em execução.",
   "Plugin_InstalledStartFailed": "{0} instalado — falha ao iniciar: {1}",
-  "Plugin_KeepsFailingBanner": "{0} continua parando ao iniciar. Reiniciar não vai resolver: mande o seu log do RoRoRo para a 626 Labs.",
+  "Plugin_KeepsFailingBanner": "{0} continua parando ao iniciar. Reiniciar não vai resolver: mande o seu log do RoRoRo para a 626 Labs. Iniciar fica na linha dele na lista.",
   "Plugin_LaunchFailed": "Falha ao iniciar: {0}",
   "Plugin_Launching": "Iniciando {0}...",
   "Plugin_NeedsHost": "Requer RoRoRo {0}+",
@@ -1325,5 +1325,6 @@
   "SignInToast_Title": "O Roblox recusou o login neste PC (erro 403)",
   "SignInToast_Body": "Redefinir o login salvo do Roblox já resolveu isso antes. Clique aqui para abrir o RoRoRo e depois clique em \"{0}\".",
   "SettingsPage_AutoResetRobloxSignIn": "Redefinir o login do Roblox automaticamente quando nenhum jogo estiver aberto.",
-  "SettingsPage_AutoResetRobloxSignIn_Description": "Quando o Roblox recusa o login neste PC (erro 403) e nenhuma janela do Roblox está aberta, o RoRoRo fecha os clientes do Roblox em segundo plano, separa o arquivo de login salvo do Roblox e inicia de novo sem perguntar. Com um jogo aberto, ele pergunta primeiro."
+  "SettingsPage_AutoResetRobloxSignIn_Description": "Quando o Roblox recusa o login neste PC (erro 403) e nenhuma janela do Roblox está aberta, o RoRoRo fecha os clientes do Roblox em segundo plano, separa o arquivo de login salvo do Roblox e inicia de novo sem perguntar. Com um jogo aberto, ele pergunta primeiro.",
+  "Plugin_ClosedAtStartupBanner": "{0} fechou sozinho logo depois de iniciar. Outra cópia dele pode já estar rodando. Feche essa e aperte Iniciar na linha dele."
 }

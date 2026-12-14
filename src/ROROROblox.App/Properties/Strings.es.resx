@@ -3700,7 +3700,7 @@ Las alertas llegarán a ese servidor, y también a tu teléfono, siempre que ten
     <value>Falló al iniciarse (código {0}).</value>
   </data>
   <data name="Plugin_Health_ClosedAtStartup" xml:space="preserve">
-    <value>Se cerró solo justo después de iniciarse.</value>
+    <value>Se cerró solo justo después de iniciarse. Puede que ya haya otra copia en marcha.</value>
   </data>
   <data name="Plugin_Health_Crashed" xml:space="preserve">
     <value>Falló (código {0}).</value>
@@ -3708,11 +3708,14 @@ Las alertas llegarán a ese servidor, y también a tu teléfono, siempre que ten
   <data name="Plugin_Health_Stopped" xml:space="preserve">
     <value>Detenido.</value>
   </data>
+  <data name="Plugin_ClosedAtStartupBanner" xml:space="preserve">
+    <value>{0} se cerró solo justo después de iniciarse. Puede que ya haya otra copia en marcha. Ciérrala y pulsa Iniciar en su fila.</value>
+  </data>
   <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
-    <value>{0} no puede iniciarse en este PC. Reiniciarlo no lo arreglará: envía tu registro de RoRoRo a 626 Labs.</value>
+    <value>{0} no puede iniciarse en este PC. Reiniciarlo no lo arreglará: envía tu registro de RoRoRo a 626 Labs. Iniciar está en su fila de la lista.</value>
   </data>
   <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
-    <value>{0} se detiene una y otra vez al iniciarse. Reiniciarlo no lo arreglará: envía tu registro de RoRoRo a 626 Labs.</value>
+    <value>{0} se detiene una y otra vez al iniciarse. Reiniciarlo no lo arreglará: envía tu registro de RoRoRo a 626 Labs. Iniciar está en su fila de la lista.</value>
   </data>
   <data name="Library_Box_Placeholder" xml:space="preserve">
     <value>Busca tus juegos o pega un enlace de Roblox</value>

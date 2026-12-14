@@ -3700,7 +3700,7 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
     <value>Beim Starten abgestürzt (Code {0}).</value>
   </data>
   <data name="Plugin_Health_ClosedAtStartup" xml:space="preserve">
-    <value>Hat sich direkt nach dem Start selbst beendet.</value>
+    <value>Hat sich direkt nach dem Start selbst beendet. Vielleicht läuft schon eine andere Kopie.</value>
   </data>
   <data name="Plugin_Health_Crashed" xml:space="preserve">
     <value>Abgestürzt (Code {0}).</value>
@@ -3708,11 +3708,14 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   <data name="Plugin_Health_Stopped" xml:space="preserve">
     <value>Gestoppt.</value>
   </data>
+  <data name="Plugin_ClosedAtStartupBanner" xml:space="preserve">
+    <value>{0} hat sich direkt nach dem Start selbst beendet. Vielleicht läuft schon eine andere Kopie davon. Schließ diese, dann klick in der Zeile auf Starten.</value>
+  </data>
   <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
-    <value>{0} kann auf diesem PC nicht starten. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626 Labs.</value>
+    <value>{0} kann auf diesem PC nicht starten. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626 Labs. Starten ist in der Zeile in der Liste.</value>
   </data>
   <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
-    <value>{0} bricht beim Starten immer wieder ab. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626 Labs.</value>
+    <value>{0} bricht beim Starten immer wieder ab. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626 Labs. Starten ist in der Zeile in der Liste.</value>
   </data>
   <data name="Library_Box_Placeholder" xml:space="preserve">
     <value>Spiele durchsuchen oder Roblox-Link einfügen</value>

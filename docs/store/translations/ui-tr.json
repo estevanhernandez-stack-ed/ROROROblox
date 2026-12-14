@@ -464,10 +464,10 @@
   "Plugin_CapabilityChip_other": "{0} yetki",
   "Plugin_Consent_HostEnforced": "RoRoRo bunu her çağrıda uygular.",
   "Plugin_Consent_SystemLocal": "Makinende çalışır -- RoRoRo bunu izole edemez.",
-  "Plugin_CouldNotStartBanner": "{0} bu PC'de başlatılamıyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder.",
+  "Plugin_CouldNotStartBanner": "{0} bu PC'de başlatılamıyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder. Başlat, listedeki satırında.",
   "Plugin_Dup_Multi": "{0} eklenti klasörü yok sayılıyor, çünkü başka bir klasör aynı kimliği ({1}) zaten tanımlıyor. Yok sayılanlar: {2}. Kullanmadığın kopyaları sil, genelde artakalan yedek klasörlerdir.",
   "Plugin_Dup_Single": "İki klasör \"{0}\" eklentisini tanımlıyor. RoRoRo {1} içindeki kopyayı çalıştırıyor, {2} içindekini yok sayıyor. Kullanmadığın kopyayı sil, genelde artakalan bir yedek klasörüdür.",
-  "Plugin_Health_ClosedAtStartup": "Başladıktan hemen sonra kendi kendine kapandı.",
+  "Plugin_Health_ClosedAtStartup": "Başladıktan hemen sonra kendi kendine kapandı. Başka bir kopyası zaten çalışıyor olabilir.",
   "Plugin_Health_CouldNotStart": "Bu PC'de başlatılamadı (kod {0}). Yeniden başlatmak çözmez.",
   "Plugin_Health_Crashed": "Çöktü (kod {0}).",
   "Plugin_Health_CrashedWhileStarting": "Başlarken çöktü (kod {0}).",
@@ -477,7 +477,7 @@
   "Plugin_InstallFailed": "Yükleme başarısız: {0}",
   "Plugin_InstalledRunning": "{0} yüklendi ve çalışıyor.",
   "Plugin_InstalledStartFailed": "{0} yüklendi, başlatılamadı: {1}",
-  "Plugin_KeepsFailingBanner": "{0} başlarken sürekli duruyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder.",
+  "Plugin_KeepsFailingBanner": "{0} başlarken sürekli duruyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder. Başlat, listedeki satırında.",
   "Plugin_LaunchFailed": "Başlatma başarısız: {0}",
   "Plugin_Launching": "{0} başlatılıyor...",
   "Plugin_NeedsHost": "RoRoRo {0}+ gerekli",
@@ -1325,5 +1325,6 @@
   "SignInToast_Title": "Roblox bu bilgisayarda girişi reddetti (403 hatası)",
   "SignInToast_Body": "Roblox'un kayıtlı girişini sıfırlamak bunu daha önce düzeltti. RoRoRo'yu açmak için buraya tıkla, ardından \"{0}\" düğmesine bas.",
   "SettingsPage_AutoResetRobloxSignIn": "Hiçbir oyun açık değilken Roblox girişini otomatik olarak sıfırla.",
-  "SettingsPage_AutoResetRobloxSignIn_Description": "Roblox bu bilgisayarda girişi reddettiğinde (403 hatası) ve hiçbir Roblox penceresi açık olmadığında RoRoRo, Roblox'un arka plandaki istemcilerini kapatır, Roblox'un kayıtlı giriş dosyasını kenara alır ve sormadan yeniden başlatır. Açık bir oyun varsa önce sorar."
+  "SettingsPage_AutoResetRobloxSignIn_Description": "Roblox bu bilgisayarda girişi reddettiğinde (403 hatası) ve hiçbir Roblox penceresi açık olmadığında RoRoRo, Roblox'un arka plandaki istemcilerini kapatır, Roblox'un kayıtlı giriş dosyasını kenara alır ve sormadan yeniden başlatır. Açık bir oyun varsa önce sorar.",
+  "Plugin_ClosedAtStartupBanner": "{0} başladıktan hemen sonra kendi kendine kapandı. Başka bir kopyası zaten çalışıyor olabilir. Onu kapat, sonra satırındaki Başlat'a bas."
 }
