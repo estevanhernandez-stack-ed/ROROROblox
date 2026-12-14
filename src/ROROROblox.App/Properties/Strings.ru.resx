@@ -3700,7 +3700,7 @@ RoRoRo спрашивает про обводку кнопок только дл
     <value>Аварийно завершился при запуске (код {0}).</value>
   </data>
   <data name="Plugin_Health_ClosedAtStartup" xml:space="preserve">
-    <value>Закрылся сам сразу после запуска.</value>
+    <value>Закрылся сам сразу после запуска. Возможно, уже работает другая копия.</value>
   </data>
   <data name="Plugin_Health_Crashed" xml:space="preserve">
     <value>Аварийно завершился (код {0}).</value>
@@ -3708,11 +3708,14 @@ RoRoRo спрашивает про обводку кнопок только дл
   <data name="Plugin_Health_Stopped" xml:space="preserve">
     <value>Остановлен.</value>
   </data>
+  <data name="Plugin_ClosedAtStartupBanner" xml:space="preserve">
+    <value>{0} закрылся сам сразу после запуска. Возможно, уже работает другая его копия. Закройте её и нажмите «Запустить» в его строке.</value>
+  </data>
   <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
-    <value>{0} не может запуститься на этом ПК. Перезапуск не поможет: отправьте журнал RoRoRo в 626 Labs.</value>
+    <value>{0} не может запуститься на этом ПК. Перезапуск не поможет: отправьте журнал RoRoRo в 626 Labs. Кнопка «Запустить» есть в его строке в списке.</value>
   </data>
   <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
-    <value>{0} раз за разом останавливается при запуске. Перезапуск не поможет: отправьте журнал RoRoRo в 626 Labs.</value>
+    <value>{0} раз за разом останавливается при запуске. Перезапуск не поможет: отправьте журнал RoRoRo в 626 Labs. Кнопка «Запустить» есть в его строке в списке.</value>
   </data>
   <data name="Library_Box_Placeholder" xml:space="preserve">
     <value>Ищите свои игры или вставьте ссылку Roblox</value>

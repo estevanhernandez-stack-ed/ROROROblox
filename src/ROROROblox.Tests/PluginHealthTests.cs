@@ -173,6 +173,54 @@ public class PluginHealthTests : IDisposable
     }
 
     [Fact]
+    public async Task ExitsWithCodeZeroRightAfterStarting_NeverRaiseTheKeepsStoppingBanner()
+    {
+        // Exit 0 inside the window is a second copy handing off, not a crash. Counting it told
+        // people "keeps stopping" and "send your log" for a plugin that was already running.
+        var (vm, _) = await PageAsync(dieWith: 0);
+        var row = vm.Plugins.Single();
+
+        for (var i = 0; i < PluginsViewModel.StartupFailureLimit + 1; i++)
+        {
+            await vm.LaunchPluginAsync(row);
+
+            Assert.Contains("closed itself", vm.StatusBanner);
+            Assert.Contains("Another copy", vm.StatusBanner);
+            Assert.DoesNotContain("keeps stopping", vm.StatusBanner);
+            Assert.False(vm.BannerIsRestartable, "pressing Restart would repeat the same exit");
+        }
+
+        Assert.Contains("Another copy", row.HealthLine);
+    }
+
+    [Fact]
+    public async Task ExitsWithANonZeroCodeRightAfterStarting_StillRaiseTheKeepsStoppingBanner()
+    {
+        var (vm, _) = await PageAsync(dieWith: unchecked((int)0xE0434352));
+        var row = vm.Plugins.Single();
+
+        await vm.LaunchPluginAsync(row);
+        for (var i = 1; i < PluginsViewModel.StartupFailureLimit; i++) vm.RestartCommand.Execute(null);
+
+        Assert.Contains("keeps stopping", vm.StatusBanner);
+        Assert.False(vm.BannerIsRestartable);
+    }
+
+    [Fact]
+    public async Task TheBannersWithNoRestartButton_SayWhereLaunchIs()
+    {
+        var (vm, _) = await PageAsync(dieWith: unchecked((int)0x80008085));
+        await vm.LaunchPluginAsync(vm.Plugins.Single());
+        Assert.Contains("Launch is on its row", vm.StatusBanner);
+
+        var (vm2, _) = await PageAsync(dieWith: unchecked((int)0xE0434352));
+        var row2 = vm2.Plugins.Single();
+        await vm2.LaunchPluginAsync(row2);
+        for (var i = 1; i < PluginsViewModel.StartupFailureLimit; i++) vm2.RestartCommand.Execute(null);
+        Assert.Contains("Launch is on its row", vm2.StatusBanner);
+    }
+
+    [Fact]
     public async Task ARestartThatDiesAtOnce_KeepsTheExitBannerRatherThanSayingRestarted()
     {
         var (vm, _) = await PageAsync(dieWith: unchecked((int)0xE0434352));

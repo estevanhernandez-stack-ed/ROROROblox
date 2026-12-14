@@ -3700,7 +3700,7 @@ Les alertes arriveront sur ce serveur — sur votre téléphone aussi, tant que 
     <value>Plantage au démarrage (code {0}).</value>
   </data>
   <data name="Plugin_Health_ClosedAtStartup" xml:space="preserve">
-    <value>Fermé tout seul juste après le démarrage.</value>
+    <value>Fermé tout seul juste après le démarrage. Une autre copie tourne peut-être déjà.</value>
   </data>
   <data name="Plugin_Health_Crashed" xml:space="preserve">
     <value>Plantage (code {0}).</value>
@@ -3708,11 +3708,14 @@ Les alertes arriveront sur ce serveur — sur votre téléphone aussi, tant que 
   <data name="Plugin_Health_Stopped" xml:space="preserve">
     <value>Arrêté.</value>
   </data>
+  <data name="Plugin_ClosedAtStartupBanner" xml:space="preserve">
+    <value>{0} s'est fermé tout seul juste après le démarrage. Une autre copie tourne peut-être déjà. Fermez-la, puis cliquez sur Lancer sur sa ligne.</value>
+  </data>
   <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
-    <value>{0} ne peut pas démarrer sur ce PC. Un redémarrage n'y changera rien : envoyez votre journal RoRoRo à 626 Labs.</value>
+    <value>{0} ne peut pas démarrer sur ce PC. Un redémarrage n'y changera rien : envoyez votre journal RoRoRo à 626 Labs. Lancer se trouve sur sa ligne dans la liste.</value>
   </data>
   <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
-    <value>{0} s'arrête à chaque démarrage. Un redémarrage n'y changera rien : envoyez votre journal RoRoRo à 626 Labs.</value>
+    <value>{0} s'arrête à chaque démarrage. Un redémarrage n'y changera rien : envoyez votre journal RoRoRo à 626 Labs. Lancer se trouve sur sa ligne dans la liste.</value>
   </data>
   <data name="Library_Box_Placeholder" xml:space="preserve">
     <value>Cherchez vos jeux ou collez un lien Roblox</value>

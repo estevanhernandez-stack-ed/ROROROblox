@@ -464,10 +464,10 @@
   "Plugin_CapabilityChip_other": "{0} capacités",
   "Plugin_Consent_HostEnforced": "RoRoRo applique ceci à chaque appel.",
   "Plugin_Consent_SystemLocal": "S'exécute sur votre machine -- RoRoRo ne peut pas l'isoler.",
-  "Plugin_CouldNotStartBanner": "{0} ne peut pas démarrer sur ce PC. Un redémarrage n'y changera rien : envoyez votre journal RoRoRo à 626 Labs.",
+  "Plugin_CouldNotStartBanner": "{0} ne peut pas démarrer sur ce PC. Un redémarrage n'y changera rien : envoyez votre journal RoRoRo à 626 Labs. Lancer se trouve sur sa ligne dans la liste.",
   "Plugin_Dup_Multi": "{0} dossiers de plugins sont ignorés car un autre dossier déclare déjà le même id ({1}). Ignorés : {2}. Supprimez les copies inutilisées — ce sont généralement des dossiers de sauvegarde résiduels.",
   "Plugin_Dup_Single": "Deux dossiers déclarent le plugin « {0} ». RoRoRo exécute la copie dans {1} et ignore {2}. Supprimez la copie inutilisée — c'est généralement un dossier de sauvegarde résiduel.",
-  "Plugin_Health_ClosedAtStartup": "Fermé tout seul juste après le démarrage.",
+  "Plugin_Health_ClosedAtStartup": "Fermé tout seul juste après le démarrage. Une autre copie tourne peut-être déjà.",
   "Plugin_Health_CouldNotStart": "Impossible de démarrer sur ce PC (code {0}). Un redémarrage n'y changera rien.",
   "Plugin_Health_Crashed": "Plantage (code {0}).",
   "Plugin_Health_CrashedWhileStarting": "Plantage au démarrage (code {0}).",
@@ -477,7 +477,7 @@
   "Plugin_InstallFailed": "Échec de l'installation : {0}",
   "Plugin_InstalledRunning": "{0} installé et en cours d'exécution.",
   "Plugin_InstalledStartFailed": "{0} installé — échec du démarrage : {1}",
-  "Plugin_KeepsFailingBanner": "{0} s'arrête à chaque démarrage. Un redémarrage n'y changera rien : envoyez votre journal RoRoRo à 626 Labs.",
+  "Plugin_KeepsFailingBanner": "{0} s'arrête à chaque démarrage. Un redémarrage n'y changera rien : envoyez votre journal RoRoRo à 626 Labs. Lancer se trouve sur sa ligne dans la liste.",
   "Plugin_LaunchFailed": "Échec du lancement : {0}",
   "Plugin_Launching": "Lancement de {0}...",
   "Plugin_NeedsHost": "Nécessite RoRoRo {0}+",
@@ -1325,5 +1325,6 @@
   "SignInToast_Title": "Roblox a refusé la connexion sur ce PC (erreur 403)",
   "SignInToast_Body": "Réinitialiser la connexion enregistrée de Roblox a déjà permis de régler ce problème. Cliquez ici pour ouvrir RoRoRo, puis cliquez sur « {0} ».",
   "SettingsPage_AutoResetRobloxSignIn": "Réinitialiser automatiquement la connexion de Roblox quand aucun jeu n'est ouvert.",
-  "SettingsPage_AutoResetRobloxSignIn_Description": "Quand Roblox refuse la connexion sur ce PC (erreur 403) et qu'aucune fenêtre Roblox n'est ouverte, RoRoRo ferme les clients Roblox en arrière-plan, met de côté le fichier de connexion enregistré de Roblox et relance sans demander. Si un jeu est ouvert, il demande d'abord."
+  "SettingsPage_AutoResetRobloxSignIn_Description": "Quand Roblox refuse la connexion sur ce PC (erreur 403) et qu'aucune fenêtre Roblox n'est ouverte, RoRoRo ferme les clients Roblox en arrière-plan, met de côté le fichier de connexion enregistré de Roblox et relance sans demander. Si un jeu est ouvert, il demande d'abord.",
+  "Plugin_ClosedAtStartupBanner": "{0} s'est fermé tout seul juste après le démarrage. Une autre copie tourne peut-être déjà. Fermez-la, puis cliquez sur Lancer sur sa ligne."
 }

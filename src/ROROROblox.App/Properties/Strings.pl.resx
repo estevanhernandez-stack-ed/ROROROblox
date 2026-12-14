@@ -3700,7 +3700,7 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
     <value>Awaria podczas uruchamiania (kod {0}).</value>
   </data>
   <data name="Plugin_Health_ClosedAtStartup" xml:space="preserve">
-    <value>Działanie zakończyło się zaraz po uruchomieniu.</value>
+    <value>Działanie zakończyło się zaraz po uruchomieniu. Inna kopia może już działać.</value>
   </data>
   <data name="Plugin_Health_Crashed" xml:space="preserve">
     <value>Awaria (kod {0}).</value>
@@ -3708,11 +3708,14 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
   <data name="Plugin_Health_Stopped" xml:space="preserve">
     <value>Zatrzymano.</value>
   </data>
+  <data name="Plugin_ClosedAtStartupBanner" xml:space="preserve">
+    <value>{0} zakończył działanie zaraz po uruchomieniu. Inna jego kopia może już działać. Zamknij ją, a potem naciśnij Uruchom w jego wierszu.</value>
+  </data>
   <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
-    <value>Nie można uruchomić {0} na tym komputerze. Ponowne uruchomienie tego nie naprawi: wyślij swój log RoRoRo do 626 Labs.</value>
+    <value>Nie można uruchomić {0} na tym komputerze. Ponowne uruchomienie tego nie naprawi: wyślij swój log RoRoRo do 626 Labs. Przycisk Uruchom jest w jego wierszu na liście.</value>
   </data>
   <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
-    <value>{0} raz po raz przerywa działanie przy uruchamianiu. Ponowne uruchomienie tego nie naprawi: wyślij swój log RoRoRo do 626 Labs.</value>
+    <value>{0} raz po raz przerywa działanie przy uruchamianiu. Ponowne uruchomienie tego nie naprawi: wyślij swój log RoRoRo do 626 Labs. Przycisk Uruchom jest w jego wierszu na liście.</value>
   </data>
   <data name="Library_Box_Placeholder" xml:space="preserve">
     <value>Szukaj w swoich grach lub wklej link Roblox</value>

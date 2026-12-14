@@ -511,7 +511,7 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
             }
 
             var failuresInWindow = 0;
-            if (kind is PluginExitKind.CouldNotStart or PluginExitKind.CrashedWhileStarting or PluginExitKind.ClosedAtStartup)
+            if (kind is PluginExitKind.CouldNotStart or PluginExitKind.CrashedWhileStarting)
             {
                 var now = DateTime.UtcNow;
                 if (!_startupFailures.TryGetValue(pluginId, out var times))
@@ -532,6 +532,13 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
             {
                 _bannerPluginId = null;
                 StatusBanner = Loc.Format("Plugin_KeepsFailingBanner", displayName);
+            }
+            else if (kind == PluginExitKind.ClosedAtStartup)
+            {
+                // Exit 0 right after starting is a second copy handing off, not a crash. It is not
+                // counted, and Restart would repeat the same exit, so the banner offers none.
+                _bannerPluginId = null;
+                StatusBanner = Loc.Format("Plugin_ClosedAtStartupBanner", displayName);
             }
             else
             {

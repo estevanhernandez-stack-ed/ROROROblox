@@ -3700,7 +3700,7 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
     <value>Başlarken çöktü (kod {0}).</value>
   </data>
   <data name="Plugin_Health_ClosedAtStartup" xml:space="preserve">
-    <value>Başladıktan hemen sonra kendi kendine kapandı.</value>
+    <value>Başladıktan hemen sonra kendi kendine kapandı. Başka bir kopyası zaten çalışıyor olabilir.</value>
   </data>
   <data name="Plugin_Health_Crashed" xml:space="preserve">
     <value>Çöktü (kod {0}).</value>
@@ -3708,11 +3708,14 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
   <data name="Plugin_Health_Stopped" xml:space="preserve">
     <value>Durdu.</value>
   </data>
+  <data name="Plugin_ClosedAtStartupBanner" xml:space="preserve">
+    <value>{0} başladıktan hemen sonra kendi kendine kapandı. Başka bir kopyası zaten çalışıyor olabilir. Onu kapat, sonra satırındaki Başlat'a bas.</value>
+  </data>
   <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
-    <value>{0} bu PC'de başlatılamıyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder.</value>
+    <value>{0} bu PC'de başlatılamıyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder. Başlat, listedeki satırında.</value>
   </data>
   <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
-    <value>{0} başlarken sürekli duruyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder.</value>
+    <value>{0} başlarken sürekli duruyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder. Başlat, listedeki satırında.</value>
   </data>
   <data name="Library_Box_Placeholder" xml:space="preserve">
     <value>Oyunlarında ara ya da bir Roblox bağlantısı yapıştır</value>
