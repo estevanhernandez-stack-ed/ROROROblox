@@ -22,10 +22,14 @@ to install another plugin by its link; the app then shows its own consent
 sheet for that plugin, and nothing installs without the user's click.
 
 Unchanged: the Store edition ships no plugin catalog and no discovery
-surface. It never reads a curated list from a server and never contacts an
-address the user did not paste. Plugins are separate programs the user
-chooses, verified against the author's SHA-256 before extraction, run
-out-of-process, and limited to the capabilities the user grants.
+surface. It never reads a curated list from a server. It contacts only
+addresses the user pasted, with one exception: when a plugin the user
+granted that right asks to install another plugin, the app reads that
+plugin's manifest.json from the link it was given, so the consent sheet can
+list what it asks for. Nothing else is fetched until the user clicks
+Install. Plugins are separate programs the user chooses, verified against
+the author's SHA-256 before extraction, run out-of-process, and limited to
+the capabilities the user grants.
 
 To see it: Plugins > paste a plugin's link > Install. The daily read needs a
 newer release at that link to show anything; the manifest request is visible
@@ -34,8 +38,9 @@ in any network trace as a GET of manifest.json from the pasted address.
 RoRoRo is a launcher that runs several Roblox clients side by side, each
 signed in as a different account the user saved. This is v1.45.0.0.
 Certification last saw v1.44.0.0, so this is one version's delta: the plugin
-update notice above, two plugin fixes, and one change to how the app treats
-a damaged data file. No new capability, and no input sent to any window.
+update notice and the install request above, two plugin fixes, and one
+change to how the app treats a damaged data file. One new plugin
+capability, described above, and no input sent to any window.
 
 1. WHAT ELSE CHANGED
 
@@ -76,10 +81,13 @@ variant exists in the code and is off in this build.
 
 Measured against the v1.44.0.0 tag on the 1.45 tree, not assumed:
 
-  - Package.appxmanifest, plugin_contract.proto and both NativeMethods.txt:
-    unchanged. No capability, consent prompt or RPC.
+  - plugin_contract.proto gains one RPC, RequestInstall, behind one new
+    capability the user grants on the consent sheet. Package.appxmanifest
+    and both NativeMethods.txt are unchanged.
   - Network: no new host. In every added line of shipped source there is no
-    new web address. The one new request is the manifest.json read above.
+    new web address. The new requests are the manifest.json read above and,
+    for a plugin's install request, the reads a pasted-link install makes,
+    at the link the plugin gave.
   - Input synthesis and native calls: in every added line of shipped source
     the count of SendInput, keybd_event, mouse_event, SetWindowsHookEx,
     SendMessage, PostMessage, WriteProcessMemory, OpenProcess, DllImport and
@@ -88,7 +96,7 @@ Measured against the v1.44.0.0 tag on the 1.45 tree, not assumed:
   - Process starts and ends: one. An update stops the plugin the app itself
     started, then starts it again if it was running.
   - File writes: only in the app's own data folder and plugin folder.
-  - Text: 14 new English strings and 3 reworded, each in the eight other
+  - Text: 16 new English strings and 3 reworded, each in the eight other
     languages.
 
 The app still launches the official Roblox client unmodified and injects into

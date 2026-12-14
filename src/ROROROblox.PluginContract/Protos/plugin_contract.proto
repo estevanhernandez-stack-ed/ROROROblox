@@ -93,8 +93,9 @@ service RoRoRoHost {
   rpc ReportMetric(MetricReport) returns (Empty);
 
   // Install request (additive, NuGet 0.15.0). A consented plugin hands the host ONE install link;
-  // the host runs the same install a pasted link gets: download, SHA-256 check, manifest read, then
-  // RoRoRo's own consent sheet naming the plugin that asked, with every capability arriving unticked.
+  // the host reads manifest.json from it, shows RoRoRo's own consent sheet naming the plugin that
+  // asked, with every capability arriving unticked, and only after the click downloads, checks the
+  // SHA-256 and unpacks. A decline leaves nothing on disk.
   // The call returns when the person has answered the sheet or the install has failed, never before.
   // It cannot install without the sheet, take a list, or update a plugin that is already installed.
   rpc RequestInstall(InstallRequest) returns (InstallResult);
