@@ -3198,6 +3198,9 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
   <data name="Plugin_Cap_RequestLaunch" xml:space="preserve">
     <value>Izinkan plugin meminta RoRoRo meluncurkan akun Roblox.</value>
   </data>
+  <data name="Plugin_Cap_RequestInstall" xml:space="preserve">
+    <value>Meminta RoRoRo menginstal plugin lain. RoRoRo menampilkan lembar persetujuannya sendiri untuk setiap plugin, dan tidak ada yang terinstal tanpa kliknmu.</value>
+  </data>
   <data name="Plugin_Cap_LaunchTarget" xml:space="preserve">
     <value>Izinkan plugin meluncurkan salah satu akunmu ke server Roblox pilihannya, lewat tautan, teman, atau satu server tertentu.</value>
   </data>
@@ -3251,6 +3254,9 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
   </data>
   <data name="Plugin_Consent_HostEnforced" xml:space="preserve">
     <value>RoRoRo memberlakukan ini di setiap panggilan.</value>
+  </data>
+  <data name="Plugin_Consent_RequestedBy" xml:space="preserve">
+    <value>Diminta oleh {0}</value>
   </data>
   <data name="Plugin_Consent_SystemLocal" xml:space="preserve">
     <value>Berjalan di komputermu -- RoRoRo tidak bisa mengisolasinya.</value>

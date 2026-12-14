@@ -1793,6 +1793,15 @@ public partial class App : Application
                 sp.GetRequiredService<ILogger<ROROROblox.App.Plugins.Adapters.MetricReportSinkAdapter>>());
         });
 
+        // RequestInstall (contract 0.15.0): the coordinator opens the Plugins window and drives the pasted-link
+        // install behind the consent sheet. PluginInstallRequestWiringTests asserts the host gets it.
+        services.AddSingleton<ROROROblox.App.Plugins.IPluginInstallRequests>(sp =>
+            new ROROROblox.App.Plugins.PluginInstallRequestCoordinator(
+                sp.GetRequiredService<ROROROblox.App.Plugins.IInstalledPluginsLookup>(),
+                new Threading.WpfUiDispatcher(),
+                () => (Current as App)?.OpenPluginInstallSurface(),
+                sp.GetRequiredService<ILogger<ROROROblox.App.Plugins.PluginInstallRequestCoordinator>>()));
+
         services.AddSingleton(sp => new ROROROblox.App.Plugins.PluginHostService(
             sp.GetRequiredService<ROROROblox.App.Plugins.IInstalledPluginsLookup>(),
             typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0.0.0",
@@ -1808,7 +1817,8 @@ public partial class App : Application
             sp.GetRequiredService<ROROROblox.App.Plugins.Adapters.IThemePaletteSource>(),
             sp.GetRequiredService<ROROROblox.App.Plugins.ISavedAccountsProvider>(),
             sp.GetRequiredService<ROROROblox.App.Plugins.IMetricReportSink>(),
-            lastExit: sp.GetRequiredService<ROROROblox.Core.Diagnostics.LastExitRecorder>()));
+            lastExit: sp.GetRequiredService<ROROROblox.Core.Diagnostics.LastExitRecorder>(),
+            installRequests: sp.GetRequiredService<ROROROblox.App.Plugins.IPluginInstallRequests>()));
 
         // CapabilityInterceptor: per-connection plugin id binding is deferred to v1.5+
         // (the gRPC interceptor sees the call before any plugin-id metadata is bound).
@@ -2006,6 +2016,17 @@ public partial class App : Application
         }
     }
 
+    /// <summary>
+    /// What a plugin's <c>RequestInstall</c> drives: brings the Plugins page forward and returns its view
+    /// model, or null when the page did not open. Called on the UI thread by
+    /// <c>PluginInstallRequestCoordinator</c>.
+    /// </summary>
+    internal ROROROblox.App.Plugins.IPluginInstallSurface? OpenPluginInstallSurface()
+    {
+        OpenShellPage(Shell.ShellPage.Plugins);
+        return (_shell?.CurrentPage as Plugins.PluginsPage)?.ViewModel;
+    }
+
     private Plugins.PluginsPage BuildPluginsPage()
     {
         ArgumentNullException.ThrowIfNull(_services);
@@ -2047,7 +2068,11 @@ public partial class App : Application
                 (Window?)_shell ?? Current.MainWindow, manifest, prefill),
             _services.GetRequiredService<ROROROblox.Core.Plugins.PluginUpdateStore>(),
             updateScheduler.RunNowAsync,
-            ROROROblox.App.Plugins.PluginUpdateCheck.Mode);
+            ROROROblox.App.Plugins.PluginUpdateCheck.Mode,
+            // A plugin asked for this install: the sheet names it and ticks nothing.
+            (manifest, requestedBy) => ROROROblox.App.Plugins.ConsentSheet.ShowAndAwaitDecisionAsync(
+                (Window?)_shell ?? Current.MainWindow, manifest, null,
+                new ROROROblox.App.Plugins.ConsentRequest(requestedBy)));
         return new Plugins.PluginsPage(vm);
     }
 

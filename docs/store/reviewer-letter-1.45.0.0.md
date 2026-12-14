@@ -1,13 +1,12 @@
 # Notes for certification — reviewer letter (v1.45.0.0)
 
-> **PREPARED 2026-12-13, NOT SUBMITTED, AND NOT COMPLETE.** The plugin paragraph is the owner's
-> approved text (design section 9, approved 2026-12-13), word for word, and it comes first. Item 14
-> must replace the placeholder line after it (`<!-- item 14 -->` below, `[ITEM 14: RequestInstall
-> sentence]` in the paste file) with the sentence approved in design section 13. The paste-ready text
-> is `reviewer-letter-1.45.0.0.paste.txt`, from the greeting to `support@626labs.dev`; the text below
-> the `---` is the same bytes plus the placeholder comment. **Partner Center only:** the Additional
-> Testing Information page holds the v1.44.0.0 letter: select everything and replace it. 4916
-> characters before item 14; the box takes 6,000.
+> **PREPARED 2026-12-13, NOT SUBMITTED.** Item 14 (2026-12-14) put the approved RequestInstall
+> sentence (design section 13) under "Now" and removed the placeholders. The plugin paragraph is the owner's
+> approved text (design section 9, approved 2026-12-13), word for word, and it comes first. The
+> paste-ready text is `reviewer-letter-1.45.0.0.paste.txt`, from the greeting to `support@626labs.dev`;
+> the text below the `---` is the same words. **Partner Center only:** the Additional Testing
+> Information page holds the v1.44.0.0 letter: select everything and replace it. The paste file is
+> 5098 characters with the item 14 sentence; the box takes 6,000.
 >
 > **Before submitting (owed on the day, not done in this item):**
 >
@@ -19,7 +18,17 @@
 > 3. Re-measure section 3 on the stamped tree against `v1.44.0.0` (the manifest, the `.proto`, both
 >    `NativeMethods.txt`, the input-synthesis grep, the new-URL grep). This draft was measured on the
 >    tree before the version stamp.
-> 4. Replace the item 14 placeholder, then re-count the characters.
+> 4. If the conflict below changes any words, re-count the paste file's characters (limit 6,000).
+>
+> **Conflict, half settled (item 14, 2026-12-14).** The owner chose the request order: a requested
+> install now shows the consent sheet after reading `manifest.json` and before any download, so
+> "nothing installs without the user's click" holds, and a decline leaves nothing on disk. **Still
+> open:** the approved "Unchanged" paragraph says the app "never contacts an address the user did not
+> paste", and a request still makes one GET of `manifest.json` at an address a plugin handed it, before
+> the click (the sheet needs the manifest to list what the plugin asks for). PRIVACY.md's "never
+> fetches a plugin you did not install" is true now (a manifest is not the plugin) but close. The
+> approved words are unchanged; the owner decides whether that sentence needs "unless an installed
+> plugin with the right asks" before submission.
 >
 > **Mismatch kept visible.** The approved paragraph says "about once a day". The code also reads when
 > the user opens the Plugins window, if the last read is over 10 minutes old (and the switch is on).
@@ -51,6 +60,10 @@ user clicks Update, and the update shows the same consent sheet as an
 install, before any file is replaced. A switch in Settings turns the daily
 read off.
 
+A plugin the user has installed and granted the right to can ask the app
+to install another plugin by its link; the app then shows its own consent
+sheet for that plugin, and nothing installs without the user's click.
+
 Unchanged: the Store edition ships no plugin catalog and no discovery
 surface. It never reads a curated list from a server and never contacts an
 address the user did not paste. Plugins are separate programs the user
@@ -60,9 +73,6 @@ out-of-process, and limited to the capabilities the user grants.
 To see it: Plugins > paste a plugin's link > Install. The daily read needs a
 newer release at that link to show anything; the manifest request is visible
 in any network trace as a GET of manifest.json from the pasted address.
-
-<!-- item 14: the RequestInstall sentence goes here, in the words approved in design.md section 13 -->
-[ITEM 14: RequestInstall sentence]
 
 RoRoRo is a launcher that runs several Roblox clients side by side, each
 signed in as a different account the user saved. This is v1.45.0.0.

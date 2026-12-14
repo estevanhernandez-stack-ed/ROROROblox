@@ -3198,6 +3198,9 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
   <data name="Plugin_Cap_RequestLaunch" xml:space="preserve">
     <value>Eklentinin RoRoRo'dan bir Roblox hesabını başlatmasını istemesine izin ver.</value>
   </data>
+  <data name="Plugin_Cap_RequestInstall" xml:space="preserve">
+    <value>RoRoRo'dan başka eklentileri yüklemesini istemek. RoRoRo her biri için kendi onay penceresini gösterir ve sen tıklamadan hiçbir şey yüklenmez.</value>
+  </data>
   <data name="Plugin_Cap_LaunchTarget" xml:space="preserve">
     <value>Eklentinin hesaplarından birini, seçtiği bir Roblox sunucusunda başlatmasına izin ver: bir bağlantı, bir arkadaş ya da belirli bir sunucu üzerinden.</value>
   </data>
@@ -3251,6 +3254,9 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
   </data>
   <data name="Plugin_Consent_HostEnforced" xml:space="preserve">
     <value>RoRoRo bunu her çağrıda uygular.</value>
+  </data>
+  <data name="Plugin_Consent_RequestedBy" xml:space="preserve">
+    <value>İsteyen: {0}</value>
   </data>
   <data name="Plugin_Consent_SystemLocal" xml:space="preserve">
     <value>Makinende çalışır -- RoRoRo bunu izole edemez.</value>

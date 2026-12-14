@@ -92,6 +92,13 @@ service RoRoRoHost {
   // A plugin cannot learn whether it made the user's phone buzz, and does not need to.
   rpc ReportMetric(MetricReport) returns (Empty);
 
+  // Install request (additive, NuGet 0.15.0). A consented plugin hands the host ONE install link;
+  // the host runs the same install a pasted link gets: download, SHA-256 check, manifest read, then
+  // RoRoRo's own consent sheet naming the plugin that asked, with every capability arriving unticked.
+  // The call returns when the person has answered the sheet or the install has failed, never before.
+  // It cannot install without the sheet, take a list, or update a plugin that is already installed.
+  rpc RequestInstall(InstallRequest) returns (InstallResult);
+
   // UI surface (v1: tray menu, row badge, status panel)
   rpc AddTrayMenuItem(MenuItemSpec) returns (UIHandle);
   rpc AddRowBadge(RowBadgeSpec) returns (UIHandle);
@@ -269,6 +276,22 @@ message LaunchResult {
   // Machine-readable refusal code (e.g. "follow-target-not-joinable"). Empty when ok is true or
   // the failure has no stable code yet. Additive field — contract stays "1.0".
   string reason_code = 4;
+}
+
+// RequestInstall (contract 1.0, additive in NuGet 0.15.0).
+message InstallRequest {
+  // The plugin's install address: the folder that holds manifest.json, manifest.sha256 and plugin.zip.
+  // https only. One address per call.
+  string url = 1;
+}
+
+message InstallResult {
+  // One of: "installed", "declined" (the person closed the consent sheet), "already-installed"
+  // (the id is installed; this call never updates), "needs-newer-rororo" (the manifest's
+  // minHostVersion is above this host), "failed".
+  string outcome = 1;
+  // A short reason in English. Never contains the address.
+  string detail = 2;
 }
 
 message LaunchTargetRequest {

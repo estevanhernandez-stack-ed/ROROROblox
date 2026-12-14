@@ -157,6 +157,117 @@ public class EndToEndContractTests
         }
     }
 
+    // RequestInstall (contract 0.15.0). Over the real pipe, through the real capability interceptor: a plugin
+    // without host.commands.request-install is denied before the provider is reached, and one with it gets the
+    // provider's answer back. The provider is a stub: the install itself is covered in ROROROblox.Tests.
+
+    private static PluginHostService RequestInstallHost(IPluginInstallRequests? requests, string pluginId, params string[] capabilities)
+        => new(
+            new SingleInstalledPluginLookup(new InstalledPlugin
+            {
+                Manifest = new PluginManifest
+                {
+                    SchemaVersion = 1,
+                    Id = pluginId,
+                    Name = "Library",
+                    Version = "1.0",
+                    ContractVersion = "1.0",
+                    Publisher = "626",
+                    Description = "x",
+                    Capabilities = capabilities,
+                },
+                InstallDir = Path.GetTempPath(),
+                Consent = new ConsentRecord { PluginId = pluginId, GrantedCapabilities = capabilities, AutostartEnabled = false },
+            }),
+            "1.4.0", "1.0",
+            new FixedHostState("On"),
+            new EmptyAccounts(),
+            new InProcessPluginEventBus(),
+            new NoOpLauncher(),
+            new PluginUITranslator(new NullUIHost()),
+            new StubActivityProvider(),
+            new StubActivityMarker(),
+            new StubAccountStopper(),
+            installRequests: requests);
+
+    private sealed class RecordingInstallRequests : IPluginInstallRequests
+    {
+        public List<(string PluginId, string Url)> Calls { get; } = new();
+
+        public Task<PluginInstallResult> RequestInstallAsync(string requestingPluginId, string url)
+        {
+            Calls.Add((requestingPluginId, url));
+            return Task.FromResult(new PluginInstallResult(PluginInstallOutcomes.Declined, string.Empty));
+        }
+    }
+
+    [Fact]
+    public async Task RequestInstall_DeniedWhenCapabilityNotGranted()
+    {
+        var pipeName = $"rororo-plugin-test-{Guid.NewGuid():N}";
+        var requests = new RecordingInstallRequests();
+        var granted = new[] { "host.events.account-launched" };
+
+        var startup = new PluginHostStartupService(
+            RequestInstallHost(requests, "626labs.test", granted),
+            new CapabilityInterceptor(currentPluginAccessor: () => "626labs.test", consentLookup: _ => granted),
+            NullLogger<PluginHostStartupService>.Instance,
+            pipeName);
+
+        await startup.StartAsync(CancellationToken.None);
+        try
+        {
+            using var channel = ConnectChannel(pipeName);
+            var client = new RoRoRoHost.RoRoRoHostClient(channel);
+
+            var ex = await Assert.ThrowsAsync<RpcException>(async () =>
+                await client.RequestInstallAsync(new InstallRequest { Url = "https://example.test/p/" }));
+
+            Assert.Equal(StatusCode.PermissionDenied, ex.StatusCode);
+            Assert.Empty(requests.Calls);
+        }
+        finally
+        {
+            await startup.StopAsync(CancellationToken.None);
+            await startup.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task RequestInstall_ConsentedPlugin_ReachesTheProvider_AndGetsItsAnswer_OverTheWire()
+    {
+        var pipeName = $"rororo-plugin-test-{Guid.NewGuid():N}";
+        var requests = new RecordingInstallRequests();
+        var granted = new[] { "host.commands.request-install" };
+
+        var startup = new PluginHostStartupService(
+            RequestInstallHost(requests, "626labs.library", granted),
+            new CapabilityInterceptor(currentPluginAccessor: () => "626labs.library", consentLookup: _ => granted),
+            NullLogger<PluginHostStartupService>.Instance,
+            pipeName);
+
+        await startup.StartAsync(CancellationToken.None);
+        try
+        {
+            using var channel = ConnectChannel(pipeName);
+            var client = new RoRoRoHost.RoRoRoHostClient(channel);
+            var headers = new Metadata { { "x-plugin-id", "626labs.library" } };
+
+            var result = await client.RequestInstallAsync(
+                new InstallRequest { Url = "https://example.test/p/" }, headers: headers);
+
+            Assert.Equal("declined", result.Outcome);
+            Assert.Equal(string.Empty, result.Detail);
+            var call = Assert.Single(requests.Calls);
+            Assert.Equal(("626labs.library", "https://example.test/p/"), call);
+        }
+        finally
+        {
+            await startup.StopAsync(CancellationToken.None);
+            await startup.DisposeAsync();
+        }
+    }
+
     [Fact]
     public async Task GetAccountActivity_ConsentedPlugin_ReturnsSnapshot()
     {

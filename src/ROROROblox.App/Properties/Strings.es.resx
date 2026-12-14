@@ -3198,6 +3198,9 @@ Las alertas llegarán a ese servidor, y también a tu teléfono, siempre que ten
   <data name="Plugin_Cap_RequestLaunch" xml:space="preserve">
     <value>Permitir que el plugin le pida a RoRoRo que inicie una cuenta de Roblox.</value>
   </data>
+  <data name="Plugin_Cap_RequestInstall" xml:space="preserve">
+    <value>Pedir a RoRoRo que instale otros complementos. RoRoRo te muestra su propia hoja de consentimiento para cada uno, y nada se instala sin tu clic.</value>
+  </data>
   <data name="Plugin_Cap_LaunchTarget" xml:space="preserve">
     <value>Permitir que el plugin inicie una de tus cuentas en un servidor de Roblox que elija, a partir de un enlace, un amigo o un servidor concreto.</value>
   </data>
@@ -3251,6 +3254,9 @@ Las alertas llegarán a ese servidor, y también a tu teléfono, siempre que ten
   </data>
   <data name="Plugin_Consent_HostEnforced" xml:space="preserve">
     <value>RoRoRo lo aplica en cada llamada.</value>
+  </data>
+  <data name="Plugin_Consent_RequestedBy" xml:space="preserve">
+    <value>Solicitado por {0}</value>
   </data>
   <data name="Plugin_Consent_SystemLocal" xml:space="preserve">
     <value>Se ejecuta en tu máquina: RoRoRo no puede aislarlo en un entorno protegido.</value>

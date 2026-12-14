@@ -138,6 +138,8 @@ The words "polls" and "auto-fetch" are not softened and not hidden. The letter s
 
 ## 13. RequestInstall (issue #362, added 2026-12-13)
 
+> **Corrected 2026-12-14 (the owner's ruling):** step 3's order is replaced by the update path's order. The host reads `manifest.json`, checks the id and the host version, shows the consent sheet, and downloads, verifies and unpacks only after the click. A decline fetches nothing past the manifest and leaves nothing on disk. The rest of this section stands.
+
 A plugin hands the host one install link. The host does everything else, through the same path as a link the user pastes. This exists so a library plugin can show the catalog in its own window and still never install anything itself.
 
 **The contract.** One new RPC in `plugin_contract.proto`: `rpc RequestInstall(InstallRequest) returns (InstallResult);`. `InstallRequest` holds `url` (string). `InstallResult` holds `outcome` (`installed`, `declined`, `already-installed`, `needs-newer-rororo`, `failed`) and `detail` (a short reason, no address). It is additive: the wire `contract_version` stays "1.0", as with the theming RPCs, and the PluginContract NuGet package takes a minor bump.

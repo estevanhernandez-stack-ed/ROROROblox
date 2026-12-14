@@ -9,6 +9,17 @@ public class RpcMethodCapabilityMapTests
         => Assert.Equal(PluginCapability.HostCommandsLaunchTarget, RpcMethodCapabilityMap.Required("RequestLaunchTarget"));
 
     [Fact]
+    public void RequestInstall_RequiresRequestInstallCapability()
+        => Assert.Equal(PluginCapability.HostCommandsRequestInstall, RpcMethodCapabilityMap.Required("RequestInstall"));
+
+    [Fact]
+    public void RequestInstall_IsKnown_AndNamesTheDocumentedCapability()
+    {
+        Assert.True(RpcMethodCapabilityMap.TryGetRequired("RequestInstall", out var capability));
+        Assert.Equal("host.commands.request-install", capability);
+    }
+
+    [Fact]
     public void GetCurrentServer_RequiresCurrentServerCapability()
         => Assert.Equal(PluginCapability.HostQueriesCurrentServer, RpcMethodCapabilityMap.Required("GetCurrentServer"));
 

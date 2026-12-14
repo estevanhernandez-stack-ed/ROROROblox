@@ -92,6 +92,14 @@
                            Foreground="{DynamicResource MutedTextBrush}"
                            VerticalAlignment="Center" />
             </StackPanel>
+            <!-- RequestInstall: which plugin asked for this install. Collapsed on every other path. -->
+            <TextBlock x:Name="RequestedByText"
+                       Visibility="Collapsed"
+                       Margin="0,6,0,0"
+                       FontSize="{DynamicResource BodyFontSize}"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource MagentaBrush}"
+                       TextWrapping="Wrap" />
         </StackPanel>
 
         <!-- Description block -->

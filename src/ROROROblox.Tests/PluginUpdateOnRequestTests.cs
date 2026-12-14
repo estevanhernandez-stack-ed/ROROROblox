@@ -210,6 +210,7 @@ public sealed class PluginUpdateOnRequestTests : IDisposable
     {
         var app = Source_("App.xaml.cs");
         Assert.Contains("updateScheduler.RunNowAsync,", app, StringComparison.Ordinal);
-        Assert.Contains("ROROROblox.App.Plugins.PluginUpdateCheck.Mode);", app, StringComparison.Ordinal);
+        // Not the last argument any more: the requested-install sheet follows it (RequestInstall).
+        Assert.Contains("ROROROblox.App.Plugins.PluginUpdateCheck.Mode,", app, StringComparison.Ordinal);
     }
 }
