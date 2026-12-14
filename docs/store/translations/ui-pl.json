@@ -493,7 +493,7 @@
   "Plugin_StoppedClickRestart": "{0} zatrzymano -- kliknij, aby uruchomić ponownie.",
   "Plugin_UpdateAvailable": "Dostępna aktualizacja ({0} → {1})",
   "Plugin_UpdateFailed": "Aktualizacja nie powiodła się: {0}",
-  "Plugin_UpToDate": "{0} jest aktualna.",
+  "Plugin_UpToDate": "{0} jest aktualny.",
   "Plugin_UpdateCancelled": "Aktualizacja anulowana. {0} pozostaje bez zmian.",
   "Plugin_Updated": "{0} zaktualizowano do {1}.",
   "PluginsPage_Autostart": "Automatyczne uruchamianie",

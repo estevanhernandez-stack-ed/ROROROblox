@@ -3289,7 +3289,7 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
     <value>Aktualizacja nie powiodła się: {0}</value>
   </data>
   <data name="Plugin_UpToDate" xml:space="preserve">
-    <value>{0} jest aktualna.</value>
+    <value>{0} jest aktualny.</value>
   </data>
   <data name="Plugin_UpdateCancelled" xml:space="preserve">
     <value>Aktualizacja anulowana. {0} pozostaje bez zmian.</value>

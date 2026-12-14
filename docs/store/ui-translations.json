@@ -13,8 +13,8 @@
     "tr",
     "id"
   ],
-  "sourceCommit": "5a07e6b6",
-  "generatedUtc": "2026-12-11T07:35:43+00:00",
+  "sourceCommit": "7d933960",
+  "generatedUtc": "2026-12-14T15:44:57+00:00",
   "sourceOfTruth": "src/ROROROblox.App/Properties/Strings.resx (en) + docs/store/translations/ui-<culture>.json — corrections are edits to the ui-<culture>.json, then re-run gen-culture-resx.py and this script",
   "fields": [
     {
@@ -309,6 +309,20 @@
         "es": "Instalar complemento",
         "tr": "Eklenti yükle",
         "id": "Instal plugin"
+      }
+    },
+    {
+      "field": "ConsentSheet_NewInThisVersion",
+      "en": "New in this version",
+      "translations": {
+        "fr": "Nouveau dans cette version",
+        "de": "Neu in dieser Version",
+        "ru": "Новое в этой версии",
+        "pt-br": "Novo nesta versão",
+        "pl": "Nowość w tej wersji",
+        "es": "Novedad en esta versión",
+        "tr": "Bu sürümde yeni",
+        "id": "Baru di versi ini"
       }
     },
     {
@@ -3333,6 +3347,20 @@
         "es": "Inicio automático",
         "tr": "Otomatik başlat",
         "id": "Mulai otomatis"
+      }
+    },
+    {
+      "field": "PluginsPage_CheckForUpdates",
+      "en": "Check for updates",
+      "translations": {
+        "fr": "Rechercher des mises à jour",
+        "de": "Nach Updates suchen",
+        "ru": "Проверить обновления",
+        "pt-br": "Verificar atualizações",
+        "pl": "Sprawdź aktualizacje",
+        "es": "Buscar actualizaciones",
+        "tr": "Güncellemeleri denetle",
+        "id": "Periksa pembaruan"
       }
     },
     {
@@ -14788,6 +14816,20 @@
       }
     },
     {
+      "field": "Plugin_Cap_RequestInstall",
+      "en": "Ask RoRoRo to install other plugins. RoRoRo shows you its own consent sheet for each one, and nothing installs without your click.",
+      "translations": {
+        "fr": "Demander à RoRoRo d'installer d'autres plugins. RoRoRo vous montre sa propre fenêtre de consentement pour chacun, et rien ne s'installe sans votre clic.",
+        "de": "RoRoRo bitten, andere Plugins zu installieren. RoRoRo zeigt dir für jedes Plugin ein eigenes Einwilligungsfenster, und ohne deinen Klick wird nichts installiert.",
+        "ru": "Просить RoRoRo устанавливать другие плагины. RoRoRo показывает собственное окно согласия для каждого из них, и без вашего нажатия ничего не устанавливается.",
+        "pt-br": "Pedir ao RoRoRo que instale outros plugins. O RoRoRo mostra a própria folha de consentimento de cada um, e nada é instalado sem o seu clique.",
+        "pl": "Prosić RoRoRo o instalowanie innych wtyczek. RoRoRo pokazuje własne okno zgody dla każdej z nich i nic nie instaluje się bez twojego kliknięcia.",
+        "es": "Pedir a RoRoRo que instale otros plugins. RoRoRo te muestra su propia hoja de consentimiento para cada uno, y nada se instala sin tu clic.",
+        "tr": "RoRoRo'dan başka eklentileri yüklemesini istemek. RoRoRo her biri için kendi onay penceresini gösterir ve sen tıklamadan hiçbir şey yüklenmez.",
+        "id": "Meminta RoRoRo menginstal plugin lain. RoRoRo menampilkan lembar persetujuannya sendiri untuk setiap plugin, dan tidak ada yang terinstal tanpa klikmu."
+      }
+    },
+    {
       "field": "Plugin_Cap_LaunchTarget",
       "en": "Allow the plugin to launch one of your accounts into a Roblox server it chooses, from a link, a friend, or one specific server.",
       "translations": {
@@ -15040,6 +15082,20 @@
       }
     },
     {
+      "field": "Plugin_Consent_RequestedBy",
+      "en": "Requested by {0}",
+      "translations": {
+        "fr": "Demandé par {0}",
+        "de": "Angefordert von {0}",
+        "ru": "Запросил: {0}",
+        "pt-br": "Solicitado por {0}",
+        "pl": "Zażądano przez: {0}",
+        "es": "Solicitado por {0}",
+        "tr": "İsteyen: {0}",
+        "id": "Diminta oleh {0}"
+      }
+    },
+    {
       "field": "Plugin_Consent_SystemLocal",
       "en": "Runs on your machine -- RoRoRo cannot sandbox it.",
       "translations": {
@@ -15177,6 +15233,34 @@
         "es": "Error al actualizar: {0}",
         "tr": "Güncelleme başarısız: {0}",
         "id": "Pembaruan gagal: {0}"
+      }
+    },
+    {
+      "field": "Plugin_UpToDate",
+      "en": "{0} is up to date.",
+      "translations": {
+        "fr": "{0} est à jour.",
+        "de": "{0} ist auf dem neuesten Stand.",
+        "ru": "{0}: установлена последняя версия.",
+        "pt-br": "{0} está atualizado.",
+        "pl": "{0} jest aktualny.",
+        "es": "{0} está actualizado.",
+        "tr": "{0} güncel.",
+        "id": "{0} sudah versi terbaru."
+      }
+    },
+    {
+      "field": "Plugin_UpdateCancelled",
+      "en": "Update cancelled. {0} is unchanged.",
+      "translations": {
+        "fr": "Mise à jour annulée. {0} reste inchangé.",
+        "de": "Update abgebrochen. {0} bleibt unverändert.",
+        "ru": "Обновление отменено. {0} не изменён.",
+        "pt-br": "Atualização cancelada. {0} não foi alterado.",
+        "pl": "Aktualizacja anulowana. {0} pozostaje bez zmian.",
+        "es": "Actualización cancelada. {0} no ha cambiado.",
+        "tr": "Güncelleme iptal edildi. {0} değişmedi.",
+        "id": "Pembaruan dibatalkan. {0} tidak berubah."
       }
     },
     {
@@ -17155,16 +17239,16 @@
     },
     {
       "field": "Plugin_Health_ClosedAtStartup",
-      "en": "Closed itself right after starting.",
+      "en": "Closed itself right after starting. Another copy of it may already be running.",
       "translations": {
-        "fr": "Fermé tout seul juste après le démarrage.",
-        "de": "Hat sich direkt nach dem Start selbst beendet.",
-        "ru": "Закрылся сам сразу после запуска.",
-        "pt-br": "Fechou sozinho logo depois de iniciar.",
-        "pl": "Działanie zakończyło się zaraz po uruchomieniu.",
-        "es": "Se cerró solo justo después de iniciarse.",
-        "tr": "Başladıktan hemen sonra kendi kendine kapandı.",
-        "id": "Tertutup sendiri tepat setelah dimulai."
+        "fr": "Fermé tout seul juste après le démarrage. Une autre copie tourne peut-être déjà.",
+        "de": "Hat sich direkt nach dem Start selbst beendet. Vielleicht läuft schon eine andere Kopie.",
+        "ru": "Закрылся сам сразу после запуска. Возможно, уже работает другая копия.",
+        "pt-br": "Fechou sozinho logo depois de iniciar. Outra cópia pode já estar rodando.",
+        "pl": "Działanie zakończyło się zaraz po uruchomieniu. Inna kopia może już działać.",
+        "es": "Se cerró solo justo después de iniciarse. Puede que ya haya otra copia en marcha.",
+        "tr": "Başladıktan hemen sonra kendi kendine kapandı. Başka bir kopyası zaten çalışıyor olabilir.",
+        "id": "Tertutup sendiri tepat setelah dimulai. Salinan lain mungkin sudah berjalan."
       }
     },
     {
@@ -17196,31 +17280,45 @@
       }
     },
     {
-      "field": "Plugin_CouldNotStartBanner",
-      "en": "{0} can't start on this PC. Restarting won't fix it: send your RoRoRo log to 626 Labs.",
+      "field": "Plugin_ClosedAtStartupBanner",
+      "en": "{0} closed itself right after starting. Another copy of it may already be running. Close that one, then press Launch on its row.",
       "translations": {
-        "fr": "{0} ne peut pas démarrer sur ce PC. Un redémarrage n'y changera rien : envoyez votre journal RoRoRo à 626 Labs.",
-        "de": "{0} kann auf diesem PC nicht starten. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626 Labs.",
-        "ru": "{0} не может запуститься на этом ПК. Перезапуск не поможет: отправьте журнал RoRoRo в 626 Labs.",
-        "pt-br": "{0} não consegue iniciar neste PC. Reiniciar não vai resolver: mande o seu log do RoRoRo para a 626 Labs.",
-        "pl": "Nie można uruchomić {0} na tym komputerze. Ponowne uruchomienie tego nie naprawi: wyślij swój log RoRoRo do 626 Labs.",
-        "es": "{0} no puede iniciarse en este PC. Reiniciarlo no lo arreglará: envía tu registro de RoRoRo a 626 Labs.",
-        "tr": "{0} bu PC'de başlatılamıyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder.",
-        "id": "{0} tidak bisa berjalan di PC ini. Memulai ulang tidak akan memperbaikinya: kirim log RoRoRo-mu ke 626 Labs."
+        "fr": "{0} s'est fermé tout seul juste après le démarrage. Une autre copie tourne peut-être déjà. Fermez-la, puis cliquez sur Lancer sur sa ligne.",
+        "de": "{0} hat sich direkt nach dem Start selbst beendet. Vielleicht läuft schon eine andere Kopie davon. Schließ diese, dann klick in der Zeile auf Starten.",
+        "ru": "{0} закрылся сам сразу после запуска. Возможно, уже работает другая его копия. Закройте её и нажмите «Запустить» в его строке.",
+        "pt-br": "{0} fechou sozinho logo depois de iniciar. Outra cópia dele pode já estar rodando. Feche essa e aperte Iniciar na linha dele.",
+        "pl": "{0} zakończył działanie zaraz po uruchomieniu. Inna jego kopia może już działać. Zamknij ją, a potem naciśnij Uruchom w jego wierszu.",
+        "es": "{0} se cerró solo justo después de iniciarse. Puede que ya haya otra copia en marcha. Ciérrala y pulsa Iniciar en su fila.",
+        "tr": "{0} başladıktan hemen sonra kendi kendine kapandı. Başka bir kopyası zaten çalışıyor olabilir. Onu kapat, sonra satırındaki Başlat'a bas.",
+        "id": "{0} tertutup sendiri tepat setelah dimulai. Salinan lain mungkin sudah berjalan. Tutup salinan itu, lalu tekan Luncurkan di barisnya."
+      }
+    },
+    {
+      "field": "Plugin_CouldNotStartBanner",
+      "en": "{0} can't start on this PC. Restarting won't fix it: send your RoRoRo log to 626 Labs. Launch is on its row in the list.",
+      "translations": {
+        "fr": "{0} ne peut pas démarrer sur ce PC. Un redémarrage n'y changera rien : envoyez votre journal RoRoRo à 626 Labs. Lancer se trouve sur sa ligne dans la liste.",
+        "de": "{0} kann auf diesem PC nicht starten. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626 Labs. Starten ist in der Zeile in der Liste.",
+        "ru": "{0} не может запуститься на этом ПК. Перезапуск не поможет: отправьте журнал RoRoRo в 626 Labs. Кнопка «Запустить» есть в его строке в списке.",
+        "pt-br": "{0} não consegue iniciar neste PC. Reiniciar não vai resolver: mande o seu log do RoRoRo para a 626 Labs. Iniciar fica na linha dele na lista.",
+        "pl": "Nie można uruchomić {0} na tym komputerze. Ponowne uruchomienie tego nie naprawi: wyślij swój log RoRoRo do 626 Labs. Przycisk Uruchom jest w jego wierszu na liście.",
+        "es": "{0} no puede iniciarse en este PC. Reiniciarlo no lo arreglará: envía tu registro de RoRoRo a 626 Labs. Iniciar está en su fila de la lista.",
+        "tr": "{0} bu PC'de başlatılamıyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder. Başlat, listedeki satırında.",
+        "id": "{0} tidak bisa berjalan di PC ini. Memulai ulang tidak akan memperbaikinya: kirim log RoRoRo-mu ke 626 Labs. Tombol Luncurkan ada di barisnya dalam daftar."
       }
     },
     {
       "field": "Plugin_KeepsFailingBanner",
-      "en": "{0} keeps stopping as it starts. Restarting won't fix it: send your RoRoRo log to 626 Labs.",
+      "en": "{0} keeps stopping as it starts. Restarting won't fix it: send your RoRoRo log to 626 Labs. Launch is on its row in the list.",
       "translations": {
-        "fr": "{0} s'arrête à chaque démarrage. Un redémarrage n'y changera rien : envoyez votre journal RoRoRo à 626 Labs.",
-        "de": "{0} bricht beim Starten immer wieder ab. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626 Labs.",
-        "ru": "{0} раз за разом останавливается при запуске. Перезапуск не поможет: отправьте журнал RoRoRo в 626 Labs.",
-        "pt-br": "{0} continua parando ao iniciar. Reiniciar não vai resolver: mande o seu log do RoRoRo para a 626 Labs.",
-        "pl": "{0} raz po raz przerywa działanie przy uruchamianiu. Ponowne uruchomienie tego nie naprawi: wyślij swój log RoRoRo do 626 Labs.",
-        "es": "{0} se detiene una y otra vez al iniciarse. Reiniciarlo no lo arreglará: envía tu registro de RoRoRo a 626 Labs.",
-        "tr": "{0} başlarken sürekli duruyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder.",
-        "id": "{0} terus berhenti saat dimulai. Memulai ulang tidak akan memperbaikinya: kirim log RoRoRo-mu ke 626 Labs."
+        "fr": "{0} s'arrête à chaque démarrage. Un redémarrage n'y changera rien : envoyez votre journal RoRoRo à 626 Labs. Lancer se trouve sur sa ligne dans la liste.",
+        "de": "{0} bricht beim Starten immer wieder ab. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626 Labs. Starten ist in der Zeile in der Liste.",
+        "ru": "{0} раз за разом останавливается при запуске. Перезапуск не поможет: отправьте журнал RoRoRo в 626 Labs. Кнопка «Запустить» есть в его строке в списке.",
+        "pt-br": "{0} continua parando ao iniciar. Reiniciar não vai resolver: mande o seu log do RoRoRo para a 626 Labs. Iniciar fica na linha dele na lista.",
+        "pl": "{0} raz po raz przerywa działanie przy uruchamianiu. Ponowne uruchomienie tego nie naprawi: wyślij swój log RoRoRo do 626 Labs. Przycisk Uruchom jest w jego wierszu na liście.",
+        "es": "{0} se detiene una y otra vez al iniciarse. Reiniciarlo no lo arreglará: envía tu registro de RoRoRo a 626 Labs. Iniciar está en su fila de la lista.",
+        "tr": "{0} başlarken sürekli duruyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder. Başlat, listedeki satırında.",
+        "id": "{0} terus berhenti saat dimulai. Memulai ulang tidak akan memperbaikinya: kirim log RoRoRo-mu ke 626 Labs. Tombol Luncurkan ada di barisnya dalam daftar."
       }
     },
     {
@@ -18327,6 +18425,132 @@
         "es": "{0} avisos más de Roblox",
         "tr": "{0} Roblox bildirimi daha",
         "id": "{0} pemberitahuan Roblox lagi"
+      }
+    },
+    {
+      "field": "SettingsPage_CheckPluginUpdates",
+      "en": "Check installed plugins for updates.",
+      "translations": {
+        "fr": "Rechercher des mises à jour pour les plugins installés.",
+        "de": "Installierte Plugins auf Updates prüfen.",
+        "ru": "Проверять обновления установленных плагинов.",
+        "pt-br": "Verificar atualizações dos plugins instalados.",
+        "pl": "Sprawdzaj aktualizacje zainstalowanych pluginów.",
+        "es": "Buscar actualizaciones de los plugins instalados.",
+        "tr": "Yüklü eklentileri güncellemeler için denetle.",
+        "id": "Periksa pembaruan untuk plugin yang terpasang."
+      }
+    },
+    {
+      "field": "SettingsPage_CheckPluginUpdates_Description",
+      "en": "About once a day, RoRoRo reads each installed plugin's manifest from the link you installed it from, to see whether a newer version is out. Nothing is downloaded or installed until you click Update.",
+      "translations": {
+        "fr": "Environ une fois par jour, RoRoRo lit le manifeste de chaque plugin installé depuis le lien par lequel vous l'avez installé, pour voir si une version plus récente existe. Rien n'est téléchargé ni installé tant que vous ne cliquez pas sur Mettre à jour.",
+        "de": "Etwa einmal am Tag liest RoRoRo das Manifest jedes installierten Plugins von dem Link, über den du es installiert hast, um zu sehen, ob eine neuere Version erschienen ist. Heruntergeladen oder installiert wird nichts, bevor du auf Aktualisieren klickst.",
+        "ru": "Примерно раз в сутки RoRoRo читает манифест каждого установленного плагина по ссылке, с которой вы его установили, чтобы узнать, вышла ли новая версия. Ничего не скачивается и не устанавливается, пока вы не нажмёте «Обновить».",
+        "pt-br": "Cerca de uma vez por dia, o RoRoRo lê o manifesto de cada plugin instalado a partir do link pelo qual você o instalou, para ver se há uma versão mais nova. Nada é baixado nem instalado até você clicar em Atualizar.",
+        "pl": "Mniej więcej raz dziennie RoRoRo odczytuje manifest każdego zainstalowanego pluginu z linku, z którego go zainstalowałeś, żeby sprawdzić, czy jest nowsza wersja. Nic nie jest pobierane ani instalowane, dopóki nie klikniesz Aktualizuj.",
+        "es": "Más o menos una vez al día, RoRoRo lee el manifiesto de cada plugin instalado desde el enlace con el que lo instalaste, para ver si hay una versión más nueva. No se descarga ni se instala nada hasta que hagas clic en Actualizar.",
+        "tr": "RoRoRo yaklaşık günde bir kez, yüklü her eklentinin manifestosunu onu yüklediğin bağlantıdan okuyup daha yeni bir sürüm çıkıp çıkmadığına bakar. Güncelle'ye tıklamadan hiçbir şey indirilmez ya da yüklenmez.",
+        "id": "Kira-kira sekali sehari, RoRoRo membaca manifes setiap plugin yang terpasang dari tautan tempat kamu memasangnya, untuk melihat apakah ada versi yang lebih baru. Tidak ada yang diunduh atau dipasang sampai kamu klik Perbarui."
+      }
+    },
+    {
+      "field": "MainWindow_PluginUpdate_one",
+      "en": "Plugin update",
+      "translations": {
+        "fr": "Mise à jour de plugin",
+        "de": "Plugin-Update",
+        "ru": "Обновление плагина",
+        "pt-br": "Atualização de plugin",
+        "pl": "Aktualizacja pluginu",
+        "es": "Actualización de plugin",
+        "tr": "Eklenti güncellemesi",
+        "id": "Pembaruan plugin"
+      }
+    },
+    {
+      "field": "MainWindow_PluginUpdate_other",
+      "en": "{0} plugin updates",
+      "translations": {
+        "fr": "{0} mises à jour de plugins",
+        "de": "{0} Plugin-Updates",
+        "ru": "{0} обновления плагинов",
+        "pt-br": "{0} atualizações de plugins",
+        "pl": "{0} aktualizacji pluginów",
+        "es": "{0} actualizaciones de plugins",
+        "tr": "{0} eklenti güncellemesi",
+        "id": "{0} pembaruan plugin"
+      }
+    },
+    {
+      "field": "MainWindow_PluginUpdate_few",
+      "en": "{0} plugin updates",
+      "translations": {
+        "fr": "{0} mises à jour de plugins",
+        "de": "{0} Plugin-Updates",
+        "ru": "{0} обновления плагинов",
+        "pt-br": "{0} atualizações de plugins",
+        "pl": "{0} aktualizacje pluginów",
+        "es": "{0} actualizaciones de plugins",
+        "tr": "{0} eklenti güncellemesi",
+        "id": "{0} pembaruan plugin"
+      }
+    },
+    {
+      "field": "MainWindow_PluginUpdate_many",
+      "en": "{0} plugin updates",
+      "translations": {
+        "fr": "{0} mises à jour de plugins",
+        "de": "{0} Plugin-Updates",
+        "ru": "{0} обновлений плагинов",
+        "pt-br": "{0} atualizações de plugins",
+        "pl": "{0} aktualizacji pluginów",
+        "es": "{0} actualizaciones de plugins",
+        "tr": "{0} eklenti güncellemesi",
+        "id": "{0} pembaruan plugin"
+      }
+    },
+    {
+      "field": "MainWindow_PluginUpdateTooltipLine",
+      "en": "{0} {1} is out. You have {2}.",
+      "translations": {
+        "fr": "{0} {1} est disponible. Vous avez la {2}.",
+        "de": "{0} {1} ist erschienen. Du hast {2}.",
+        "ru": "Вышла версия {1} плагина {0}. У вас {2}.",
+        "pt-br": "{0} {1} já saiu. Você tem a {2}.",
+        "pl": "{0} {1} jest już dostępny. Masz wersję {2}.",
+        "es": "{0} {1} ya está disponible. Tienes la {2}.",
+        "tr": "{0} {1} çıktı. Sende {2} var.",
+        "id": "{0} {1} sudah rilis. Kamu memakai {2}."
+      }
+    },
+    {
+      "field": "Plugin_NeedsNewerRororo",
+      "en": "{0} is out and needs RoRoRo {1} or newer.",
+      "translations": {
+        "fr": "{0} est disponible et nécessite RoRoRo {1} ou plus récent.",
+        "de": "{0} ist erschienen und braucht RoRoRo {1} oder neuer.",
+        "ru": "Вышла версия {0}, ей нужен RoRoRo {1} или новее.",
+        "pt-br": "{0} já saiu e precisa do RoRoRo {1} ou mais novo.",
+        "pl": "{0} jest już dostępna i wymaga RoRoRo {1} lub nowszego.",
+        "es": "{0} ya está disponible y necesita RoRoRo {1} o posterior.",
+        "tr": "{0} çıktı ve RoRoRo {1} veya daha yenisini gerektiriyor.",
+        "id": "{0} sudah rilis dan butuh RoRoRo {1} atau yang lebih baru."
+      }
+    },
+    {
+      "field": "Plugin_NoUpdateAddress",
+      "en": "No update address yet. Install it once more from its link and RoRoRo will tell you about updates.",
+      "translations": {
+        "fr": "Pas encore d'adresse de mise à jour. Installez-le une fois de plus depuis son lien et RoRoRo vous préviendra des mises à jour.",
+        "de": "Noch keine Update-Adresse. Installiere es noch einmal über seinen Link, dann meldet RoRoRo dir Updates.",
+        "ru": "Адреса обновлений пока нет. Установите плагин ещё раз по его ссылке, и RoRoRo будет сообщать об обновлениях.",
+        "pt-br": "Ainda não há endereço de atualização. Instale de novo a partir do link dele e o RoRoRo avisará sobre atualizações.",
+        "pl": "Brak jeszcze adresu aktualizacji. Zainstaluj go jeszcze raz z jego linku, a RoRoRo da ci znać o aktualizacjach.",
+        "es": "Aún no hay dirección de actualización. Instálalo una vez más desde su enlace y RoRoRo te avisará de las actualizaciones.",
+        "tr": "Henüz güncelleme adresi yok. Bir kez daha bağlantısından yükle, RoRoRo güncellemeleri sana haber versin.",
+        "id": "Belum ada alamat pembaruan. Pasang sekali lagi dari tautannya, lalu RoRoRo akan memberi tahu kamu soal pembaruan."
       }
     },
     {

@@ -92,33 +92,33 @@ Bekannte Roblox-Probleme — Probleme auf Roblox-Seite, was zu tun ist und welch
 Erneut beitreten, wenn es ausfällt — ein Alt, der gekickt wurde oder außerhalb des Spiels hängt, wird geschlossen und tritt von selbst erneut bei, nie dein Hauptkonto
 ```
 
-## What's new in this version (v1.44.0.0, ≤1500 chars)
+## What's new in this version (v1.45.0.0, ≤1500 chars)
 
-> **Synced 2026-12-11** from `whats-new-1.44.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-14** from `whats-new-1.45.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.44.0.0
+v1.45.0.0
 
-RoRoRo sagt jetzt, warum ein Konto nicht angekommen ist
+RoRoRo sagt dir jetzt, wenn ein Plugin ein Update hat
 
-• Neu: Hält Roblox ein Konto an seiner Bot-Prüfung an, steht
-  das in der Zeile des Kontos, solange das Fenster noch offen
-  ist, und auch, wo du sie löst: in der Roblox-App auf deinem
-  Handy.
-• Neu: Trennt Roblox ein Konto, zeigt die Zeile den Code von
-  Roblox und sagt, ob vorher eine Bot-Prüfung unbeantwortet
-  blieb. Der Verlauf behält das.
-• Neu: Die Benachrichtigung für ein Konto, das rausgeflogen
-  ist, nennt jetzt den Grund und kommt, sobald die Prüfung
-  erscheint, nicht erst, wenn das Fenster zugeht.
-• Neu: Solange ein Konto an einer Prüfung hängt, startet
-  RoRoRo es nicht von selbst: nicht der automatische
-  Wiedereinstieg, nicht der Start aller Konten, kein Plugin.
-  Dein eigener Klick zum Starten geht weiter durch.
+• Neu: Hat ein Plugin, das du über einen Link installiert
+  hast, eine neuere Version, erscheint im Hauptfenster die
+  Schaltfläche „Plugin-Update“. Das Update fragt wie eine
+  Installation zuerst nach deiner Zustimmung, und schlägt
+  etwas fehl, bleibt die alte Version.
+• Neu: Ein Plugin, dem du das erlaubt hast, kann RoRoRo
+  bitten, ein anderes Plugin zu installieren. RoRoRo zeigt
+  dafür sein eigenes Zustimmungsfenster, und ohne deinen Klick
+  wird nichts installiert.
+• Neu: Kann RoRoRo eine seiner eigenen Dateien nicht ganz
+  lesen, behält es die Zeilen, die es lesen konnte, und legt
+  die Datei beiseite, statt sie zu überschreiben.
+• Behoben: Ein Plugin, das sich gleich nach dem Start selbst
+  schließt, wird nicht mehr als Absturz angezeigt.
 
-RoRoRo liest das aus der Logdatei von Roblox auf deinem PC und
-sendet nichts Neues irgendwohin. Es drückt und tippt nie im
-Roblox-Fenster. Die Prüfung löst du selbst.
+Die Prüfung liest etwa einmal am Tag das Manifest jedes
+Plugins von dem Link, über den du es installiert hast. Eine
+Einstellung schaltet sie aus.
 
 Beende RoRoRo, bevor du aus dem Store aktualisierst: Rechtsklick
 auf das Symbol im Infobereich, dann „Beenden“. Ein Update, das

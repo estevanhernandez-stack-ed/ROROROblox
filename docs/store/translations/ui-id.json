@@ -451,7 +451,7 @@
   "Plugin_Cap_PreventSleep": "Plugin akan mencegah komputermu masuk mode tidur selama berjalan.",
   "Plugin_Cap_ReadScreen": "Plugin akan membaca piksel dari layarmu.",
   "Plugin_Cap_RequestLaunch": "Izinkan plugin meminta RoRoRo meluncurkan akun Roblox.",
-  "Plugin_Cap_RequestInstall": "Meminta RoRoRo menginstal plugin lain. RoRoRo menampilkan lembar persetujuannya sendiri untuk setiap plugin, dan tidak ada yang terinstal tanpa kliknmu.",
+  "Plugin_Cap_RequestInstall": "Meminta RoRoRo menginstal plugin lain. RoRoRo menampilkan lembar persetujuannya sendiri untuk setiap plugin, dan tidak ada yang terinstal tanpa klikmu.",
   "Plugin_Cap_RowBadge": "Izinkan plugin menambahkan lencana di setiap baris akun tersimpan.",
   "Plugin_Cap_StatusPanel": "Izinkan plugin menambahkan panel status ke jendela utama.",
   "Plugin_Cap_StopAccounts": "Izinkan plugin menutup klien Roblox yang diluncurkan RoRoRo. Progres game yang belum disimpan di klien itu akan hilang.",
