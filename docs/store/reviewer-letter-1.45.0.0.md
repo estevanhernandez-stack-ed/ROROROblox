@@ -6,7 +6,18 @@
 > paste-ready text is `reviewer-letter-1.45.0.0.paste.txt`, from the greeting to `support@626labs.dev`;
 > the text below the `---` is the same words. **Partner Center only:** the Additional Testing
 > Information page holds the v1.44.0.0 letter: select everything and replace it. The paste file is
-> 5098 characters with the item 14 sentence; the box takes 6,000.
+> 5578 characters after the 2026-12-14 corrections below; the box takes 6,000.
+>
+> **Corrected 2026-12-14, after #363 merged (the owner's word: "Go with these").** Section 3 and the
+> delta line were measured before items 13 and 14 added RequestInstall, so they said 1.45 adds no
+> capability, RPC or contract change. They now name the RPC, its capability, the requested install's
+> reads, and 16 new strings (by key: items 13 and 14 added `Plugin_Cap_RequestInstall` and
+> `Plugin_Consent_RequestedBy`). The approved "Unchanged" paragraph gains the one exception for the
+> manifest read a plugin's request makes. The step 3 re-measure below still runs on the stamped tree.
+>
+> **Moved to 1.46 (same word):** PR #360 (the Store build's link to the web plugin page), because
+> it would make "no discovery surface" untrue; and the query-string install address fix, because
+> 1.44 builds the address the same way, so it is not new in this release.
 >
 > **Before submitting (owed on the day, not done in this item):**
 >
@@ -20,7 +31,7 @@
 >    tree before the version stamp.
 > 4. If the conflict below changes any words, re-count the paste file's characters (limit 6,000).
 >
-> **Conflict, half settled (item 14, 2026-12-14).** The owner chose the request order: a requested
+> **Conflict, settled 2026-12-14 (the exception sentence in "Unchanged" closes it; history below).** The owner chose the request order: a requested
 > install now shows the consent sheet after reading `manifest.json` and before any download, so
 > "nothing installs without the user's click" holds, and a decline leaves nothing on disk. **Still
 > open:** the approved "Unchanged" paragraph says the app "never contacts an address the user did not
@@ -32,8 +43,9 @@
 >
 > **Mismatch kept visible.** The approved paragraph says "about once a day". The code also reads when
 > the user opens the Plugins window, if the last read is over 10 minutes old (and the switch is on).
-> The approved words are unchanged; section 2 of the letter states the extra trigger. The owner may
-> want it said in the paragraph too.
+> The approved words are unchanged; section 2 of the letter states the extra trigger. Ruled
+> 2026-12-14: the code keeps the read, the paragraph stays as approved, and `docs/PRIVACY.md` now
+> names the Plugins-window read in its hosts row and its update-check line.
 >
 > **Why section 1 names the damaged-file set-aside.** It is the one visible change among main's
 > work that rides along since 1.44 (#357, plus #347 and the per-entry fixes). The test scripts and CI
@@ -65,10 +77,14 @@ to install another plugin by its link; the app then shows its own consent
 sheet for that plugin, and nothing installs without the user's click.
 
 Unchanged: the Store edition ships no plugin catalog and no discovery
-surface. It never reads a curated list from a server and never contacts an
-address the user did not paste. Plugins are separate programs the user
-chooses, verified against the author's SHA-256 before extraction, run
-out-of-process, and limited to the capabilities the user grants.
+surface. It never reads a curated list from a server. It contacts only
+addresses the user pasted, with one exception: when a plugin the user
+granted that right asks to install another plugin, the app reads that
+plugin's manifest.json from the link it was given, so the consent sheet can
+list what it asks for. Nothing else is fetched until the user clicks
+Install. Plugins are separate programs the user chooses, verified against
+the author's SHA-256 before extraction, run out-of-process, and limited to
+the capabilities the user grants.
 
 To see it: Plugins > paste a plugin's link > Install. The daily read needs a
 newer release at that link to show anything; the manifest request is visible
@@ -77,8 +93,9 @@ in any network trace as a GET of manifest.json from the pasted address.
 RoRoRo is a launcher that runs several Roblox clients side by side, each
 signed in as a different account the user saved. This is v1.45.0.0.
 Certification last saw v1.44.0.0, so this is one version's delta: the plugin
-update notice above, two plugin fixes, and one change to how the app treats
-a damaged data file. No new capability, and no input sent to any window.
+update notice and the install request above, two plugin fixes, and one
+change to how the app treats a damaged data file. One new plugin
+capability, described above, and no input sent to any window.
 
 1. WHAT ELSE CHANGED
 
@@ -119,10 +136,13 @@ variant exists in the code and is off in this build.
 
 Measured against the v1.44.0.0 tag on the 1.45 tree, not assumed:
 
-  - Package.appxmanifest, plugin_contract.proto and both NativeMethods.txt:
-    unchanged. No capability, consent prompt or RPC.
+  - plugin_contract.proto gains one RPC, RequestInstall, behind one new
+    capability the user grants on the consent sheet. Package.appxmanifest
+    and both NativeMethods.txt are unchanged.
   - Network: no new host. In every added line of shipped source there is no
-    new web address. The one new request is the manifest.json read above.
+    new web address. The new requests are the manifest.json read above and,
+    for a plugin's install request, the reads a pasted-link install makes,
+    at the link the plugin gave.
   - Input synthesis and native calls: in every added line of shipped source
     the count of SendInput, keybd_event, mouse_event, SetWindowsHookEx,
     SendMessage, PostMessage, WriteProcessMemory, OpenProcess, DllImport and
@@ -131,7 +151,7 @@ Measured against the v1.44.0.0 tag on the 1.45 tree, not assumed:
   - Process starts and ends: one. An update stops the plugin the app itself
     started, then starts it again if it was running.
   - File writes: only in the app's own data folder and plugin folder.
-  - Text: 14 new English strings and 3 reworded, each in the eight other
+  - Text: 16 new English strings and 3 reworded, each in the eight other
     languages.
 
 The app still launches the official Roblox client unmodified and injects into
