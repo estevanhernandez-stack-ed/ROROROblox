@@ -656,11 +656,168 @@ client log says what a real log said on 2026-12-09. It does not show Roblox draw
 and a real human check read against 1.44 is still owed. The fixture's lines are the marker
 lines of the real log, not the whole log.
 
+## The lanes join the release rule (the owner's rulings 1 and 2), 2026-12-11 evening
+
+The ruling: the packages a runner builds are the release's Store packages, and the three lanes
+stop being offered and become required (`brief.md`, "Rulings from the owner, 2026-12-11,
+evening"). Built: `scripts/smoke/fetch-lane-packages.ps1`, `smoke-gate.ps1 -Release`, and a
+report name per lane.
+
+**Two defects in merged code, found while building it.**
+
+- **The gate crashed on a rehearsal report.** A `<package>.rehearsal.json` in the report folder
+  has no `packageSha256` (its field is `sha256`) and no `checks`. Under strict mode main's gate
+  stopped with `The property 'packageSha256' cannot be found on this object`, before it printed
+  a verdict. Confirmed on main's own code with a scratch `dist/` holding one smoke report and
+  one rehearsal report. The Sandbox lane writes that file beside the smoke reports, so any gate
+  run after a rehearsal would have hit it. The gate now sorts reports by shape first
+  (`Test-SmokeReport`, `Test-RehearsalReport`) and a file that is neither is named and skipped.
+- **The Sandbox lane wrote over the local smoke's report.** Both filed `<package>.json` for the
+  same sideload file, so the later run replaced the earlier one and the gate saw one lane. The
+  Sandbox lane files `<package>.sandbox.json` now, and a runner's report is filed as
+  `<package>.runner.json` by the fetch, so a local smoke of a fetched Store package cannot
+  replace the runner's report either.
+
+**The release rule, on made-up report folders** (14 command-line runs of the gate, each in a
+scratch `dist/` with files of the right shape; the answers below are exit codes and the printed
+lines):
+
+| Case | Answer |
+|---|---|
+| Runner reports for x64 and arm64, a local and a Sandbox report for the sideload file, the rehearsal named | exit 0 |
+| The same with `-NoRehearsal "<why>"` and no rehearsal report | exit 0, the sentence printed as STATED |
+| The same with neither `-Rehearsal` nor `-NoRehearsal` | exit 1 |
+| Both given | exit 1 |
+| `-Rehearsal` naming a file that is not there | exit 1 |
+| The local rule (`-RequireInstalled -AllowNotStarted none`) on the same folder | exit 0, as before |
+| No arm64 package | exit 1 |
+| An arm64 package with no report | exit 1 |
+| No sideload file | exit 1 |
+| The sideload file never installed (no Sandbox report) | exit 1 |
+| The sideload file never started unpacked (no local report) | exit 1 |
+| The rehearsal named and never run | exit 1 |
+| `-Release` with `-AllowNotStarted` | refused before reading anything |
+| `-Rehearsal` without `-Release` | refused before reading anything |
+
+All 14 answered as written. The self-tests of the gate, the Sandbox lane, the fetch and the
+smoke pass, and both workflow files parse.
+
+**Not run.** The fetch against a real lane run: `gh run download` was refused in the session
+that built it, so the script has only read made-up folders. Run 48902661453 on `160be047`
+holds the two artifacts (111.8 MB and 105.2 MB, until 2026-12-26). A release under `-Release`.
+A runner-built package through certification. The rehearsal's mutants and `breaks.ps1` were not
+run again after these changes.
+
+## A start beside a game window (item 3's open clause), 2026-12-11 evening
+
+The owner's main was in Pet Simulator 99 (one game window) with Roblox's tray client beside it,
+and he approved the run: his Store RoRoRo (1.43.0.0) was closed with an outside close (exit
+code 0, both Roblox clients stayed), the smoke ran three times, and RoRoRo was started again.
+
+| Run | Package | Result |
+|---|---|---|
+| 1 | The shipped 1.44.0.0 Store x64, the merged script | **exit 1**: "It started: no main window in 15 s". 2 clients before, both running after |
+| 2 | The same package, the script with the fix below | every row passed but the walk: 14 of 15 and 15 of 16, both on route 25 |
+| 3 | A sideload package built from `883864a3` | **exit 0: 24 checks passed, 1 not run** (the installed package). Walk 15 of 15, seeded walk 16 of 16, nine languages 27 of 27 |
+
+**Run 1 failed because the rule was written and never built.** The design, the playbook and
+this file all said a leftover-clients dialog is answered with "Continue". Nothing in
+`smoke-release.ps1` did it: every real run before this one had no Roblox client up, so RoRoRo
+never asked, and the self-test covered the before-and-after count only. Beside a game RoRoRo
+shows `LeftoverProcessesWindow` through `ShowDialog` before the main window exists, so the
+smoke waited 15 s for a window that could not come. Nothing was closed: the dialog's default is
+Continue, and the smoke ended its own instance.
+
+**The fix.** `Wait-ForMainWindow` now looks, on every poll, for a window of the process it
+started whose title is the dialog's title in one of the nine languages (read from the resx
+files, not typed in), and presses the one button named for `LeftoverProcessesWindow_Continue`
+through UI Automation's Invoke. It presses nothing if it finds two such buttons or none, and it
+never presses a button named for `ClearStrays` or `CleanUpContinue`. Each answer is written to
+the report as a note row. The self-test holds the words for all nine languages against the
+tree. The dialog has no automation ids; one would make this a lookup by id, and it is a
+product change for a later release.
+
+**What runs 2 and 3 measured.** RoRoRo asked on all 4 starts of a run (two on the empty
+profile, the seeded start, and the restart in Russian, whose title the smoke read as
+'Оставшиеся процессы Roblox'). Each time one press, Continue. The test instance's log, run 2:
+`StartupGate: singleton name acquired with 1 windowless + 1 windowed leftover Roblox
+process(es)`, `Startup paused: … showing the leftover-process dialog`, `Startup resumed:
+leftover dialog answered "None"`, and `StopIdleTrayClients: kept idle tray client pid(s) 12856:
+another Roblox client is running`. The tray client rule held on 1.44 beside a real game. Both
+Roblox clients, same pids, were running after every run. The real data folder: 1,679 files, 0
+differences. Registry: 14 values, 0 differences. Roblox's LocalStorage showed 1 difference,
+which the report notes and does not hold to zero while a client is running. Behind the cut: 89
+requests to 8 hosts, none forwarded, 0 outside connections.
+
+**Run 2's walk failure is the package, not the smoke.** Route 25 opens Import accounts by the
+automation id `ImportAccountsButton`, added in `42456295`, after the v1.44.0.0 tag. The shipped
+1.44.0.0 binary does not have it, so today's `docs/ui-routes.json` fails that route on the
+shipped bytes and passes on a package built from main. A walk is only as old as the package it
+walks.
+
+**After.** RoRoRo was started again by its Store identity; it showed the same dialog (three
+buttons: Clear strays, Clean up + continue, Continue), Continue was pressed once, and the main
+window was up in 9 s with the main's client re-attached.
+
+## The Setup file (item 10's open clause), 2026-12-11 evening
+
+The direct-download channel is `RORORO-win-Setup.exe`, built by `release.yml` when the tag is
+pushed. Until this evening nothing had started one. The shipped 1.44.0.0 Setup (111,492,893
+bytes, sha256 `c9aa4a6e...752174`, not signed) was downloaded once from the release, on the
+owner's word, and run in Windows Sandbox with no network. It was never run on this PC.
+
+**The spike** (a recording script, no judgement, 90 s):
+
+| Question | Answer |
+|---|---|
+| Does `Setup.exe --silent` install without a click? | Yes: exit 0 in 4.6 s. It does not start the app. |
+| Where does it install? | `%LOCALAPPDATA%\RORORO\`: `current\` (651 files), `packages\RORORO-1.44.0-full.nupkg`, `Update.exe`, a `RoRoRo.exe` stub, `velopack.log`. |
+| What version is the installed exe? | File version 1.44.0.0; product version `1.44.0.0+c2b32e8f...`, the tag's commit. |
+| How does Windows list it? | One entry under the user's own hive, key `RORORO`: RoRoRo 1.44.0, publisher `626 Labs LLC`, `Update.exe --uninstall`, and a quiet form with `--silent`. Shortcuts in the Start menu and on the desktop. |
+| Does the installed copy start? | Yes: a window titled `RoRoRo` in 4.1 s by path and 3.4 s by the Start-menu shortcut. The log names v1.44.0, the singleton name is taken, nothing at warning level or above. |
+| What does a start register? | `roblox-rororo` under `HKCU\Software\Classes`, running the installed exe with `"%1"`. No run-at-login value. |
+| Does it exit cleanly? | Yes, both times: exit code 0 within 0.3 s of an outside close, the log's exit line, `last-exit.json` clean. |
+| Does the quiet uninstall work? | Yes: exit 0 in 1.2 s. The install folder, the uninstall entry and both shortcuts are gone. |
+| What does the uninstall leave? | The data folder (`docs/PRIVACY.md` already said so) and **the `roblox-rororo` registration, naming an exe that is gone.** Nothing in the product clears it: there is no Velopack uninstall hook. |
+
+**The lane** is `scripts/smoke/setup-lane.ps1` (the host) and `scripts/smoke/setup-installed.ps1`
+(what runs in the sandbox, under the Windows PowerShell a sandbox comes with: the kit is the
+Setup, that script and the allow-list, with no copy of PowerShell 7). Its report is
+`<Setup name>.setup.json`, with the app's own log of the two starts beside it.
+
+| Run | Asked for | Answer |
+|---|---|---|
+| 1 | 1.44.0.0, `-RequireTagCommit` | Every row passed inside, then **exit 2: "exited 1 and left no report"**. Windows PowerShell 5.1 throws "Argument types do not match" on `@()` around a generic list, and the verdict was handed the rows that way. PowerShell 7 does not, so both self-tests had passed. Fixed; the self-test hands the verdict a generic list now, and runs under both. |
+| 2 | the same | **PASS, exit 0, 56 s.** 12 checks passed, 5 named as not run. |
+| 3 | 1.43.0.0 on the 1.44 Setup (the break) | **FAIL, exit 1**, six rows. Five were the break: the package name, the file version, the stamped commit (`c2b32e8f` against v1.43.0.0's `2c88a6a5`), the listed version, the logged version. The sixth was the lane's own: "the window is titled ''". The handle shows a moment before the title is set. |
+| 4 | 1.44.0.0, after the wait was fixed | PASS, exit 0, 59 s. |
+| 5 | the break again | FAIL, exit 1, the five rows and no sixth. |
+
+The rows a pass needs: install, version, registration, start, logged version, link scheme, exit,
+second start, log, removal. The stamped commit is a note unless `-RequireTagCommit` is given.
+"Setup leaves behind" is a note that names the data folder and the link registration; a
+registration left that is not on the script's short known list fails the removal row, and the
+list is emptied on the day the product clears its own.
+
+**Where it refuses.** `setup-installed.ps1` answers 2 and changes nothing on a machine with a
+Roblox folder, a RoRoRo data folder, an install folder, an uninstall entry, a RoRoRo package, a
+running client or RoRoRo, or a gateway. Run directly on this PC it refused on the Roblox folder
+(measured). This PC also holds an old `%LOCALAPPDATA%\RORORO` (a `.dead` marker and a log from
+2026-07-10), which would have refused it on its own.
+
+**Not run by this lane, and said in every report:** an older Setup-installed version finding,
+staging and applying this one (there is no network in the sandbox and nothing there serves a
+release feed, so **the update path of the direct-download channel is still started by nobody**);
+the walk and the nine languages on the Setup-installed copy; the app's network reads; the
+interactive Setup and the SmartScreen prompt on a downloaded file.
+
 ## Not measured by this run
 
-- **A start beside a game window.** No game was open, so ruling 3's real question (does a start
-  beside a game and a tray client leave both alone) has no answer yet. It needs a day the owner
-  has a game up and says so. The smoke script's rule for it has only run on made-up process lists.
+- **A start beside a game window, further than the above.** One game window and one tray client,
+  on the unpacked payload, three runs on one evening. Not run: an installed package beside a
+  game (the installed pass runs in a sandbox, where there is none), more than one game window,
+  and a windowless client with no game open beside the script (the app ends a lone tray client
+  by design; that start was made by hand before the script existed).
 - The nine languages on an installed package (they run on the unpacked payload, arm64 included,
   on a runner), and any word beyond the three probed controls: the check proves the right
   satellite loaded, not that every string is translated.
@@ -669,7 +826,8 @@ lines of the real log, not the whole log.
 - The arm64 package that shipped as 1.44, and the shipped packages as the Store installs them. (An
   arm64 build made on a runner was started and passed; a registered payload and a sideload
   install were started in the spikes above, and both run in the lane now.)
-- The Velopack Setup, anywhere. A package signed by the Store. A signed install on a runner (the
+- The Velopack Setup's update path: one installed version applying the next (the Setup itself
+  is started in a sandbox now, above). A package signed by the Store. A signed install on a runner (the
   dev certificate lives on this PC). A link actually opened through a registered protocol: the
   registration is read, and nothing is launched through it, because a join link starts a launch.
 - The installed pass's clean-up after a row stops it early, on a machine that stays: the one
@@ -686,3 +844,8 @@ lines of the real log, not the whole log.
 The unpacked payload and the test folder are under the user's temp folder, in `rororo-smoke-ka`,
 kept for the next items. No RoRoRo and no Roblox client is running; the tray client the start
 closed was not restarted.
+
+After the evening's runs beside a game (above): the three reports are kept outside the repo,
+because a report names the hosts and the clients of a real session. The smoke's kept work
+folder from run 2 was deleted. The owner's RoRoRo (Store 1.43.0.0), the main's game window and
+the tray client are running.

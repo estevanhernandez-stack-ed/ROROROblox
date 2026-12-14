@@ -4,6 +4,22 @@
 > known-issues push and the compat run have each been done on quiet days; the rest is the plan,
 > and the parts that are guesses say so. Correct this page after the first real one.
 
+**The drill, timed 2026-12-11 (section 5).** A true entry (`signin-403-on-this-pc-2026-12`,
+`notify: false`, PR #353), on the owner's word:
+
+| Step | Time (CST) | From the merge |
+|---|---|---|
+| PR merged | 20:15:17 | 0 |
+| `compat` run ended, success (dispatched 20:15:39, run 48918065674) | 20:17:05 | 1 min 48 s |
+| `releases/latest/download/known-issues.json` served the new bytes (polled every 5 s) | 20:17:19 | 2 min 2 s |
+| A RoRoRo already running (Store 1.43.0.0, started 19:13:17) logged "Known issues: 4 entries, 2 with a notice, from the release." | 23:13:18 | 2 h 58 min |
+| A fresh start | not measured | |
+
+The running copy read it on its four-hour refresh, counted from its own start, not from the
+push: four hours after 19:13 is 23:13 to the second. So the wait for a running app is up to four
+hours, and depends on when it started, not on when the push went out. The fresh start was not
+run: one RoRoRo at a time on this PC, and the sandbox has no network.
+
 **The feeds are the first response. A binary is the second.** Store certification took about 32,
 34, 26, 11 and 5 hours on 1.41, 1.42, 1.43, 1.43.1 and 1.44. A known-issues entry reaches a running app in four
 hours at most, and a signed compat push reaches it at its next start. Past `compat` runs took 52
@@ -95,9 +111,9 @@ closes clients, loops).
 - Keep the known-issues entry up until both channels serve the fix, then retire it with a
   second compat run.
 
-## 5. The drill (owed, the owner's word)
+## 5. The drill (run 2026-12-11; times at the top)
 
-Nobody has timed a push from merge to a running app. On a quiet day:
+How it was run, and how to run it again:
 
 1. Pick something true: a wording fix to a live entry, or a real entry with `notify: false`.
    Never a made-up issue. It reaches every user.
@@ -107,8 +123,9 @@ Nobody has timed a push from merge to a running app. On a quiet day:
    start; the running one within four hours. Read both times off the log line in section 2.
 4. Write the four times at the top of this page.
 
-Not known until then: how long GitHub's download address takes to serve a replaced asset, and
-whether a client that started seconds before the push waits the full four hours.
+Answered by the drill: GitHub's download address served the replaced asset 14 seconds after the
+run ended, and a running client reads on its own four-hour clock, so one that started just before
+the push waits nearly the full four hours. Still not measured: a fresh start reading it.
 
 ## Also owed on Roblox's next client day
 

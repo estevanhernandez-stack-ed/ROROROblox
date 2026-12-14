@@ -20,6 +20,11 @@
     from a fixture. Its report sits beside the smoke's as <package>.rehearsal.json. The
     sandbox has no network, which is the only place the made-up profile is ever started.
 
+    The smoke's report is filed under -OutDir as <package>.sandbox.json (with a .md), not as
+    <package>.json. That name is the local smoke's report for the same file, and until
+    2026-12-11 this script wrote over it: a release that ran both kept one. The release
+    gate (scripts/smoke-gate.ps1 -Release) needs both.
+
     For signed packages (the sideload build). The Store packages are unsigned until the Store
     signs them; .github/workflows/smoke-lane.yml registers and runs those on a runner.
 
@@ -53,6 +58,7 @@ param(
     [string]$Tag,
     [switch]$RequireTagCommit,
     # Rehearsal files (scripts/smoke/rehearsals/*.json) to run in the sandbox after the smoke.
+    # Several: one value with commas between them, which is what a command line can carry.
     [string[]]$Rehearsal,
     [string]$OutDir,
     [int]$TimeoutMinutes = 15,
@@ -158,6 +164,24 @@ function Join-LaneAnswers {
     return [pscustomobject]@{ Exit = $exit; Line = "$($Smoke.Line)`n$($Rehearsal.Line)" }
 }
 
+function Get-FileList {
+    # -Rehearsal as it arrives: an array from a PowerShell caller, or one string with commas
+    # from `pwsh -File`, which hands a list over as a single value.
+    param([string[]]$Values)
+    return @(@($Values) | Where-Object { $_ } | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+}
+
+function Get-FiledReportName {
+    # The name a file from the sandbox's report folder is filed under on this PC. The smoke
+    # inside writes <stem>.json, which is also what the local smoke of the same package
+    # writes here; filed under that name, the later run erased the earlier one's evidence.
+    # The rehearsal's file already has a name of its own.
+    param([string]$FileName, [string]$Stem)
+    if ($FileName -eq "$Stem.json") { return "$Stem.sandbox.json" }
+    if ($FileName -eq "$Stem.md") { return "$Stem.sandbox.md" }
+    return $FileName
+}
+
 function Get-RehearsalNeeds {
     # What a rehearsal file needs in the kit, or why it cannot be used. Pure given the file.
     param($File, [string]$FileName)
@@ -236,6 +260,12 @@ function Invoke-SelfTest {
     Assert-That ((Get-RehearsalNeeds ([pscustomobject]@{ fixture = 'C:\Temp\a.log' }) 'x.json').Problem -like '*outside the repo*') 'a rooted fixture path is refused'
     Assert-That ((Get-RehearsalNeeds ([pscustomobject]@{ name = 'n' }) 'x.json').Problem -like '*names no fixture*') 'a file with no fixture is refused'
 
+    Assert-That (((Get-FileList @('a.json,b.json', ' c.json ')) -join '|') -ceq 'a.json|b.json|c.json') 'a list given with commas is taken apart, and one given as an array is kept'
+    Assert-That (@(Get-FileList @()).Count -eq 0 -and @(Get-FileList @('', ' , ')).Count -eq 0) 'no rehearsal files is an empty list'
+    Assert-That ((Get-FiledReportName 'p-1.0.0.0.json' 'p-1.0.0.0') -ceq 'p-1.0.0.0.sandbox.json') "the sandbox's smoke report is filed under its own name, not over the local smoke's"
+    Assert-That ((Get-FiledReportName 'p-1.0.0.0.md' 'p-1.0.0.0') -ceq 'p-1.0.0.0.sandbox.md') 'and so is the page beside it'
+    Assert-That ((Get-FiledReportName 'p-1.0.0.0.rehearsal.json' 'p-1.0.0.0') -ceq 'p-1.0.0.0.rehearsal.json') "the rehearsal's report keeps its name"
+
     if ($failures.Count -gt 0) {
         $failures | ForEach-Object { Write-Host "  FAIL $_" -ForegroundColor Red }
         Write-Host "$($failures.Count) self-test assertion(s) failed." -ForegroundColor Red
@@ -280,7 +310,7 @@ foreach ($n in $needed) { if (-not $cannot -and -not (Test-Path -LiteralPath $n)
 # What each rehearsal needs: its fixture, the rehearsal script, the stand-in's source, and a
 # seeder that can be published with its own runtime (the sandbox has no .NET).
 $rehearsals = New-Object System.Collections.Generic.List[object]
-foreach ($r in @($Rehearsal | Where-Object { $_ })) {
+foreach ($r in @(Get-FileList $Rehearsal)) {
     if ($cannot) { break }
     if (-not (Test-Path -LiteralPath $r)) { $cannot = "rehearsal file not found: $r"; break }
     $file = $null
@@ -377,8 +407,10 @@ try {
     }
     if ($report -or $rehearsalReport) {
         New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
-        Copy-Item -Path (Join-Path $results "report\$stem.*") -Destination $OutDir -Force
-        if ($report) { Write-Host "report: $(Join-Path $OutDir "$stem.json")" }
+        foreach ($file in @(Get-ChildItem -Path (Join-Path $results "report\$stem.*") -File)) {
+            Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $OutDir (Get-FiledReportName $file.Name $stem)) -Force
+        }
+        if ($report) { Write-Host "report: $(Join-Path $OutDir "$stem.sandbox.json")" }
         if ($rehearsalReport) { Write-Host "rehearsal report: $(Join-Path $OutDir "$stem.rehearsal.json")" }
     }
 }

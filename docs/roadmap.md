@@ -163,10 +163,13 @@ possibly Microsoft's.
 > before GitHub Latest; the release playbook has the phase (4b). The isolated lane was built the
 > same day, both ways: `.github/workflows/smoke-lane.yml` builds and installs the Store package on
 > x64 and arm64 runners, and `scripts/smoke/sandbox-lane.ps1` installs the signed sideload package
-> in Windows Sandbox. Whether it joins the release rule is the owner's call. A release's new surface is
+> in Windows Sandbox. It joined the release rule on the owner's ruling the same evening: the
+> runner-built Store packages are the ones a release ships, and `smoke-gate.ps1 -Release` asks
+> for every lane (playbook Phases 3c and 4b; no release has run under it yet). A release's new surface is
 > rehearsed there too: `sandbox-lane.ps1 -Rehearsal` showed 1.44's human-check row on the shipped
-> package with a stand-in client, the same day. Still open, and part of that run instead of this
-> section: the Velopack Setup in a lane. The nine languages joined the smoke the same day. **One line below is wrong:** the dev connector's UI tools drive Ur Task's
+> package with a stand-in client, the same day. The Velopack Setup has a lane too since that
+> evening (`scripts/smoke/setup-lane.ps1`, run before GitHub Latest); what no lane starts is one
+> Setup-installed version updating to the next. The nine languages joined the smoke the same day. **One line below is wrong:** the dev connector's UI tools drive Ur Task's
 > windows, not RoRoRo's. RoRoRo's UI driver is `scripts/capture-ui.ps1` with `docs/ui-routes.json`,
 > and walks on a test data folder now exist, inside the smoke. Run folder:
 > `docs/cart-runs/2026-12-11-release-smoke-gate/`.
@@ -196,6 +199,15 @@ Four pieces, each already working in a sibling project:
 shipped part of its work without one.
 
 ### 5. Measure what RoRoRo costs while idle, then cut it (S to measure, M to fix)
+
+> **Measured 2026-12-11, and nothing to cut.** RoRoRo idles at about 1% of one core with zero,
+> one or two Roblox clients (0.59% on an empty profile, 0.86% with one client, 0.94% with two),
+> and minimising saves nothing. The one lead for the hangs from the code read, a title write to
+> a frozen client's window with no time limit, was tested and is wrong: the write returns in
+> under 10 ms on a window that has stopped answering. No fix is proposed. Not measured: eight
+> clients (the second launch drew a human check and launching stopped), a slow PC, and
+> RoRoRo's own UI thread during a session. What the hang count is made of is still not known.
+> Record: [investigations/2026-12-11-idle-cost.md](investigations/2026-12-11-idle-cost.md).
 
 **What.** The measurements the 2026-11-16 board left open, on one PC with zero, one and eight
 clients: the per-client title and caption writes every 1.5 seconds whether or not anything changed,

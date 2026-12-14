@@ -2688,3 +2688,105 @@ One swap. The direct download has not been run.
 **Not done, and why:** the drill (a push to every user, the owner's word); the Discord route; ids on the hub, the plugin READMEs and the clan posts (other repos, the owner's posts); the review replies (his click, wording first).
 
 **What would reopen it:** a private attachment route on GitHub; a bundle that leaves the names and paths out by default.
+
+### 2026-12-11 — The packages a runner builds are the release's packages, and the three lanes are the release rule
+
+**Context:** The smoke gate shipped the same day with three isolated lanes "offered, not required": a GitHub runner job that builds, installs and starts the Store packages for x64 and arm64; a Windows Sandbox run that installs the signed sideload file; a rehearsal that shows a release's new surface with a stand-in client. The gate before a Store commit read none of them, and arm64 was allowed as "not started". The owner's rulings that evening: the runner-built packages become the release packages, and the lanes join the rule.
+
+**Decided:**
+
+- **The Store packages come from the lane.** `smoke-lane.yml` builds them; `scripts/smoke/fetch-lane-packages.ps1` takes both from the newest passing run on the release commit, checks each file's hash against the runner's own report, and places package and report together. Both architectures or neither. Bytes built on this PC under the same name are refused unless the caller says to set them aside.
+- **`smoke-gate.ps1 -Release` is the rule before a tag and before a Store commit.** x64 and arm64 Store packages each need a passing installed report for their bytes. The sideload file needs two: started unpacked on this PC (both profiles, the walk, nine languages) and installed in the Sandbox. The new surface needs `-Rehearsal <files>`, each with a passing report for the sideload file's bytes, or `-NoRehearsal "<why>"`. Saying nothing fails.
+- **One report name per lane** (`.runner.json`, `.sandbox.json`, `.rehearsal.json`, and the local smoke's plain name), so no lane writes over another's evidence.
+- **The local rule is unchanged** for a run that is not a release.
+
+**Mine, not the owner's, and his to overrule:** the gate takes the rehearsal as a named file or a stated sentence rather than deciding for itself whether a release has a new surface; the playbook's command runs every rehearsal file in the tree, so a surface an earlier release added is shown again by each later one.
+
+**Rejected:** rebuilding the Store packages on this PC and comparing them to the runner's (two builds of one commit are not byte-identical, so the installed report would be for other bytes); letting arm64 stay "not started" once a runner can start it; a gate that passes when no rehearsal is mentioned.
+
+**Found on the way:** two defects in the merged gate work. A rehearsal report in the report folder crashed the gate before it printed a verdict, and the Sandbox lane wrote its report over the local smoke's. Both are fixed here and both have a self-test.
+
+**Not known:** whether a runner-built package certifies (none has been submitted); whether the fetch works against a real run (it has read made-up folders only: the download was refused in the session that built it); how the rule behaves on the day the lane cannot run. The playbook says what a release does then: it waits, and its report says the packages were not started.
+
+**What would reopen it:** a certification failure traced to the runner's build; GitHub retiring the arm64 runner image; a release whose new surface cannot be cut to a fixture.
+
+### 2026-12-11 — The smoke answers the leftover-clients dialog itself, with Continue and nothing else
+
+**Context:** The owner ruled that the smoke does not refuse while Roblox clients are up, and the design said a startup dialog is answered with "Continue" only. That sentence was in the design, the playbook and the run's notes. It was not in the script. Every real run had no Roblox client up, so RoRoRo never showed the dialog. The first run beside the owner's open game failed with "no main window in 15 s": the dialog is modal and comes before the main window.
+
+**Decided:** `smoke-release.ps1` looks for the dialog on every poll for the main window, in the process it started and no other. It is found by its title in the app's nine languages, read from the resx files. It presses the one button whose name is the `Continue` string, through UI Automation's Invoke, and never a button named by the `ClearStrays` or `CleanUpContinue` strings. Two matches or none press nothing, and the run fails as it did before. Each answer is a note row in the report.
+
+**Rejected:** a setting or switch that skips the dialog on a test-data run (test-only behaviour in the shipped binary, which the owner ruled out); sending the dialog a close (Continue is also its cancel button, so a close answers the same way, but a sent close says nothing about which dialog it reached); pressing by position.
+
+**Measured:** with one game window and one tray client up, a run on a package built from main passes with 24 checks, the dialog answered on all four starts, both clients running afterwards under the same pids, and the app's log saying it kept the idle tray client because another client was running.
+
+**Not known:** the same with more than one game window; an installed package beside a game.
+
+**Owed to the product:** the dialog has no automation ids. Giving its three buttons ids would turn a match on translated words into a lookup, and it belongs in a release, not here.
+
+**What would reopen it:** a reworded title or button (the smoke then stops at "no main window", which is the safe failure); a second dialog before the main window.
+
+### 2026-12-11 — The Velopack Setup gets a lane of its own, before GitHub Latest
+
+**Context:** The release rule starts the Store packages and the sideload file before anything is committed to the Store. The third file a release ships, `RORORO-win-Setup.exe`, is built by `release.yml` when the tag is pushed, after the gate has run. Nothing had ever started one. The owner's five held items are going one at a time; this is the first ("yes to all, and then the next item").
+
+**Decided:** `scripts/smoke/setup-lane.ps1` runs the Setup in Windows Sandbox with no network, and only there. Inside, `scripts/smoke/setup-installed.ps1` does what a person does: a silent install, two starts by the Start-menu shortcut, an outside close each time, the quiet uninstall the uninstall entry names. It reads back the install folder, the file version, the commit stamped into the exe, the uninstall entry, the link scheme, the exit code, the app's log under the smoke's own warning allow-list, and what the uninstall left. The lane sits in Phase 6, before the release is published as Latest. Its report has its own shape and name (`<Setup name>.setup.json`), and `smoke-gate.ps1` passes over it.
+
+**Mine, not the owner's, and his to overrule:** a Setup that fails the lane is not published as Latest until the row is understood. The playbook says so in those words.
+
+**Rejected:** running the Setup on this PC (it installs beside the Store copy and starts a second RoRoRo on the real data folder); asking the gate for the Setup's report (the file does not exist when the gate runs); a runner job that installs it (the runners have a network, and with one the installed copy can fetch and stage an update, so the lane would be reading another build); copying PowerShell 7 into the kit as the Sandbox lane does (the Setup lane needs nothing from it, and the kit stays the Setup and two small files).
+
+**Measured:** the shipped 1.44.0.0 Setup passes in 56 s, 12 checks and 5 named as not run. Asked for 1.43.0.0 it fails five rows and exits 1. Run directly on this PC the inside half refuses and changes nothing.
+
+**Found on the way:** two things. Windows PowerShell 5.1 throws on `@()` around a generic list where PowerShell 7 does not; the lane's first sandbox run passed every row and then lost its report to it, with both self-tests green. The self-test runs under both shells now and hands the verdict a generic list. And **a direct-download uninstall leaves the `roblox-rororo` link registration in the user's hive, naming an exe that is gone.** The app registers it at startup and nothing clears it; `Program.cs` has no Velopack uninstall hook. `docs/PRIVACY.md` says so now. The lane reports it as a note from a short known list, and fails on any other registration left behind.
+
+**Owed to the product:** a Velopack uninstall hook that clears what the app registered (the link scheme, and the run-at-login value when that switch is on). It belongs in a release. On that day the lane's known list is emptied and the note becomes a rule.
+
+**Not known:** whether one Setup-installed version finds, stages and applies the next. Auto-update has been wired since 2026-09-05 and no lane starts it: the sandbox has no network and nothing serves it a release feed. Also not run: the interactive Setup and the SmartScreen prompt, and the walk and the nine languages on the Setup-installed copy.
+
+**What would reopen it:** a Velopack upgrade that changes the install layout or the uninstall entry (the lane then fails by name); a Setup that starts the app after a silent install; a way to serve a release feed inside the sandbox, which would let a lane start the update path.
+### 2026-12-11 — The Store commit reads the smoke gate's answer, by package hash
+
+**Context:** The release rule ended in a sentence: the console does not run the gate, so the rule is on whoever runs the commit. The owner said yes to closing that (list item 13, held for his word because it changes another repo) and to merging when ready.
+
+**Decided:** `scripts/smoke-gate.ps1` leaves `smoke-gate.json` beside the reports on every run: the version, whether it ran under `-Release`, pass or fail, each Store package by hash, the lines it printed. It deletes the old record first, so a run that stops early leaves none rather than an earlier pass. The listing console's `commit` (store-listing-console, `engine/smoke_gate.py`), for an app whose config sets `[release] smoke_gate` (RoRoRo only), hashes every package file it is committing and refuses before any request unless the record is a `-Release` pass for this version naming each hash. The one way past is `--smoke-waiver "<the owner's words>"`, at least a sentence, printed and written with the problems it waived to the console's `out/release-log.jsonl`.
+
+**Rejected:** the console running the gate itself (it would need pwsh, this repo's path, the rehearsal list and the sideload file, all of which belong to the release worktree); a flag that turns the check off (the waiver is the only door, and it leaves a line); matching by file name (two builds of one commit share a name and not their bytes).
+
+**Found on the way:** `ship.py --commit-only` called the commit without `--payload`, so it read a default file no app writes. Fixed in the same console PR; without it the gate would never have been seen on that path.
+
+**Not known:** the check on a real commit. The next RoRoRo release is the first.
+
+**What would reopen it:** a release whose packages are committed from a folder the gate did not run on (the record is looked for under the console's `[paths] packages`); a second app that wants the gate.
+
+### 2026-12-12 — A map store is read entry by entry; the aside copy waits on the owner
+
+**Context:** the 2026-12-11 list-store fix left two clauses open: a file that is not JSON is still replaced by the next save, and the map-shaped stores were not examined. The owner handed both to an overnight run ("yes take it overnight while I sleep", 00:03), with a rule: nothing that adds a user-visible string, a new row in `docs/PRIVACY.md`'s table, or a change to `consent.dat` semantics is built without him.
+
+**Found:** a null entry was already salvaged in all four map stores. An entry present with a value of the wrong type was not: one typed read of the whole file threw, the catch returned an empty store with no line at Warning, and the next save wrote it down. Session stats lost every total (and the backfill then replayed 100 history rows and called it everything); streamer identities lost every friend's invented name, and also wrote in place, so a cut-short save reached the same loss; the icon cache refetched every icon, and a byte order mark did it too. Consent has the same hole. So does `settings.json`, outside the four. Detail: `docs/cart-runs/2026-12-12-store-damage-aside/examination.md`.
+
+**Decided:**
+
+- **`StoreShape.ReadMapEntries`** reads a JSON object one entry at a time: an entry that is null, not an object, holds a field of the wrong type, or has a key that does not parse is dropped and counted. Session stats and the icon cache use it; the streamer store does the same in its own loop.
+- **Session stats:** a section that is not a map costs that section; a record of the wrong type (peak, longest, streaks) costs the records, not the sections, and turns the backfill latch on when any entry survived, so the history is not counted twice.
+- **Streamer identities** save through `<file>.tmp` and a rename, as the other plain stores do. A `.tmp` that lives for one save is not a PRIVACY row; `favorites.json.tmp` already works this way.
+- **A file that is not JSON** reads as empty in all three and says so once at Warning (the icon cache said so at Debug).
+- **Not built:** the aside copy (a new file in the data folder, so a new PRIVACY row; spec and four questions in `aside-spec.md`), and anything in `consent.dat` (three choices in the examination).
+
+**Measured:** 23 new cases red on `ab9f862a` and green after (10 session stats, 7 streamer, 6 icon cache); a mutation removing the backfill-latch guard fails a test. The streamer store's atomic write is pinned by a source assertion; a cut-short write cannot be staged in-process.
+
+**What would reopen it:** a fourth map store written with a typed whole-file read; the owner's answers on the aside copy or consent; a settings fix.
+
+### 2026-12-12 — The owner's rulings: a damaged store file is set aside, consent and settings are read piece by piece
+
+**Context:** the overnight run parked the aside copy and consent for the owner, and found `settings.json` with the same hole. At 06:14 he took every recommendation on the aside copy, chose option 1 for consent (record by record), and said to build the settings fix.
+
+**Decided:**
+
+- **`settings.json`:** when the ordinary read throws, each setting is tried on its own; one that throws reads as its default and the rest are kept. No code per setting, so a setting added later is covered. The fast startup language read shares it. `AppSettings` takes an optional logger.
+- **`consent.dat`:** record by record. A record that cannot be read but names a plugin makes that plugin ask again even beside a good record, so an ambiguous record never grants. A file that does not decrypt or is not JSON says so once. Saves go through `<file>.tmp` and a rename. The owner did not name the temp-file save; it grants nothing new and was added on that reasoning, so drop it if he disagrees.
+- **The aside copy** (`Core/StoreAside`): before a save replaces a file whose last read left something behind (not JSON, a wrong shape, a lost section, a dropped entry), the file is renamed to `<file>.corrupt-<yyyyMMdd-HHmmss>` (UTC, the vault's stamp), once per file per run, and only if the file on disk is still the one read (length and last-write time). A file that cannot be moved is copied; one that can be neither stops the save. Seven stores: favorites, private servers, history, stats, streamer identities, settings, consent (still encrypted). Not the icon cache. Never read again, never deleted. One row in `docs/PRIVACY.md`.
+
+**Measured:** settings 7 cases and consent 9 red on the old reads, green after; the aside has 21 cases, and 9 fail with the call switched off. Mutations on the consent doubtful-record rule are caught.
+
+**What would reopen it:** a store that is damaged on every write (asides pile up; a cap would then be the answer); a read that fails with an I/O error, which still reads as empty in four stores and is not yet set aside (found during this build, not changed).

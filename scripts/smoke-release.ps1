@@ -351,6 +351,59 @@ function Get-Verdict {
     return 'pass'
 }
 
+# ---- The leftover-clients dialog (the owner's ruling 3: the smoke runs beside his Roblox clients).
+# RoRoRo, started while Roblox clients it did not start are running, asks about them before its
+# main window exists. The dialog has three buttons. The smoke may press one of them.
+$script:LeftoverKeys = [ordered]@{
+    Title = 'LeftoverProcessesWindow_LeftoverRobloxProcesses'
+    Continue = 'LeftoverProcessesWindow_Continue'
+    CleanUp = 'LeftoverProcessesWindow_CleanUpContinue'
+    ClearStrays = 'LeftoverProcessesWindow_ClearStrays'
+}
+
+function Get-LeftoverDialogWords {
+    # The dialog's title and its three buttons' words, in every language whose resx is in the
+    # folder. A second or later start can come up in any of them (the nine-languages check
+    # leaves the app in the last one it picked). Never: the two buttons that end Roblox clients.
+    param([string]$ResxFolder)
+    $titles = New-Object System.Collections.Generic.List[string]
+    $continue = New-Object System.Collections.Generic.List[string]
+    $never = New-Object System.Collections.Generic.List[string]
+    foreach ($culture in @($script:UiLanguageNames.Keys)) {
+        $words = $null
+        try { $words = Read-ResxStrings -Folder $ResxFolder -Culture $culture -Keys @($script:LeftoverKeys.Values) } catch { continue }
+        if (-not $titles.Contains($words[$script:LeftoverKeys.Title])) { $titles.Add($words[$script:LeftoverKeys.Title]) }
+        if (-not $continue.Contains($words[$script:LeftoverKeys.Continue])) { $continue.Add($words[$script:LeftoverKeys.Continue]) }
+        foreach ($k in $script:LeftoverKeys.CleanUp, $script:LeftoverKeys.ClearStrays) { if (-not $never.Contains($words[$k])) { $never.Add($words[$k]) } }
+    }
+    return [pscustomobject]@{ Titles = $titles.ToArray(); Continue = $continue.ToArray(); Never = $never.ToArray() }
+}
+
+function Get-LeftoverDialog {
+    # Windows: census rows {Aid, Name, Enabled}. The leftover-clients dialog among them, or
+    # nothing: an enabled window that is not the main window and carries exactly that title.
+    param($Windows, [string[]]$Titles)
+    return @(@($Windows) | Where-Object { $_ -and [string]$_.Aid -ne 'MainWindow' -and $_.Enabled -and @($Titles) -ccontains [string]$_.Name }) | Select-Object -First 1
+}
+
+function Select-ContinueButton {
+    # Buttons: {Name}. The one button the smoke may press: the one named Continue in one of the
+    # app's languages, by the whole name and by case. Not one of two, and never a name that is
+    # also one of the buttons that end clients.
+    param($Buttons, [string[]]$ContinueNames, [string[]]$NeverNames)
+    $hits = @(@($Buttons) | Where-Object { $_ -and @($ContinueNames) -ccontains [string]$_.Name -and @($NeverNames) -cnotcontains [string]$_.Name })
+    if ($hits.Count -eq 1) { return $hits[0] }
+    return $null
+}
+
+function Get-LeftoverNote {
+    # The row a report carries when the dialog came up. Nothing when it did not.
+    param([string[]]$Answered)
+    $Answered = @(@($Answered) | Where-Object { $_ })
+    if ($Answered.Count -eq 0) { return '' }
+    return "on $($Answered.Count) start(s) RoRoRo asked about Roblox clients it did not start ('$(@($Answered | Select-Object -Unique) -join "', '")'); each time the smoke pressed that dialog's Continue button and nothing else"
+}
+
 #endregion
 
 #region SelfTest
@@ -650,6 +703,39 @@ function Invoke-SelfTest {
     Assert-That ($realWords['ru']['MainWindow_Settings'] -cne 'Settings' -and $realWords['ru']['MainWindow_Settings'].Length -gt 0) 'the Russian resx is read, and is not English'
     Assert-That (@(Get-UiLanguageBlindSpots -Probes $script:UiLanguageProbes -ExpectedByCulture $realWords).Count -eq 0) 'none of the three probed words is the same as English in any of the eight other languages'
 
+    # ---- The leftover-clients dialog: what the smoke may press on it, and what it may never press.
+    $lw = Get-LeftoverDialogWords -ResxFolder $resxDir
+    Assert-That (@($lw.Titles) -ccontains 'Leftover Roblox processes' -and @($lw.Continue) -ccontains 'Continue') "the dialog's English title and its Continue button are read from the resx ('$(@($lw.Titles)[0])', '$(@($lw.Continue)[0])')"
+    Assert-That (@($lw.Never) -ccontains 'Clean up + continue' -and @($lw.Never) -ccontains 'Clear strays') 'the two buttons that end Roblox clients are read from the resx'
+    Assert-That (@($lw.Continue | Where-Object { @($lw.Never) -ccontains $_ }).Count -eq 0) 'in no language is Continue the same word as a button that ends clients'
+    Assert-That (@($lw.Titles | Where-Object { $_ }).Count -ge 2 -and @($lw.Continue | Where-Object { $_ }).Count -ge 2) 'the words are read in more than one language'
+    function New-Win { param([string]$Aid, [string]$Name, [bool]$Enabled = $true) return [pscustomobject]@{ Aid = $Aid; Name = $Name; Enabled = $Enabled } }
+    $dialogWin = New-Win '' 'Leftover Roblox processes'
+    Assert-That ((Get-LeftoverDialog -Windows @($dialogWin) -Titles $lw.Titles) -eq $dialogWin) 'the dialog alone, before the main window exists, is found'
+    Assert-That ((Get-LeftoverDialog -Windows @((New-Win 'MainWindow' 'RoRoRo'), $dialogWin) -Titles $lw.Titles) -eq $dialogWin) 'the dialog beside the main window is found'
+    Assert-That ($null -eq (Get-LeftoverDialog -Windows @((New-Win 'MainWindow' 'RoRoRo')) -Titles $lw.Titles)) 'the main window is not the dialog'
+    Assert-That ($null -eq (Get-LeftoverDialog -Windows @((New-Win '' 'Stop every Roblox client?')) -Titles $lw.Titles)) 'another dialog is not the leftover dialog'
+    Assert-That ($null -eq (Get-LeftoverDialog -Windows @((New-Win '' 'leftover roblox processes')) -Titles $lw.Titles)) 'a title in other capitals is not the dialog'
+    Assert-That ($null -eq (Get-LeftoverDialog -Windows @((New-Win '' 'Leftover Roblox processes' $false)) -Titles $lw.Titles)) 'a disabled window (something sits on top of it) is not answered'
+    Assert-That ($null -eq (Get-LeftoverDialog -Windows @((New-Win 'MainWindow' 'Leftover Roblox processes')) -Titles $lw.Titles)) 'a main window is never taken for the dialog, whatever its title'
+    Assert-That ($null -eq (Get-LeftoverDialog -Windows @($dialogWin) -Titles @())) 'with no titles known nothing is the dialog'
+    function New-Btn { param([string]$Name) return [pscustomobject]@{ Name = $Name } }
+    $three = @((New-Btn 'Clear strays'), (New-Btn 'Clean up + continue'), (New-Btn 'Continue'), (New-Btn 'Close'))
+    $pick = Select-ContinueButton -Buttons $three -ContinueNames $lw.Continue -NeverNames $lw.Never
+    Assert-That ($pick -and $pick.Name -ceq 'Continue') 'of the three buttons, Continue is the one pressed'
+    Assert-That ($null -eq (Select-ContinueButton -Buttons @((New-Btn 'Clear strays'), (New-Btn 'Clean up + continue'), (New-Btn 'Close')) -ContinueNames $lw.Continue -NeverNames $lw.Never)) 'with no Continue button nothing is pressed'
+    Assert-That ($null -eq (Select-ContinueButton -Buttons @((New-Btn 'Continue'), (New-Btn 'Continue')) -ContinueNames $lw.Continue -NeverNames $lw.Never)) 'with two Continue buttons nothing is pressed'
+    Assert-That ($null -eq (Select-ContinueButton -Buttons @((New-Btn 'continue')) -ContinueNames $lw.Continue -NeverNames $lw.Never)) 'a name in other capitals is not Continue'
+    Assert-That ($null -eq (Select-ContinueButton -Buttons @((New-Btn 'Clean up + continue')) -ContinueNames @('Clean up + continue') -NeverNames $lw.Never)) 'a button that ends clients is never pressed, even if it were handed over as a Continue word'
+    foreach ($c in $langKeys) {
+        $w = Read-ResxStrings -Folder $resxDir -Culture $c -Keys @($script:LeftoverKeys.Values)
+        $pick = Select-ContinueButton -Buttons @((New-Btn $w[$script:LeftoverKeys.ClearStrays]), (New-Btn $w[$script:LeftoverKeys.CleanUp]), (New-Btn $w[$script:LeftoverKeys.Continue])) -ContinueNames $lw.Continue -NeverNames $lw.Never
+        Assert-That ($pick -and $pick.Name -ceq $w[$script:LeftoverKeys.Continue]) "in '$c' the button pressed is that language's Continue"
+        Assert-That ($null -ne (Get-LeftoverDialog -Windows @((New-Win '' $w[$script:LeftoverKeys.Title])) -Titles $lw.Titles)) "in '$c' the dialog is found by its title"
+    }
+    Assert-That ((Get-LeftoverNote @()) -eq '') 'a run where the dialog never came up says nothing about it'
+    Assert-That ((Get-LeftoverNote @('Leftover Roblox processes', 'Leftover Roblox processes')) -like "on 2 start(s)*('Leftover Roblox processes')*Continue button and nothing else") 'a run where it came up twice says so, once per title'
+
     if ($failures.Count -gt 0) {
         $failures | ForEach-Object { Write-Host "  FAIL $_" -ForegroundColor Red }
         Write-Host "$($failures.Count) self-test assertion(s) failed." -ForegroundColor Red
@@ -900,12 +986,41 @@ function Start-TestInstance {
     return $p
 }
 
+# Set once the run knows where the resx is; what the dialog was called each time it was answered.
+$script:LeftoverWords = $null
+$script:LeftoverAnswers = New-Object System.Collections.Generic.List[string]
+
+function Invoke-LeftoverContinue {
+    # Presses Continue on the leftover-clients dialog, if that is what is open. Until 2026-12-11
+    # nothing did: the rule was written down and the first start beside a real game window
+    # waited fifteen seconds for a main window that sat behind this dialog. Returns $true when
+    # the button was pressed.
+    param([int]$ProcessId)
+    if (-not $script:LeftoverWords) { return $false }
+    $dialog = Get-LeftoverDialog -Windows @(Get-AppWindowCensus -ProcessId $ProcessId) -Titles $script:LeftoverWords.Titles
+    if (-not $dialog) { return $false }
+    try {
+        $AE = [System.Windows.Automation.AutomationElement]
+        $isButton = New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
+        $buttons = @($dialog.Element.FindAll([System.Windows.Automation.TreeScope]::Descendants, $isButton) | ForEach-Object { [pscustomobject]@{ Name = [string]$_.Current.Name; Element = $_ } })
+        $continue = Select-ContinueButton -Buttons $buttons -ContinueNames $script:LeftoverWords.Continue -NeverNames $script:LeftoverWords.Never
+        if (-not $continue) { return $false }
+        $continue.Element.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    }
+    catch { return $false }
+    $script:LeftoverAnswers.Add([string]$dialog.Name)
+    Start-Sleep -Milliseconds 500
+    return $true
+}
+
 function Wait-ForMainWindow {
     param($Process, [int]$TimeoutSeconds)
     $sw = [Diagnostics.Stopwatch]::StartNew()
     while ($sw.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
         if ($Process.HasExited) { return -1 }
         if (@(@(Get-AppWindowCensus -ProcessId $Process.Id) | Where-Object { $_.Aid -eq 'MainWindow' }).Count -gt 0) { return $sw.Elapsed.TotalSeconds }
+        # Beside Roblox clients this RoRoRo did not start, a dialog comes first. Continue, only.
+        [void](Invoke-LeftoverContinue -ProcessId $Process.Id)
         Start-Sleep -Milliseconds 250
     }
     return -1
@@ -969,6 +1084,9 @@ $routesPath = Join-Path $repoRoot 'docs\ui-routes.json'
 $allowPath = Join-Path $PSScriptRoot 'smoke\log-allowlist.json'
 $seederProject = Join-Path $repoRoot 'tools\SmokeSeed\SmokeSeed.csproj'
 $resxFolder = Join-Path $repoRoot 'src\ROROROblox.App\Properties'
+# The leftover-clients dialog's words. Without a resx (a kit with no clone) the dialog cannot be
+# told apart and is not answered: a start beside Roblox clients then fails as "no main window".
+if (Test-Path -LiteralPath (Join-Path $resxFolder 'Strings.resx')) { try { $script:LeftoverWords = Get-LeftoverDialogWords -ResxFolder $resxFolder } catch { } }
 $neededFiles = @($harness, $routesPath, $allowPath)
 $runsSeeded = -not $EmptyProfileOnly -and -not $InstalledOnly
 if ($runsSeeded) { $neededFiles += $seederProject; $neededFiles += (Join-Path $resxFolder 'Strings.resx') }
@@ -1313,6 +1431,8 @@ try {
     foreach ($f in $verdict.Failures) { Add-Check 'Roblox clients' 'fail' $f }
     foreach ($n in $verdict.Notes) { Add-Check 'Roblox clients' 'note' $n }
     if ($verdict.Failures.Count -eq 0 -and $verdict.Notes.Count -eq 0) { Add-Check 'Roblox clients' 'pass' "$(@($beforeClients).Count) before, all still running after" }
+    $leftoverNote = Get-LeftoverNote @($script:LeftoverAnswers)
+    if ($leftoverNote) { Add-Check 'Leftover clients dialog' 'note' $leftoverNote }
 
     $d = @(Compare-Rows $beforeLocal @(Get-FolderRows $robloxLocal) @('Path') @('Length', 'Ticks'))
     if (@($beforeClients).Count -eq 0 -and @($afterClients).Count -eq 0) {
