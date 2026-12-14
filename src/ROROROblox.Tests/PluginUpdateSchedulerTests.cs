@@ -305,6 +305,35 @@ public sealed class PluginUpdateSchedulerTests : IDisposable
     }
 
     [Fact]
+    public async Task AFailedRead_NeverClearsANeedsNewerRororoAlreadyEarned_AndKeepsTheVersionItNamed()
+    {
+        var rig = new Rig(this);
+        rig.Reader.Answer = _ => new PluginUpdateResult(PluginUpdateOutcome.NeedsNewerRororo, "2.0.0", "1.46.0.0");
+        await rig.DrainAsync(rig.Scheduler.NotePluginsWindowOpened());
+        Assert.Equal("1.46.0.0", (await rig.Store.ReadAsync())["a.one"].MinHostVersion);
+
+        foreach (var failure in new[] { PluginUpdateOutcome.Unreachable, PluginUpdateOutcome.Unreadable, PluginUpdateOutcome.NotThisPlugin })
+        {
+            rig.Reader.Answer = _ => new PluginUpdateResult(failure, null);
+            rig.Clock.Advance(TimeSpan.FromMinutes(11));
+            await rig.DrainAsync(rig.Scheduler.NotePluginsWindowOpened());
+
+            var row = (await rig.Store.ReadAsync())["a.one"];
+            Assert.Equal("needs-newer-rororo", row.Outcome);
+            Assert.Equal("2.0.0", row.SeenVersion);
+            Assert.Equal("1.46.0.0", row.MinHostVersion);
+        }
+
+        // An answer replaces it, and the host version goes with the outcome that needed it.
+        rig.Reader.Answer = _ => new PluginUpdateResult(PluginUpdateOutcome.Newer, "2.0.0");
+        rig.Clock.Advance(TimeSpan.FromMinutes(11));
+        await rig.DrainAsync(rig.Scheduler.NotePluginsWindowOpened());
+        var after = (await rig.Store.ReadAsync())["a.one"];
+        Assert.Equal("newer", after.Outcome);
+        Assert.Null(after.MinHostVersion);
+    }
+
+    [Fact]
     public async Task AFailureWithNothingEarned_IsWrittenAsTheFailure()
     {
         var rig = new Rig(this);

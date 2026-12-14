@@ -1330,5 +1330,13 @@
   "SettingsPage_AutoResetRobloxSignIn": "Hiçbir oyun açık değilken Roblox girişini otomatik olarak sıfırla.",
   "SettingsPage_AutoResetRobloxSignIn_Description": "Roblox bu bilgisayarda girişi reddettiğinde (403 hatası) ve hiçbir Roblox penceresi açık olmadığında RoRoRo, Roblox'un arka plandaki istemcilerini kapatır, Roblox'un kayıtlı giriş dosyasını kenara alır ve sormadan yeniden başlatır. Açık bir oyun varsa önce sorar.",
   "Plugin_ClosedAtStartupBanner": "{0} başladıktan hemen sonra kendi kendine kapandı. Başka bir kopyası zaten çalışıyor olabilir. Onu kapat, sonra satırındaki Başlat'a bas.",
-  "SettingsPage_CheckPluginUpdates": "Yüklü eklentileri güncellemeler için denetle."
+  "SettingsPage_CheckPluginUpdates": "Yüklü eklentileri güncellemeler için denetle.",
+  "MainWindow_PluginUpdate_one": "Eklenti güncellemesi",
+  "MainWindow_PluginUpdate_other": "{0} eklenti güncellemesi",
+  "MainWindow_PluginUpdate_few": "{0} eklenti güncellemesi",
+  "MainWindow_PluginUpdate_many": "{0} eklenti güncellemesi",
+  "MainWindow_PluginUpdateTooltipLine": "{0} {1} çıktı. Sende {2} var.",
+  "Plugin_NeedsNewerRororo": "{0} çıktı ve RoRoRo {1} veya daha yenisini gerektiriyor.",
+  "Plugin_NoUpdateAddress": "Henüz güncelleme adresi yok. Bir kez daha bağlantısından yükle, RoRoRo güncellemeleri sana haber versin.",
+  "SettingsPage_CheckPluginUpdates_Description": "RoRoRo yaklaşık günde bir kez, yüklü her eklentinin manifestosunu onu yüklediğin bağlantıdan okuyup daha yeni bir sürüm çıkıp çıkmadığına bakar. Güncelle'ye tıklamadan hiçbir şey indirilmez ya da yüklenmez."
 }

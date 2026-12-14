@@ -9,7 +9,7 @@
     "denied": "Its trigger is on the route file's deny list because it starts or stops Roblox clients."
   },
   "windows": [
-    { "name": "MainWindow", "status": "routed", "routes": ["01"] },
+    { "name": "MainWindow", "status": "routed", "routes": ["01"], "controls": [{ "aid": "ToolbarPluginUpdate", "note": "Header button (1.45): shown only while an installed plugin's stored check says newer, so the walk on a fresh test folder never sees it. Not routed; PluginUpdateNoticeTests holds its show, hide, label and tooltip." }] },
     { "name": "ShellWindow", "status": "routed", "routes": ["03", "03a", "03b", "03c", "03d", "05", "06", "07", "08", "09", "24"] },
     { "name": "ThemeBuilderWindow", "status": "routed", "routes": ["10"] },
     { "name": "WelcomeWindow", "status": "routed", "routes": ["20"] },

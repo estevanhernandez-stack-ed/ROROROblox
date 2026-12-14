@@ -1330,5 +1330,13 @@
   "SettingsPage_AutoResetRobloxSignIn": "Reset login Roblox secara otomatis saat tidak ada game yang terbuka.",
   "SettingsPage_AutoResetRobloxSignIn_Description": "Saat Roblox menolak login di PC ini (Error 403) dan tidak ada jendela Roblox yang terbuka, RoRoRo menutup klien Roblox di latar belakang, menyisihkan file login tersimpan milik Roblox, lalu meluncurkan lagi tanpa bertanya. Kalau ada game yang terbuka, RoRoRo bertanya dulu.",
   "Plugin_ClosedAtStartupBanner": "{0} tertutup sendiri tepat setelah dimulai. Salinan lain mungkin sudah berjalan. Tutup salinan itu, lalu tekan Luncurkan di barisnya.",
-  "SettingsPage_CheckPluginUpdates": "Periksa pembaruan untuk plugin yang terpasang."
+  "SettingsPage_CheckPluginUpdates": "Periksa pembaruan untuk plugin yang terpasang.",
+  "MainWindow_PluginUpdate_one": "Pembaruan plugin",
+  "MainWindow_PluginUpdate_other": "{0} pembaruan plugin",
+  "MainWindow_PluginUpdate_few": "{0} pembaruan plugin",
+  "MainWindow_PluginUpdate_many": "{0} pembaruan plugin",
+  "MainWindow_PluginUpdateTooltipLine": "{0} {1} sudah rilis. Kamu memakai {2}.",
+  "Plugin_NeedsNewerRororo": "{0} sudah rilis dan butuh RoRoRo {1} atau yang lebih baru.",
+  "Plugin_NoUpdateAddress": "Belum ada alamat pembaruan. Pasang sekali lagi dari tautannya, lalu RoRoRo akan memberi tahu kamu soal pembaruan.",
+  "SettingsPage_CheckPluginUpdates_Description": "Kira-kira sekali sehari, RoRoRo membaca manifes setiap plugin yang terpasang dari tautan tempat kamu memasangnya, untuk melihat apakah ada versi yang lebih baru. Tidak ada yang diunduh atau dipasang sampai kamu klik Perbarui."
 }

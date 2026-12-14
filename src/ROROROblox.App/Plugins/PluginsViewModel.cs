@@ -11,6 +11,7 @@ using ROROROblox.App.Distribution;
 using ROROROblox.App.Localization;
 using ROROROblox.App.Plugins.Adapters;
 using ROROROblox.App.ViewModels;
+using ROROROblox.Core.Plugins;
 
 namespace ROROROblox.App.Plugins;
 
@@ -39,6 +40,7 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
     private readonly IDistributionMode _distributionMode;
     private readonly PluginCatalogClient _catalogClient;
     private readonly Version _hostVersion;
+    private readonly PluginUpdateStore? _updateStore;
 
     private string _installUrlInput = string.Empty;
     private string? _statusBanner;
@@ -57,9 +59,11 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
         PluginCatalogClient catalogClient,
         Version hostVersion,
         ILogger<PluginsViewModel>? log = null,
-        Func<PluginManifest, ConsentPrefill, Task<IReadOnlyList<string>?>>? showUpdateConsentSheet = null)
+        Func<PluginManifest, ConsentPrefill, Task<IReadOnlyList<string>?>>? showUpdateConsentSheet = null,
+        PluginUpdateStore? updateStore = null)
     {
         _showUpdateConsentSheet = showUpdateConsentSheet;
+        _updateStore = updateStore;
         _registry = registry ?? throw new ArgumentNullException(nameof(registry));
         _registryAdapter = registryAdapter ?? throw new ArgumentNullException(nameof(registryAdapter));
         _consentStore = consentStore ?? throw new ArgumentNullException(nameof(consentStore));
@@ -176,13 +180,42 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
         }
         var view = MarketplacePlan.Build(installed, catalog, _hostVersion);
 
+        // What the daily check learned (plugin-updates.json), on every build: the update state no longer waits
+        // on the marketplace, so a Store install sees it too.
+        IReadOnlyDictionary<string, PluginUpdateRow> checks = new Dictionary<string, PluginUpdateRow>();
+        if (_updateStore is not null)
+        {
+            try { checks = await _updateStore.ReadAsync().ConfigureAwait(true); }
+            catch (Exception ex) { _log.LogDebug(ex, "The stored plugin update checks could not be read."); }
+        }
+
         Plugins.Clear();
         foreach (var iv in view.Installed)
         {
-            var row = new PluginRow(iv.Plugin, isRunning: running.ContainsKey(iv.Plugin.Manifest.Id));
-            if (iv.Update is PluginUpdateState.UpdateAvailable upd)
+            var id = iv.Plugin.Manifest.Id;
+            var row = new PluginRow(iv.Plugin, isRunning: running.ContainsKey(id));
+            var hasAddress = !string.IsNullOrWhiteSpace(iv.Plugin.Consent.InstallSource);
+            checks.TryGetValue(id, out var check);
+            var installedVersion = iv.Plugin.Manifest.Version;
+
+            if (hasAddress && check is { Outcome: PluginUpdateStore.Newer, SeenVersion: { Length: > 0 } seen }
+                && IsNewer(seen, installedVersion))
+            {
+                // The Update button reads the address from the consent record, not from this call.
+                row.SetUpdateAvailable(Loc.Format("Plugin_UpdateAvailable", installedVersion, seen), null);
+            }
+            else if (iv.Update is PluginUpdateState.UpdateAvailable upd)
             {
                 row.SetUpdateAvailable(Loc.Format("Plugin_UpdateAvailable", upd.FromVersion, upd.ToVersion), iv.UpdateInstallUrl);
+            }
+            else if (hasAddress && check is { Outcome: PluginUpdateStore.NeedsNewerRororo, SeenVersion: { Length: > 0 } needSeen, MinHostVersion: { Length: > 0 } needHost }
+                && IsNewer(needSeen, installedVersion))
+            {
+                row.SetNotice(Loc.Format("Plugin_NeedsNewerRororo", needSeen, needHost));
+            }
+            else if (!hasAddress)
+            {
+                row.SetNotice(Loc.Get("Plugin_NoUpdateAddress"));
             }
             Plugins.Add(row);
         }
@@ -223,6 +256,7 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
                 granted.Count, installed.Manifest.Capabilities.Count, installed.Manifest.Id,
                 installed.Manifest.Version, string.Join(", ", granted));
             await _consentStore.GrantAsync(installed.Manifest.Id, granted, installed.Consent.InstallSource).ConfigureAwait(true);
+            await ClearUpdateRowAsync(installed.Manifest.Id).ConfigureAwait(true);
             _registryAdapter.Refresh();
             await LoadAsync().ConfigureAwait(true);
 
@@ -245,7 +279,7 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
             catch (Exception startEx)
             {
                 _log.LogWarning(startEx, "Plugin {PluginId} installed but post-install start failed.", installed.Manifest.Id);
-                StatusBanner = Loc.Format("Plugin_InstalledStartFailed", installed.Manifest.Name, startEx.Message);
+                StatusBanner = Loc.Format("Plugin_InstalledStartFailed", installed.Manifest.Name, SafeMessage(startEx));
             }
 
             InstallUrlInput = string.Empty;
@@ -266,11 +300,10 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
             // while the secret stays out. Previously only the type was logged, which named the
             // failure class but never the cause — a failed install was effectively undiagnosable
             // from the log, which is exactly the hole a real user fell into.
-            var safeReason = System.Text.RegularExpressions.Regex.Replace(
-                ex.Message, @"https?://\S+", "<url>");
+            var safeReason = SafeMessage(ex);
             _log.LogWarning("Plugin install failed: {ExceptionType}: {Reason}; install dir rolled back if present.",
                 ex.GetType().Name, safeReason);
-            StatusBanner = Loc.Format("Plugin_InstallFailed", ex.Message);
+            StatusBanner = Loc.Format("Plugin_InstallFailed", safeReason);
         }
         finally
         {
@@ -343,6 +376,7 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
                 granted.Count, updated.Manifest.Capabilities.Count, pluginId, updated.Manifest.Version,
                 string.Join(", ", granted));
             await _consentStore.GrantAsync(pluginId, granted, updated.Consent.InstallSource).ConfigureAwait(true);
+            await ClearUpdateRowAsync(pluginId).ConfigureAwait(true);
             _log.LogInformation("Plugin {PluginId} updated to v{Version}.", pluginId, updated.Manifest.Version);
             _registryAdapter.Refresh();
             await LoadAsync().ConfigureAwait(true);
@@ -375,15 +409,36 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
             {
                 _log.LogWarning(restartEx, "Plugin {PluginId} could not be started again after a failed update.", pluginId);
             }
-            var safeReason = System.Text.RegularExpressions.Regex.Replace(
-                ex.Message, @"https?://\S+", "<url>");
+            var safeReason = SafeMessage(ex);
             _log.LogWarning("Plugin update failed: {ExceptionType}: {Reason}; installed version kept.",
                 ex.GetType().Name, safeReason);
-            StatusBanner = Loc.Format("Plugin_UpdateFailed", ex.Message);
+            StatusBanner = Loc.Format("Plugin_UpdateFailed", safeReason);
         }
         finally
         {
             IsBusy = false;
+        }
+    }
+
+    /// <summary>
+    /// An exception's message with every http(s) address replaced by <c>&lt;url&gt;</c>. The installer builds some
+    /// messages from the pasted or stored address, which can carry a secret in its query string; a banner shows
+    /// what the log line shows, and the log line has always been scrubbed this way.
+    /// </summary>
+    internal static string SafeMessage(Exception ex) =>
+        System.Text.RegularExpressions.Regex.Replace(ex.Message, @"https?://\S+", "<url>");
+
+    /// <summary>Drops the plugin's stored check after an install, update or remove. Never fails the action.</summary>
+    private async Task ClearUpdateRowAsync(string pluginId)
+    {
+        if (_updateStore is null) return;
+        try
+        {
+            await _updateStore.RemoveRowAsync(pluginId).ConfigureAwait(true);
+        }
+        catch (Exception ex)
+        {
+            _log.LogDebug(ex, "The stored update check for {PluginId} could not be cleared.", pluginId);
         }
     }
 
@@ -414,7 +469,7 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
         }
         catch (Exception ex)
         {
-            StatusBanner = Loc.Format("Plugin_AutostartToggleFailed", ex.Message);
+            StatusBanner = Loc.Format("Plugin_AutostartToggleFailed", SafeMessage(ex));
         }
     }
 
@@ -466,7 +521,7 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
         catch (Exception ex)
         {
             _log.LogWarning(ex, "Plugin {PluginId} launch-from-row failed.", row.Plugin.Manifest.Id);
-            StatusBanner = Loc.Format("Plugin_LaunchFailed", ex.Message);
+            StatusBanner = Loc.Format("Plugin_LaunchFailed", SafeMessage(ex));
         }
     }
 
@@ -485,6 +540,7 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
                 .ConfigureAwait(true);
 
             await _consentStore.RevokeAsync(row.Plugin.Manifest.Id).ConfigureAwait(true);
+            await ClearUpdateRowAsync(row.Plugin.Manifest.Id).ConfigureAwait(true);
             TryDeleteInstallDir(row.Plugin.InstallDir);
             _registryAdapter.Refresh();
             await LoadAsync().ConfigureAwait(true);
@@ -494,7 +550,7 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
         catch (Exception ex)
         {
             _log.LogWarning(ex, "Plugin {PluginId} remove failed.", row.Plugin.Manifest.Id);
-            StatusBanner = Loc.Format("Plugin_RemoveFailed", ex.Message);
+            StatusBanner = Loc.Format("Plugin_RemoveFailed", SafeMessage(ex));
         }
     }
 
@@ -527,7 +583,7 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
         catch (Exception ex)
         {
             _log.LogWarning(ex, "Plugin {PluginId} restart-from-banner failed.", _bannerPluginId);
-            StatusBanner = Loc.Format("Plugin_RestartFailed", ex.Message);
+            StatusBanner = Loc.Format("Plugin_RestartFailed", SafeMessage(ex));
         }
         return Task.CompletedTask;
     }
@@ -743,6 +799,14 @@ internal sealed class PluginRow : INotifyPropertyChanged
 
     /// <summary>The catalog installUrl to update from. Null when no update is available.</summary>
     public string? UpdateInstallUrl { get; private set; }
+
+    /// <summary>
+    /// A line under the row that says why there is no Update button: no stored address, or a newer version that
+    /// needs a newer RoRoRo. Empty otherwise.
+    /// </summary>
+    public string NoticeLine { get; private set; } = string.Empty;
+
+    internal void SetNotice(string line) => NoticeLine = line;
 
     internal void SetUpdateAvailable(string label, string? installUrl)
     {

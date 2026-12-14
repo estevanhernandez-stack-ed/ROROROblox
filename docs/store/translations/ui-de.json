@@ -1330,5 +1330,13 @@
   "SettingsPage_AutoResetRobloxSignIn": "Roblox-Anmeldung automatisch zurücksetzen, wenn kein Spiel offen ist.",
   "SettingsPage_AutoResetRobloxSignIn_Description": "Wenn Roblox die Anmeldung auf diesem PC ablehnt (Fehler 403) und kein Roblox-Fenster offen ist, schließt RoRoRo die Hintergrund-Clients von Roblox, legt die gespeicherte Anmeldedatei von Roblox beiseite und startet ohne Nachfrage erneut. Ist ein Spiel offen, fragt es zuerst.",
   "Plugin_ClosedAtStartupBanner": "{0} hat sich direkt nach dem Start selbst beendet. Vielleicht läuft schon eine andere Kopie davon. Schließ diese, dann klick in der Zeile auf Starten.",
-  "SettingsPage_CheckPluginUpdates": "Installierte Plugins auf Updates prüfen."
+  "SettingsPage_CheckPluginUpdates": "Installierte Plugins auf Updates prüfen.",
+  "MainWindow_PluginUpdate_one": "Plugin-Update",
+  "MainWindow_PluginUpdate_other": "{0} Plugin-Updates",
+  "MainWindow_PluginUpdate_few": "{0} Plugin-Updates",
+  "MainWindow_PluginUpdate_many": "{0} Plugin-Updates",
+  "MainWindow_PluginUpdateTooltipLine": "{0} {1} ist erschienen. Du hast {2}.",
+  "Plugin_NeedsNewerRororo": "{0} ist erschienen und braucht RoRoRo {1} oder neuer.",
+  "Plugin_NoUpdateAddress": "Noch keine Update-Adresse. Installiere es noch einmal über seinen Link, dann meldet RoRoRo dir Updates.",
+  "SettingsPage_CheckPluginUpdates_Description": "Etwa einmal am Tag liest RoRoRo das Manifest jedes installierten Plugins von dem Link, über den du es installiert hast, um zu sehen, ob eine neuere Version erschienen ist. Heruntergeladen oder installiert wird nichts, bevor du auf Aktualisieren klickst."
 }

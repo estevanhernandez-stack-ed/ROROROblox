@@ -3966,6 +3966,30 @@ Les alertes arriveront sur ce serveur — sur votre téléphone aussi, tant que 
   <data name="SettingsPage_CheckPluginUpdates" xml:space="preserve">
     <value>Rechercher des mises à jour pour les plugins installés.</value>
   </data>
+  <data name="SettingsPage_CheckPluginUpdates_Description" xml:space="preserve">
+    <value>Environ une fois par jour, RoRoRo lit le manifeste de chaque plugin installé depuis le lien par lequel vous l'avez installé, pour voir si une version plus récente existe. Rien n'est téléchargé ni installé tant que vous ne cliquez pas sur Mettre à jour.</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_one" xml:space="preserve">
+    <value>Mise à jour de plugin</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_other" xml:space="preserve">
+    <value>{0} mises à jour de plugins</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_few" xml:space="preserve">
+    <value>{0} mises à jour de plugins</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_many" xml:space="preserve">
+    <value>{0} mises à jour de plugins</value>
+  </data>
+  <data name="MainWindow_PluginUpdateTooltipLine" xml:space="preserve">
+    <value>{0} {1} est disponible. Vous avez la {2}.</value>
+  </data>
+  <data name="Plugin_NeedsNewerRororo" xml:space="preserve">
+    <value>{0} est disponible et nécessite RoRoRo {1} ou plus récent.</value>
+  </data>
+  <data name="Plugin_NoUpdateAddress" xml:space="preserve">
+    <value>Pas encore d'adresse de mise à jour. Installez-le une fois de plus depuis son lien et RoRoRo vous préviendra des mises à jour.</value>
+  </data>
   <data name="SettingsPage_RobloxFeeds" xml:space="preserve">
     <value>Afficher l'état de Roblox et l'activité des jeux.</value>
   </data>

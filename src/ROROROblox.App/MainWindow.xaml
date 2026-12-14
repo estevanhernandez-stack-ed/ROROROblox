@@ -1852,6 +1852,19 @@
                                 Style="{StaticResource CtaButtonStyle}"
                                 FontSize="{DynamicResource BodyFontSize}"
                                 ToolTip="{Binding UpdateButtonTooltip}" />
+                        <!-- An installed plugin has a newer version (1.45). Built like the update button
+                             above: absent (Collapsed) until the stored check names a newer one, label and
+                             tooltip from the view model, the label worded for one or several. The click opens
+                             the Plugins window, where the row says which and offers Update. No balloon. -->
+                        <Button Content="{Binding PluginUpdateButtonLabel}"
+                                AutomationProperties.AutomationId="ToolbarPluginUpdate"
+                                AutomationProperties.Name="{Binding PluginUpdateButtonLabel}"
+                                Command="{Binding OpenPluginsCommand}"
+                                Visibility="{Binding PluginUpdateButtonVisible, Converter={StaticResource BoolToVisibilityConverter}}"
+                                Padding="10,6" Margin="0,0,6,0"
+                                Style="{StaticResource CtaButtonStyle}"
+                                FontSize="{DynamicResource BodyFontSize}"
+                                ToolTip="{Binding PluginUpdateButtonTooltip}" />
                         <Button Content="{loc:Loc MainWindow_Games}"
                                 AutomationProperties.AutomationId="ToolbarGames"
                                 Command="{Binding OpenGamesCommand}"

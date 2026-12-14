@@ -265,6 +265,11 @@
                                           Checked="OnCheckPluginUpdatesToggle" Unchecked="OnCheckPluginUpdatesToggle">
                                     <TextBlock Text="{loc:Loc SettingsPage_CheckPluginUpdates}" TextWrapping="Wrap" />
                                 </CheckBox>
+                                <TextBlock FontSize="{DynamicResource BodyFontSize}"
+                                           Foreground="{DynamicResource MutedTextBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="22,4,0,0"
+                                           Text="{loc:Loc SettingsPage_CheckPluginUpdates_Description}" />
                             </StackPanel>
 
                             <!-- F-111 / F-109. Stop now asks the client to close the way its own X does,

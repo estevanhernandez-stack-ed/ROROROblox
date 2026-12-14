@@ -3966,6 +3966,30 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   <data name="SettingsPage_CheckPluginUpdates" xml:space="preserve">
     <value>Installierte Plugins auf Updates prüfen.</value>
   </data>
+  <data name="SettingsPage_CheckPluginUpdates_Description" xml:space="preserve">
+    <value>Etwa einmal am Tag liest RoRoRo das Manifest jedes installierten Plugins von dem Link, über den du es installiert hast, um zu sehen, ob eine neuere Version erschienen ist. Heruntergeladen oder installiert wird nichts, bevor du auf Aktualisieren klickst.</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_one" xml:space="preserve">
+    <value>Plugin-Update</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_other" xml:space="preserve">
+    <value>{0} Plugin-Updates</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_few" xml:space="preserve">
+    <value>{0} Plugin-Updates</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_many" xml:space="preserve">
+    <value>{0} Plugin-Updates</value>
+  </data>
+  <data name="MainWindow_PluginUpdateTooltipLine" xml:space="preserve">
+    <value>{0} {1} ist erschienen. Du hast {2}.</value>
+  </data>
+  <data name="Plugin_NeedsNewerRororo" xml:space="preserve">
+    <value>{0} ist erschienen und braucht RoRoRo {1} oder neuer.</value>
+  </data>
+  <data name="Plugin_NoUpdateAddress" xml:space="preserve">
+    <value>Noch keine Update-Adresse. Installiere es noch einmal über seinen Link, dann meldet RoRoRo dir Updates.</value>
+  </data>
   <data name="SettingsPage_RobloxFeeds" xml:space="preserve">
     <value>Roblox-Status und Spielaktivität anzeigen.</value>
   </data>

@@ -6,6 +6,7 @@ using System.Text;
 using ROROROblox.App.Distribution;
 using ROROROblox.App.Plugins;
 using ROROROblox.App.Plugins.Adapters;
+using ROROROblox.Core.Plugins;
 
 namespace ROROROblox.Tests;
 
@@ -453,6 +454,192 @@ public class PluginUpdateTests : IDisposable
         Assert.Empty(_stops);
     }
 
+    // === 1.45 item 7: the stored check feeds the row on both builds; banners scrub addresses; rows clear ===
+
+    private const string FakeQuerySecret = "https://example.invalid/p/?token=FAKE-SECRET-123";
+
+    private PluginUpdateStore NewUpdateStore() => new(Path.Combine(_tempRoot, "plugin-updates.json"));
+
+    private static PluginUpdateRow Row(string outcome, string? seen, string? minHost = null) =>
+        new() { CheckedAtUtc = DateTimeOffset.UtcNow, Outcome = outcome, SeenVersion = seen, MinHostVersion = minHost };
+
+    private PluginsViewModel NewVm(PluginUpdateStore store, bool packaged = false) =>
+        new(_registry, _adapter, _consentStore, _installer, _supervisor,
+            m => Task.FromResult<IReadOnlyList<string>?>(m.Capabilities.ToList()),
+            new FakeDistributionMode(packaged),
+            new PluginCatalogClient(_ => Task.FromResult("[]")),
+            new Version(1, 8, 0, 0),
+            _vmLog,
+            (m, _) => Task.FromResult<IReadOnlyList<string>?>(m.Capabilities.ToList()),
+            store)
+        {
+            DispatcherSource = () => null,
+        };
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ANewerStoredCheck_ShowsTheUpdateLabelAndButton_OnPackagedAndUnpackagedAlike(bool packaged)
+    {
+        await _consentStore.GrantAsync(PluginId, [Launched, Activity], Source);
+        _adapter.Refresh();
+        using var store = NewUpdateStore();
+        await store.SaveRowAsync(PluginId, Row(PluginUpdateStore.Newer, "0.2.0"));
+        using var vm = NewVm(store, packaged);
+
+        await vm.LoadAsync();
+
+        var row = vm.Plugins.Single();
+        Assert.Equal(!packaged, vm.MarketplaceEnabled);
+        Assert.True(row.UpdateAvailable);
+        Assert.Equal("Update available (0.1.0 \u2192 0.2.0)", row.UpdateLabel);
+        Assert.Equal(string.Empty, row.NoticeLine);
+    }
+
+    [Fact]
+    public async Task ACurrentOrStaleStoredCheck_ShowsNoUpdate()
+    {
+        await _consentStore.GrantAsync(PluginId, [Launched, Activity], Source);
+        _adapter.Refresh();
+        using var store = NewUpdateStore();
+        using var vm = NewVm(store, packaged: true);
+
+        await store.SaveRowAsync(PluginId, Row(PluginUpdateStore.Current, "0.1.0"));
+        await vm.LoadAsync();
+        Assert.False(vm.Plugins.Single().UpdateAvailable);
+
+        // A "newer" that names a version no newer than the one on disk is stale, and is not shown.
+        await store.SaveRowAsync(PluginId, Row(PluginUpdateStore.Newer, "0.1.0"));
+        await vm.LoadAsync();
+        Assert.False(vm.Plugins.Single().UpdateAvailable);
+    }
+
+    [Fact]
+    public async Task APluginWithNoStoredAddress_SaysSo_AndOffersNoUpdateButton()
+    {
+        await _consentStore.GrantAsync(PluginId, [Launched, Activity]); // no address kept
+        _adapter.Refresh();
+        using var store = NewUpdateStore();
+        await store.SaveRowAsync(PluginId, Row(PluginUpdateStore.Newer, "0.2.0")); // even a stray row cannot offer one
+        using var vm = NewVm(store, packaged: true);
+
+        await vm.LoadAsync();
+
+        var row = vm.Plugins.Single();
+        Assert.Equal("No update address yet. Install it once more from its link and RoRoRo will tell you about updates.", row.NoticeLine);
+        Assert.False(row.UpdateAvailable);
+    }
+
+    [Fact]
+    public async Task ANeedsNewerRororoCheck_NamesTheVersionItNeeds_AndOffersNoUpdateButton()
+    {
+        await _consentStore.GrantAsync(PluginId, [Launched, Activity], Source);
+        _adapter.Refresh();
+        using var store = NewUpdateStore();
+        await store.SaveRowAsync(PluginId, Row(PluginUpdateStore.NeedsNewerRororo, "0.3.0", "1.46"));
+        using var vm = NewVm(store, packaged: true);
+
+        await vm.LoadAsync();
+
+        var row = vm.Plugins.Single();
+        Assert.Equal("0.3.0 is out and needs RoRoRo 1.46 or newer.", row.NoticeLine);
+        Assert.False(row.UpdateAvailable);
+    }
+
+    [Fact]
+    public async Task AFailedUpdate_ShowsNoAddressInTheBanner()
+    {
+        await _consentStore.GrantAsync(PluginId, [Launched, Activity], FakeQuerySecret);
+        _adapter.Refresh();
+        using var store = NewUpdateStore();
+        using var vm = NewVm(store);
+        await vm.LoadAsync();
+        _http.EnqueueResponse(new HttpResponseMessage(HttpStatusCode.InternalServerError));
+
+        await vm.UpdatePluginAsync(vm.Plugins.Single());
+
+        Assert.StartsWith("Update failed", vm.StatusBanner);
+        Assert.Contains("<url>", vm.StatusBanner);
+        Assert.DoesNotContain("example.invalid", vm.StatusBanner, StringComparison.Ordinal);
+        Assert.DoesNotContain("FAKE-SECRET-123", vm.StatusBanner, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AFailedInstall_ShowsNoAddressInTheBanner()
+    {
+        using var store = NewUpdateStore();
+        using var vm = NewVm(store);
+        vm.InstallUrlInput = FakeQuerySecret;
+        _http.EnqueueResponse(new HttpResponseMessage(HttpStatusCode.InternalServerError));
+
+        await vm.InstallAsync();
+
+        Assert.StartsWith("Install failed", vm.StatusBanner);
+        Assert.Contains("<url>", vm.StatusBanner);
+        Assert.DoesNotContain("example.invalid", vm.StatusBanner, StringComparison.Ordinal);
+        Assert.DoesNotContain("FAKE-SECRET-123", vm.StatusBanner, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AnAddressInAnyOtherPluginBanner_IsScrubbedToo()
+    {
+        var withAddress = SafeMessageOf(new InvalidOperationException("GET " + FakeQuerySecret + " returned 500."));
+        Assert.Equal("GET <url> returned 500.", withAddress);
+    }
+
+    private static string SafeMessageOf(Exception ex) => PluginsViewModel.SafeMessage(ex);
+
+    [Fact]
+    public async Task ASuccessfulUpdate_ClearsTheStoredCheck_AndLeavesOtherPluginsRowsAlone()
+    {
+        await _consentStore.GrantAsync(PluginId, [Launched, Activity], Source);
+        _adapter.Refresh();
+        using var store = NewUpdateStore();
+        await store.SaveRowAsync(PluginId, Row(PluginUpdateStore.Newer, "0.2.0"));
+        await store.SaveRowAsync("626labs.other", Row(PluginUpdateStore.Newer, "9.0.0"));
+        using var vm = NewVm(store);
+        await vm.LoadAsync();
+        QueueNewVersion("0.2.0");
+
+        await vm.UpdatePluginAsync(vm.Plugins.Single());
+
+        Assert.StartsWith("Fake Plugin updated", vm.StatusBanner);
+        var rows = await store.ReadAsync();
+        Assert.False(rows.ContainsKey(PluginId));
+        Assert.True(rows.ContainsKey("626labs.other"));
+        Assert.False(vm.Plugins.Single().UpdateAvailable);
+    }
+
+    [Fact]
+    public async Task ASuccessfulInstall_ClearsTheStoredCheck()
+    {
+        using var store = NewUpdateStore();
+        await store.SaveRowAsync(PluginId, Row(PluginUpdateStore.Newer, "0.2.0"));
+        using var vm = NewVm(store);
+        vm.InstallUrlInput = Source;
+        QueueNewVersion("0.2.0");
+
+        await vm.InstallAsync();
+
+        Assert.DoesNotContain("failed", vm.StatusBanner ?? "", StringComparison.OrdinalIgnoreCase);
+        Assert.False((await store.ReadAsync()).ContainsKey(PluginId));
+    }
+
+    [Fact]
+    public async Task ARemove_DropsTheStoredCheck()
+    {
+        await _consentStore.GrantAsync(PluginId, [Launched, Activity], Source);
+        _adapter.Refresh();
+        using var store = NewUpdateStore();
+        await store.SaveRowAsync(PluginId, Row(PluginUpdateStore.Newer, "0.2.0"));
+        using var vm = NewVm(store);
+        await vm.LoadAsync();
+
+        await vm.RevokeAsync(vm.Plugins.Single());
+
+        Assert.False((await store.ReadAsync()).ContainsKey(PluginId));
+    }
+
     private sealed class FakeStarter : IPluginProcessStarter
     {
         private int _nextPid = 4242;
@@ -472,8 +659,8 @@ public class PluginUpdateTests : IDisposable
         public IReadOnlyList<int> FindRunningUnder(string dirPath) => [];
     }
 
-    private sealed class FakeDistributionMode : IDistributionMode
+    private sealed class FakeDistributionMode(bool isPackaged = false) : IDistributionMode
     {
-        public bool IsPackaged => false;
+        public bool IsPackaged => isPackaged;
     }
 }

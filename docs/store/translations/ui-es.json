@@ -1330,5 +1330,13 @@
   "SettingsPage_AutoResetRobloxSignIn": "Restablecer el inicio de sesión de Roblox automáticamente cuando no haya ningún juego abierto.",
   "SettingsPage_AutoResetRobloxSignIn_Description": "Cuando Roblox rechaza el inicio de sesión en este PC (error 403) y no hay ninguna ventana de Roblox abierta, RoRoRo cierra los clientes de Roblox en segundo plano, aparta el archivo de inicio de sesión guardado de Roblox y vuelve a iniciar sin preguntar. Con un juego abierto, pregunta primero.",
   "Plugin_ClosedAtStartupBanner": "{0} se cerró solo justo después de iniciarse. Puede que ya haya otra copia en marcha. Ciérrala y pulsa Iniciar en su fila.",
-  "SettingsPage_CheckPluginUpdates": "Buscar actualizaciones de los plugins instalados."
+  "SettingsPage_CheckPluginUpdates": "Buscar actualizaciones de los plugins instalados.",
+  "MainWindow_PluginUpdate_one": "Actualización de plugin",
+  "MainWindow_PluginUpdate_other": "{0} actualizaciones de plugins",
+  "MainWindow_PluginUpdate_few": "{0} actualizaciones de plugins",
+  "MainWindow_PluginUpdate_many": "{0} actualizaciones de plugins",
+  "MainWindow_PluginUpdateTooltipLine": "{0} {1} ya está disponible. Tienes la {2}.",
+  "Plugin_NeedsNewerRororo": "{0} ya está disponible y necesita RoRoRo {1} o posterior.",
+  "Plugin_NoUpdateAddress": "Aún no hay dirección de actualización. Instálalo una vez más desde su enlace y RoRoRo te avisará de las actualizaciones.",
+  "SettingsPage_CheckPluginUpdates_Description": "Más o menos una vez al día, RoRoRo lee el manifiesto de cada plugin instalado desde el enlace con el que lo instalaste, para ver si hay una versión más nueva. No se descarga ni se instala nada hasta que hagas clic en Actualizar."
 }

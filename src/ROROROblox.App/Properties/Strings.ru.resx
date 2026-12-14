@@ -3966,6 +3966,30 @@ RoRoRo спрашивает про обводку кнопок только дл
   <data name="SettingsPage_CheckPluginUpdates" xml:space="preserve">
     <value>Проверять обновления установленных плагинов.</value>
   </data>
+  <data name="SettingsPage_CheckPluginUpdates_Description" xml:space="preserve">
+    <value>Примерно раз в сутки RoRoRo читает манифест каждого установленного плагина по ссылке, с которой вы его установили, чтобы узнать, вышла ли новая версия. Ничего не скачивается и не устанавливается, пока вы не нажмёте «Обновить».</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_one" xml:space="preserve">
+    <value>Обновление плагина</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_other" xml:space="preserve">
+    <value>{0} обновления плагинов</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_few" xml:space="preserve">
+    <value>{0} обновления плагинов</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_many" xml:space="preserve">
+    <value>{0} обновлений плагинов</value>
+  </data>
+  <data name="MainWindow_PluginUpdateTooltipLine" xml:space="preserve">
+    <value>Вышла версия {1} плагина {0}. У вас {2}.</value>
+  </data>
+  <data name="Plugin_NeedsNewerRororo" xml:space="preserve">
+    <value>Вышла версия {0}, ей нужен RoRoRo {1} или новее.</value>
+  </data>
+  <data name="Plugin_NoUpdateAddress" xml:space="preserve">
+    <value>Адреса обновлений пока нет. Установите плагин ещё раз по его ссылке, и RoRoRo будет сообщать об обновлениях.</value>
+  </data>
   <data name="SettingsPage_RobloxFeeds" xml:space="preserve">
     <value>Показывать статус Roblox и активность в играх.</value>
   </data>

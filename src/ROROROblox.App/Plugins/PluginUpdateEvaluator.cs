@@ -23,7 +23,8 @@ public interface IPluginUpdateReader
 
 /// <param name="Outcome">One of the six outcomes.</param>
 /// <param name="SeenVersion">The version the address named, when the manifest was read and was this plugin.</param>
-public sealed record PluginUpdateResult(PluginUpdateOutcome Outcome, string? SeenVersion);
+/// <param name="MinHostVersion">The RoRoRo version the newer manifest asks for; set only with <see cref="PluginUpdateOutcome.NeedsNewerRororo"/>.</param>
+public sealed record PluginUpdateResult(PluginUpdateOutcome Outcome, string? SeenVersion, string? MinHostVersion = null);
 
 /// <summary>
 /// Reads an installed plugin's manifest from its stored address and names what it found. Core fetches
@@ -109,7 +110,7 @@ public sealed class PluginUpdateEvaluator : IPluginUpdateReader
             }
             if (_hostVersion < min)
             {
-                return new PluginUpdateResult(PluginUpdateOutcome.NeedsNewerRororo, manifest.Version);
+                return new PluginUpdateResult(PluginUpdateOutcome.NeedsNewerRororo, manifest.Version, manifest.MinHostVersion);
             }
         }
 
