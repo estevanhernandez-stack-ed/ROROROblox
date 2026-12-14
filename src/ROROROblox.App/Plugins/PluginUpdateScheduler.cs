@@ -337,17 +337,23 @@ public sealed class PluginUpdateScheduler : IDisposable
 
     /// <summary>
     /// What the stored row becomes. A failed read (unreachable, unreadable, the wrong plugin) says nothing
-    /// about the version, so a <c>newer</c> already earned stays, with the new check time; anything else
-    /// replaces the row.
+    /// about the version, so a <c>newer</c> or <c>needs-newer-rororo</c> already earned stays, with the new
+    /// check time; anything else replaces the row.
     /// </summary>
     internal static PluginUpdateRow Merge(PluginUpdateRow? prior, PluginUpdateResult result, DateTimeOffset now)
     {
         var failed = result.Outcome is PluginUpdateOutcome.Unreachable
             or PluginUpdateOutcome.Unreadable
             or PluginUpdateOutcome.NotThisPlugin;
-        if (failed && prior is { Outcome: PluginUpdateStore.Newer })
+        if (failed && prior is { Outcome: PluginUpdateStore.Newer or PluginUpdateStore.NeedsNewerRororo })
         {
-            return new PluginUpdateRow { CheckedAtUtc = now, SeenVersion = prior.SeenVersion, Outcome = prior.Outcome };
+            return new PluginUpdateRow
+            {
+                CheckedAtUtc = now,
+                SeenVersion = prior.SeenVersion,
+                Outcome = prior.Outcome,
+                MinHostVersion = prior.MinHostVersion,
+            };
         }
 
         return new PluginUpdateRow
@@ -355,6 +361,7 @@ public sealed class PluginUpdateScheduler : IDisposable
             CheckedAtUtc = now,
             SeenVersion = result.SeenVersion,
             Outcome = PluginUpdateOutcomeNames.ToWire(result.Outcome),
+            MinHostVersion = result.Outcome == PluginUpdateOutcome.NeedsNewerRororo ? result.MinHostVersion : null,
         };
     }
 

@@ -16,6 +16,12 @@ public sealed class PluginUpdateRow
 
     /// <summary>One of <see cref="PluginUpdateStore.Outcomes"/>.</summary>
     public string? Outcome { get; set; }
+
+    /// <summary>
+    /// The RoRoRo version the newer manifest asks for, kept only for a <c>needs-newer-rororo</c> row so the
+    /// Plugins window can say which version unlocks the update. Additive (1.45): an older file has none.
+    /// </summary>
+    public string? MinHostVersion { get; set; }
 }
 
 /// <summary>
@@ -52,6 +58,12 @@ public sealed class PluginUpdateStore : IDisposable
     private readonly SemaphoreSlim _gate = new(initialCount: 1, maxCount: 1);
     private readonly WrongShapeWarning _shape;
     private bool _disposed;
+
+    /// <summary>
+    /// Raised after a row was written or removed (never when nothing changed), on the thread that wrote it
+    /// and after the store's lock is released. A handler may read the store; it must not block the writer.
+    /// </summary>
+    public event EventHandler? Changed;
 
     public PluginUpdateStore() : this(DefaultPath()) { }
 
@@ -103,11 +115,13 @@ public sealed class PluginUpdateStore : IDisposable
         {
             _gate.Release();
         }
+        RaiseChanged();
     }
 
     /// <summary>Drops the row for <paramref name="pluginId"/> (an uninstall, or a notice answered). No write when there is none.</summary>
     public async Task RemoveRowAsync(string pluginId)
     {
+        var removed = false;
         await _gate.WaitAsync().ConfigureAwait(false);
         try
         {
@@ -115,12 +129,23 @@ public sealed class PluginUpdateStore : IDisposable
             if (rows.Remove(pluginId))
             {
                 await SaveAsync(rows).ConfigureAwait(false);
+                removed = true;
             }
         }
         finally
         {
             _gate.Release();
         }
+        if (removed)
+        {
+            RaiseChanged();
+        }
+    }
+
+    private void RaiseChanged()
+    {
+        try { Changed?.Invoke(this, EventArgs.Empty); }
+        catch (Exception) { /* a listener's failure never costs a write that already landed */ }
     }
 
     private static bool IsUsable(PluginUpdateRow row) =>

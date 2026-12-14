@@ -223,6 +223,15 @@
                                                            FontSize="{DynamicResource MetaFontSize}"
                                                            Foreground="{DynamicResource OnMagentaBrush}" />
                                             </Border>
+
+                                            <!-- Why there is no Update button (1.45): no stored address, or a newer
+                                                 version that needs a newer RoRoRo. Plain muted text, no badge. -->
+                                            <TextBlock Text="{Binding NoticeLine}"
+                                                       FontSize="{DynamicResource BodyFontSize}"
+                                                       Foreground="{DynamicResource MutedTextBrush}"
+                                                       TextWrapping="Wrap"
+                                                       Margin="0,6,0,0"
+                                                       Visibility="{Binding NoticeLine, Converter={StaticResource StringToVisibilityConverterLocal}}" />
                                         </StackPanel>
 
                                         <StackPanel Grid.Column="1"

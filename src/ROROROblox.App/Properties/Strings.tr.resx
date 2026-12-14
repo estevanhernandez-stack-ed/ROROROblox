@@ -3966,6 +3966,30 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
   <data name="SettingsPage_CheckPluginUpdates" xml:space="preserve">
     <value>Yüklü eklentileri güncellemeler için denetle.</value>
   </data>
+  <data name="SettingsPage_CheckPluginUpdates_Description" xml:space="preserve">
+    <value>RoRoRo yaklaşık günde bir kez, yüklü her eklentinin manifestosunu onu yüklediğin bağlantıdan okuyup daha yeni bir sürüm çıkıp çıkmadığına bakar. Güncelle'ye tıklamadan hiçbir şey indirilmez ya da yüklenmez.</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_one" xml:space="preserve">
+    <value>Eklenti güncellemesi</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_other" xml:space="preserve">
+    <value>{0} eklenti güncellemesi</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_few" xml:space="preserve">
+    <value>{0} eklenti güncellemesi</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_many" xml:space="preserve">
+    <value>{0} eklenti güncellemesi</value>
+  </data>
+  <data name="MainWindow_PluginUpdateTooltipLine" xml:space="preserve">
+    <value>{0} {1} çıktı. Sende {2} var.</value>
+  </data>
+  <data name="Plugin_NeedsNewerRororo" xml:space="preserve">
+    <value>{0} çıktı ve RoRoRo {1} veya daha yenisini gerektiriyor.</value>
+  </data>
+  <data name="Plugin_NoUpdateAddress" xml:space="preserve">
+    <value>Henüz güncelleme adresi yok. Bir kez daha bağlantısından yükle, RoRoRo güncellemeleri sana haber versin.</value>
+  </data>
   <data name="SettingsPage_RobloxFeeds" xml:space="preserve">
     <value>Roblox durumunu ve oyun etkinliğini göster.</value>
   </data>

@@ -596,6 +596,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         _ticker.Stop();
         TranslationSource.Instance.CultureChanged -= OnUiCultureChanged;
         if (_updateAvailability is not null) { _updateAvailability.Changed -= OnUpdateAvailabilityChanged; }
+        if (_pluginUpdateNotices is not null) { _pluginUpdateNotices.Changed -= OnPluginUpdateNoticesChanged; }
         if (_robloxFeeds is not null) { _robloxFeeds.Changed -= OnRobloxFeedsChanged; }
 
         // The client-log watch keeps tracking and can still be read by hand; only its 30 s loop ends.
@@ -7633,6 +7634,85 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(UpdateButtonVisible));
         OnPropertyChanged(nameof(UpdateButtonLabel));
         OnPropertyChanged(nameof(UpdateButtonTooltip));
+    }
+
+    // === The header's plugin-update button (1.45) ===
+    //
+    // A plugin's newer version is learned by the scheduler's daily read and kept in plugin-updates.json. This is
+    // only the face of that file: shown while at least one installed plugin's stored outcome is "newer", worded
+    // for one or several, and a click opens the Plugins window. No balloon and no alert, on purpose. Built like
+    // the update button above: the service raises Changed on any thread, the view model marshals through _ui.
+
+    private ROROROblox.App.Plugins.IPluginUpdateNotices? _pluginUpdateNotices;
+    private IReadOnlyList<ROROROblox.App.Plugins.PluginUpdateNotice> _pluginUpdateList = [];
+
+    /// <summary>
+    /// Set once by the App at startup; null in tests that do not exercise it (no notices, no button). Setting it
+    /// reads the current notices once, off the UI thread; nothing in a launch path awaits it.
+    /// </summary>
+    internal ROROROblox.App.Plugins.IPluginUpdateNotices? PluginUpdateNotices
+    {
+        get => _pluginUpdateNotices;
+        set
+        {
+            if (ReferenceEquals(_pluginUpdateNotices, value))
+            {
+                return;
+            }
+
+            if (_pluginUpdateNotices is not null)
+            {
+                _pluginUpdateNotices.Changed -= OnPluginUpdateNoticesChanged;
+            }
+
+            _pluginUpdateNotices = value;
+            if (_pluginUpdateNotices is not null)
+            {
+                _pluginUpdateNotices.Changed += OnPluginUpdateNoticesChanged;
+            }
+
+            _ = RefreshPluginUpdateNoticesAsync();
+        }
+    }
+
+    public bool PluginUpdateButtonVisible => _pluginUpdateList.Count > 0;
+
+    public string PluginUpdateButtonLabel => Loc.Plural("MainWindow_PluginUpdate", _pluginUpdateList.Count);
+
+    /// <summary>One line per plugin: "RoRoRo Ur Task 0.13.1 is out. You have 0.13.0."</summary>
+    public string PluginUpdateButtonTooltip => string.Join(
+        "\n",
+        _pluginUpdateList.Select(n => Loc.Format("MainWindow_PluginUpdateTooltipLine", n.Name, n.NewVersion, n.InstalledVersion)));
+
+    private void OnPluginUpdateNoticesChanged(object? sender, EventArgs e) => _ = RefreshPluginUpdateNoticesAsync();
+
+    /// <summary>Reads the notices and pushes them to the button. A failed read keeps what the button showed.</summary>
+    internal async Task RefreshPluginUpdateNoticesAsync()
+    {
+        var source = _pluginUpdateNotices;
+        if (source is null)
+        {
+            return;
+        }
+
+        IReadOnlyList<ROROROblox.App.Plugins.PluginUpdateNotice> list;
+        try
+        {
+            list = await source.GetAsync().ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _log?.LogDebug(ex, "The plugin update notices could not be read.");
+            return;
+        }
+
+        _ui.Invoke(() =>
+        {
+            _pluginUpdateList = list;
+            OnPropertyChanged(nameof(PluginUpdateButtonVisible));
+            OnPropertyChanged(nameof(PluginUpdateButtonLabel));
+            OnPropertyChanged(nameof(PluginUpdateButtonTooltip));
+        });
     }
 
     // === The one-time rating ask (2026-11-10) ===

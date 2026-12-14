@@ -1673,6 +1673,13 @@ public partial class App : Application
         services.AddSingleton(sp =>
         {
             var registry = sp.GetRequiredService<ROROROblox.App.Plugins.PluginRegistry>();
+            return new ROROROblox.App.Plugins.PluginUpdateNotices(
+                sp.GetRequiredService<ROROROblox.Core.Plugins.PluginUpdateStore>(),
+                async () => await registry.ScanAsync().ConfigureAwait(false));
+        });
+        services.AddSingleton(sp =>
+        {
+            var registry = sp.GetRequiredService<ROROROblox.App.Plugins.PluginRegistry>();
             var settings = sp.GetRequiredService<IAppSettings>();
             return new ROROROblox.App.Plugins.PluginUpdateScheduler(
                 sp.GetRequiredService<ROROROblox.App.Plugins.PluginUpdateEvaluator>(),
@@ -2036,7 +2043,8 @@ public partial class App : Application
             typeof(App).Assembly.GetName().Version ?? new Version(0, 0, 0, 0),
             _services.GetRequiredService<ILogger<ROROROblox.App.Plugins.PluginsViewModel>>(),
             (manifest, prefill) => ROROROblox.App.Plugins.ConsentSheet.ShowAndAwaitDecisionAsync(
-                (Window?)_shell ?? Current.MainWindow, manifest, prefill));
+                (Window?)_shell ?? Current.MainWindow, manifest, prefill),
+            _services.GetRequiredService<ROROROblox.Core.Plugins.PluginUpdateStore>());
         return new Plugins.PluginsPage(vm);
     }
 
@@ -2155,6 +2163,8 @@ public partial class App : Application
         {
             _services.GetRequiredService<MainViewModel>().PluginUpdates =
                 _services.GetRequiredService<ROROROblox.App.Plugins.PluginUpdateScheduler>();
+            _services.GetRequiredService<MainViewModel>().PluginUpdateNotices =
+                _services.GetRequiredService<ROROROblox.App.Plugins.PluginUpdateNotices>();
         }
         catch (Exception ex)
         {

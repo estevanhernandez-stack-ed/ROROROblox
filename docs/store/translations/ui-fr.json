@@ -1330,5 +1330,13 @@
   "SettingsPage_AutoResetRobloxSignIn": "Réinitialiser automatiquement la connexion de Roblox quand aucun jeu n'est ouvert.",
   "SettingsPage_AutoResetRobloxSignIn_Description": "Quand Roblox refuse la connexion sur ce PC (erreur 403) et qu'aucune fenêtre Roblox n'est ouverte, RoRoRo ferme les clients Roblox en arrière-plan, met de côté le fichier de connexion enregistré de Roblox et relance sans demander. Si un jeu est ouvert, il demande d'abord.",
   "Plugin_ClosedAtStartupBanner": "{0} s'est fermé tout seul juste après le démarrage. Une autre copie tourne peut-être déjà. Fermez-la, puis cliquez sur Lancer sur sa ligne.",
-  "SettingsPage_CheckPluginUpdates": "Rechercher des mises à jour pour les plugins installés."
+  "SettingsPage_CheckPluginUpdates": "Rechercher des mises à jour pour les plugins installés.",
+  "MainWindow_PluginUpdate_one": "Mise à jour de plugin",
+  "MainWindow_PluginUpdate_other": "{0} mises à jour de plugins",
+  "MainWindow_PluginUpdate_few": "{0} mises à jour de plugins",
+  "MainWindow_PluginUpdate_many": "{0} mises à jour de plugins",
+  "MainWindow_PluginUpdateTooltipLine": "{0} {1} est disponible. Vous avez la {2}.",
+  "Plugin_NeedsNewerRororo": "{0} est disponible et nécessite RoRoRo {1} ou plus récent.",
+  "Plugin_NoUpdateAddress": "Pas encore d'adresse de mise à jour. Installez-le une fois de plus depuis son lien et RoRoRo vous préviendra des mises à jour.",
+  "SettingsPage_CheckPluginUpdates_Description": "Environ une fois par jour, RoRoRo lit le manifeste de chaque plugin installé depuis le lien par lequel vous l'avez installé, pour voir si une version plus récente existe. Rien n'est téléchargé ni installé tant que vous ne cliquez pas sur Mettre à jour."
 }

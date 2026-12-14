@@ -3966,6 +3966,30 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
   <data name="SettingsPage_CheckPluginUpdates" xml:space="preserve">
     <value>Periksa pembaruan untuk plugin yang terpasang.</value>
   </data>
+  <data name="SettingsPage_CheckPluginUpdates_Description" xml:space="preserve">
+    <value>Kira-kira sekali sehari, RoRoRo membaca manifes setiap plugin yang terpasang dari tautan tempat kamu memasangnya, untuk melihat apakah ada versi yang lebih baru. Tidak ada yang diunduh atau dipasang sampai kamu klik Perbarui.</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_one" xml:space="preserve">
+    <value>Pembaruan plugin</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_other" xml:space="preserve">
+    <value>{0} pembaruan plugin</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_few" xml:space="preserve">
+    <value>{0} pembaruan plugin</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_many" xml:space="preserve">
+    <value>{0} pembaruan plugin</value>
+  </data>
+  <data name="MainWindow_PluginUpdateTooltipLine" xml:space="preserve">
+    <value>{0} {1} sudah rilis. Kamu memakai {2}.</value>
+  </data>
+  <data name="Plugin_NeedsNewerRororo" xml:space="preserve">
+    <value>{0} sudah rilis dan butuh RoRoRo {1} atau yang lebih baru.</value>
+  </data>
+  <data name="Plugin_NoUpdateAddress" xml:space="preserve">
+    <value>Belum ada alamat pembaruan. Pasang sekali lagi dari tautannya, lalu RoRoRo akan memberi tahu kamu soal pembaruan.</value>
+  </data>
   <data name="SettingsPage_RobloxFeeds" xml:space="preserve">
     <value>Tampilkan status Roblox dan aktivitas game.</value>
   </data>
