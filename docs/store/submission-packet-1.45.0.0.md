@@ -141,6 +141,16 @@ call. 119 approve, 33 revise:
 **What's new:** eight blocks, all "revise", every flag rule 3 on a quoted label that equals the
 culture's shipped `MainWindow_PluginUpdate_one` or `Tray_Quit` string. All overruled; no change.
 
+**Long description, with the plugin update sentence** (raw URL at `1757c034`): eight languages, one
+per call (de needed a retry after a 502). 4 approve (ru, pl, tr, id), 4 revise. No flag quotes the
+new sentence in any language.
+
+- **de, es: overruled, rule 3.** Each flag quotes the localized page names or the "Stop" label,
+  which match the shipped UI.
+- **fr: overruled, existing text.** The flag says the "System tray UX." bullet title is missing.
+  That French bullet has shipped since `acc65ed3` (2026-09-05), and it carries the full claim.
+- **pt-br: "revise" with no issue listed.** There is nothing to act on.
+
 ### Letter, owed on submission day
 
 1. **Policy 10.2.2, read again 2026-12-14** (Store Policies version 7.20, published 2026-09-15,

@@ -13,7 +13,7 @@
     "name": "RoRoRo Ur OCR",
     "description": "Watches user-defined screen regions for text or color triggers and fires keybinds when they match. Pairs with Ur Task over the action bridge for perception-to-action.",
     "publisher": "626Labs LLC",
-    "latestVersion": "0.4.0",
+    "latestVersion": "0.5.1",
     "installUrl": "https://github.com/estevanhernandez-stack-ed/Ur-OCR/releases/latest/download/"
   },
   {
