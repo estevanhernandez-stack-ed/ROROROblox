@@ -135,3 +135,26 @@ The words "polls" and "auto-fetch" are not softened and not hidden. The letter s
 - Whether certification accepts the changed sentence. The fallback exists for that.
 - Whether once a day from every install is noticeable to GitHub's rate limits for unauthenticated asset requests. One request per plugin per day per PC is small; it is not measured.
 - Whether authors outside 626 Labs publish at an address that follows the newest release. One who pastes a versioned address gets no notices, and nothing in RoRoRo can tell the two apart.
+
+## 13. RequestInstall (issue #362, added 2026-12-13)
+
+A plugin hands the host one install link. The host does everything else, through the same path as a link the user pastes. This exists so a library plugin can show the catalog in its own window and still never install anything itself.
+
+**The contract.** One new RPC in `plugin_contract.proto`: `rpc RequestInstall(InstallRequest) returns (InstallResult);`. `InstallRequest` holds `url` (string). `InstallResult` holds `outcome` (`installed`, `declined`, `already-installed`, `needs-newer-rororo`, `failed`) and `detail` (a short reason, no address). It is additive: the wire `contract_version` stays "1.0", as with the theming RPCs, and the PluginContract NuGet package takes a minor bump.
+
+**The capability.** `PluginCapability.HostCommandsRequestInstall = "host.commands.request-install"`. Its consent-sheet line, in nine languages: "Ask RoRoRo to install other plugins. RoRoRo shows you its own consent sheet for each one, and nothing installs without your click."
+
+**What the host does with a call.**
+1. Checks the capability (`RpcMethodCapabilityMap`; absence is denial, as for every RPC).
+2. Refuses a second request while one is open, from any plugin: `failed`, "another install is waiting for you".
+3. Brings the Plugins window forward and runs the pasted-link install with `url`: download, SHA-256 check, manifest read, then the consent sheet. The sheet names the plugin that asked ("Requested by RoRoRo Library").
+4. Answers when the person has answered the sheet, or when the install fails. Never before.
+5. Stores `url` as the new plugin's `InstallSource` (section 2), the same as a pasted link. So a plugin installed this way gets update notices.
+
+**What the host never does on this path.** Install without the sheet. Pre-tick the new plugin's capabilities. Take a list. Install an update by this route (an installed id answers `already-installed`; updates go through section 5). Log the address.
+
+**Older hosts.** The library plugin's manifest sets `minHostVersion` to 1.45.0.0, so a host before 1.45 refuses to install it at all. If the call still reaches a host without the RPC, the plugin reads `Unimplemented` and tells the user to update RoRoRo.
+
+**Repo rules it meets** (CLAUDE.md): an `RpcMethodCapabilityMap` entry, a `PluginCapability` entry, a `PluginHostService` override, a provider interface as an optional ctor parameter so the two test construction sites compile, and coverage from `RpcMethodCapabilityMapTests` and the harness's `CapabilityMap_CoversEveryHostMethod`.
+
+**Store words.** The reviewer paragraph (section 9) gains one sentence under "Now": "A plugin the user has installed and granted the right to can ask the app to install another plugin by its link; the app then shows its own consent sheet for that plugin, and nothing installs without the user's click." `docs/PRIVACY.md` gains the same sentence under Plugins. Both wait on question 5 with the rest of sections 8 and 9.

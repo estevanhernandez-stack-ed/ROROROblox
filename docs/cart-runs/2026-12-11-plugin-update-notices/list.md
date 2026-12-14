@@ -96,8 +96,25 @@ Stop classes: **go** needs nothing more than the word to start the list. **hold*
   Verify: the log shows the manifest read, the outcome, the consent grant and the start with reason `update`, and no address.
   Stop class: **hold**. It starts a dev build (the owner's RoRoRo closed) and a plugin process, and installs from GitHub.
 
+## Part four: RequestInstall (issue #362, added 2026-12-13)
+
+- [ ] **13. The RPC, its capability, and the host's install from a request**
+  Spec ref: `design.md` > 13
+  What to build: the proto messages and RPC; `PluginCapability.HostCommandsRequestInstall` and its consent line in nine languages; the `RpcMethodCapabilityMap` entry; the `PluginHostService` override; a provider interface (optional ctor parameter) that hands the request to `PluginsViewModel`, which runs the pasted-link install with "Requested by" on the sheet and answers when the sheet is answered; one request open at a time; `InstallSource` written from the request. The PluginContract NuGet minor bump. (M)
+  Acceptance: Done when tests show: a call without the capability is denied; a declined sheet answers `declined` and leaves nothing on disk; a granted sheet answers `installed` and the new plugin's consent holds the request's address; a second call while one is open answers `failed`; an installed id answers `already-installed`; no address in the captured log.
+  Verify: `RpcMethodCapabilityMapTests`, the harness's `CapabilityMap_CoversEveryHostMethod`, `PluginsViewModelLaunchConsentTests`. Remove the map entry and see both coverage tests fail.
+  Stop class: go. It builds on item 3 (`InstallSource`) and item 4 (the install path).
+
+- [ ] **14. The words for RequestInstall**
+  Spec ref: `design.md` > 13 ("Store words")
+  What to build: the reviewer paragraph's added sentence and the PRIVACY sentence, with items 9 and 10.
+  Acceptance: Done when both read as in the design, in the words the owner approved.
+  Verify: against the build of item 13.
+  Stop class: **hold** for question 5, with items 9 and 10.
+
 ## Not this run
 
+- The library plugin itself: its own repo and spec, after 1.45 is live (issue #362).
 - The release: version bump, packages, the lanes, the Store submission. It follows the playbook once the list is done and the owner says which version.
 - A notice for RoRoRo's own plugins that were installed before this release. Question 1.
 - Signing plugin manifests. A manifest read over https from the author's own address is as trusted as the install was; a signature is a contract change for every author.

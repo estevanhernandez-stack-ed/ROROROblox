@@ -81,3 +81,18 @@ What that says and does not say:
 6. 1.45.0.0, alone, with the two defects.
 
 **Not asked for, and not started:** building the list. Items 1 and 12 need the owner's word on their own (a dozen anonymous GitHub requests for item 1; item 12 as written).
+
+## Scope addendum (2026-12-13): RequestInstall joins 1.45
+
+The owner's word, 2026-12-13 7:45 PM: "yes, add it to the 1.45 scope with Now 3". That answer was to the session's recommendation to put the RPC from issue #362 into this release.
+
+**This supersedes answer 6 above ("1.45.0.0, alone, with the two defects") and narrows answer 4's "nothing else in it".** 1.45 now carries Now 3, the two defects, and the `RequestInstall` RPC. The reasons given: both changes go through the same install path and the same consent sheet; the reviewer letter's changed plugin sentence is written once, for both; the plugin contract changes once.
+
+Rulings on #362 that this run inherits:
+- The library plugin is a plugin like the others. No Partner Center question first (the owner, 2026-12-13).
+- The RPC ships in every build, the Store build included.
+- The library plugin reads the catalog from the GitHub release (`releases/latest/download/plugins-catalog.json`). The host reads no catalog for it.
+
+Still open:
+- **7. What else rides 1.45.** Main holds unreleased work since 1.44 (#357, the store-damage set-aside, with a new file row in `docs/PRIVACY.md`; #347; the smoke lanes) and PR #360 is open. Either they ride 1.45, or they ship first as a 1.44.x so the reviewer letter for 1.45 is about plugins only. The owner's call.
+- The library plugin's own repo, name and spec are not part of this run. It ships after 1.45 is live.
