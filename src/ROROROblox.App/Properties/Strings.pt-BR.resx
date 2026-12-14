@@ -75,6 +75,9 @@
   <data name="ConsentSheet_InstallPlugin" xml:space="preserve">
     <value>Instalar plugin</value>
   </data>
+  <data name="ConsentSheet_NewInThisVersion" xml:space="preserve">
+    <value>Novo nesta versão</value>
+  </data>
   <data name="ConsentSheet_ThisPluginAsksFor" xml:space="preserve">
     <value>ESTE PLUGIN SOLICITA</value>
   </data>
@@ -3275,6 +3278,12 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
   </data>
   <data name="Plugin_UpdateFailed" xml:space="preserve">
     <value>Falha na atualização: {0}</value>
+  </data>
+  <data name="Plugin_UpToDate" xml:space="preserve">
+    <value>{0} está atualizado.</value>
+  </data>
+  <data name="Plugin_UpdateCancelled" xml:space="preserve">
+    <value>Atualização cancelada. {0} não foi alterado.</value>
   </data>
   <data name="Plugin_AutostartEnabled" xml:space="preserve">
     <value>Início automático ativado para {0}.</value>

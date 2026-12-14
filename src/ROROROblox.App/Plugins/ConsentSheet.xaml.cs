@@ -19,7 +19,7 @@ internal partial class ConsentSheet : Window
 {
     private readonly List<CapabilityRow> _rows;
 
-    public ConsentSheet(PluginManifest manifest)
+    public ConsentSheet(PluginManifest manifest, ConsentPrefill? prefill = null)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         InitializeComponent();
@@ -29,7 +29,7 @@ internal partial class ConsentSheet : Window
         HeaderPublisher.Text = manifest.Publisher;
         HeaderDescription.Text = manifest.Description;
 
-        _rows = manifest.Capabilities.Select(c => new CapabilityRow(c)).ToList();
+        _rows = manifest.Capabilities.Select(c => new CapabilityRow(c, prefill)).ToList();
         CapabilityList.ItemsSource = _rows;
     }
 
@@ -40,9 +40,10 @@ internal partial class ConsentSheet : Window
     /// Wraps DialogResult so the install flow stays async-friendly even though WPF
     /// modals are blocking.
     /// </summary>
-    public static Task<IReadOnlyList<string>?> ShowAndAwaitDecisionAsync(Window? owner, PluginManifest manifest)
+    public static Task<IReadOnlyList<string>?> ShowAndAwaitDecisionAsync(
+        Window? owner, PluginManifest manifest, ConsentPrefill? prefill = null)
     {
-        var sheet = new ConsentSheet(manifest);
+        var sheet = new ConsentSheet(manifest, prefill);
         if (owner is not null && owner.IsLoaded)
         {
             sheet.Owner = owner;
@@ -70,13 +71,27 @@ internal partial class ConsentSheet : Window
     /// </summary>
     internal sealed class CapabilityRow
     {
-        public CapabilityRow(string id)
+        public CapabilityRow(string id, ConsentPrefill? prefill = null)
         {
             Id = id;
             Display = PluginCapability.Display(id);
             IsHostEnforced = PluginCapability.IsHostEnforced(id);
-            IsGranted = IsHostEnforced; // host.* default-on, system.* default-off
+            if (prefill is null)
+            {
+                IsGranted = IsHostEnforced; // host.* default-on, system.* default-off
+            }
+            else
+            {
+                // An update. What the installed version was granted arrives ticked; a capability the
+                // installed version did not declare arrives unticked and marked, host.* or not, so
+                // nothing is granted by the new version's say-so.
+                IsNew = !prefill.Declared.Contains(id);
+                IsGranted = !IsNew && prefill.Granted.Contains(id);
+            }
         }
+
+        /// <summary>True when the installed version did not declare this capability. Drives the "New in this version" mark.</summary>
+        public bool IsNew { get; }
 
         public string Id { get; }
         public string Display { get; }
@@ -98,3 +113,9 @@ internal partial class ConsentSheet : Window
         // whatever was current when the row was constructed.
     }
 }
+
+/// <summary>
+/// What the consent sheet knows about the installed version when it is shown for an update:
+/// the capabilities that version declared and the ones its user granted.
+/// </summary>
+internal sealed record ConsentPrefill(IReadOnlySet<string> Declared, IReadOnlySet<string> Granted);

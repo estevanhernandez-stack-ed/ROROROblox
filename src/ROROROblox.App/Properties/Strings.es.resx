@@ -75,6 +75,9 @@
   <data name="ConsentSheet_InstallPlugin" xml:space="preserve">
     <value>Instalar complemento</value>
   </data>
+  <data name="ConsentSheet_NewInThisVersion" xml:space="preserve">
+    <value>Novedad en esta versión</value>
+  </data>
   <data name="ConsentSheet_ThisPluginAsksFor" xml:space="preserve">
     <value>ESTE COMPLEMENTO SOLICITA</value>
   </data>
@@ -3275,6 +3278,12 @@ Las alertas llegarán a ese servidor, y también a tu teléfono, siempre que ten
   </data>
   <data name="Plugin_UpdateFailed" xml:space="preserve">
     <value>Error al actualizar: {0}</value>
+  </data>
+  <data name="Plugin_UpToDate" xml:space="preserve">
+    <value>{0} está actualizado.</value>
+  </data>
+  <data name="Plugin_UpdateCancelled" xml:space="preserve">
+    <value>Actualización cancelada. {0} no ha cambiado.</value>
   </data>
   <data name="Plugin_AutostartEnabled" xml:space="preserve">
     <value>Inicio automático activado para {0}.</value>

@@ -82,7 +82,7 @@ internal static class MarketplacePlan
 
     // Lenient parse mirroring PluginInstaller.TryParseHostVersion: split on the first '-' and parse
     // the numeric head, so "1.4.3-beta" is treated as "1.4.3".
-    private static bool TryParseVersion(string input, out Version version)
+    internal static bool TryParseVersion(string input, out Version version)
     {
         version = null!;
         var head = input;

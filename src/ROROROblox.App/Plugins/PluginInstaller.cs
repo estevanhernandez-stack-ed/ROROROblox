@@ -54,10 +54,25 @@ public sealed class PluginInstaller
         _log = log;
     }
 
-    public async Task<InstalledPlugin> InstallAsync(string baseUrl, IReadOnlyList<string> requireCapabilities)
+    /// <summary>
+    /// Test seam: the directory rename the swap uses. Production keeps <see cref="Directory.Move(string, string)"/>.
+    /// </summary>
+    internal Action<string, string> MoveDirectory { get; set; } = Directory.Move;
+
+    /// <summary>Suffix of the sibling folder a new version is unpacked into before it replaces the old one.</summary>
+    internal const string IncomingSuffix = ".incoming";
+
+    /// <summary>Suffix the old folder carries for the length of the swap.</summary>
+    internal const string PreviousSuffix = ".previous";
+
+    /// <summary>
+    /// Refuses anything but https and adds the trailing slash. The address the installer uses is the
+    /// address <see cref="ConsentRecord.InstallSource"/> keeps.
+    /// </summary>
+    public static string NormalizeAddress(string baseUrl)
     {
         // The zip and its expected SHA come from the same origin, so the hash pin is
-        // corruption protection, not provenance — transport security is what keeps an
+        // corruption protection, not provenance: transport security is what keeps an
         // on-path attacker from swapping both together. Plugins are EXEs running as the
         // user; refuse anything but https before a single byte is fetched.
         if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var parsed)
@@ -67,38 +82,36 @@ public sealed class PluginInstaller
                 "Plugin install URLs must start with https:// — check the address and try again.");
         }
 
-        if (!baseUrl.EndsWith("/", StringComparison.Ordinal))
-        {
-            baseUrl += "/";
-        }
+        return baseUrl.EndsWith("/", StringComparison.Ordinal) ? baseUrl : baseUrl + "/";
+    }
 
-        // 1. Fetch manifest, parse, sanity-check required capabilities.
-        // The address stays out of the log: a pasted address can carry a secret in its query string.
-        _log?.LogInformation("Plugin install starting.");
+    /// <summary>
+    /// Reads and parses <c>&lt;address&gt;manifest.json</c> and nothing else. Nothing is downloaded or
+    /// written. The host-version check is separate (<see cref="EnsureHostCanRun"/>) so a caller can tell
+    /// "newer RoRoRo needed" from "unreachable".
+    /// </summary>
+    public async Task<PluginManifest> ReadManifestAsync(string baseUrl)
+    {
+        baseUrl = NormalizeAddress(baseUrl);
         var manifestJson = await GetStringAsync(new Uri(baseUrl + "manifest.json")).ConfigureAwait(false);
-        PluginManifest manifest;
         try
         {
-            manifest = PluginManifest.Parse(manifestJson);
+            return PluginManifest.Parse(manifestJson);
         }
         catch (PluginManifestException ex)
         {
             throw new PluginInstallerException($"Manifest validation failed: {ex.Message}", ex);
         }
+    }
 
-        foreach (var required in requireCapabilities)
-        {
-            if (!manifest.Capabilities.Contains(required))
-            {
-                throw new PluginInstallerException(
-                    $"Plugin manifest does not declare required capability '{required}'.");
-            }
-        }
-
-        // 1a. Refuse early if the manifest needs a newer host than we are. Cheap pre-check
-        // before we burn bandwidth on the zip download — and the user gets a clear "update
-        // RoRoRo" message instead of a downstream symptom (the plugin's gRPC client failing
-        // because it expects a method this host doesn't expose, for instance).
+    /// <summary>
+    /// Refuses a manifest that needs a newer host than this one. Cheap pre-check before the zip is
+    /// downloaded: the user gets a clear "update RoRoRo" message instead of a downstream symptom (the
+    /// plugin's gRPC client failing on a method this host does not expose, for instance).
+    /// </summary>
+    public void EnsureHostCanRun(PluginManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
         if (!string.IsNullOrWhiteSpace(manifest.MinHostVersion))
         {
             if (!TryParseHostVersion(manifest.MinHostVersion, out var minVersion))
@@ -118,6 +131,43 @@ public sealed class PluginInstaller
         _log?.LogInformation(
             "Manifest OK: {PluginId} v{PluginVersion} (minHost {MinHostVersion}, host {HostVersion}).",
             manifest.Id, manifest.Version, manifest.MinHostVersion ?? "none", _hostVersion);
+    }
+
+    public async Task<InstalledPlugin> InstallAsync(string baseUrl, IReadOnlyList<string> requireCapabilities)
+    {
+        baseUrl = NormalizeAddress(baseUrl);
+
+        // 1. Fetch manifest, parse, sanity-check required capabilities.
+        // The address stays out of the log: a pasted address can carry a secret in its query string.
+        _log?.LogInformation("Plugin install starting.");
+        var manifest = await ReadManifestAsync(baseUrl).ConfigureAwait(false);
+
+        foreach (var required in requireCapabilities)
+        {
+            if (!manifest.Capabilities.Contains(required))
+            {
+                throw new PluginInstallerException(
+                    $"Plugin manifest does not declare required capability '{required}'.");
+            }
+        }
+
+        // 1a. Refuse early if the manifest needs a newer host than we are.
+        EnsureHostCanRun(manifest);
+
+        return await InstallManifestAsync(baseUrl, manifest).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Installs a manifest that was already read: downloads and verifies <c>manifest.sha256</c> and
+    /// <c>plugin.zip</c>, unpacks into <c>&lt;id&gt;.incoming</c> beside the target (zip-slip and entrypoint
+    /// checks), stops what runs out of the plugin's folder, then swaps the new folder in. A failure
+    /// before the stop leaves the installed folder untouched and leaves no <c>.incoming</c>. If the
+    /// second rename of the swap fails, the first is undone.
+    /// </summary>
+    public async Task<InstalledPlugin> InstallManifestAsync(string baseUrl, PluginManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        baseUrl = NormalizeAddress(baseUrl);
 
         // 2. Fetch SHA256, fetch zip, verify.
         var expectedSha = (await GetStringAsync(new Uri(baseUrl + "manifest.sha256")).ConfigureAwait(false))
@@ -135,30 +185,25 @@ public sealed class PluginInstaller
         _log?.LogInformation(
             "plugin.zip SHA-256 verified for {PluginId} ({Bytes} bytes).", manifest.Id, zipBytes.Length);
 
-        // 3. Stop everything running out of the install dir before we touch it. A live
-        // plugin process — tracked OR an orphan from a prior RoRoRo session — holds its
-        // EXE + DLLs locked, so Directory.Delete / extract fails with "access denied" on a
-        // re-install. The hook finds processes by image path so orphans can't hide from it.
         var installDir = Path.Combine(_pluginsRoot, manifest.Id);
-        await _stopRunningPluginAsync(manifest.Id, installDir).ConfigureAwait(false);
+        var incomingDir = installDir + IncomingSuffix;
+        var previousDir = installDir + PreviousSuffix;
 
-        // 4. Unpack to install dir.
-        if (Directory.Exists(installDir))
-        {
-            Directory.Delete(installDir, recursive: true);
-        }
-        Directory.CreateDirectory(installDir);
+        // 3. Unpack beside the installed folder. Nothing here touches the installed version, so a
+        // bad zip costs only the sibling.
+        TryDelete(incomingDir);
+        Directory.CreateDirectory(incomingDir);
         try
         {
             using var ms = new MemoryStream(zipBytes);
             using var archive = new ZipArchive(ms, ZipArchiveMode.Read);
-            var installRootFull = Path.GetFullPath(installDir);
-            var prefix = installRootFull.EndsWith(Path.DirectorySeparatorChar)
-                ? installRootFull
-                : installRootFull + Path.DirectorySeparatorChar;
+            var incomingFull = Path.GetFullPath(incomingDir);
+            var prefix = incomingFull.EndsWith(Path.DirectorySeparatorChar)
+                ? incomingFull
+                : incomingFull + Path.DirectorySeparatorChar;
             foreach (var entry in archive.Entries)
             {
-                var dest = Path.Combine(installDir, entry.FullName);
+                var dest = Path.Combine(incomingDir, entry.FullName);
                 var fullDestPath = Path.GetFullPath(dest);
                 if (!fullDestPath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
                 {
@@ -172,29 +217,40 @@ public sealed class PluginInstaller
                 Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
                 entry.ExtractToFile(dest, overwrite: true);
             }
-        }
-        catch
-        {
-            // Best-effort cleanup on failure.
-            try { Directory.Delete(installDir, recursive: true); } catch { }
-            throw;
-        }
 
-        // 5. If the manifest declares an entrypoint, confirm it actually shipped in the zip.
-        // Caught here, not at launch time — better to refuse the install than to leave the
-        // user with a broken plugin row that mysteriously won't start.
-        if (!string.IsNullOrWhiteSpace(manifest.Entrypoint))
-        {
-            var entrypointPath = Path.Combine(installDir, manifest.Entrypoint);
-            if (!File.Exists(entrypointPath))
+            // 4. If the manifest declares an entrypoint, confirm it actually shipped in the zip.
+            // Caught here, not at launch time: better to refuse the install than to leave the
+            // user with a broken plugin row that mysteriously won't start.
+            if (!string.IsNullOrWhiteSpace(manifest.Entrypoint)
+                && !File.Exists(Path.Combine(incomingDir, manifest.Entrypoint)))
             {
                 _log?.LogError(
                     "Install failed: declared entrypoint {Entrypoint} missing from unpacked zip for {PluginId}.",
                     manifest.Entrypoint, manifest.Id);
-                try { Directory.Delete(installDir, recursive: true); } catch { }
                 throw new PluginInstallerException(
                     $"Plugin manifest declares entrypoint '{manifest.Entrypoint}' but that file is not present in the unpacked zip.");
             }
+        }
+        catch
+        {
+            TryDelete(incomingDir);
+            throw;
+        }
+
+        // 5. Stop everything running out of the install dir, then swap. A live plugin process
+        // (tracked OR an orphan from a prior RoRoRo session) holds its EXE + DLLs locked, so the
+        // rename fails while it runs. The hook finds processes by image path so orphans can't hide.
+        // It runs only now, after the new version is unpacked and checked, so a refused update
+        // never stops the plugin.
+        try
+        {
+            await _stopRunningPluginAsync(manifest.Id, installDir).ConfigureAwait(false);
+            Swap(installDir, incomingDir, previousDir);
+        }
+        catch
+        {
+            TryDelete(incomingDir);
+            throw;
         }
 
         _log?.LogInformation(
@@ -215,6 +271,49 @@ public sealed class PluginInstaller
                 InstallSource = baseUrl,
             },
         };
+    }
+
+    /// <summary>
+    /// Old folder to <c>.previous</c>, new folder into place, <c>.previous</c> deleted. If the second
+    /// rename fails, the old folder is put back before the exception leaves.
+    /// </summary>
+    private void Swap(string installDir, string incomingDir, string previousDir)
+    {
+        var hadOld = Directory.Exists(installDir);
+        if (hadOld)
+        {
+            TryDelete(previousDir);
+            MoveDirectory(installDir, previousDir);
+        }
+        try
+        {
+            MoveDirectory(incomingDir, installDir);
+        }
+        catch
+        {
+            if (hadOld)
+            {
+                // Undo the first rename. If this also fails, the startup sweep restores .previous.
+                try { MoveDirectory(previousDir, installDir); } catch { }
+            }
+            throw;
+        }
+        if (hadOld)
+        {
+            TryDelete(previousDir);
+        }
+    }
+
+    private static void TryDelete(string dir)
+    {
+        try
+        {
+            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        }
+        catch
+        {
+            // Best-effort. The startup sweep removes what is left.
+        }
     }
 
     /// <summary>

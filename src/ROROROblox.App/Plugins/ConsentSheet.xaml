@@ -187,6 +187,22 @@
                                                    Foreground="{DynamicResource WhiteBrush}"
                                                    TextWrapping="Wrap"
                                                    Margin="0,3,0,0" />
+                                        <TextBlock Text="{loc:Loc ConsentSheet_NewInThisVersion}"
+                                                   FontSize="{DynamicResource MetaFontSize}"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource MagentaBrush}"
+                                                   Margin="0,4,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsNew}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
                                         <TextBlock Text="{Binding NamespaceLabel}"
                                                    FontSize="{DynamicResource MetaFontSize}"
                                                    Foreground="{DynamicResource MutedTextBrush}"

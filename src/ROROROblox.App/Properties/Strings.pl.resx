@@ -75,6 +75,9 @@
   <data name="ConsentSheet_InstallPlugin" xml:space="preserve">
     <value>Zainstaluj wtyczkę</value>
   </data>
+  <data name="ConsentSheet_NewInThisVersion" xml:space="preserve">
+    <value>Nowość w tej wersji</value>
+  </data>
   <data name="ConsentSheet_ThisPluginAsksFor" xml:space="preserve">
     <value>TA WTYCZKA PROSI O</value>
   </data>
@@ -3275,6 +3278,12 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
   </data>
   <data name="Plugin_UpdateFailed" xml:space="preserve">
     <value>Aktualizacja nie powiodła się: {0}</value>
+  </data>
+  <data name="Plugin_UpToDate" xml:space="preserve">
+    <value>{0} jest aktualna.</value>
+  </data>
+  <data name="Plugin_UpdateCancelled" xml:space="preserve">
+    <value>Aktualizacja anulowana. {0} pozostaje bez zmian.</value>
   </data>
   <data name="Plugin_AutostartEnabled" xml:space="preserve">
     <value>Autostart włączony dla {0}.</value>

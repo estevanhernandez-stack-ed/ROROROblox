@@ -75,6 +75,9 @@
   <data name="ConsentSheet_InstallPlugin" xml:space="preserve">
     <value>Установить плагин</value>
   </data>
+  <data name="ConsentSheet_NewInThisVersion" xml:space="preserve">
+    <value>Новое в этой версии</value>
+  </data>
   <data name="ConsentSheet_ThisPluginAsksFor" xml:space="preserve">
     <value>ЭТОТ ПЛАГИН ЗАПРАШИВАЕТ</value>
   </data>
@@ -3275,6 +3278,12 @@ RoRoRo спрашивает про обводку кнопок только дл
   </data>
   <data name="Plugin_UpdateFailed" xml:space="preserve">
     <value>Не удалось обновить: {0}</value>
+  </data>
+  <data name="Plugin_UpToDate" xml:space="preserve">
+    <value>{0}: установлена последняя версия.</value>
+  </data>
+  <data name="Plugin_UpdateCancelled" xml:space="preserve">
+    <value>Обновление отменено. {0} не изменён.</value>
   </data>
   <data name="Plugin_AutostartEnabled" xml:space="preserve">
     <value>Автозапуск включён для {0}.</value>

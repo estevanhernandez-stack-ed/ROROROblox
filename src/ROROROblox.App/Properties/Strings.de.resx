@@ -75,6 +75,9 @@
   <data name="ConsentSheet_InstallPlugin" xml:space="preserve">
     <value>Plugin installieren</value>
   </data>
+  <data name="ConsentSheet_NewInThisVersion" xml:space="preserve">
+    <value>Neu in dieser Version</value>
+  </data>
   <data name="ConsentSheet_ThisPluginAsksFor" xml:space="preserve">
     <value>DIESES PLUGIN VERLANGT</value>
   </data>
@@ -3275,6 +3278,12 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   </data>
   <data name="Plugin_UpdateFailed" xml:space="preserve">
     <value>Update fehlgeschlagen: {0}</value>
+  </data>
+  <data name="Plugin_UpToDate" xml:space="preserve">
+    <value>{0} ist auf dem neuesten Stand.</value>
+  </data>
+  <data name="Plugin_UpdateCancelled" xml:space="preserve">
+    <value>Update abgebrochen. {0} bleibt unverändert.</value>
   </data>
   <data name="Plugin_AutostartEnabled" xml:space="preserve">
     <value>Autostart für {0} aktiviert.</value>
