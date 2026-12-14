@@ -387,14 +387,8 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
-    private static bool IsNewer(string offered, string installed)
-    {
-        if (MarketplacePlan.TryParseVersion(offered, out var o) && MarketplacePlan.TryParseVersion(installed, out var i))
-        {
-            return o > i;
-        }
-        return !string.Equals(offered, installed, StringComparison.Ordinal);
-    }
+    // An unparseable version is never newer (PluginVersion), so a garbled address cannot offer an update.
+    private static bool IsNewer(string offered, string installed) => PluginVersion.IsNewer(offered, installed);
 
     private async Task InstallFromCatalogAsync(AvailablePluginRow? row)
     {

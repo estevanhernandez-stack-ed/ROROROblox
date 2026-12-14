@@ -1658,6 +1658,14 @@ public partial class App : Application
                 hostVersion);
         });
 
+        // The plugin update reader and evaluator. Registered only; no timer reads through them yet.
+        services.AddSingleton(sp => new ROROROblox.Core.Plugins.ManifestProbe(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient(RobloxHttpClients.PluginUpdateCheckClientName)));
+        services.AddSingleton(sp => new ROROROblox.App.Plugins.PluginUpdateEvaluator(
+            sp.GetRequiredService<ROROROblox.Core.Plugins.ManifestProbe>(),
+            typeof(App).Assembly.GetName().Version ?? new Version(0, 0, 0, 0),
+            sp.GetService<ILogger<ROROROblox.App.Plugins.PluginUpdateEvaluator>>()));
+
         // F-101: one job object per host, owned by the container so its handle lives exactly as
         // long as the process. Closing that handle is what makes the kernel kill the plugins.
         services.AddSingleton<ROROROblox.App.Plugins.Adapters.PluginJobObject>(sp =>

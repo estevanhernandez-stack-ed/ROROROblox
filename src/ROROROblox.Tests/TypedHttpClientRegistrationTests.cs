@@ -140,6 +140,37 @@ public class TypedHttpClientRegistrationTests
         Assert.False(primary.AllowAutoRedirect, $"{clientInterface.Name} follows redirects.");
     }
 
+    /// <summary>
+    /// The plugin update check is the stated exception to the anonymous-feed rule: it FOLLOWS redirects
+    /// (at most 5). The address is the user's own choice, and GitHub's <c>latest/download</c> link is a
+    /// redirect by design, so refusing redirects would break the common case. The cookie rule is
+    /// unchanged (no container), and the https-only half lives in <c>ManifestProbe</c>, which refuses an
+    /// answer whose final address is not https.
+    /// </summary>
+    [Fact]
+    public void PluginUpdateCheck_PrimaryHandler_HasUseCookiesFalseAndFollowsHttpsOnly()
+    {
+        var services = new ServiceCollection();
+        global::ROROROblox.App.App.ConfigureServices(services, NullLoggerFactory.Instance);
+        using var provider = services.BuildServiceProvider();
+
+        HttpMessageHandler handler = provider.GetRequiredService<IHttpMessageHandlerFactory>().CreateHandler("PluginUpdateCheck");
+        while (handler is DelegatingHandler delegating)
+        {
+            handler = delegating.InnerHandler ?? throw new InvalidOperationException("A delegating handler has no inner handler.");
+        }
+
+        var primary = Assert.IsType<SocketsHttpHandler>(handler);
+        Assert.False(primary.UseCookies, "PluginUpdateCheck keeps cookies.");
+        Assert.True(primary.AllowAutoRedirect, "PluginUpdateCheck must follow redirects: latest/download links are one.");
+        Assert.Equal(5, primary.MaxAutomaticRedirections);
+
+        var client = provider.GetRequiredService<IHttpClientFactory>().CreateClient("PluginUpdateCheck");
+        Assert.Equal(TimeSpan.FromSeconds(15), client.Timeout);
+        var product = Assert.Single(client.DefaultRequestHeaders.UserAgent);
+        Assert.Equal("RORORO", product.Product?.Name);
+    }
+
     [Theory]
     [InlineData(typeof(IRobloxApi))]
     [InlineData(typeof(IAccountFactsApi))]

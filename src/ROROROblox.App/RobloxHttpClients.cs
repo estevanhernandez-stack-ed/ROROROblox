@@ -19,6 +19,9 @@ namespace ROROROblox.App;
 /// </summary>
 internal static class RobloxHttpClients
 {
+    /// <summary>Named client for the plugin update check; the test reads its handler by this name.</summary>
+    internal const string PluginUpdateCheckClientName = "PluginUpdateCheck";
+
     internal static IServiceCollection AddRobloxHttpClients(this IServiceCollection services)
     {
         // RobloxApi over a managed HttpClient (factory handles lifetime + DNS rotation).
@@ -87,6 +90,25 @@ internal static class RobloxHttpClients
         {
             UseCookies = false,
             AllowAutoRedirect = false,
+        });
+
+        // The plugin update check (design section 3): one GET of manifest.json from an address the user
+        // pasted when they installed the plugin. An exception to the anonymous-feed rule, on purpose:
+        // redirects ARE followed (at most 5), because the address is the user's own choice and GitHub's
+        // latest/download link is a redirect by design. ManifestProbe refuses an answer whose final
+        // address is not https. No cookie container, so a host's Set-Cookie is never kept or replayed.
+        services.AddHttpClient(PluginUpdateCheckClientName, client =>
+        {
+            client.DefaultRequestHeaders.UserAgent.Clear();
+            var version = Distribution.AppVersion.Display(new Distribution.Win32DistributionMode());
+            client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("RORORO", version));
+            client.Timeout = TimeSpan.FromSeconds(15);
+        })
+        .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+        {
+            UseCookies = false,
+            AllowAutoRedirect = true,
+            MaxAutomaticRedirections = 5,
         });
 
         return services;
