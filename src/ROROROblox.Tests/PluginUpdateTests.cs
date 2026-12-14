@@ -116,6 +116,10 @@ public class PluginUpdateTests : IDisposable
             new Version(1, 8, 0, 0),
             _vmLog,
             sheet);
+        // Exit updates run inline, as on the UI thread in production. Without this, a test run after
+        // another test has built a WPF App queues them to a dispatcher that never runs, and a banner
+        // assertion passes or fails by suite order (GoodUpdate did, 2026-12-13).
+        vm.DispatcherSource = () => null;
         await vm.LoadAsync();
         var row = vm.Plugins.Single();
         if (running) _supervisor.Start(row.Plugin, PluginLaunchReason.Manual);
