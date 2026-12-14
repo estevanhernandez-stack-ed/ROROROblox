@@ -1,4 +1,8 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using ROROROblox.Core;
+using ROROROblox.Core.Plugins;
 
 namespace ROROROblox.SmokeSeed;
 
@@ -28,6 +32,23 @@ public static class SmokeSeeder
     public const string AccountsFile = "accounts.dat";
     public const string FavoritesFile = "favorites.json";
     public const string HistoryFile = "session-history.json";
+
+    public const string ConsentFile = "consent.dat";
+    public const string PluginsFolder = "plugins";
+
+    /// <summary>
+    /// The made-up installed plugin (1.45 plugin update notices): its id, the version on disk, the newer
+    /// version the stored check has seen, and an address that can never resolve. It has no executable and
+    /// its manifest names an entrypoint file that is never written, so nothing can start it; autostart is
+    /// off and it holds no capability. The seeded profile runs behind the smoke's network cut, so the
+    /// address is never read.
+    /// </summary>
+    public const string PluginId = "smoke.fake-plugin";
+    public const string PluginName = "Smoke Fake Plugin";
+    public const string PluginInstalledVersion = "0.1.0";
+    public const string PluginSeenVersion = "0.2.0";
+    public const string PluginEntrypoint = "smoke-fake-plugin-never-written.exe";
+    public const string PluginInstallSource = "https://example.invalid/smoke-plugin/";
 
     /// <summary>The made-up accounts, in row order. The first is the main.</summary>
     public static readonly IReadOnlyList<SeedAccount> Accounts =
@@ -134,11 +155,59 @@ public static class SmokeSeeder
                 OutcomeHint: null)).ConfigureAwait(false);
         }
 
+        await SeedPluginAsync(target, now).ConfigureAwait(false);
+
         var stamp = now.UtcDateTime.ToString("O", System.Globalization.CultureInfo.InvariantCulture);
         await File.WriteAllTextAsync(Path.Combine(target, WelcomeMarker), stamp).ConfigureAwait(false);
         await File.WriteAllTextAsync(Path.Combine(target, LanguageNoticeMarker), stamp).ConfigureAwait(false);
 
-        return new SeedResult(true, $"Seeded {Accounts.Count} made-up accounts, 1 saved game and {HistoryRows} history rows into {target}.");
+        return new SeedResult(true, $"Seeded {Accounts.Count} made-up accounts, 1 saved game, {HistoryRows} history rows and 1 made-up plugin with a newer version into {target}.");
+    }
+
+    private static async Task SeedPluginAsync(string target, DateTimeOffset now)
+    {
+        // The manifest. No executable is written beside it, and the entrypoint it names does not exist.
+        var dir = Path.Combine(target, PluginsFolder, PluginId);
+        Directory.CreateDirectory(dir);
+        var manifest = JsonSerializer.Serialize(new
+        {
+            schemaVersion = 1,
+            id = PluginId,
+            name = PluginName,
+            version = PluginInstalledVersion,
+            contractVersion = "1.0",
+            publisher = "Smoke",
+            description = "A made-up plugin for the release smoke. It cannot start.",
+            capabilities = Array.Empty<string>(),
+            autostartDefault = "off",
+            entrypoint = PluginEntrypoint,
+        });
+        await File.WriteAllTextAsync(Path.Combine(dir, "manifest.json"), manifest).ConfigureAwait(false);
+
+        // The consent record, in the DPAPI envelope ConsentStore reads (the seeder cannot reference the app,
+        // so it spells the record itself; SmokeSeedTests reads it back through ConsentStore).
+        var record = new[]
+        {
+            new
+            {
+                PluginId,
+                GrantedCapabilities = Array.Empty<string>(),
+                AutostartEnabled = false,
+                InstallSource = PluginInstallSource,
+            },
+        };
+        var json = JsonSerializer.SerializeToUtf8Bytes(record);
+        var sealedBytes = ProtectedData.Protect(json, optionalEntropy: null, DataProtectionScope.CurrentUser);
+        await File.WriteAllBytesAsync(Path.Combine(target, ConsentFile), sealedBytes).ConfigureAwait(false);
+
+        // The stored check: a newer version seen a moment ago, so the scheduler's 23-hour skip leaves it be.
+        using var updates = new PluginUpdateStore(Path.Combine(target, PluginUpdateStore.FileName));
+        await updates.SaveRowAsync(PluginId, new PluginUpdateRow
+        {
+            CheckedAtUtc = now.AddMinutes(-1),
+            SeenVersion = PluginSeenVersion,
+            Outcome = PluginUpdateStore.Newer,
+        }).ConfigureAwait(false);
     }
 
     /// <summary>A host that can never resolve (RFC 2606), so a seeded picture never reaches anyone's server.</summary>
