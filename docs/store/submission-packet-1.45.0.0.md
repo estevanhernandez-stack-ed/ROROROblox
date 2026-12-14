@@ -1,6 +1,7 @@
 # Submission packet — v1.45.0.0
 
-> **PREPARED 2026-12-14 on `release/1.45.0.0`, NOT SUBMITTED.** Source: `main` at `7e3fbfa6`
+> **SUBMITTED 2026-12-14, about 12:46 CST: submission 1152921505702709570, CommitStarted, Manual
+> publish. See "Submission" at the end.** Prepared on `release/1.45.0.0`. Source: `main` at `7e3fbfa6`
 > (PR #363, the 1.45 Cart run, and PR #364, the corrected reviewer letter) on top of v1.44.0.0
 > (live on both channels since 2026-12-11). One feature: RoRoRo tells you when an installed plugin
 > has a newer version and updates it only after the consent sheet. With it: a plugin's install
@@ -112,8 +113,11 @@ rule; `smoke-gate.ps1 -Release` passed on its first run.
   plugin release, not a Roblox event, and the seeded profile reaches it.
 - **Not run in the reports:** on this PC, the installed package (the Sandbox lane ran it); in the
   Sandbox, passes A and B and the nine languages (this PC ran them).
-- **Not started at all:** the Velopack Setup (its lane runs once `release.yml` has drafted it), a
-  real Roblox event, and a real plugin update through a built package.
+- **Velopack Setup (after the draft):** `RORORO-win-Setup.exe`, sha256 `c1744b83a77551c7034d7646d57696de73812ba5b128ca49a9a016e70ab8460e`,
+  from the release built from main (`7d81cede`, see "Submission"). The Sandbox lane, run with `-Tag 7d81cede… -RequireTagCommit`,
+  passed 12 checks with 5 not run: update from an older version, walk, languages, network, interactive Setup.
+  Report: `dist/smoke/1.45.0.0/RORORO-win-Setup.setup.json`.
+- **Not started at all:** a real Roblox event, and a real plugin update through a built package.
 - **The owner's three Roblox clients** were running through the local smoke: 3 before, all still
   running after. The 1.43 Store RoRoRo was quit before it on the owner's word.
 - **Gate:** `GATE: pass.` Both Store packages started and passed 38 checks each; the sideload file
@@ -162,3 +166,26 @@ new sentence in any language.
    the version; both `NativeMethods.txt` unchanged; the `.proto` adds one RPC, `RequestInstall`; in
    the added lines of shipped source, 0 input-synthesis or native calls, 0 web addresses, 0
    registry calls; one process end (the plugin the update stops). The letter stands.
+
+## Submission
+
+1. **Listing PR #366** (merged as `7d81cede`): the privacy sentence, and `plugins-catalog.json` updated to Ur OCR
+   0.5.1. The tag push's `release.yml` run (49331605470) failed its catalog drift check, because Ur OCR
+   released after the stamp. On the owner's word (path A), `release.yml` ran from main as 1.45.0.0 (run
+   49362746073). It drafted the release with all 11 assets. The tag stays on `34d904d6`. The Velopack
+   build carries `7d81cede`.
+2. **Console:** pinned to ref `7d81cede` (store-listing-console #72, `cec69c6`). `plan` showed 24 fields:
+   description and release notes on all 12 listings. `apply` created submission 1152921505702709570,
+   and the read-back matched every field. The captions already matched. `media --for-real` replaced
+   the 1.44 packages with the two 1.45 runner packages (the hashes in section 6). `verify --media` passed.
+   The English product name carried over from the published submission: "RoRoRo — Multi-Instance
+   Launcher & Account Manager".
+3. **Reviewer letter:** saved on the Additional Testing Info page. After a reload, the field
+   is 5,578 characters, and its SHA-256 matches the paste file (`6698737d2b43…`, LF line endings).
+4. **Commit:** the owner said "yes commit it to certification". The status is CommitStarted, with
+   Manual publish. The console clone was on a stale branch without the smoke-gate refusal (#68), so the
+   console did not check the gate. Master's `smoke_gate.check()` was run afterward on the same payload
+   and found no problems.
+5. **Still owed:** the Publish click after certification; then GitHub Phase 6 (sideload file and
+   `dev-cert.cer`, release body, Latest), the hub privacy merge and the clan post. The network trace
+   is not run.
