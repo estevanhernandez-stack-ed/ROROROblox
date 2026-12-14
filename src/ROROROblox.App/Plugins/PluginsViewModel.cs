@@ -191,7 +191,7 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
-    private async Task InstallAsync()
+    internal async Task InstallAsync()
     {
         if (string.IsNullOrWhiteSpace(InstallUrlInput)) return;
         IsBusy = true;
@@ -219,7 +219,7 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
                 "Plugin consent: granted {GrantedCount}/{DeclaredCount} capabilities to {PluginId} v{Version} at install: [{Granted}].",
                 granted.Count, installed.Manifest.Capabilities.Count, installed.Manifest.Id,
                 installed.Manifest.Version, string.Join(", ", granted));
-            await _consentStore.GrantAsync(installed.Manifest.Id, granted).ConfigureAwait(true);
+            await _consentStore.GrantAsync(installed.Manifest.Id, granted, installed.Consent.InstallSource).ConfigureAwait(true);
             _registryAdapter.Refresh();
             await LoadAsync().ConfigureAwait(true);
 

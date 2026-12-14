@@ -38,7 +38,11 @@ public sealed class ConsentStore
         return records.Values.ToList();
     }
 
-    public async Task GrantAsync(string pluginId, IEnumerable<string> capabilities)
+    /// <summary>
+    /// Writes the plugin's consent record. <paramref name="installSource"/> is the install address the
+    /// installer used; null keeps the one already stored (a grant that is not an install never forgets it).
+    /// </summary>
+    public async Task GrantAsync(string pluginId, IEnumerable<string> capabilities, string? installSource = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(pluginId);
         var records = await LoadAsync().ConfigureAwait(false);
@@ -47,6 +51,7 @@ public sealed class ConsentStore
             PluginId = pluginId,
             GrantedCapabilities = capabilities.Distinct().ToList(),
             AutostartEnabled = records.TryGetValue(pluginId, out var existing) && existing.AutostartEnabled,
+            InstallSource = installSource ?? existing?.InstallSource,
         };
         await SaveAsync(records).ConfigureAwait(false);
     }
@@ -204,4 +209,12 @@ public sealed record ConsentRecord
     public required string PluginId { get; init; }
     public required IReadOnlyList<string> GrantedCapabilities { get; init; }
     public bool AutostartEnabled { get; init; }
+
+    /// <summary>
+    /// The install address exactly as the installer used it (trailing slash added). Null for a plugin
+    /// installed before this field existed or dropped in by hand: that is "no update address", not damage.
+    /// Lives only inside the DPAPI envelope, because a pasted address can carry a secret in its query
+    /// string. Never logged.
+    /// </summary>
+    public string? InstallSource { get; init; }
 }

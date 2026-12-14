@@ -1,4 +1,6 @@
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using ROROROblox.App.Plugins;
 
 namespace ROROROblox.Tests;
@@ -81,5 +83,83 @@ public class ConsentStoreTests : IDisposable
 
         var store2 = new ConsentStore(_filePath);
         Assert.Empty(await store2.ListAsync());
+    }
+
+    private const string FakeSource = "https://example.test/plugin/";
+
+    [Fact]
+    public async Task GrantAsync_WithInstallSource_ReadsBackFromAFreshStore()
+    {
+        var store = new ConsentStore(_filePath);
+        await store.GrantAsync("626labs.test", new[] { "host.events.account-launched" }, FakeSource);
+
+        var record = Assert.Single(await new ConsentStore(_filePath).ListAsync());
+        Assert.Equal(FakeSource, record.InstallSource);
+    }
+
+    [Fact]
+    public async Task GrantAsync_WithoutInstallSource_KeepsTheOneAlreadyStored()
+    {
+        var store = new ConsentStore(_filePath);
+        await store.GrantAsync("626labs.test", new[] { "host.events.account-launched" }, FakeSource);
+        await store.GrantAsync("626labs.test", new[] { "host.events.account-launched", "host.ui.tray-menu" });
+
+        var record = Assert.Single(await new ConsentStore(_filePath).ListAsync());
+        Assert.Equal(FakeSource, record.InstallSource);
+        Assert.Equal(2, record.GrantedCapabilities.Count);
+    }
+
+    [Fact]
+    public async Task GrantAsync_WithANewInstallSource_ReplacesTheOldOne()
+    {
+        var store = new ConsentStore(_filePath);
+        await store.GrantAsync("626labs.test", Array.Empty<string>(), FakeSource);
+        await store.GrantAsync("626labs.test", Array.Empty<string>(), "https://example.test/other/");
+
+        var record = Assert.Single(await new ConsentStore(_filePath).ListAsync());
+        Assert.Equal("https://example.test/other/", record.InstallSource);
+    }
+
+    [Fact]
+    public async Task SetAutostartAsync_KeepsTheInstallSource()
+    {
+        var store = new ConsentStore(_filePath);
+        await store.GrantAsync("626labs.test", Array.Empty<string>(), FakeSource);
+        await store.SetAutostartAsync("626labs.test", enabled: true);
+
+        var record = Assert.Single(await new ConsentStore(_filePath).ListAsync());
+        Assert.True(record.AutostartEnabled);
+        Assert.Equal(FakeSource, record.InstallSource);
+    }
+
+    [Fact]
+    public async Task RevokeAsync_TakesTheInstallSourceWithTheRecord()
+    {
+        var store = new ConsentStore(_filePath);
+        await store.GrantAsync("626labs.test", Array.Empty<string>(), FakeSource);
+        await store.RevokeAsync("626labs.test");
+        // A later grant for the same id starts with no address.
+        await store.GrantAsync("626labs.test", Array.Empty<string>());
+
+        var record = Assert.Single(await new ConsentStore(_filePath).ListAsync());
+        Assert.Null(record.InstallSource);
+    }
+
+    [Fact]
+    public async Task ListAsync_ReadsAnOlderFileWithNoInstallSource_WithNoWarningAndNoDamage()
+    {
+        var older = """[{"PluginId":"626labs.test","GrantedCapabilities":["host.events.account-launched"],"AutostartEnabled":true}]""";
+        File.WriteAllBytes(_filePath, ProtectedData.Protect(Encoding.UTF8.GetBytes(older), null, DataProtectionScope.CurrentUser));
+        var log = new CapturingLogger<ConsentStore>();
+
+        var store = new ConsentStore(_filePath, log);
+        var record = Assert.Single(await store.ListAsync());
+
+        Assert.Null(record.InstallSource);
+        Assert.True(record.AutostartEnabled);
+        Assert.Empty(log.Snapshot());
+        // Not damaged: a save leaves no set-aside copy behind.
+        await store.SetAutostartAsync("626labs.test", enabled: false);
+        Assert.Empty(Directory.GetFiles(_tempDir, "*.corrupt-*"));
     }
 }

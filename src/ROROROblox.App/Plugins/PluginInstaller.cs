@@ -73,7 +73,8 @@ public sealed class PluginInstaller
         }
 
         // 1. Fetch manifest, parse, sanity-check required capabilities.
-        _log?.LogInformation("Plugin install starting from {BaseUrl}.", baseUrl);
+        // The address stays out of the log: a pasted address can carry a secret in its query string.
+        _log?.LogInformation("Plugin install starting.");
         var manifestJson = await GetStringAsync(new Uri(baseUrl + "manifest.json")).ConfigureAwait(false);
         PluginManifest manifest;
         try
@@ -211,6 +212,7 @@ public sealed class PluginInstaller
                 // hit the consent-merge path upstream (PluginsViewModel.InstallAsync) so
                 // this only governs first-time installs.
                 AutostartEnabled = manifest.AutostartDefault == "on",
+                InstallSource = baseUrl,
             },
         };
     }
