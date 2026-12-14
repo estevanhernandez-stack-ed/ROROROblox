@@ -115,6 +115,13 @@ public interface IAppSettings
     Task SetRobloxFeedsEnabledAsync(bool enabled);
 
     /// <summary>
+    /// True when RoRoRo may re-read the manifest of a plugin it installed from a link, about once a day, to
+    /// see whether a newer version is out. Defaults to true. Off means no timer and no read, ever.
+    /// </summary>
+    Task<bool> GetCheckPluginUpdatesAsync();
+    Task SetCheckPluginUpdatesAsync(bool enabled);
+
+    /// <summary>
     /// True when RoRoRo may reset Roblox's saved sign-in without asking: only when Roblox refuses the sign-in
     /// on this PC (Error 403) and no Roblox game window is open (1.43.1). Defaults to false.
     /// </summary>

@@ -2790,3 +2790,27 @@ One swap. The direct download has not been run.
 **Measured:** settings 7 cases and consent 9 red on the old reads, green after; the aside has 21 cases, and 9 fail with the call switched off. Mutations on the consent doubtful-record rule are caught.
 
 **What would reopen it:** a store that is damaged on every write (asides pile up; a cap would then be the answer); a read that fails with an I/O error, which still reads as empty in four stores and is not yet set aside (found during this build, not changed).
+
+### 2026-12-13 — The plugin update client follows redirects, and is the one anonymous client that does
+**Context:** the anonymous feed clients (`IRobloxStatusApi`, `IGamePulseApi`, `IRobloxUpdateProbe`) set `AllowAutoRedirect=false` so a moved feed is seen. The update check reads `manifest.json` from the link a user pasted, and a GitHub `releases/latest/download/` link is a redirect by design.
+**Decision:** the named client `PluginUpdateCheck` keeps `UseCookies=false` and follows at most 5 redirects. `ManifestProbe` refuses a final address that is not `https` and caps the body at 64 KB. The exception has its own test beside the anonymous-clients test.
+**Consequences:** a host's Set-Cookie is never kept or replayed. A moved link is followed, not reported; an author who needs a notice at a fixed address must publish at one that follows the newest release.
+**Evidence:** `App/RobloxHttpClients.cs`, `Core/Plugins/ManifestProbe.cs`, `PluginUpdateCheck_PrimaryHandler_HasUseCookiesFalseAndFollowsHttpsOnly`.
+
+### 2026-12-13 — An update asks first and replaces second, and unpacks beside the old folder
+**Context:** the old update path wiped the installed folder before it knew the new files were good, and a failed re-install by link left no working plugin.
+**Decision:** Update reads the manifest and shows the consent sheet before any download. Capabilities granted earlier arrive ticked; new ones arrive unticked and marked "New in this version". Then it downloads, verifies, unpacks into `<id>.incoming`, stops the plugin, renames the old folder to `<id>.previous`, renames the new one into place, and deletes `.previous`. If the second rename fails, the first is undone. A fresh install uses the same unpack-beside-and-swap. Startup clears or restores leftovers, and the registry scan ignores both suffixes.
+**Consequences:** a cancel or a failure before the swap leaves the installed version untouched and running. Disk holds two copies for a moment.
+**Evidence:** `App/Plugins/PluginInstaller.cs`, `App/Plugins/PluginsViewModel.cs`, `PluginInstallerTests`, `PluginsViewModelLaunchConsentTests`.
+
+### 2026-12-13 — The install link is kept only in `consent.dat`
+**Context:** the check needs the link a plugin was installed from, and a pasted link can carry a secret in its query string.
+**Decision:** `ConsentRecord.InstallSource` holds the link, DPAPI-encrypted with the rest of the record. It is never logged (the installer's "install starting" line no longer carries it; plugin banners replace any address with `<url>`) and never written to `plugin-updates.json`, which is plain JSON and holds only the check time, the version seen, the outcome and, for a plugin that needs a newer RoRoRo, the version it needs. Revoke and uninstall remove the link with the record. A record from an older file has no link and reads as "no update address yet", not as damage.
+**Consequences:** a plugin installed before v1.45 is not checked until the user installs it once more from its link.
+**Evidence:** `App/Plugins/ConsentStore.cs`, `Core/Plugins/PluginUpdateStore.cs`, `docs/PRIVACY.md`.
+
+### 2026-12-13 — The supervisor drops the pid mapping before it kills
+**Context:** a stop RoRoRo caused could be read by the exit handler as the plugin stopping on its own, and counted toward "keeps stopping". A plugin that exited 0 right after starting (a second copy losing its single-instance mutex) had the same effect.
+**Decision:** `PluginProcessSupervisor.Stop` and `StopAll` remove the plugin's pid mapping first, then kill. Exit code 0 within 10 s of starting is `ClosedAtStartup`: it leaves the failure count, its banner says another copy may be running, and it offers no Restart.
+**Consequences:** a stop we cause is never reported as a plugin stopping. The banner points to Launch on the row.
+**Evidence:** `App/Plugins/PluginProcessSupervisor.cs`, `PluginHealthTests`.

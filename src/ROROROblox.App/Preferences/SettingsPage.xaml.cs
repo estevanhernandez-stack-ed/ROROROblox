@@ -397,6 +397,11 @@ internal partial class SettingsPage : UserControl, IDisposable
             SetToggle(AlwaysShowRecycleToggle, await _settings.GetAlwaysShowRecycleAsync());
             SetToggle(RobloxFeedsEnabledToggle, await _settings.GetRobloxFeedsEnabledAsync());
             SetToggle(AutoResetRobloxSignInToggle, await _settings.GetAutoResetRobloxSignInAsync());
+            SetToggle(CheckPluginUpdatesToggle, await _settings.GetCheckPluginUpdatesAsync());
+            // Click-only mode (design section 7): nothing runs on its own, so there is nothing to switch off.
+            CheckPluginUpdatesPanel.Visibility = ROROROblox.App.Plugins.PluginUpdateCheck.ShowsSetting(_mainViewModel.PluginUpdateMode)
+                ? Visibility.Visible
+                : Visibility.Collapsed;
             SetToggle(AutoForceStopToggle, await _settings.GetAutoForceStopAsync());
 
             // The metric-alert opt-in, painted HERE with the other settings.json-backed toggles
@@ -907,6 +912,27 @@ internal partial class SettingsPage : UserControl, IDisposable
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
             SetToggle(AutoResetRobloxSignInToggle, await _settings.GetAutoResetRobloxSignInAsync());
+        }
+    }
+
+    private async void OnCheckPluginUpdatesToggle(object sender, RoutedEventArgs e)
+    {
+        if (_suppressClickHandlers || PaintingToggles) return;
+        var wanted = CheckPluginUpdatesToggle.IsChecked == true;
+        try
+        {
+            await _settings.SetCheckPluginUpdatesAsync(wanted);
+            // Off takes the daily timer down now; on arms it again once the window has been shown.
+            _mainViewModel.PluginUpdates?.NoteSettingChanged(wanted);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(Window.GetWindow(this),
+                Loc.Format("Shell_Pref_CouldntSavePreference", ex.Message),
+                Loc.Get("Shell_Pref_Title"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            SetToggle(CheckPluginUpdatesToggle, await _settings.GetCheckPluginUpdatesAsync());
         }
     }
 

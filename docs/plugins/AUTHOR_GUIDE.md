@@ -61,6 +61,8 @@ if (!isFirst)
 }
 ```
 
+Exit code 0 right after starting is not a crash to RoRoRo (v1.45+). A copy that exits 0 within 10 seconds of starting does not count toward "keeps stopping". RoRoRo says "{plugin} closed itself right after starting. Another copy of it may already be running. Close that one, then press Launch on its row." and offers no Restart button, because Restart would repeat the same exit. Any other exit code at startup still counts as a failed start.
+
 The `Local\` prefix scopes the mutex to the user's session, which is what you want — two different
 Windows users each get their own copy. Key it on the plugin id so two DIFFERENT plugins never
 collide.
@@ -206,7 +208,9 @@ Sit `manifest.json` next to your EXE in the install root (`%LOCALAPPDATA%\RORORO
 
 **`contractVersion`** is the gRPC contract version (currently `"1.0"`). RoRoRo's handshake rejects mismatched contract versions cleanly with a clear error.
 
-**`updateFeed`** is optional — point at your GitHub Releases atom feed if you want to wire your own update flow (Velopack on the plugin side is fine).
+**`updateFeed`** is optional — point at your GitHub Releases atom feed if you want to wire your own update flow (Velopack on the plugin side is fine). RoRoRo does not read it. Update notices (below) come from `manifest.json` at the install link, not from this feed.
+
+**`minHostVersion`** is the RoRoRo version your build needs. Set it when you call an RPC that an older RoRoRo lacks. If the newest manifest at your link needs a newer RoRoRo than the user has, RoRoRo shows "{version} is out and needs RoRoRo {x} or newer." and offers no Update button.
 
 ## Distribution — GitHub release shape
 
@@ -221,6 +225,21 @@ plugin.zip             — your build output (EXE + manifest.json + icon + any d
 The SHA pin is non-negotiable. RoRoRo's installer fetches `manifest.json` first, then `manifest.sha256`, then `plugin.zip` — and refuses to extract if the actual SHA-256 doesn't match.
 
 The user pastes the **directory URL** (the parent path that contains those three artifacts) into RoRoRo → Plugins → Install. RoRoRo appends `/manifest.json`, `/manifest.sha256`, `/plugin.zip` to the URL. If your release lives at `https://github.com/yourcompany/your-plugin/releases/download/v0.1.0/`, that's the URL.
+
+## Update notices (v1.45+)
+
+When a user installs your plugin by pasting its link, RoRoRo keeps that link, encrypted on their PC. About once a day it re-reads `manifest.json` from the same link, and nothing else. If the `version` there is newer than the installed one, the main window shows **Plugin update** and the plugin's row offers Update. The user can turn the daily read off in Settings.
+
+To have updates noticed:
+
+- **Publish at an address that follows your newest release.** For a GitHub release, `https://github.com/<you>/<repo>/releases/latest/download/` works: redirects are followed, at most 5, and the final address must be `https`. A versioned address (`.../download/v0.1.0/`) never changes, so it never shows a newer version.
+- **Keep `manifest.json` at that address.** RoRoRo reads that one file, 64 KB at most. The manifest's `id` must equal the installed plugin's id, or the answer is ignored.
+- **Raise `version`** in the manifest for every release. RoRoRo compares it to the installed version.
+- **Set `minHostVersion`** when the new build needs a newer RoRoRo.
+
+A user who installed your plugin before v1.45 has no link kept, and the row says so. Installing once more from the link fixes that.
+
+What an update does: the user clicks Update, and RoRoRo shows the consent sheet for the new version **before** it downloads anything. Capabilities the user granted before arrive ticked. Capabilities your new version adds arrive unticked and marked "New in this version". After a grant, RoRoRo downloads and SHA-verifies the files, unpacks them beside the old folder, stops your plugin, swaps the folders, and starts it again. If any step before the swap fails, or the swap fails, the old version stays. Do not add a capability you do not need: each one is an unticked box the user has to read.
 
 ## Trust + signing recommendation
 

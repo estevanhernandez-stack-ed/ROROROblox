@@ -46,8 +46,8 @@ internal static class MarketplacePlan
             PluginUpdateState state = new PluginUpdateState.UpToDate();
             string? updateUrl = null;
             if (catalogById.TryGetValue(plugin.Manifest.Id, out var entry)
-                && TryParseVersion(plugin.Manifest.Version, out var current)
-                && TryParseVersion(entry.LatestVersion, out var latest)
+                && PluginVersion.TryParse(plugin.Manifest.Version, out var current)
+                && PluginVersion.TryParse(entry.LatestVersion, out var latest)
                 && latest > current)
             {
                 state = new PluginUpdateState.UpdateAvailable(plugin.Manifest.Version, entry.LatestVersion);
@@ -77,25 +77,6 @@ internal static class MarketplacePlan
         {
             return true;
         }
-        return !TryParseVersion(entry.MinHostVersion, out var min) || hostVersion >= min;
-    }
-
-    // Lenient parse mirroring PluginInstaller.TryParseHostVersion: split on the first '-' and parse
-    // the numeric head, so "1.4.3-beta" is treated as "1.4.3".
-    private static bool TryParseVersion(string input, out Version version)
-    {
-        version = null!;
-        var head = input;
-        var dash = head.IndexOf('-');
-        if (dash >= 0) head = head[..dash];
-        if (!Version.TryParse(head, out var raw))
-        {
-            return false;
-        }
-        // Version.TryParse leaves omitted components at -1; normalize to a fixed 4-part shape so a
-        // 3-part manifest version ("1.0.0") and a 4-part catalog version ("1.0.0.0") for the same
-        // release compare equal instead of firing a spurious "update available" badge.
-        version = new Version(raw.Major, raw.Minor, Math.Max(raw.Build, 0), Math.Max(raw.Revision, 0));
-        return true;
+        return !PluginVersion.TryParse(entry.MinHostVersion, out var min) || hostVersion >= min;
     }
 }

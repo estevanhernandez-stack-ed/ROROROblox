@@ -824,6 +824,7 @@ public partial class App : Application
             _services.GetRequiredService<UpdateAvailability>();
         _services.GetRequiredService<MainViewModel>().QuitApplication = RequestShutdown;
         WireRobloxFeeds();
+        WirePluginUpdates();
         // How the previous session ended. A recorded crash opens this start with a notice that
         // points at Diagnostics; set before the rating ask, though either order gives the same result.
         _services.GetRequiredService<MainViewModel>().PreviousExit = _lastExit?.Previous;
@@ -1658,6 +1659,42 @@ public partial class App : Application
                 hostVersion);
         });
 
+        // The plugin update reader and evaluator, and the scheduler that decides when they run (item 6). The
+        // scheduler arms nothing until the main window is first shown and the CheckPluginUpdates switch is on.
+        services.AddSingleton(sp => new ROROROblox.Core.Plugins.ManifestProbe(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient(RobloxHttpClients.PluginUpdateCheckClientName)));
+        services.AddSingleton(sp => new ROROROblox.App.Plugins.PluginUpdateEvaluator(
+            sp.GetRequiredService<ROROROblox.Core.Plugins.ManifestProbe>(),
+            typeof(App).Assembly.GetName().Version ?? new Version(0, 0, 0, 0),
+            sp.GetService<ILogger<ROROROblox.App.Plugins.PluginUpdateEvaluator>>()));
+        services.AddSingleton(sp => new ROROROblox.Core.Plugins.PluginUpdateStore(
+            ROROROblox.Core.Plugins.PluginUpdateStore.DefaultPath(),
+            sp.GetService<ILogger<ROROROblox.Core.Plugins.PluginUpdateStore>>()));
+        services.AddSingleton(sp =>
+        {
+            var registry = sp.GetRequiredService<ROROROblox.App.Plugins.PluginRegistry>();
+            return new ROROROblox.App.Plugins.PluginUpdateNotices(
+                sp.GetRequiredService<ROROROblox.Core.Plugins.PluginUpdateStore>(),
+                async () => await registry.ScanAsync().ConfigureAwait(false));
+        });
+        services.AddSingleton(sp =>
+        {
+            var registry = sp.GetRequiredService<ROROROblox.App.Plugins.PluginRegistry>();
+            var settings = sp.GetRequiredService<IAppSettings>();
+            return new ROROROblox.App.Plugins.PluginUpdateScheduler(
+                sp.GetRequiredService<ROROROblox.App.Plugins.PluginUpdateEvaluator>(),
+                sp.GetRequiredService<ROROROblox.Core.Plugins.PluginUpdateStore>(),
+                async _ => (await registry.ScanAsync().ConfigureAwait(false))
+                    .Where(p => !string.IsNullOrWhiteSpace(p.Consent.InstallSource))
+                    .Select(p => new ROROROblox.App.Plugins.PluginUpdateTarget(
+                        p.Manifest.Id, p.Manifest.Version, p.Consent.InstallSource!))
+                    .ToList(),
+                settings.GetCheckPluginUpdatesAsync,
+                TimeProvider.System,
+                ROROROblox.App.Plugins.PluginUpdateCheck.Mode,
+                sp.GetService<ILogger<ROROROblox.App.Plugins.PluginUpdateScheduler>>());
+        });
+
         // F-101: one job object per host, owned by the container so its handle lives exactly as
         // long as the process. Closing that handle is what makes the kernel kill the plugins.
         services.AddSingleton<ROROROblox.App.Plugins.Adapters.PluginJobObject>(sp =>
@@ -1756,6 +1793,15 @@ public partial class App : Application
                 sp.GetRequiredService<ILogger<ROROROblox.App.Plugins.Adapters.MetricReportSinkAdapter>>());
         });
 
+        // RequestInstall (contract 0.15.0): the coordinator opens the Plugins window and drives the pasted-link
+        // install behind the consent sheet. PluginInstallRequestWiringTests asserts the host gets it.
+        services.AddSingleton<ROROROblox.App.Plugins.IPluginInstallRequests>(sp =>
+            new ROROROblox.App.Plugins.PluginInstallRequestCoordinator(
+                sp.GetRequiredService<ROROROblox.App.Plugins.IInstalledPluginsLookup>(),
+                new Threading.WpfUiDispatcher(),
+                () => (Current as App)?.OpenPluginInstallSurface(),
+                sp.GetRequiredService<ILogger<ROROROblox.App.Plugins.PluginInstallRequestCoordinator>>()));
+
         services.AddSingleton(sp => new ROROROblox.App.Plugins.PluginHostService(
             sp.GetRequiredService<ROROROblox.App.Plugins.IInstalledPluginsLookup>(),
             typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0.0.0",
@@ -1771,7 +1817,8 @@ public partial class App : Application
             sp.GetRequiredService<ROROROblox.App.Plugins.Adapters.IThemePaletteSource>(),
             sp.GetRequiredService<ROROROblox.App.Plugins.ISavedAccountsProvider>(),
             sp.GetRequiredService<ROROROblox.App.Plugins.IMetricReportSink>(),
-            lastExit: sp.GetRequiredService<ROROROblox.Core.Diagnostics.LastExitRecorder>()));
+            lastExit: sp.GetRequiredService<ROROROblox.Core.Diagnostics.LastExitRecorder>(),
+            installRequests: sp.GetRequiredService<ROROROblox.App.Plugins.IPluginInstallRequests>()));
 
         // CapabilityInterceptor: per-connection plugin id binding is deferred to v1.5+
         // (the gRPC interceptor sees the call before any plugin-id metadata is bound).
@@ -1969,6 +2016,17 @@ public partial class App : Application
         }
     }
 
+    /// <summary>
+    /// What a plugin's <c>RequestInstall</c> drives: brings the Plugins page forward and returns its view
+    /// model, or null when the page did not open. Called on the UI thread by
+    /// <c>PluginInstallRequestCoordinator</c>.
+    /// </summary>
+    internal ROROROblox.App.Plugins.IPluginInstallSurface? OpenPluginInstallSurface()
+    {
+        OpenShellPage(Shell.ShellPage.Plugins);
+        return (_shell?.CurrentPage as Plugins.PluginsPage)?.ViewModel;
+    }
+
     private Plugins.PluginsPage BuildPluginsPage()
     {
         ArgumentNullException.ThrowIfNull(_services);
@@ -1995,12 +2053,26 @@ public partial class App : Application
         var catalogClient = new ROROROblox.App.Plugins.PluginCatalogClient(
             catalogHttp,
             "https://github.com/estevanhernandez-stack-ed/ROROROblox/releases/latest/download/plugins-catalog.json");
+        // The window is opening: let the scheduler read the plugins' manifests if the last check is stale and
+        // the switch is on. Fire and forget; the window never waits on it.
+        var updateScheduler = _services.GetRequiredService<ROROROblox.App.Plugins.PluginUpdateScheduler>();
+        try { _ = updateScheduler.NotePluginsWindowOpened(); }
+        catch (Exception ex) { _log?.LogDebug(ex, "The plugin update check could not be asked for."); }
         var vm = new ROROROblox.App.Plugins.PluginsViewModel(
             registry, registryAdapter, consentStore, installer, supervisor, showSheet,
             _services.GetRequiredService<ROROROblox.App.Distribution.IDistributionMode>(),
             catalogClient,
             typeof(App).Assembly.GetName().Version ?? new Version(0, 0, 0, 0),
-            _services.GetRequiredService<ILogger<ROROROblox.App.Plugins.PluginsViewModel>>());
+            _services.GetRequiredService<ILogger<ROROROblox.App.Plugins.PluginsViewModel>>(),
+            (manifest, prefill) => ROROROblox.App.Plugins.ConsentSheet.ShowAndAwaitDecisionAsync(
+                (Window?)_shell ?? Current.MainWindow, manifest, prefill),
+            _services.GetRequiredService<ROROROblox.Core.Plugins.PluginUpdateStore>(),
+            updateScheduler.RunNowAsync,
+            ROROROblox.App.Plugins.PluginUpdateCheck.Mode,
+            // A plugin asked for this install: the sheet names it and ticks nothing.
+            (manifest, requestedBy) => ROROROblox.App.Plugins.ConsentSheet.ShowAndAwaitDecisionAsync(
+                (Window?)_shell ?? Current.MainWindow, manifest, null,
+                new ROROROblox.App.Plugins.ConsentRequest(requestedBy)));
         return new Plugins.PluginsPage(vm);
     }
 
@@ -2104,6 +2176,27 @@ public partial class App : Application
         catch (Exception ex)
         {
             _log?.LogWarning(ex, "The Roblox feeds could not be wired; no update or status line this session.");
+        }
+    }
+
+    /// <summary>
+    /// Hands the plugin update scheduler to the view model, which tells it when the main window is shown. The
+    /// scheduler arms nothing here: its timer starts only once the window has been shown, and only with the
+    /// CheckPluginUpdates switch on. A passenger: a failure costs the update notices, never startup.
+    /// </summary>
+    private void WirePluginUpdates()
+    {
+        if (_services is null) return;
+        try
+        {
+            _services.GetRequiredService<MainViewModel>().PluginUpdates =
+                _services.GetRequiredService<ROROROblox.App.Plugins.PluginUpdateScheduler>();
+            _services.GetRequiredService<MainViewModel>().PluginUpdateNotices =
+                _services.GetRequiredService<ROROROblox.App.Plugins.PluginUpdateNotices>();
+        }
+        catch (Exception ex)
+        {
+            _log?.LogWarning(ex, "The plugin update check could not be wired; no update notices this session.");
         }
     }
 
@@ -3547,6 +3640,9 @@ public partial class App : Application
             {
                 _log?.LogWarning(ex, "Orphan sweep failed; continuing to autostart.");
             }
+
+            // An update that was cut short leaves <id>.incoming or <id>.previous beside the plugin.
+            registry.CleanUpdateLeftovers();
 
             var plugins = await registry.ScanAsync().ConfigureAwait(false);
             var autostartCount = plugins.Count(p => p.Consent.AutostartEnabled);

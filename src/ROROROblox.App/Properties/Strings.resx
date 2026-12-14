@@ -96,6 +96,10 @@
     <value>Install plugin</value>
     <comment>src/ROROROblox.App/Plugins/ConsentSheet.xaml:1 xaml-text</comment>
   </data>
+  <data name="ConsentSheet_NewInThisVersion" xml:space="preserve">
+    <value>New in this version</value>
+    <comment>Mark on a consent-sheet capability row that the installed version did not declare; shown when an update asks first.</comment>
+  </data>
   <data name="ConsentSheet_ThisPluginAsksFor" xml:space="preserve">
     <value>THIS PLUGIN ASKS FOR</value>
     <comment>src/ROROROblox.App/Plugins/ConsentSheet.xaml:110 xaml-text</comment>
@@ -959,6 +963,10 @@
   <data name="PluginsPage_Autostart" xml:space="preserve">
     <value>Autostart</value>
     <comment>src/ROROROblox.App/Plugins/PluginsPage.xaml:221 xaml-text</comment>
+  </data>
+  <data name="PluginsPage_CheckForUpdates" xml:space="preserve">
+    <value>Check for updates</value>
+    <comment>src/ROROROblox.App/Plugins/PluginsPage.xaml xaml-text; shown only in the click-only update mode (design section 7)</comment>
   </data>
   <data name="PluginsPage_EachPluginRunsInIts" xml:space="preserve">
     <value>Each plugin runs in its own process and only sees what you grant.</value>
@@ -2843,6 +2851,7 @@ Alerts will arrive in that server — on your phone too, as long as Discord is i
   <data name="Plugin_Cap_MutexStateChanged" xml:space="preserve"><value>Notify the plugin when multi-instance state changes.</value><comment>Plugin capability description, consent sheet (localized Phase D step 3 batch 13)</comment></data>
   <data name="Plugin_Cap_MemoryPressure" xml:space="preserve"><value>Notify the plugin when an account's memory use gets high enough to risk the machine running out of RAM.</value><comment>Plugin capability description, consent sheet (localized Phase D step 3 batch 13)</comment></data>
   <data name="Plugin_Cap_RequestLaunch" xml:space="preserve"><value>Allow the plugin to ask RoRoRo to launch a Roblox account.</value><comment>Plugin capability description, consent sheet (localized Phase D step 3 batch 13)</comment></data>
+  <data name="Plugin_Cap_RequestInstall" xml:space="preserve"><value>Ask RoRoRo to install other plugins. RoRoRo shows you its own consent sheet for each one, and nothing installs without your click.</value><comment>Plugin capability description, consent sheet (host.commands.request-install)</comment></data>
   <data name="Plugin_Cap_LaunchTarget" xml:space="preserve"><value>Allow the plugin to launch one of your accounts into a Roblox server it chooses, from a link, a friend, or one specific server.</value><comment>Plugin capability description, consent sheet (localized Phase D step 3 batch 13)</comment></data>
   <data name="Plugin_Cap_MarkAccountActive" xml:space="preserve"><value>Let this plugin tell RoRoRo an account is still active (so idle warnings don't misfire). It cannot see what you type or do — only mark an account active.</value><comment>Plugin capability description, consent sheet (localized Phase D step 3 batch 13)</comment></data>
   <data name="Plugin_Cap_StopAccounts" xml:space="preserve"><value>Allow the plugin to close Roblox clients that RoRoRo launched. Any unsaved in-game progress in those clients is lost.</value><comment>Plugin capability description, consent sheet (localized Phase D step 3 batch 13)</comment></data>
@@ -2861,6 +2870,7 @@ Alerts will arrive in that server — on your phone too, as long as Discord is i
   <data name="Plugin_Cap_ReadScreen" xml:space="preserve"><value>The plugin will read pixels from your screen.</value><comment>Plugin capability description, consent sheet (localized Phase D step 3 batch 13)</comment></data>
   <data name="Plugin_Cap_Unknown" xml:space="preserve"><value>Unknown capability: {0}</value><comment>Plugin capability fallback; {0}=capability id (localized Phase D step 3 batch 13)</comment></data>
   <data name="Plugin_Consent_HostEnforced" xml:space="preserve"><value>RoRoRo enforces this on every call.</value><comment>Consent-sheet namespace label, host.* (localized Phase D step 3 batch 13)</comment></data>
+  <data name="Plugin_Consent_RequestedBy" xml:space="preserve"><value>Requested by {0}</value><comment>Consent-sheet line when another plugin asked for this install; {0}=the asking plugin's name</comment></data>
   <data name="Plugin_Consent_SystemLocal" xml:space="preserve"><value>Runs on your machine -- RoRoRo cannot sandbox it.</value><comment>Consent-sheet namespace label, system.* (localized Phase D step 3 batch 13)</comment></data>
   <data name="Plugin_Dup_Single" xml:space="preserve"><value>Two folders declare the plugin "{0}". RoRoRo is running the copy in {1} and ignoring {2}. Delete the unused copy — it is usually a leftover backup folder.</value><comment>Plugins-window duplicate banner, one collision; {0}=id, {1}=kept dir, {2}=ignored dir (localized Phase D step 3 batch 13)</comment></data>
   <data name="Plugin_Dup_Multi" xml:space="preserve"><value>{0} plugin folders are being ignored because another folder already declares the same id ({1}). Ignored: {2}. Delete the unused copies — they are usually leftover backup folders.</value><comment>Plugins-window duplicate banner, many collisions; {0}=count, {1}=ids, {2}=paths (localized Phase D step 3 batch 13)</comment></data>
@@ -2871,6 +2881,8 @@ Alerts will arrive in that server — on your phone too, as long as Discord is i
   <data name="Plugin_InstallFailed" xml:space="preserve"><value>Install failed: {0}</value><comment>Plugins-window status banner; {0}=error message (localized Phase D step 3 batch 13)</comment></data>
   <data name="Plugin_Updated" xml:space="preserve"><value>{0} updated to {1}.</value><comment>Plugins-window status banner; {0}=plugin name, {1}=version (localized Phase D step 3 batch 13)</comment></data>
   <data name="Plugin_UpdateFailed" xml:space="preserve"><value>Update failed: {0}</value><comment>Plugins-window status banner; {0}=error message (localized Phase D step 3 batch 13)</comment></data>
+  <data name="Plugin_UpToDate" xml:space="preserve"><value>{0} is up to date.</value><comment>Plugins-window status banner when an update check finds nothing newer; {0}=plugin name</comment></data>
+  <data name="Plugin_UpdateCancelled" xml:space="preserve"><value>Update cancelled. {0} is unchanged.</value><comment>Plugins-window status banner when the update consent sheet is cancelled; {0}=plugin name</comment></data>
   <data name="Plugin_AutostartEnabled" xml:space="preserve"><value>Autostart enabled for {0}.</value><comment>Plugins-window status banner; {0}=plugin name (localized Phase D step 3 batch 13)</comment></data>
   <data name="Plugin_AutostartDisabled" xml:space="preserve"><value>Autostart disabled for {0}.</value><comment>Plugins-window status banner; {0}=plugin name (localized Phase D step 3 batch 13)</comment></data>
   <data name="Plugin_AutostartToggleFailed" xml:space="preserve"><value>Autostart toggle failed: {0}</value><comment>Plugins-window status banner; {0}=error message (localized Phase D step 3 batch 13)</comment></data>
@@ -3220,11 +3232,12 @@ Alerts will arrive in that server — on your phone too, as long as Discord is i
   </data>
   <data name="Plugin_Health_CouldNotStart" xml:space="preserve"><value>Couldn't start on this PC (code {0}). Restarting won't fix it.</value><comment>Plugin row health line, the .NET host could not start the plugin; {0}=exit code like 0x80008085 (#242)</comment></data>
   <data name="Plugin_Health_CrashedWhileStarting" xml:space="preserve"><value>Crashed while starting (code {0}).</value><comment>Plugin row health line, non-zero exit within 10 s of starting; {0}=exit code (#242)</comment></data>
-  <data name="Plugin_Health_ClosedAtStartup" xml:space="preserve"><value>Closed itself right after starting.</value><comment>Plugin row health line, exit code 0 within 10 s of starting (#242)</comment></data>
+  <data name="Plugin_Health_ClosedAtStartup" xml:space="preserve"><value>Closed itself right after starting. Another copy of it may already be running.</value><comment>Plugin row health line, exit code 0 within 10 s of starting (#242)</comment></data>
   <data name="Plugin_Health_Crashed" xml:space="preserve"><value>Crashed (code {0}).</value><comment>Plugin row health line, non-zero exit after it had been running; {0}=exit code (#242)</comment></data>
   <data name="Plugin_Health_Stopped" xml:space="preserve"><value>Stopped.</value><comment>Plugin row health line, exit code 0 after it had been running (#242)</comment></data>
-  <data name="Plugin_CouldNotStartBanner" xml:space="preserve"><value>{0} can't start on this PC. Restarting won't fix it: send your RoRoRo log to 626 Labs.</value><comment>Plugins-window banner with no Restart button; {0}=plugin name (#242)</comment></data>
-  <data name="Plugin_KeepsFailingBanner" xml:space="preserve"><value>{0} keeps stopping as it starts. Restarting won't fix it: send your RoRoRo log to 626 Labs.</value><comment>Plugins-window banner with no Restart button, after 3 failed starts in a minute; {0}=plugin name (#242)</comment></data>
+  <data name="Plugin_ClosedAtStartupBanner" xml:space="preserve"><value>{0} closed itself right after starting. Another copy of it may already be running. Close that one, then press Launch on its row.</value><comment>Plugins-window banner with no Restart button; exit code 0 within 10 s of starting; {0}=plugin name</comment></data>
+  <data name="Plugin_CouldNotStartBanner" xml:space="preserve"><value>{0} can't start on this PC. Restarting won't fix it: send your RoRoRo log to 626 Labs. Launch is on its row in the list.</value><comment>Plugins-window banner with no Restart button; {0}=plugin name (#242)</comment></data>
+  <data name="Plugin_KeepsFailingBanner" xml:space="preserve"><value>{0} keeps stopping as it starts. Restarting won't fix it: send your RoRoRo log to 626 Labs. Launch is on its row in the list.</value><comment>Plugins-window banner with no Restart button, after 3 failed starts in a minute; {0}=plugin name (#242)</comment></data>
   <data name="Library_Box_Placeholder" xml:space="preserve"><value>Search your games or paste a Roblox link</value><comment>Library one-box placeholder (v1.36 item 9)</comment></data>
   <data name="Library_Box_Name" xml:space="preserve"><value>Search the Library or paste a Roblox link</value><comment>Library one-box accessible name (v1.36 item 9)</comment></data>
   <data name="Library_Box_Tip" xml:space="preserve"><value>Type to filter. Enter adds a pasted game, place id or private-server link, or searches Roblox.</value><comment>Library one-box tooltip (v1.36 item 9)</comment></data>
@@ -3304,6 +3317,15 @@ Alerts will arrive in that server — on your phone too, as long as Discord is i
   <data name="RobloxLine_More_Name_other" xml:space="preserve"><value>{0} more Roblox notices</value><comment>The Roblox line (v1.41 item 7): Spoken name of the +N more toggle via Loc.Plural.</comment></data>
   <data name="RobloxLine_More_Name_few" xml:space="preserve"><value>{0} more Roblox notices</value><comment>The Roblox line (v1.41 item 7): few-form (ru/pl) mirrors other in English.</comment></data>
   <data name="RobloxLine_More_Name_many" xml:space="preserve"><value>{0} more Roblox notices</value><comment>The Roblox line (v1.41 item 7): many-form (ru/pl) mirrors other in English.</comment></data>
+  <data name="SettingsPage_CheckPluginUpdates" xml:space="preserve"><value>Check installed plugins for updates.</value><comment>Settings checkbox (1.45): label of the switch for the daily re-read of an installed plugin's manifest. &quot;plugins&quot; stays the product noun.</comment></data>
+  <data name="SettingsPage_CheckPluginUpdates_Description" xml:space="preserve"><value>About once a day, RoRoRo reads each installed plugin's manifest from the link you installed it from, to see whether a newer version is out. Nothing is downloaded or installed until you click Update.</value><comment>Settings (1.45): description under the plugin update check checkbox. &quot;Update&quot; is the button on the plugin's row in the Plugins window.</comment></data>
+  <data name="MainWindow_PluginUpdate_one" xml:space="preserve"><value>Plugin update</value><comment>Header button (1.45), shown while an installed plugin has a newer version; opens the Plugins window. {0}=count of plugins with an update. Keep it short: it sits in a row of short buttons. &quot;plugin&quot; stays the product noun.</comment></data>
+  <data name="MainWindow_PluginUpdate_other" xml:space="preserve"><value>{0} plugin updates</value><comment>Header button (1.45), shown while an installed plugin has a newer version; opens the Plugins window. {0}=count of plugins with an update. Keep it short: it sits in a row of short buttons. &quot;plugin&quot; stays the product noun.</comment></data>
+  <data name="MainWindow_PluginUpdate_few" xml:space="preserve"><value>{0} plugin updates</value><comment>Header button (1.45), shown while an installed plugin has a newer version; opens the Plugins window. {0}=count of plugins with an update. Keep it short: it sits in a row of short buttons. &quot;plugin&quot; stays the product noun. (few: mirrors other for en; ru/pl)</comment></data>
+  <data name="MainWindow_PluginUpdate_many" xml:space="preserve"><value>{0} plugin updates</value><comment>Header button (1.45), shown while an installed plugin has a newer version; opens the Plugins window. {0}=count of plugins with an update. Keep it short: it sits in a row of short buttons. &quot;plugin&quot; stays the product noun. (many: mirrors other for en; ru/pl)</comment></data>
+  <data name="MainWindow_PluginUpdateTooltipLine" xml:space="preserve"><value>{0} {1} is out. You have {2}.</value><comment>Tooltip of the Plugin update header button, one line per plugin; {0}=plugin name, {1}=the new version, {2}=the installed version.</comment></data>
+  <data name="Plugin_NeedsNewerRororo" xml:space="preserve"><value>{0} is out and needs RoRoRo {1} or newer.</value><comment>Plugins-window row line (1.45) when a newer plugin version needs a newer RoRoRo; {0}=the new plugin version, {1}=the RoRoRo version it needs. No Update button.</comment></data>
+  <data name="Plugin_NoUpdateAddress" xml:space="preserve"><value>No update address yet. Install it once more from its link and RoRoRo will tell you about updates.</value><comment>Plugins-window row line (1.45) for a plugin installed before RoRoRo kept its address. No Update button.</comment></data>
   <data name="SettingsPage_RobloxFeeds" xml:space="preserve"><value>Show Roblox's status and game activity.</value><comment>Roblox feeds switch (v1.41 item 9): label of the Settings checkbox.</comment></data>
   <data name="SettingsPage_RobloxFeeds_Description" xml:space="preserve"><value>Checks Roblox's status page and reads how many people are in your saved games. The status check goes to Status.io, a third party that hosts the page for Roblox. Nothing about you or your accounts is sent.</value><comment>Roblox feeds switch (v1.41 item 9): description under the checkbox; names Status.io as a third party.</comment></data>
   <data name="SettingsPage_AutoResetRobloxSignIn" xml:space="preserve"><value>Reset Roblox's sign-in automatically when no game is open.</value><comment>Settings checkbox (1.43.1): label of the automatic sign-in reset switch. &quot;Roblox&quot; stays as written.</comment></data>

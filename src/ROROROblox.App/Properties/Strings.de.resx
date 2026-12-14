@@ -75,6 +75,9 @@
   <data name="ConsentSheet_InstallPlugin" xml:space="preserve">
     <value>Plugin installieren</value>
   </data>
+  <data name="ConsentSheet_NewInThisVersion" xml:space="preserve">
+    <value>Neu in dieser Version</value>
+  </data>
   <data name="ConsentSheet_ThisPluginAsksFor" xml:space="preserve">
     <value>DIESES PLUGIN VERLANGT</value>
   </data>
@@ -722,6 +725,9 @@
   </data>
   <data name="PluginsPage_Autostart" xml:space="preserve">
     <value>Autostart</value>
+  </data>
+  <data name="PluginsPage_CheckForUpdates" xml:space="preserve">
+    <value>Nach Updates suchen</value>
   </data>
   <data name="PluginsPage_EachPluginRunsInIts" xml:space="preserve">
     <value>Jedes Plugin läuft in seinem eigenen Prozess und sieht nur, was du erlaubst.</value>
@@ -3192,6 +3198,9 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   <data name="Plugin_Cap_RequestLaunch" xml:space="preserve">
     <value>Dem Plugin erlauben, RoRoRo zu bitten, ein Roblox-Konto zu starten.</value>
   </data>
+  <data name="Plugin_Cap_RequestInstall" xml:space="preserve">
+    <value>RoRoRo bitten, andere Plugins zu installieren. RoRoRo zeigt dir für jedes Plugin ein eigenes Einwilligungsfenster, und ohne deinen Klick wird nichts installiert.</value>
+  </data>
   <data name="Plugin_Cap_LaunchTarget" xml:space="preserve">
     <value>Dem Plugin erlauben, eines deiner Konten in einen Roblox-Server zu starten, den es auswählt: über einen Link, einen Freund oder einen bestimmten Server.</value>
   </data>
@@ -3246,6 +3255,9 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   <data name="Plugin_Consent_HostEnforced" xml:space="preserve">
     <value>RoRoRo setzt dies bei jedem Aufruf durch.</value>
   </data>
+  <data name="Plugin_Consent_RequestedBy" xml:space="preserve">
+    <value>Angefordert von {0}</value>
+  </data>
   <data name="Plugin_Consent_SystemLocal" xml:space="preserve">
     <value>Läuft auf deinem Rechner — RoRoRo kann es nicht in einer Sandbox ausführen.</value>
   </data>
@@ -3275,6 +3287,12 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   </data>
   <data name="Plugin_UpdateFailed" xml:space="preserve">
     <value>Update fehlgeschlagen: {0}</value>
+  </data>
+  <data name="Plugin_UpToDate" xml:space="preserve">
+    <value>{0} ist auf dem neuesten Stand.</value>
+  </data>
+  <data name="Plugin_UpdateCancelled" xml:space="preserve">
+    <value>Update abgebrochen. {0} bleibt unverändert.</value>
   </data>
   <data name="Plugin_AutostartEnabled" xml:space="preserve">
     <value>Autostart für {0} aktiviert.</value>
@@ -3700,7 +3718,7 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
     <value>Beim Starten abgestürzt (Code {0}).</value>
   </data>
   <data name="Plugin_Health_ClosedAtStartup" xml:space="preserve">
-    <value>Hat sich direkt nach dem Start selbst beendet.</value>
+    <value>Hat sich direkt nach dem Start selbst beendet. Vielleicht läuft schon eine andere Kopie.</value>
   </data>
   <data name="Plugin_Health_Crashed" xml:space="preserve">
     <value>Abgestürzt (Code {0}).</value>
@@ -3708,11 +3726,14 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   <data name="Plugin_Health_Stopped" xml:space="preserve">
     <value>Gestoppt.</value>
   </data>
+  <data name="Plugin_ClosedAtStartupBanner" xml:space="preserve">
+    <value>{0} hat sich direkt nach dem Start selbst beendet. Vielleicht läuft schon eine andere Kopie davon. Schließ diese, dann klick in der Zeile auf Starten.</value>
+  </data>
   <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
-    <value>{0} kann auf diesem PC nicht starten. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626 Labs.</value>
+    <value>{0} kann auf diesem PC nicht starten. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626 Labs. Starten ist in der Zeile in der Liste.</value>
   </data>
   <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
-    <value>{0} bricht beim Starten immer wieder ab. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626 Labs.</value>
+    <value>{0} bricht beim Starten immer wieder ab. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626 Labs. Starten ist in der Zeile in der Liste.</value>
   </data>
   <data name="Library_Box_Placeholder" xml:space="preserve">
     <value>Spiele durchsuchen oder Roblox-Link einfügen</value>
@@ -3950,6 +3971,33 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   </data>
   <data name="RobloxLine_More_Name_many" xml:space="preserve">
     <value>{0} weitere Roblox-Meldungen</value>
+  </data>
+  <data name="SettingsPage_CheckPluginUpdates" xml:space="preserve">
+    <value>Installierte Plugins auf Updates prüfen.</value>
+  </data>
+  <data name="SettingsPage_CheckPluginUpdates_Description" xml:space="preserve">
+    <value>Etwa einmal am Tag liest RoRoRo das Manifest jedes installierten Plugins von dem Link, über den du es installiert hast, um zu sehen, ob eine neuere Version erschienen ist. Heruntergeladen oder installiert wird nichts, bevor du auf Aktualisieren klickst.</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_one" xml:space="preserve">
+    <value>Plugin-Update</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_other" xml:space="preserve">
+    <value>{0} Plugin-Updates</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_few" xml:space="preserve">
+    <value>{0} Plugin-Updates</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_many" xml:space="preserve">
+    <value>{0} Plugin-Updates</value>
+  </data>
+  <data name="MainWindow_PluginUpdateTooltipLine" xml:space="preserve">
+    <value>{0} {1} ist erschienen. Du hast {2}.</value>
+  </data>
+  <data name="Plugin_NeedsNewerRororo" xml:space="preserve">
+    <value>{0} ist erschienen und braucht RoRoRo {1} oder neuer.</value>
+  </data>
+  <data name="Plugin_NoUpdateAddress" xml:space="preserve">
+    <value>Noch keine Update-Adresse. Installiere es noch einmal über seinen Link, dann meldet RoRoRo dir Updates.</value>
   </data>
   <data name="SettingsPage_RobloxFeeds" xml:space="preserve">
     <value>Roblox-Status und Spielaktivität anzeigen.</value>

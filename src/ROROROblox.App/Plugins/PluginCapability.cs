@@ -17,6 +17,7 @@ public static class PluginCapability
     public const string HostEventsMutexStateChanged = "host.events.mutex-state-changed";
     public const string HostEventsMemoryPressure = "host.events.memory-pressure";
     public const string HostCommandsRequestLaunch = "host.commands.request-launch";
+    public const string HostCommandsRequestInstall = "host.commands.request-install";
     public const string HostCommandsLaunchTarget = "host.commands.launch-target";
     public const string HostCommandsMarkAccountActive = "host.commands.mark-account-active";
     public const string HostCommandsStopAccounts = "host.commands.stop-accounts";
@@ -46,6 +47,7 @@ public static class PluginCapability
         [HostEventsMutexStateChanged] = "Plugin_Cap_MutexStateChanged",
         [HostEventsMemoryPressure] = "Plugin_Cap_MemoryPressure",
         [HostCommandsRequestLaunch] = "Plugin_Cap_RequestLaunch",
+        [HostCommandsRequestInstall] = "Plugin_Cap_RequestInstall",
         [HostCommandsLaunchTarget] = "Plugin_Cap_LaunchTarget",
         [HostCommandsMarkAccountActive] = "Plugin_Cap_MarkAccountActive",
         [HostCommandsStopAccounts] = "Plugin_Cap_StopAccounts",

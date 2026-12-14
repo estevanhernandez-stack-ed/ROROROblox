@@ -75,6 +75,9 @@
   <data name="ConsentSheet_InstallPlugin" xml:space="preserve">
     <value>Установить плагин</value>
   </data>
+  <data name="ConsentSheet_NewInThisVersion" xml:space="preserve">
+    <value>Новое в этой версии</value>
+  </data>
   <data name="ConsentSheet_ThisPluginAsksFor" xml:space="preserve">
     <value>ЭТОТ ПЛАГИН ЗАПРАШИВАЕТ</value>
   </data>
@@ -722,6 +725,9 @@
   </data>
   <data name="PluginsPage_Autostart" xml:space="preserve">
     <value>Автозапуск</value>
+  </data>
+  <data name="PluginsPage_CheckForUpdates" xml:space="preserve">
+    <value>Проверить обновления</value>
   </data>
   <data name="PluginsPage_EachPluginRunsInIts" xml:space="preserve">
     <value>Каждый плагин работает в своём процессе и видит только то, что вы разрешили.</value>
@@ -3192,6 +3198,9 @@ RoRoRo спрашивает про обводку кнопок только дл
   <data name="Plugin_Cap_RequestLaunch" xml:space="preserve">
     <value>Разрешить плагину просить RoRoRo запустить аккаунт Roblox.</value>
   </data>
+  <data name="Plugin_Cap_RequestInstall" xml:space="preserve">
+    <value>Просить RoRoRo устанавливать другие плагины. RoRoRo показывает собственное окно согласия для каждого из них, и без вашего нажатия ничего не устанавливается.</value>
+  </data>
   <data name="Plugin_Cap_LaunchTarget" xml:space="preserve">
     <value>Разрешить плагину запускать один из ваших аккаунтов на выбранный им сервер Roblox: по ссылке, вслед за другом или на один конкретный сервер.</value>
   </data>
@@ -3246,6 +3255,9 @@ RoRoRo спрашивает про обводку кнопок только дл
   <data name="Plugin_Consent_HostEnforced" xml:space="preserve">
     <value>RoRoRo применяет это при каждом вызове.</value>
   </data>
+  <data name="Plugin_Consent_RequestedBy" xml:space="preserve">
+    <value>Запросил: {0}</value>
+  </data>
   <data name="Plugin_Consent_SystemLocal" xml:space="preserve">
     <value>Работает на вашей машине -- RoRoRo не может изолировать это в песочнице.</value>
   </data>
@@ -3275,6 +3287,12 @@ RoRoRo спрашивает про обводку кнопок только дл
   </data>
   <data name="Plugin_UpdateFailed" xml:space="preserve">
     <value>Не удалось обновить: {0}</value>
+  </data>
+  <data name="Plugin_UpToDate" xml:space="preserve">
+    <value>{0}: установлена последняя версия.</value>
+  </data>
+  <data name="Plugin_UpdateCancelled" xml:space="preserve">
+    <value>Обновление отменено. {0} не изменён.</value>
   </data>
   <data name="Plugin_AutostartEnabled" xml:space="preserve">
     <value>Автозапуск включён для {0}.</value>
@@ -3700,7 +3718,7 @@ RoRoRo спрашивает про обводку кнопок только дл
     <value>Аварийно завершился при запуске (код {0}).</value>
   </data>
   <data name="Plugin_Health_ClosedAtStartup" xml:space="preserve">
-    <value>Закрылся сам сразу после запуска.</value>
+    <value>Закрылся сам сразу после запуска. Возможно, уже работает другая копия.</value>
   </data>
   <data name="Plugin_Health_Crashed" xml:space="preserve">
     <value>Аварийно завершился (код {0}).</value>
@@ -3708,11 +3726,14 @@ RoRoRo спрашивает про обводку кнопок только дл
   <data name="Plugin_Health_Stopped" xml:space="preserve">
     <value>Остановлен.</value>
   </data>
+  <data name="Plugin_ClosedAtStartupBanner" xml:space="preserve">
+    <value>{0} закрылся сам сразу после запуска. Возможно, уже работает другая его копия. Закройте её и нажмите «Запустить» в его строке.</value>
+  </data>
   <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
-    <value>{0} не может запуститься на этом ПК. Перезапуск не поможет: отправьте журнал RoRoRo в 626 Labs.</value>
+    <value>{0} не может запуститься на этом ПК. Перезапуск не поможет: отправьте журнал RoRoRo в 626 Labs. Кнопка «Запустить» есть в его строке в списке.</value>
   </data>
   <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
-    <value>{0} раз за разом останавливается при запуске. Перезапуск не поможет: отправьте журнал RoRoRo в 626 Labs.</value>
+    <value>{0} раз за разом останавливается при запуске. Перезапуск не поможет: отправьте журнал RoRoRo в 626 Labs. Кнопка «Запустить» есть в его строке в списке.</value>
   </data>
   <data name="Library_Box_Placeholder" xml:space="preserve">
     <value>Ищите свои игры или вставьте ссылку Roblox</value>
@@ -3950,6 +3971,33 @@ RoRoRo спрашивает про обводку кнопок только дл
   </data>
   <data name="RobloxLine_More_Name_many" xml:space="preserve">
     <value>Ещё {0} уведомлений Roblox</value>
+  </data>
+  <data name="SettingsPage_CheckPluginUpdates" xml:space="preserve">
+    <value>Проверять обновления установленных плагинов.</value>
+  </data>
+  <data name="SettingsPage_CheckPluginUpdates_Description" xml:space="preserve">
+    <value>Примерно раз в сутки RoRoRo читает манифест каждого установленного плагина по ссылке, с которой вы его установили, чтобы узнать, вышла ли новая версия. Ничего не скачивается и не устанавливается, пока вы не нажмёте «Обновить».</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_one" xml:space="preserve">
+    <value>Обновление плагина</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_other" xml:space="preserve">
+    <value>{0} обновления плагинов</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_few" xml:space="preserve">
+    <value>{0} обновления плагинов</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_many" xml:space="preserve">
+    <value>{0} обновлений плагинов</value>
+  </data>
+  <data name="MainWindow_PluginUpdateTooltipLine" xml:space="preserve">
+    <value>Вышла версия {1} плагина {0}. У вас {2}.</value>
+  </data>
+  <data name="Plugin_NeedsNewerRororo" xml:space="preserve">
+    <value>Вышла версия {0}, ей нужен RoRoRo {1} или новее.</value>
+  </data>
+  <data name="Plugin_NoUpdateAddress" xml:space="preserve">
+    <value>Адреса обновлений пока нет. Установите плагин ещё раз по его ссылке, и RoRoRo будет сообщать об обновлениях.</value>
   </data>
   <data name="SettingsPage_RobloxFeeds" xml:space="preserve">
     <value>Показывать статус Roblox и активность в играх.</value>

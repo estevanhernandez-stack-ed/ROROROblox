@@ -139,6 +139,15 @@ $breaks = @(
         MustFail = @('Seeded rows'); Evidence = 'Smoke Saved Game'
     }
     [pscustomobject]@{
+        Name = 'plugin-check-removed'; Kind = 'patched'
+        What = 'the seeded plugin-updates.json is deleted; the plugin stays installed but nothing says it has a newer version'
+        Version = $null; Flags = @(); Remove = @(); Decoy = $false
+        Patches = @(, @(
+                '        Add-Check ''Seeded profile'' ''pass'' ($seedRun.LastLine.Replace($dataSeeded, ''a new test folder''))',
+                '        Add-Check ''Seeded profile'' ''pass'' ($seedRun.LastLine.Replace($dataSeeded, ''a new test folder'')); Remove-Item -LiteralPath (Join-Path $dataSeeded ''plugin-updates.json'') -Force'))
+        MustFail = @('Plugin update notice'); Evidence = 'ToolbarPluginUpdate'
+    }
+    [pscustomobject]@{
         Name = 'damaged-vault'; Kind = 'patched'
         What = 'the seeded accounts file is overwritten with words; the app recovers the rows from its backup and says so'
         Version = $null; Flags = @(); Remove = @(); Decoy = $false

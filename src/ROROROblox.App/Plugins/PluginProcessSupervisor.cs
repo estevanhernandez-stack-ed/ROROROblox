@@ -203,8 +203,12 @@ public sealed class PluginProcessSupervisor
             if (_pidByPluginId.TryGetValue(pluginId, out var pid))
             {
                 _log?.LogInformation("Stopping plugin {PluginId} (pid {Pid}).", pluginId, pid);
-                _starter.Kill(pid);
+                // Drop the mapping BEFORE the kill: an exit we caused is not the plugin stopping on
+                // its own, and must never reach PluginExited (the "stopped, click to restart" banner).
+                // A real Process.Exited arrives later on another thread and already missed the
+                // mapping; an exit reported synchronously from inside Kill would not (2026-12-13).
                 _pidByPluginId.Remove(pluginId);
+                _starter.Kill(pid);
             }
         }
     }
@@ -213,11 +217,14 @@ public sealed class PluginProcessSupervisor
     {
         lock (_lock)
         {
-            foreach (var pid in _pidByPluginId.Values)
+            // Clear first, as in Stop: the exits we cause never reach PluginExited, and an exit
+            // reported from inside Kill can no longer change the map under this loop.
+            var pids = _pidByPluginId.Values.ToList();
+            _pidByPluginId.Clear();
+            foreach (var pid in pids)
             {
                 _starter.Kill(pid);
             }
-            _pidByPluginId.Clear();
         }
     }
 

@@ -95,6 +95,50 @@ public class PluginHostServiceTests
     }
 
     [Fact]
+    public async Task RequestInstall_HandsTheCallersIdAndTheAddressToTheProvider_AndMapsTheAnswer()
+    {
+        var registry = new InMemoryRegistry(Array.Empty<InstalledPlugin>());
+        var requests = new RecordingInstallRequests(new PluginInstallResult(PluginInstallOutcomes.Declined, "x"));
+        var service = new PluginHostService(
+            registry, "1.4.0", "1.0", HostStateOff(), NoAccounts(), new InProcessPluginEventBus(),
+            NoOpLauncher(), NoUITranslator(), NoActivity(), NoActivityMarker(), NoStopper(),
+            installRequests: requests);
+
+        var result = await service.RequestInstall(
+            new InstallRequest { Url = "https://example.test/p/" }, FakeServerCallContext.CreateForPlugin("626labs.library"));
+
+        Assert.Equal("declined", result.Outcome);
+        Assert.Equal("x", result.Detail);
+        Assert.Equal(("626labs.library", "https://example.test/p/"), Assert.Single(requests.Calls));
+    }
+
+    [Fact]
+    public async Task RequestInstall_WithNoProviderWired_AnswersFailed_AndInstallsNothing()
+    {
+        var registry = new InMemoryRegistry(Array.Empty<InstalledPlugin>());
+        var service = new PluginHostService(
+            registry, "1.4.0", "1.0", HostStateOff(), NoAccounts(), new InProcessPluginEventBus(),
+            NoOpLauncher(), NoUITranslator(), NoActivity(), NoActivityMarker(), NoStopper());
+
+        var result = await service.RequestInstall(
+            new InstallRequest { Url = "https://example.test/p/" }, FakeServerCallContext.CreateForPlugin("626labs.library"));
+
+        Assert.Equal("failed", result.Outcome);
+        Assert.Equal(PluginInstallDetails.NotWired, result.Detail);
+    }
+
+    private sealed class RecordingInstallRequests(PluginInstallResult answer) : IPluginInstallRequests
+    {
+        public List<(string PluginId, string Url)> Calls { get; } = [];
+
+        public Task<PluginInstallResult> RequestInstallAsync(string requestingPluginId, string url)
+        {
+            Calls.Add((requestingPluginId, url));
+            return Task.FromResult(answer);
+        }
+    }
+
+    [Fact]
     public async Task Handshake_AcceptsMatchingContractVersion()
     {
         var registry = new InMemoryRegistry(new[] { MakeInstalled("626labs.test", "host.events.account-launched") });

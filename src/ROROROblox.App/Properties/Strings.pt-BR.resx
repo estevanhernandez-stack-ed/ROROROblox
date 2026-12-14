@@ -75,6 +75,9 @@
   <data name="ConsentSheet_InstallPlugin" xml:space="preserve">
     <value>Instalar plugin</value>
   </data>
+  <data name="ConsentSheet_NewInThisVersion" xml:space="preserve">
+    <value>Novo nesta versão</value>
+  </data>
   <data name="ConsentSheet_ThisPluginAsksFor" xml:space="preserve">
     <value>ESTE PLUGIN SOLICITA</value>
   </data>
@@ -722,6 +725,9 @@
   </data>
   <data name="PluginsPage_Autostart" xml:space="preserve">
     <value>Início automático</value>
+  </data>
+  <data name="PluginsPage_CheckForUpdates" xml:space="preserve">
+    <value>Verificar atualizações</value>
   </data>
   <data name="PluginsPage_EachPluginRunsInIts" xml:space="preserve">
     <value>Cada plugin roda em seu próprio processo e só vê o que você concede.</value>
@@ -3192,6 +3198,9 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
   <data name="Plugin_Cap_RequestLaunch" xml:space="preserve">
     <value>Permitir que o plugin peça ao RoRoRo para iniciar uma conta do Roblox.</value>
   </data>
+  <data name="Plugin_Cap_RequestInstall" xml:space="preserve">
+    <value>Pedir ao RoRoRo que instale outros plugins. O RoRoRo mostra a própria folha de consentimento de cada um, e nada é instalado sem o seu clique.</value>
+  </data>
   <data name="Plugin_Cap_LaunchTarget" xml:space="preserve">
     <value>Permitir que o plugin inicie uma das suas contas em um servidor do Roblox que ele escolher, a partir de um link, de um amigo ou de um servidor específico.</value>
   </data>
@@ -3246,6 +3255,9 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
   <data name="Plugin_Consent_HostEnforced" xml:space="preserve">
     <value>O RoRoRo impõe isso em cada chamada.</value>
   </data>
+  <data name="Plugin_Consent_RequestedBy" xml:space="preserve">
+    <value>Solicitado por {0}</value>
+  </data>
   <data name="Plugin_Consent_SystemLocal" xml:space="preserve">
     <value>Roda na sua máquina -- o RoRoRo não consegue isolá-lo em sandbox.</value>
   </data>
@@ -3275,6 +3287,12 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
   </data>
   <data name="Plugin_UpdateFailed" xml:space="preserve">
     <value>Falha na atualização: {0}</value>
+  </data>
+  <data name="Plugin_UpToDate" xml:space="preserve">
+    <value>{0} está atualizado.</value>
+  </data>
+  <data name="Plugin_UpdateCancelled" xml:space="preserve">
+    <value>Atualização cancelada. {0} não foi alterado.</value>
   </data>
   <data name="Plugin_AutostartEnabled" xml:space="preserve">
     <value>Início automático ativado para {0}.</value>
@@ -3700,7 +3718,7 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
     <value>Travou ao iniciar (código {0}).</value>
   </data>
   <data name="Plugin_Health_ClosedAtStartup" xml:space="preserve">
-    <value>Fechou sozinho logo depois de iniciar.</value>
+    <value>Fechou sozinho logo depois de iniciar. Outra cópia pode já estar rodando.</value>
   </data>
   <data name="Plugin_Health_Crashed" xml:space="preserve">
     <value>Travou (código {0}).</value>
@@ -3708,11 +3726,14 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
   <data name="Plugin_Health_Stopped" xml:space="preserve">
     <value>Parado.</value>
   </data>
+  <data name="Plugin_ClosedAtStartupBanner" xml:space="preserve">
+    <value>{0} fechou sozinho logo depois de iniciar. Outra cópia dele pode já estar rodando. Feche essa e aperte Iniciar na linha dele.</value>
+  </data>
   <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
-    <value>{0} não consegue iniciar neste PC. Reiniciar não vai resolver: mande o seu log do RoRoRo para a 626 Labs.</value>
+    <value>{0} não consegue iniciar neste PC. Reiniciar não vai resolver: mande o seu log do RoRoRo para a 626 Labs. Iniciar fica na linha dele na lista.</value>
   </data>
   <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
-    <value>{0} continua parando ao iniciar. Reiniciar não vai resolver: mande o seu log do RoRoRo para a 626 Labs.</value>
+    <value>{0} continua parando ao iniciar. Reiniciar não vai resolver: mande o seu log do RoRoRo para a 626 Labs. Iniciar fica na linha dele na lista.</value>
   </data>
   <data name="Library_Box_Placeholder" xml:space="preserve">
     <value>Pesquise seus jogos ou cole um link do Roblox</value>
@@ -3950,6 +3971,33 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
   </data>
   <data name="RobloxLine_More_Name_many" xml:space="preserve">
     <value>Mais {0} avisos do Roblox</value>
+  </data>
+  <data name="SettingsPage_CheckPluginUpdates" xml:space="preserve">
+    <value>Verificar atualizações dos plugins instalados.</value>
+  </data>
+  <data name="SettingsPage_CheckPluginUpdates_Description" xml:space="preserve">
+    <value>Cerca de uma vez por dia, o RoRoRo lê o manifesto de cada plugin instalado a partir do link pelo qual você o instalou, para ver se há uma versão mais nova. Nada é baixado nem instalado até você clicar em Atualizar.</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_one" xml:space="preserve">
+    <value>Atualização de plugin</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_other" xml:space="preserve">
+    <value>{0} atualizações de plugins</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_few" xml:space="preserve">
+    <value>{0} atualizações de plugins</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_many" xml:space="preserve">
+    <value>{0} atualizações de plugins</value>
+  </data>
+  <data name="MainWindow_PluginUpdateTooltipLine" xml:space="preserve">
+    <value>{0} {1} já saiu. Você tem a {2}.</value>
+  </data>
+  <data name="Plugin_NeedsNewerRororo" xml:space="preserve">
+    <value>{0} já saiu e precisa do RoRoRo {1} ou mais novo.</value>
+  </data>
+  <data name="Plugin_NoUpdateAddress" xml:space="preserve">
+    <value>Ainda não há endereço de atualização. Instale de novo a partir do link dele e o RoRoRo avisará sobre atualizações.</value>
   </data>
   <data name="SettingsPage_RobloxFeeds" xml:space="preserve">
     <value>Mostrar o status do Roblox e a atividade dos jogos.</value>

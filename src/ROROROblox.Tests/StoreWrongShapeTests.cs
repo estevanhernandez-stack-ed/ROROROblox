@@ -88,6 +88,16 @@ public sealed class StoreWrongShapeTests : IDisposable
             """{"version":1,"games":null}""",
             """{"version":1,"games":{"1":null}}""",
         ],
+        ["plugin-updates"] = [
+            """{"version":1,"plugins":null}""",
+            """{"version":1,"plugins":[]}""",
+            """{"version":1,"plugins":{"a.b":null}}""",
+            """{"version":1,"plugins":{"a.b":[]}}""",
+            """{"version":1,"plugins":{"a.b":{"checkedAtUtc":"not a date","outcome":"newer"}}}""",
+            """{"version":1,"plugins":{"a.b":{"checkedAtUtc":"2026-12-13T00:00:00+00:00","outcome":5}}}""",
+            """{"version":1,"plugins":{"a.b":{"outcome":"newer"}}}""", // no time
+            """{"version":1,"plugins":{"a.b":{"checkedAtUtc":"2026-12-13T00:00:00+00:00","outcome":"surprise"}}}""", // not one of the six
+        ],
         ["dismissals"] = [
             """{"dismissed":null}""",
             """{"dismissed":[null,"a"]}""",
@@ -221,6 +231,19 @@ public sealed class StoreWrongShapeTests : IDisposable
                 File.WriteAllText(P("icons.json"), shape);
                 var cache = new GameIconCache(new NoApi(), P("icons.json"));
                 Assert.Null(cache.TryGet(1));
+                break;
+            }
+            case "plugin-updates":
+            {
+                File.WriteAllText(P("pu.json"), shape);
+                using var s = new ROROROblox.Core.Plugins.PluginUpdateStore(P("pu.json"));
+                Assert.Empty(await s.ReadAsync());
+                await s.SaveRowAsync("a.b", new ROROROblox.Core.Plugins.PluginUpdateRow
+                {
+                    CheckedAtUtc = DateTimeOffset.UtcNow,
+                    Outcome = ROROROblox.Core.Plugins.PluginUpdateStore.Current,
+                });
+                Assert.Single(await s.ReadAsync());
                 break;
             }
             case "dismissals":

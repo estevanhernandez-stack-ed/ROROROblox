@@ -1,5 +1,8 @@
 using System.IO;
+using System.Net;
 using System.Net.Http;
+using System.Security.Cryptography;
+using System.Text;
 using ROROROblox.App.Distribution;
 using ROROROblox.App.Plugins;
 using ROROROblox.App.Plugins.Adapters;
@@ -178,6 +181,50 @@ public class PluginsViewModelLaunchConsentTests : IDisposable
 
         var line = log.Snapshot().Single(l => l.Contains("autostart"));
         Assert.Contains(PluginId, line);
+    }
+
+    [Fact]
+    public async Task Install_FromAnAddress_KeepsItInConsent_AndNeverLogsIt()
+    {
+        const string source = "https://example.test/plugin/?token=fake-secret-value";
+        const string freshJson = """{"schemaVersion":1,"id":"626labs.fresh","name":"Fresh Plugin","version":"0.1.0","contractVersion":"1.0","publisher":"626 Labs","description":"x","capabilities":["host.events.account-launched"]}""";
+        using var ms = new MemoryStream();
+        using (var archive = new System.IO.Compression.ZipArchive(ms, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+        {
+            var entry = archive.CreateEntry("manifest.json");
+            using var writer = new StreamWriter(entry.Open(), Encoding.UTF8);
+            writer.Write(freshJson);
+        }
+        var zip = ms.ToArray();
+        var sha = Convert.ToHexString(SHA256.HashData(zip)).ToLowerInvariant();
+        var http = new StubHttpHandler();
+        http.EnqueueResponse(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(freshJson) });
+        http.EnqueueResponse(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(sha) });
+        http.EnqueueResponse(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(zip) });
+        var installerLog = new CapturingLogger<PluginInstaller>();
+        var installer = new PluginInstaller(new HttpClient(http), _pluginsRoot,
+            (_, _) => Task.CompletedTask, new Version(1, 8, 0, 0), installerLog);
+        var vmLog = new CapturingLogger<PluginsViewModel>();
+        var vm = new PluginsViewModel(_registry, _adapter, _consentStore, installer, _supervisor,
+            manifest => Task.FromResult<IReadOnlyList<string>?>(manifest.Capabilities.ToList()),
+            new FakeDistributionMode(isPackaged: false),
+            new PluginCatalogClient(_ => Task.FromResult("[]")),
+            new Version(1, 8, 0, 0),
+            vmLog);
+        await vm.LoadAsync();
+
+        vm.InstallUrlInput = source;
+        await vm.InstallAsync();
+
+        // Kept as the installer used it: the trailing slash is added after the query string, as the installer does.
+        var record = (await new ConsentStore(Path.Combine(_tempRoot, "consent.dat")).ListAsync())
+            .Single(r => r.PluginId == "626labs.fresh");
+        Assert.Equal(source + "/", record.InstallSource);
+        foreach (var line in installerLog.Snapshot().Concat(vmLog.Snapshot()))
+        {
+            Assert.DoesNotContain("example.test", line, StringComparison.Ordinal);
+            Assert.DoesNotContain("fake-secret-value", line, StringComparison.Ordinal);
+        }
     }
 
     private sealed class FakeStarter : IPluginProcessStarter

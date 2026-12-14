@@ -49,6 +49,7 @@ public static class RpcMethodCapabilityMap
         ["SubscribeThemeChanged"] = null,        // free stream -- see above
         ["RequestLaunch"] = PluginCapability.HostCommandsRequestLaunch,
         ["RequestLaunchTarget"] = PluginCapability.HostCommandsLaunchTarget,
+        ["RequestInstall"] = PluginCapability.HostCommandsRequestInstall,
         ["GetCurrentServer"] = PluginCapability.HostQueriesCurrentServer,
         ["GetAccountActivity"] = PluginCapability.HostQueriesAccountActivity,
         ["GetAccounts"] = PluginCapability.HostQueriesAccounts,

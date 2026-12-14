@@ -10,6 +10,7 @@ using ROROROblox.App.Tray;
 using ROROROblox.App.Updates;
 using ROROROblox.Core;
 using ROROROblox.Core.KnownIssues;
+using ROROROblox.Core.Plugins;
 using ROROROblox.Core.StreamerMode;
 using ROROROblox.Core.Theming;
 
@@ -38,7 +39,7 @@ public class AppDataRootPathPinTests
         [Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ROROROblox", .. parts]);
 
     /// <summary>
-    /// The one table of the eighteen sites that expose their path: name, how to resolve it, and the
+    /// The one table of the nineteen sites that expose their path: name, how to resolve it, and the
     /// parts under the data folder it must equal. <see cref="AccessibleSites"/> (the default-path pins)
     /// and <c>AppDataRootOverrideTests</c> (the same sites under an override) both read it, so the two
     /// cannot drift apart: a site added or renamed here is checked both ways.
@@ -63,6 +64,7 @@ public class AppDataRootPathPinTests
         Row("AppSettings.DefaultPath", () => AppSettings.DefaultPath(), "settings.json");
         Row("FavoriteGameStore.DefaultPath", () => FavoriteGameStore.DefaultPath(), "favorites.json");
         Row("KnownIssuesDismissals.DefaultPath", () => KnownIssuesDismissals.DefaultPath, "known-issues-dismissed.json");
+        Row("PluginUpdateStore.DefaultPath", () => PluginUpdateStore.DefaultPath(), "plugin-updates.json");
         Row("KnownIssuesFeed (default cache directory)", KnownIssuesFeedCacheDirectory);
         Row("GameIconCache.DefaultPath", () => GameIconCache.DefaultPath(), "game-icons.json");
         Row("PrivateServerStore.DefaultPath", () => PrivateServerStore.DefaultPath(), "private-servers.json");

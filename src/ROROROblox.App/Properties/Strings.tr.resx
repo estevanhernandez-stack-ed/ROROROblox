@@ -75,6 +75,9 @@
   <data name="ConsentSheet_InstallPlugin" xml:space="preserve">
     <value>Eklenti yükle</value>
   </data>
+  <data name="ConsentSheet_NewInThisVersion" xml:space="preserve">
+    <value>Bu sürümde yeni</value>
+  </data>
   <data name="ConsentSheet_ThisPluginAsksFor" xml:space="preserve">
     <value>BU EKLENTİ ŞUNLARI İSTİYOR</value>
   </data>
@@ -722,6 +725,9 @@
   </data>
   <data name="PluginsPage_Autostart" xml:space="preserve">
     <value>Otomatik başlat</value>
+  </data>
+  <data name="PluginsPage_CheckForUpdates" xml:space="preserve">
+    <value>Güncellemeleri denetle</value>
   </data>
   <data name="PluginsPage_EachPluginRunsInIts" xml:space="preserve">
     <value>Her eklenti kendi işleminde çalışır ve yalnızca izin verdiğin şeyleri görür.</value>
@@ -3192,6 +3198,9 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
   <data name="Plugin_Cap_RequestLaunch" xml:space="preserve">
     <value>Eklentinin RoRoRo'dan bir Roblox hesabını başlatmasını istemesine izin ver.</value>
   </data>
+  <data name="Plugin_Cap_RequestInstall" xml:space="preserve">
+    <value>RoRoRo'dan başka eklentileri yüklemesini istemek. RoRoRo her biri için kendi onay penceresini gösterir ve sen tıklamadan hiçbir şey yüklenmez.</value>
+  </data>
   <data name="Plugin_Cap_LaunchTarget" xml:space="preserve">
     <value>Eklentinin hesaplarından birini, seçtiği bir Roblox sunucusunda başlatmasına izin ver: bir bağlantı, bir arkadaş ya da belirli bir sunucu üzerinden.</value>
   </data>
@@ -3246,6 +3255,9 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
   <data name="Plugin_Consent_HostEnforced" xml:space="preserve">
     <value>RoRoRo bunu her çağrıda uygular.</value>
   </data>
+  <data name="Plugin_Consent_RequestedBy" xml:space="preserve">
+    <value>İsteyen: {0}</value>
+  </data>
   <data name="Plugin_Consent_SystemLocal" xml:space="preserve">
     <value>Makinende çalışır -- RoRoRo bunu izole edemez.</value>
   </data>
@@ -3275,6 +3287,12 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
   </data>
   <data name="Plugin_UpdateFailed" xml:space="preserve">
     <value>Güncelleme başarısız: {0}</value>
+  </data>
+  <data name="Plugin_UpToDate" xml:space="preserve">
+    <value>{0} güncel.</value>
+  </data>
+  <data name="Plugin_UpdateCancelled" xml:space="preserve">
+    <value>Güncelleme iptal edildi. {0} değişmedi.</value>
   </data>
   <data name="Plugin_AutostartEnabled" xml:space="preserve">
     <value>{0} için otomatik başlat açıldı.</value>
@@ -3700,7 +3718,7 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
     <value>Başlarken çöktü (kod {0}).</value>
   </data>
   <data name="Plugin_Health_ClosedAtStartup" xml:space="preserve">
-    <value>Başladıktan hemen sonra kendi kendine kapandı.</value>
+    <value>Başladıktan hemen sonra kendi kendine kapandı. Başka bir kopyası zaten çalışıyor olabilir.</value>
   </data>
   <data name="Plugin_Health_Crashed" xml:space="preserve">
     <value>Çöktü (kod {0}).</value>
@@ -3708,11 +3726,14 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
   <data name="Plugin_Health_Stopped" xml:space="preserve">
     <value>Durdu.</value>
   </data>
+  <data name="Plugin_ClosedAtStartupBanner" xml:space="preserve">
+    <value>{0} başladıktan hemen sonra kendi kendine kapandı. Başka bir kopyası zaten çalışıyor olabilir. Onu kapat, sonra satırındaki Başlat'a bas.</value>
+  </data>
   <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
-    <value>{0} bu PC'de başlatılamıyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder.</value>
+    <value>{0} bu PC'de başlatılamıyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder. Başlat, listedeki satırında.</value>
   </data>
   <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
-    <value>{0} başlarken sürekli duruyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder.</value>
+    <value>{0} başlarken sürekli duruyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder. Başlat, listedeki satırında.</value>
   </data>
   <data name="Library_Box_Placeholder" xml:space="preserve">
     <value>Oyunlarında ara ya da bir Roblox bağlantısı yapıştır</value>
@@ -3950,6 +3971,33 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
   </data>
   <data name="RobloxLine_More_Name_many" xml:space="preserve">
     <value>{0} Roblox bildirimi daha</value>
+  </data>
+  <data name="SettingsPage_CheckPluginUpdates" xml:space="preserve">
+    <value>Yüklü eklentileri güncellemeler için denetle.</value>
+  </data>
+  <data name="SettingsPage_CheckPluginUpdates_Description" xml:space="preserve">
+    <value>RoRoRo yaklaşık günde bir kez, yüklü her eklentinin manifestosunu onu yüklediğin bağlantıdan okuyup daha yeni bir sürüm çıkıp çıkmadığına bakar. Güncelle'ye tıklamadan hiçbir şey indirilmez ya da yüklenmez.</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_one" xml:space="preserve">
+    <value>Eklenti güncellemesi</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_other" xml:space="preserve">
+    <value>{0} eklenti güncellemesi</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_few" xml:space="preserve">
+    <value>{0} eklenti güncellemesi</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_many" xml:space="preserve">
+    <value>{0} eklenti güncellemesi</value>
+  </data>
+  <data name="MainWindow_PluginUpdateTooltipLine" xml:space="preserve">
+    <value>{0} {1} çıktı. Sende {2} var.</value>
+  </data>
+  <data name="Plugin_NeedsNewerRororo" xml:space="preserve">
+    <value>{0} çıktı ve RoRoRo {1} veya daha yenisini gerektiriyor.</value>
+  </data>
+  <data name="Plugin_NoUpdateAddress" xml:space="preserve">
+    <value>Henüz güncelleme adresi yok. Bir kez daha bağlantısından yükle, RoRoRo güncellemeleri sana haber versin.</value>
   </data>
   <data name="SettingsPage_RobloxFeeds" xml:space="preserve">
     <value>Roblox durumunu ve oyun etkinliğini göster.</value>

@@ -256,6 +256,22 @@
                                            Text="{loc:Loc SettingsPage_AutoResetRobloxSignIn_Description}" />
                             </StackPanel>
 
+                            <!-- 1.45 - the daily re-read of an installed plugin's manifest. On by default; a label alone. -->
+                            <StackPanel x:Name="CheckPluginUpdatesPanel" Margin="0,14,0,0">
+                                <CheckBox x:Name="CheckPluginUpdatesToggle"
+                                          Foreground="{DynamicResource WhiteBrush}"
+                                          FontSize="{DynamicResource HeadingFontSize}"
+                                          FontWeight="SemiBold"
+                                          Checked="OnCheckPluginUpdatesToggle" Unchecked="OnCheckPluginUpdatesToggle">
+                                    <TextBlock Text="{loc:Loc SettingsPage_CheckPluginUpdates}" TextWrapping="Wrap" />
+                                </CheckBox>
+                                <TextBlock FontSize="{DynamicResource BodyFontSize}"
+                                           Foreground="{DynamicResource MutedTextBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="22,4,0,0"
+                                           Text="{loc:Loc SettingsPage_CheckPluginUpdates_Description}" />
+                            </StackPanel>
+
                             <!-- F-111 / F-109. Stop now asks the client to close the way its own X does,
                                  then waits ten seconds before forcing. An in-game Roblox answers by
                                  raising its own confirm INSIDE the game, which RoRoRo cannot see or

@@ -75,6 +75,9 @@
   <data name="ConsentSheet_InstallPlugin" xml:space="preserve">
     <value>Instal plugin</value>
   </data>
+  <data name="ConsentSheet_NewInThisVersion" xml:space="preserve">
+    <value>Baru di versi ini</value>
+  </data>
   <data name="ConsentSheet_ThisPluginAsksFor" xml:space="preserve">
     <value>PLUGIN INI MEMINTA</value>
   </data>
@@ -722,6 +725,9 @@
   </data>
   <data name="PluginsPage_Autostart" xml:space="preserve">
     <value>Mulai otomatis</value>
+  </data>
+  <data name="PluginsPage_CheckForUpdates" xml:space="preserve">
+    <value>Periksa pembaruan</value>
   </data>
   <data name="PluginsPage_EachPluginRunsInIts" xml:space="preserve">
     <value>Setiap plugin berjalan di prosesnya sendiri dan hanya melihat apa yang kamu izinkan.</value>
@@ -3192,6 +3198,9 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
   <data name="Plugin_Cap_RequestLaunch" xml:space="preserve">
     <value>Izinkan plugin meminta RoRoRo meluncurkan akun Roblox.</value>
   </data>
+  <data name="Plugin_Cap_RequestInstall" xml:space="preserve">
+    <value>Meminta RoRoRo menginstal plugin lain. RoRoRo menampilkan lembar persetujuannya sendiri untuk setiap plugin, dan tidak ada yang terinstal tanpa kliknmu.</value>
+  </data>
   <data name="Plugin_Cap_LaunchTarget" xml:space="preserve">
     <value>Izinkan plugin meluncurkan salah satu akunmu ke server Roblox pilihannya, lewat tautan, teman, atau satu server tertentu.</value>
   </data>
@@ -3246,6 +3255,9 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
   <data name="Plugin_Consent_HostEnforced" xml:space="preserve">
     <value>RoRoRo memberlakukan ini di setiap panggilan.</value>
   </data>
+  <data name="Plugin_Consent_RequestedBy" xml:space="preserve">
+    <value>Diminta oleh {0}</value>
+  </data>
   <data name="Plugin_Consent_SystemLocal" xml:space="preserve">
     <value>Berjalan di komputermu -- RoRoRo tidak bisa mengisolasinya.</value>
   </data>
@@ -3275,6 +3287,12 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
   </data>
   <data name="Plugin_UpdateFailed" xml:space="preserve">
     <value>Pembaruan gagal: {0}</value>
+  </data>
+  <data name="Plugin_UpToDate" xml:space="preserve">
+    <value>{0} sudah versi terbaru.</value>
+  </data>
+  <data name="Plugin_UpdateCancelled" xml:space="preserve">
+    <value>Pembaruan dibatalkan. {0} tidak berubah.</value>
   </data>
   <data name="Plugin_AutostartEnabled" xml:space="preserve">
     <value>Mulai otomatis diaktifkan untuk {0}.</value>
@@ -3700,7 +3718,7 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
     <value>Crash saat dimulai (kode {0}).</value>
   </data>
   <data name="Plugin_Health_ClosedAtStartup" xml:space="preserve">
-    <value>Tertutup sendiri tepat setelah dimulai.</value>
+    <value>Tertutup sendiri tepat setelah dimulai. Salinan lain mungkin sudah berjalan.</value>
   </data>
   <data name="Plugin_Health_Crashed" xml:space="preserve">
     <value>Crash (kode {0}).</value>
@@ -3708,11 +3726,14 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
   <data name="Plugin_Health_Stopped" xml:space="preserve">
     <value>Berhenti.</value>
   </data>
+  <data name="Plugin_ClosedAtStartupBanner" xml:space="preserve">
+    <value>{0} tertutup sendiri tepat setelah dimulai. Salinan lain mungkin sudah berjalan. Tutup salinan itu, lalu tekan Luncurkan di barisnya.</value>
+  </data>
   <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
-    <value>{0} tidak bisa berjalan di PC ini. Memulai ulang tidak akan memperbaikinya: kirim log RoRoRo-mu ke 626 Labs.</value>
+    <value>{0} tidak bisa berjalan di PC ini. Memulai ulang tidak akan memperbaikinya: kirim log RoRoRo-mu ke 626 Labs. Tombol Luncurkan ada di barisnya dalam daftar.</value>
   </data>
   <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
-    <value>{0} terus berhenti saat dimulai. Memulai ulang tidak akan memperbaikinya: kirim log RoRoRo-mu ke 626 Labs.</value>
+    <value>{0} terus berhenti saat dimulai. Memulai ulang tidak akan memperbaikinya: kirim log RoRoRo-mu ke 626 Labs. Tombol Luncurkan ada di barisnya dalam daftar.</value>
   </data>
   <data name="Library_Box_Placeholder" xml:space="preserve">
     <value>Cari game-mu atau tempel tautan Roblox</value>
@@ -3950,6 +3971,33 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
   </data>
   <data name="RobloxLine_More_Name_many" xml:space="preserve">
     <value>{0} pemberitahuan Roblox lagi</value>
+  </data>
+  <data name="SettingsPage_CheckPluginUpdates" xml:space="preserve">
+    <value>Periksa pembaruan untuk plugin yang terpasang.</value>
+  </data>
+  <data name="SettingsPage_CheckPluginUpdates_Description" xml:space="preserve">
+    <value>Kira-kira sekali sehari, RoRoRo membaca manifes setiap plugin yang terpasang dari tautan tempat kamu memasangnya, untuk melihat apakah ada versi yang lebih baru. Tidak ada yang diunduh atau dipasang sampai kamu klik Perbarui.</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_one" xml:space="preserve">
+    <value>Pembaruan plugin</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_other" xml:space="preserve">
+    <value>{0} pembaruan plugin</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_few" xml:space="preserve">
+    <value>{0} pembaruan plugin</value>
+  </data>
+  <data name="MainWindow_PluginUpdate_many" xml:space="preserve">
+    <value>{0} pembaruan plugin</value>
+  </data>
+  <data name="MainWindow_PluginUpdateTooltipLine" xml:space="preserve">
+    <value>{0} {1} sudah rilis. Kamu memakai {2}.</value>
+  </data>
+  <data name="Plugin_NeedsNewerRororo" xml:space="preserve">
+    <value>{0} sudah rilis dan butuh RoRoRo {1} atau yang lebih baru.</value>
+  </data>
+  <data name="Plugin_NoUpdateAddress" xml:space="preserve">
+    <value>Belum ada alamat pembaruan. Pasang sekali lagi dari tautannya, lalu RoRoRo akan memberi tahu kamu soal pembaruan.</value>
   </data>
   <data name="SettingsPage_RobloxFeeds" xml:space="preserve">
     <value>Tampilkan status Roblox dan aktivitas game.</value>
