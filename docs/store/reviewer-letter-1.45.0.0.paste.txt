@@ -17,6 +17,10 @@ user clicks Update, and the update shows the same consent sheet as an
 install, before any file is replaced. A switch in Settings turns the daily
 read off.
 
+A plugin the user has installed and granted the right to can ask the app
+to install another plugin by its link; the app then shows its own consent
+sheet for that plugin, and nothing installs without the user's click.
+
 Unchanged: the Store edition ships no plugin catalog and no discovery
 surface. It never reads a curated list from a server and never contacts an
 address the user did not paste. Plugins are separate programs the user
@@ -26,8 +30,6 @@ out-of-process, and limited to the capabilities the user grants.
 To see it: Plugins > paste a plugin's link > Install. The daily read needs a
 newer release at that link to show anything; the manifest request is visible
 in any network trace as a GET of manifest.json from the pasted address.
-
-[ITEM 14: RequestInstall sentence]
 
 RoRoRo is a launcher that runs several Roblox clients side by side, each
 signed in as a different account the user saved. This is v1.45.0.0.
