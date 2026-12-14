@@ -94,5 +94,5 @@ Rulings on #362 that this run inherits:
 - The library plugin reads the catalog from the GitHub release (`releases/latest/download/plugins-catalog.json`). The host reads no catalog for it.
 
 Still open:
-- **7. What else rides 1.45.** Main holds unreleased work since 1.44 (#357, the store-damage set-aside, with a new file row in `docs/PRIVACY.md`; #347; the smoke lanes) and PR #360 is open. Either they ride 1.45, or they ship first as a 1.44.x so the reviewer letter for 1.45 is about plugins only. The owner's call.
+- **7. What else rides 1.45: answered.** The owner, 2026-12-13 8:13 PM: "ride along". Main's unreleased work since 1.44 (#357 the store-damage set-aside, #347, the smoke lanes) and PR #360 once merged ship in 1.45 with Now 3 and RequestInstall. No 1.44.x first. The reviewer letter therefore covers more than plugins: the plugin paragraph stays first, and the rest follows it.
 - The library plugin's own repo, name and spec are not part of this run. It ships after 1.45 is live.
