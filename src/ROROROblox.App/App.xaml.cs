@@ -2000,7 +2000,9 @@ public partial class App : Application
             _services.GetRequiredService<ROROROblox.App.Distribution.IDistributionMode>(),
             catalogClient,
             typeof(App).Assembly.GetName().Version ?? new Version(0, 0, 0, 0),
-            _services.GetRequiredService<ILogger<ROROROblox.App.Plugins.PluginsViewModel>>());
+            _services.GetRequiredService<ILogger<ROROROblox.App.Plugins.PluginsViewModel>>(),
+            (manifest, prefill) => ROROROblox.App.Plugins.ConsentSheet.ShowAndAwaitDecisionAsync(
+                (Window?)_shell ?? Current.MainWindow, manifest, prefill));
         return new Plugins.PluginsPage(vm);
     }
 
@@ -3547,6 +3549,9 @@ public partial class App : Application
             {
                 _log?.LogWarning(ex, "Orphan sweep failed; continuing to autostart.");
             }
+
+            // An update that was cut short leaves <id>.incoming or <id>.previous beside the plugin.
+            registry.CleanUpdateLeftovers();
 
             var plugins = await registry.ScanAsync().ConfigureAwait(false);
             var autostartCount = plugins.Count(p => p.Consent.AutostartEnabled);

@@ -75,6 +75,9 @@
   <data name="ConsentSheet_InstallPlugin" xml:space="preserve">
     <value>Eklenti yükle</value>
   </data>
+  <data name="ConsentSheet_NewInThisVersion" xml:space="preserve">
+    <value>Bu sürümde yeni</value>
+  </data>
   <data name="ConsentSheet_ThisPluginAsksFor" xml:space="preserve">
     <value>BU EKLENTİ ŞUNLARI İSTİYOR</value>
   </data>
@@ -3275,6 +3278,12 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
   </data>
   <data name="Plugin_UpdateFailed" xml:space="preserve">
     <value>Güncelleme başarısız: {0}</value>
+  </data>
+  <data name="Plugin_UpToDate" xml:space="preserve">
+    <value>{0} güncel.</value>
+  </data>
+  <data name="Plugin_UpdateCancelled" xml:space="preserve">
+    <value>Güncelleme iptal edildi. {0} değişmedi.</value>
   </data>
   <data name="Plugin_AutostartEnabled" xml:space="preserve">
     <value>{0} için otomatik başlat açıldı.</value>

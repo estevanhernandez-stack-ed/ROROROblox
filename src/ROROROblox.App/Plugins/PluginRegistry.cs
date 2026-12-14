@@ -33,6 +33,11 @@ public sealed class PluginRegistry
         var plugins = new List<InstalledPlugin>();
         foreach (var dir in Directory.EnumerateDirectories(_pluginsRoot))
         {
+            // The siblings an update works in. Never a plugin of their own.
+            if (IsUpdateSibling(dir))
+            {
+                continue;
+            }
             var manifestPath = Path.Combine(dir, "manifest.json");
             if (!File.Exists(manifestPath))
             {
@@ -64,5 +69,56 @@ public sealed class PluginRegistry
             }
         }
         return plugins;
+    }
+
+    private static bool IsUpdateSibling(string dir)
+    {
+        var name = Path.GetFileName(dir);
+        return name.EndsWith(PluginInstaller.IncomingSuffix, StringComparison.OrdinalIgnoreCase)
+            || name.EndsWith(PluginInstaller.PreviousSuffix, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Startup clean-up of what an interrupted update left behind: every <c>.incoming</c> folder is
+    /// deleted. A <c>.previous</c> folder is deleted too, except when its plugin's own folder is gone:
+    /// that is a crash between the two renames, and the old version is renamed back instead of lost.
+    /// Returns how many folders it dealt with. Never throws.
+    /// </summary>
+    public int CleanUpdateLeftovers()
+    {
+        var handled = 0;
+        try
+        {
+            if (!Directory.Exists(_pluginsRoot)) return 0;
+            foreach (var dir in Directory.EnumerateDirectories(_pluginsRoot).ToList())
+            {
+                if (!IsUpdateSibling(dir)) continue;
+                try
+                {
+                    var isPrevious = dir.EndsWith(PluginInstaller.PreviousSuffix, StringComparison.OrdinalIgnoreCase);
+                    if (isPrevious)
+                    {
+                        var home = dir[..^PluginInstaller.PreviousSuffix.Length];
+                        if (!Directory.Exists(home))
+                        {
+                            Directory.Move(dir, home);
+                            handled++;
+                            continue;
+                        }
+                    }
+                    Directory.Delete(dir, recursive: true);
+                    handled++;
+                }
+                catch
+                {
+                    // Locked or unreadable: leave it for the next start.
+                }
+            }
+        }
+        catch
+        {
+            // A broken plugins folder must never break startup.
+        }
+        return handled;
     }
 }

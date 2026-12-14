@@ -75,6 +75,9 @@
   <data name="ConsentSheet_InstallPlugin" xml:space="preserve">
     <value>Instal plugin</value>
   </data>
+  <data name="ConsentSheet_NewInThisVersion" xml:space="preserve">
+    <value>Baru di versi ini</value>
+  </data>
   <data name="ConsentSheet_ThisPluginAsksFor" xml:space="preserve">
     <value>PLUGIN INI MEMINTA</value>
   </data>
@@ -3275,6 +3278,12 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
   </data>
   <data name="Plugin_UpdateFailed" xml:space="preserve">
     <value>Pembaruan gagal: {0}</value>
+  </data>
+  <data name="Plugin_UpToDate" xml:space="preserve">
+    <value>{0} sudah versi terbaru.</value>
+  </data>
+  <data name="Plugin_UpdateCancelled" xml:space="preserve">
+    <value>Pembaruan dibatalkan. {0} tidak berubah.</value>
   </data>
   <data name="Plugin_AutostartEnabled" xml:space="preserve">
     <value>Mulai otomatis diaktifkan untuk {0}.</value>

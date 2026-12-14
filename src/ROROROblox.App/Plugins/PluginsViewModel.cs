@@ -34,6 +34,7 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
     private readonly PluginInstaller _installer;
     private readonly PluginProcessSupervisor _supervisor;
     private readonly Func<PluginManifest, Task<IReadOnlyList<string>?>> _showConsentSheet;
+    private readonly Func<PluginManifest, ConsentPrefill, Task<IReadOnlyList<string>?>>? _showUpdateConsentSheet;
     private readonly ILogger<PluginsViewModel> _log;
     private readonly IDistributionMode _distributionMode;
     private readonly PluginCatalogClient _catalogClient;
@@ -55,8 +56,10 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
         IDistributionMode distributionMode,
         PluginCatalogClient catalogClient,
         Version hostVersion,
-        ILogger<PluginsViewModel>? log = null)
+        ILogger<PluginsViewModel>? log = null,
+        Func<PluginManifest, ConsentPrefill, Task<IReadOnlyList<string>?>>? showUpdateConsentSheet = null)
     {
+        _showUpdateConsentSheet = showUpdateConsentSheet;
         _registry = registry ?? throw new ArgumentNullException(nameof(registry));
         _registryAdapter = registryAdapter ?? throw new ArgumentNullException(nameof(registryAdapter));
         _consentStore = consentStore ?? throw new ArgumentNullException(nameof(consentStore));
@@ -275,25 +278,80 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
-    private async Task UpdatePluginAsync(PluginRow? row)
+    /// <summary>
+    /// An update asks first and replaces second (design section 5). The new version's consent sheet
+    /// shows before anything is downloaded or touched; Cancel ends there with the installed version
+    /// untouched and still running. Any failure before the swap leaves the installed folder as it was.
+    /// </summary>
+    internal async Task UpdatePluginAsync(PluginRow? row)
     {
-        if (row?.UpdateInstallUrl is not { } url) return;
-        var wasRunning = _supervisor.RunningPids.ContainsKey(row.Plugin.Manifest.Id);
+        if (row is null) return;
+        var pluginId = row.Plugin.Manifest.Id;
+        var record = (await _consentStore.ListAsync().ConfigureAwait(true))
+            .FirstOrDefault(r => r.PluginId == pluginId);
+        // The address the install used. A plugin installed before the address was kept has none; the
+        // catalog's address (the row the user clicked) stands in until the next update stores it.
+        var address = record?.InstallSource ?? row.UpdateInstallUrl;
+        if (string.IsNullOrWhiteSpace(address)) return;
+
+        var wasRunning = _supervisor.RunningPids.ContainsKey(pluginId);
         IsBusy = true;
         StatusBanner = null;
         try
         {
-            // The installer stops any running instance out of the plugin's dir before re-extracting,
-            // then unpacks the new version. Same SHA-verified path as a fresh install.
-            var updated = await _installer.InstallAsync(url, Array.Empty<string>()).ConfigureAwait(true);
-            _log.LogInformation("Plugin {PluginId} updated to v{Version}.", updated.Manifest.Id, updated.Manifest.Version);
+            // 1. Read the manifest at the stored address. Nothing else is fetched yet.
+            address = PluginInstaller.NormalizeAddress(address);
+            var manifest = await _installer.ReadManifestAsync(address).ConfigureAwait(true);
+            if (!string.Equals(manifest.Id, pluginId, StringComparison.Ordinal))
+            {
+                throw new PluginInstallerException(
+                    "The address now names a different plugin, so nothing was changed.");
+            }
+            _installer.EnsureHostCanRun(manifest);
+            if (!IsNewer(manifest.Version, row.Plugin.Manifest.Version))
+            {
+                _log.LogInformation(
+                    "Plugin update: {PluginId} v{Installed} is current; the address offers v{Offered}.",
+                    pluginId, row.Plugin.Manifest.Version, manifest.Version);
+                StatusBanner = Loc.Format("Plugin_UpToDate", row.Name);
+                return;
+            }
+
+            // 2. Consent for the new manifest, before any download. What the installed version was
+            // granted arrives ticked; what the new version adds arrives unticked and marked.
+            var prefill = new ConsentPrefill(
+                row.Plugin.Manifest.Capabilities.ToHashSet(StringComparer.Ordinal),
+                (record?.GrantedCapabilities ?? row.Plugin.Consent.GrantedCapabilities).ToHashSet(StringComparer.Ordinal));
+            var granted = _showUpdateConsentSheet is not null
+                ? await _showUpdateConsentSheet(manifest, prefill).ConfigureAwait(true)
+                : await _showConsentSheet(manifest).ConfigureAwait(true);
+            if (granted is null)
+            {
+                _log.LogInformation(
+                    "Plugin consent: sheet cancelled for {PluginId} v{Version} during update; installed v{Installed} untouched.",
+                    pluginId, manifest.Version, row.Plugin.Manifest.Version);
+                StatusBanner = Loc.Format("Plugin_UpdateCancelled", row.Name);
+                return;
+            }
+
+            // 3-5. Download and verify, unpack beside, stop and swap.
+            var updated = await _installer.InstallManifestAsync(address, manifest).ConfigureAwait(true);
+
+            // 6. Consent holds the grant from step 2, and the address is kept.
+            _log.LogInformation(
+                "Plugin consent: granted {GrantedCount}/{DeclaredCount} capabilities to {PluginId} v{Version} at update: [{Granted}].",
+                granted.Count, updated.Manifest.Capabilities.Count, pluginId, updated.Manifest.Version,
+                string.Join(", ", granted));
+            await _consentStore.GrantAsync(pluginId, granted, updated.Consent.InstallSource).ConfigureAwait(true);
+            _log.LogInformation("Plugin {PluginId} updated to v{Version}.", pluginId, updated.Manifest.Version);
             _registryAdapter.Refresh();
             await LoadAsync().ConfigureAwait(true);
+
+            // 7. Start it again, only if it was running before.
             var stillUp = true;
             if (wasRunning)
             {
-                // Relaunch on the new version, only if it was running before.
-                var newRow = Plugins.FirstOrDefault(p => p.Plugin.Manifest.Id == updated.Manifest.Id);
+                var newRow = Plugins.FirstOrDefault(p => p.Plugin.Manifest.Id == pluginId);
                 stillUp = StartRow(newRow, updated, PluginLaunchReason.Update);
             }
             if (stillUp)
@@ -303,13 +361,39 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
         }
         catch (Exception ex)
         {
-            _log.LogWarning("Plugin update failed (url input): {ExceptionType}.", ex.GetType().Name);
+            // The installed version is still in place (a failed swap puts it back). If the stop hook
+            // ended it before the failure, start it again.
+            try
+            {
+                if (wasRunning && !_supervisor.RunningPids.ContainsKey(pluginId))
+                {
+                    var oldRow = Plugins.FirstOrDefault(p => p.Plugin.Manifest.Id == pluginId) ?? row;
+                    StartRow(oldRow, oldRow.Plugin, PluginLaunchReason.Restart);
+                }
+            }
+            catch (Exception restartEx)
+            {
+                _log.LogWarning(restartEx, "Plugin {PluginId} could not be started again after a failed update.", pluginId);
+            }
+            var safeReason = System.Text.RegularExpressions.Regex.Replace(
+                ex.Message, @"https?://\S+", "<url>");
+            _log.LogWarning("Plugin update failed: {ExceptionType}: {Reason}; installed version kept.",
+                ex.GetType().Name, safeReason);
             StatusBanner = Loc.Format("Plugin_UpdateFailed", ex.Message);
         }
         finally
         {
             IsBusy = false;
         }
+    }
+
+    private static bool IsNewer(string offered, string installed)
+    {
+        if (MarketplacePlan.TryParseVersion(offered, out var o) && MarketplacePlan.TryParseVersion(installed, out var i))
+        {
+            return o > i;
+        }
+        return !string.Equals(offered, installed, StringComparison.Ordinal);
     }
 
     private async Task InstallFromCatalogAsync(AvailablePluginRow? row)

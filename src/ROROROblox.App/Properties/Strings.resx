@@ -96,6 +96,10 @@
     <value>Install plugin</value>
     <comment>src/ROROROblox.App/Plugins/ConsentSheet.xaml:1 xaml-text</comment>
   </data>
+  <data name="ConsentSheet_NewInThisVersion" xml:space="preserve">
+    <value>New in this version</value>
+    <comment>Mark on a consent-sheet capability row that the installed version did not declare; shown when an update asks first.</comment>
+  </data>
   <data name="ConsentSheet_ThisPluginAsksFor" xml:space="preserve">
     <value>THIS PLUGIN ASKS FOR</value>
     <comment>src/ROROROblox.App/Plugins/ConsentSheet.xaml:110 xaml-text</comment>
@@ -2871,6 +2875,8 @@ Alerts will arrive in that server — on your phone too, as long as Discord is i
   <data name="Plugin_InstallFailed" xml:space="preserve"><value>Install failed: {0}</value><comment>Plugins-window status banner; {0}=error message (localized Phase D step 3 batch 13)</comment></data>
   <data name="Plugin_Updated" xml:space="preserve"><value>{0} updated to {1}.</value><comment>Plugins-window status banner; {0}=plugin name, {1}=version (localized Phase D step 3 batch 13)</comment></data>
   <data name="Plugin_UpdateFailed" xml:space="preserve"><value>Update failed: {0}</value><comment>Plugins-window status banner; {0}=error message (localized Phase D step 3 batch 13)</comment></data>
+  <data name="Plugin_UpToDate" xml:space="preserve"><value>{0} is up to date.</value><comment>Plugins-window status banner when an update check finds nothing newer; {0}=plugin name</comment></data>
+  <data name="Plugin_UpdateCancelled" xml:space="preserve"><value>Update cancelled. {0} is unchanged.</value><comment>Plugins-window status banner when the update consent sheet is cancelled; {0}=plugin name</comment></data>
   <data name="Plugin_AutostartEnabled" xml:space="preserve"><value>Autostart enabled for {0}.</value><comment>Plugins-window status banner; {0}=plugin name (localized Phase D step 3 batch 13)</comment></data>
   <data name="Plugin_AutostartDisabled" xml:space="preserve"><value>Autostart disabled for {0}.</value><comment>Plugins-window status banner; {0}=plugin name (localized Phase D step 3 batch 13)</comment></data>
   <data name="Plugin_AutostartToggleFailed" xml:space="preserve"><value>Autostart toggle failed: {0}</value><comment>Plugins-window status banner; {0}=error message (localized Phase D step 3 batch 13)</comment></data>
