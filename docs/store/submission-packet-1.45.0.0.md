@@ -98,4 +98,20 @@ Filled in as the lanes run.
 
 ## 7. Verification
 
-Filled in as the checks run.
+### Translation verifier (cloud, raw URLs at `7d933960`, 2026-12-14)
+
+**UI strings:** the 16 new and 3 reworded strings in eight languages, 152 pairs, one language per
+call. 119 approve, 33 revise:
+
+- **27 overruled, rule 3** ("UI names stay English"). Each quotes the culture's shipped
+  `PluginsPage_Launch` or `PluginsPage_Update` label, which is right for a localized UI.
+- **3 taken:** es `Plugin_Cap_RequestInstall` "complementos" to "plugins" (every sibling
+  capability string says "plugin"); pl `Plugin_UpToDate` "aktualna" to "aktualny" (the 1.45 banner
+  treats the plugin name as masculine); id `Plugin_Cap_RequestInstall` typo "kliknmu" to "klikmu".
+  Fixed in `ui-<culture>.json` and regenerated with `gen-culture-resx.py`.
+- **3 overruled on the facts:** ru and pl `Plugin_NeedsNewerRororo` (the verifier read `{0}` as the
+  plugin name; it is the new version, per the key's comment); pl `Plugin_Cap_RequestInstall`
+  "wtyczek" (every Polish capability string uses "wtyczka").
+
+**What's new:** eight blocks, all "revise", every flag rule 3 on a quoted label that equals the
+culture's shipped `MainWindow_PluginUpdate_one` or `Tray_Quit` string. All overruled; no change.

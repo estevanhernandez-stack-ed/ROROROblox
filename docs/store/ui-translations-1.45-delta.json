@@ -14,7 +14,7 @@
     "id"
   ],
   "sourceCommit": "1.45-plugin-updates-delta",
-  "generatedUtc": "2026-12-14T15:32:56+00:00",
+  "generatedUtc": "2026-12-14T15:44:57+00:00",
   "sourceOfTruth": "src/ROROROblox.App/Properties/Strings.resx (en) + docs/store/translations/ui-<culture>.json — corrections are edits to the ui-<culture>.json, then re-run gen-culture-resx.py and this script",
   "fields": [
     {
@@ -54,9 +54,9 @@
         "ru": "Просить RoRoRo устанавливать другие плагины. RoRoRo показывает собственное окно согласия для каждого из них, и без вашего нажатия ничего не устанавливается.",
         "pt-br": "Pedir ao RoRoRo que instale outros plugins. O RoRoRo mostra a própria folha de consentimento de cada um, e nada é instalado sem o seu clique.",
         "pl": "Prosić RoRoRo o instalowanie innych wtyczek. RoRoRo pokazuje własne okno zgody dla każdej z nich i nic nie instaluje się bez twojego kliknięcia.",
-        "es": "Pedir a RoRoRo que instale otros complementos. RoRoRo te muestra su propia hoja de consentimiento para cada uno, y nada se instala sin tu clic.",
+        "es": "Pedir a RoRoRo que instale otros plugins. RoRoRo te muestra su propia hoja de consentimiento para cada uno, y nada se instala sin tu clic.",
         "tr": "RoRoRo'dan başka eklentileri yüklemesini istemek. RoRoRo her biri için kendi onay penceresini gösterir ve sen tıklamadan hiçbir şey yüklenmez.",
-        "id": "Meminta RoRoRo menginstal plugin lain. RoRoRo menampilkan lembar persetujuannya sendiri untuk setiap plugin, dan tidak ada yang terinstal tanpa kliknmu."
+        "id": "Meminta RoRoRo menginstal plugin lain. RoRoRo menampilkan lembar persetujuannya sendiri untuk setiap plugin, dan tidak ada yang terinstal tanpa klikmu."
       }
     },
     {
@@ -81,7 +81,7 @@
         "de": "{0} ist auf dem neuesten Stand.",
         "ru": "{0}: установлена последняя версия.",
         "pt-br": "{0} está atualizado.",
-        "pl": "{0} jest aktualna.",
+        "pl": "{0} jest aktualny.",
         "es": "{0} está actualizado.",
         "tr": "{0} güncel.",
         "id": "{0} sudah versi terbaru."
