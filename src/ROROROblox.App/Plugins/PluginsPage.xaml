@@ -136,6 +136,17 @@
                            Foreground="{DynamicResource MutedTextBrush}"
                            TextWrapping="Wrap"
                            Margin="0,6,0,0" />
+                <!-- Click-only update check (1.45 fallback, design section 7). Hidden in the shipped Scheduled
+                     mode; one click runs one read over the installed plugins that have an address. -->
+                <Button AutomationProperties.AutomationId="PluginsCheckForUpdates"
+                        Content="{loc:Loc PluginsPage_CheckForUpdates}"
+                        Margin="0,10,0,0"
+                        Padding="14,5"
+                        HorizontalAlignment="Left"
+                        FontSize="{DynamicResource BodyFontSize}"
+                        Style="{StaticResource AccentActionButtonStyle}"
+                        Visibility="{Binding CheckForUpdatesVisible, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Command="{Binding CheckForUpdatesCommand}" />
             </StackPanel>
         </Border>
 

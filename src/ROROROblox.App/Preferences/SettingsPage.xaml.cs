@@ -398,6 +398,10 @@ internal partial class SettingsPage : UserControl, IDisposable
             SetToggle(RobloxFeedsEnabledToggle, await _settings.GetRobloxFeedsEnabledAsync());
             SetToggle(AutoResetRobloxSignInToggle, await _settings.GetAutoResetRobloxSignInAsync());
             SetToggle(CheckPluginUpdatesToggle, await _settings.GetCheckPluginUpdatesAsync());
+            // Click-only mode (design section 7): nothing runs on its own, so there is nothing to switch off.
+            CheckPluginUpdatesPanel.Visibility = ROROROblox.App.Plugins.PluginUpdateCheck.ShowsSetting(_mainViewModel.PluginUpdateMode)
+                ? Visibility.Visible
+                : Visibility.Collapsed;
             SetToggle(AutoForceStopToggle, await _settings.GetAutoForceStopAsync());
 
             // The metric-alert opt-in, painted HERE with the other settings.json-backed toggles

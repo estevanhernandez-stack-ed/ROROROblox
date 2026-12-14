@@ -495,6 +495,7 @@
   "Plugin_UpdateCancelled": "Обновление отменено. {0} не изменён.",
   "Plugin_Updated": "{0} обновлён до {1}.",
   "PluginsPage_Autostart": "Автозапуск",
+  "PluginsPage_CheckForUpdates": "Проверить обновления",
   "PluginsPage_EachPluginRunsInIts": "Каждый плагин работает в своём процессе и видит только то, что вы разрешили.",
   "PluginsPage_Install": "Установить",
   "PluginsPage_InstallFromUrl": "УСТАНОВИТЬ ПО URL",

@@ -2034,7 +2034,8 @@ public partial class App : Application
             "https://github.com/estevanhernandez-stack-ed/ROROROblox/releases/latest/download/plugins-catalog.json");
         // The window is opening: let the scheduler read the plugins' manifests if the last check is stale and
         // the switch is on. Fire and forget; the window never waits on it.
-        try { _ = _services.GetRequiredService<ROROROblox.App.Plugins.PluginUpdateScheduler>().NotePluginsWindowOpened(); }
+        var updateScheduler = _services.GetRequiredService<ROROROblox.App.Plugins.PluginUpdateScheduler>();
+        try { _ = updateScheduler.NotePluginsWindowOpened(); }
         catch (Exception ex) { _log?.LogDebug(ex, "The plugin update check could not be asked for."); }
         var vm = new ROROROblox.App.Plugins.PluginsViewModel(
             registry, registryAdapter, consentStore, installer, supervisor, showSheet,
@@ -2044,7 +2045,9 @@ public partial class App : Application
             _services.GetRequiredService<ILogger<ROROROblox.App.Plugins.PluginsViewModel>>(),
             (manifest, prefill) => ROROROblox.App.Plugins.ConsentSheet.ShowAndAwaitDecisionAsync(
                 (Window?)_shell ?? Current.MainWindow, manifest, prefill),
-            _services.GetRequiredService<ROROROblox.Core.Plugins.PluginUpdateStore>());
+            _services.GetRequiredService<ROROROblox.Core.Plugins.PluginUpdateStore>(),
+            updateScheduler.RunNowAsync,
+            ROROROblox.App.Plugins.PluginUpdateCheck.Mode);
         return new Plugins.PluginsPage(vm);
     }
 

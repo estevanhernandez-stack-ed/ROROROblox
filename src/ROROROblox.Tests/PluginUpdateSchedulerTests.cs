@@ -388,6 +388,70 @@ public sealed class PluginUpdateSchedulerTests : IDisposable
     }
 
     [Fact]
+    public async Task OnRequest_NoAutomaticTriggerReads_AndTheButtonReadsOncePerPlugin()
+    {
+        var rig = new Rig(this, PluginUpdateCheckMode.OnRequest);
+
+        // Every automatic trigger: the window shown, the switch turned on, 48 h of timer ticks, the Plugins window opened.
+        rig.Scheduler.NoteWindowVisible(true);
+        rig.Scheduler.NoteSettingChanged(true);
+        await rig.AdvanceAsync(TimeSpan.FromHours(48));
+        await rig.DrainAsync(rig.Scheduler.NotePluginsWindowOpened());
+        Assert.False(rig.Scheduler.TimerArmed);
+        Assert.Equal(0, rig.ReadCount);
+
+        // The button: one read per plugin that has an address, one at a time.
+        rig.Targets.Add(new PluginUpdateTarget("no.address", "1.0.0", ""));
+        await rig.DrainAsync(rig.Scheduler.RunNowAsync());
+
+        Assert.Equal(["a.one", "b.two"], rig.Reader.Reads.Select(r => r.Id));
+        Assert.Equal(1, rig.Reader.MaxConcurrent);
+        var rows = await rig.Store.ReadAsync();
+        Assert.Equal(2, rows.Count);
+        Assert.Contains("a.one", rows.Keys);
+        Assert.Contains("b.two", rows.Keys);
+    }
+
+    [Fact]
+    public async Task RunNow_IgnoresTheTwentyThreeHourSkip_AndTheTenMinuteWindowRule_AndDoesNotConsultTheSwitch()
+    {
+        var rig = new Rig(this, PluginUpdateCheckMode.OnRequest) { Enabled = false };
+
+        await rig.DrainAsync(rig.Scheduler.RunNowAsync());
+        Assert.Equal(2, rig.ReadCount);
+
+        rig.Clock.Advance(TimeSpan.FromSeconds(30)); // inside every skip window
+        await rig.DrainAsync(rig.Scheduler.RunNowAsync());
+        Assert.Equal(4, rig.ReadCount);
+    }
+
+    [Fact]
+    public async Task RunNow_IsAPassAlone_ItStartsNoTimer_AndAFailedReadStillKeepsANewerAlreadyEarned()
+    {
+        var rig = new Rig(this, PluginUpdateCheckMode.OnRequest);
+        rig.Reader.Answer = _ => new PluginUpdateResult(PluginUpdateOutcome.Newer, "1.5.0");
+        await rig.DrainAsync(rig.Scheduler.RunNowAsync());
+        Assert.False(rig.Scheduler.TimerArmed);
+
+        rig.Reader.Answer = _ => new PluginUpdateResult(PluginUpdateOutcome.Unreachable, null);
+        await rig.DrainAsync(rig.Scheduler.RunNowAsync());
+
+        Assert.Equal("newer", (await rig.Store.ReadAsync())["a.one"].Outcome);
+    }
+
+    [Fact]
+    public void WhichSurfacesEachModeShows()
+    {
+        Assert.True(PluginUpdateCheck.ShowsHeaderButton(PluginUpdateCheckMode.Scheduled));
+        Assert.True(PluginUpdateCheck.ShowsSetting(PluginUpdateCheckMode.Scheduled));
+        Assert.False(PluginUpdateCheck.ShowsCheckButton(PluginUpdateCheckMode.Scheduled));
+
+        Assert.False(PluginUpdateCheck.ShowsHeaderButton(PluginUpdateCheckMode.OnRequest));
+        Assert.False(PluginUpdateCheck.ShowsSetting(PluginUpdateCheckMode.OnRequest));
+        Assert.True(PluginUpdateCheck.ShowsCheckButton(PluginUpdateCheckMode.OnRequest));
+    }
+
+    [Fact]
     public void TheShippedMode_IsScheduled()
         => Assert.Equal(PluginUpdateCheckMode.Scheduled, PluginUpdateCheck.Mode);
 

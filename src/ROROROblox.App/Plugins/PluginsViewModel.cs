@@ -41,6 +41,8 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
     private readonly PluginCatalogClient _catalogClient;
     private readonly Version _hostVersion;
     private readonly PluginUpdateStore? _updateStore;
+    private readonly Func<Task>? _checkNow;
+    private readonly PluginUpdateCheckMode _updateMode;
 
     private string _installUrlInput = string.Empty;
     private string? _statusBanner;
@@ -60,10 +62,14 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
         Version hostVersion,
         ILogger<PluginsViewModel>? log = null,
         Func<PluginManifest, ConsentPrefill, Task<IReadOnlyList<string>?>>? showUpdateConsentSheet = null,
-        PluginUpdateStore? updateStore = null)
+        PluginUpdateStore? updateStore = null,
+        Func<Task>? checkNow = null,
+        PluginUpdateCheckMode updateMode = PluginUpdateCheck.Mode)
     {
         _showUpdateConsentSheet = showUpdateConsentSheet;
         _updateStore = updateStore;
+        _checkNow = checkNow;
+        _updateMode = updateMode;
         _registry = registry ?? throw new ArgumentNullException(nameof(registry));
         _registryAdapter = registryAdapter ?? throw new ArgumentNullException(nameof(registryAdapter));
         _consentStore = consentStore ?? throw new ArgumentNullException(nameof(consentStore));
@@ -76,6 +82,7 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
         _log = log ?? NullLogger<PluginsViewModel>.Instance;
         UpdatePluginCommand = new RelayCommand(p => UpdatePluginAsync(p as PluginRow), _ => !IsBusy);
         InstallFromCatalogCommand = new RelayCommand(p => InstallFromCatalogAsync(p as AvailablePluginRow), _ => !IsBusy);
+        CheckForUpdatesCommand = new RelayCommand(_ => CheckForUpdatesAsync(), _ => !IsBusy);
 
         InstallFromUrlCommand = new RelayCommand(InstallAsync, () => !IsBusy && !string.IsNullOrWhiteSpace(InstallUrlInput));
         ToggleAutostartCommand = new RelayCommand(p => ToggleAutostartAsync(p as PluginRow));
@@ -102,6 +109,48 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable
 
     public ICommand UpdatePluginCommand { get; }
     public ICommand InstallFromCatalogCommand { get; }
+
+    /// <summary>
+    /// The "Check for updates" button (click-only mode, design section 7): shown only when the update check
+    /// is <see cref="PluginUpdateCheckMode.OnRequest"/>. In the shipped mode the scheduler looks on its own
+    /// and this button does not exist.
+    /// </summary>
+    public bool CheckForUpdatesVisible => PluginUpdateCheck.ShowsCheckButton(_updateMode);
+
+    public ICommand CheckForUpdatesCommand { get; }
+
+    /// <summary>Runs one pass over the installed plugins that have an address, then reloads the rows from the store.</summary>
+    internal async Task CheckForUpdatesAsync()
+    {
+        if (!CheckForUpdatesVisible || _checkNow is null)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        StatusBanner = null;
+        try
+        {
+            await _checkNow().ConfigureAwait(true);
+        }
+        catch (Exception ex)
+        {
+            _log.LogDebug(ex, "The plugin update check on request did not finish.");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+
+        try
+        {
+            await LoadAsync().ConfigureAwait(true);
+        }
+        catch (Exception ex)
+        {
+            _log.LogDebug(ex, "The plugin list could not be reloaded after the update check.");
+        }
+    }
 
     public string InstallUrlInput
     {

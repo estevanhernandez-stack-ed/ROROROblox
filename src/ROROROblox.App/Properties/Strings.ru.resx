@@ -726,6 +726,9 @@
   <data name="PluginsPage_Autostart" xml:space="preserve">
     <value>Автозапуск</value>
   </data>
+  <data name="PluginsPage_CheckForUpdates" xml:space="preserve">
+    <value>Проверить обновления</value>
+  </data>
   <data name="PluginsPage_EachPluginRunsInIts" xml:space="preserve">
     <value>Каждый плагин работает в своём процессе и видит только то, что вы разрешили.</value>
   </data>

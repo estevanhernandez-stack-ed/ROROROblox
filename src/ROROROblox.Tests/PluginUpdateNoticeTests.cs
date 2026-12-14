@@ -126,6 +126,23 @@ public sealed class PluginUpdateNoticeTests : IDisposable
     }
 
     [Fact]
+    public async Task UnderOnRequest_TheHeaderButtonStaysHidden_EvenWithANewerRowStored()
+    {
+        var notices = new FakeNotices();
+        notices.Current.Add(Notice("a", "Alpha", "1.0.0", "1.1.0"));
+        var vm = NewVm();
+        vm.PluginUpdateMode = PluginUpdateCheckMode.OnRequest;
+
+        vm.PluginUpdateNotices = notices;
+        await vm.RefreshPluginUpdateNoticesAsync();
+
+        Assert.False(vm.PluginUpdateButtonVisible);
+
+        vm.PluginUpdateMode = PluginUpdateCheckMode.Scheduled; // the same stored row shows under the shipped mode
+        Assert.True(vm.PluginUpdateButtonVisible);
+    }
+
+    [Fact]
     public void TheButtonsClickOpensThePluginsWindow()
     {
         var vm = NewVm();
