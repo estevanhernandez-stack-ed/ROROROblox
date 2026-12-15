@@ -9,6 +9,18 @@
 #
 # Why Windows runner: WPF + System.Drawing PNG generation + Velopack Setup.exe builder
 # are all Windows-only.
+#
+# Code signing (since 2026-12-15): the job runs in the "release" environment, which only main
+# and v* tags may use. It signs in to Azure with GitHub OIDC (no stored secret; the federated
+# credential's subject is the immutable repo:owner@id/repo@id:environment:release form), and
+# vpk signs Setup.exe, the app exe and the updater through Azure Artifact Signing as 626Labs LLC.
+# The job fails if any of them is unsigned or signed by anyone else. Only the Velopack direct
+# download is signed this way: the Store signs its packages, and the sideload MSIX keeps its
+# own certificate (its publisher must match the Store identity). Pattern copied from
+# 626labs-terminal's release.yml; decision JeHsAuOL3rqMbaXPLXD1 on the 626 Labs dashboard.
+#
+# Proof run: Run workflow from main with upload=false. It builds, signs and checks, and keeps
+# the files only as an Actions artifact. Nothing goes to Releases.
 
 name: release
 
@@ -33,6 +45,11 @@ on:
         required: false
         type: boolean
         default: false
+      upload:
+        description: 'Upload to GitHub Releases (false = proof run: build, sign, check, keep as an Actions artifact only)'
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: write   # create + upload to Releases
@@ -46,6 +63,13 @@ jobs:
     name: build + pack + upload
     runs-on: windows-latest
     timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: write   # create + upload to Releases
+      id-token: write   # OIDC token for the Azure login (code signing)
+    env:
+      # A tag push always uploads; a dispatch uploads unless upload=false (the proof run).
+      UPLOAD: ${{ github.event_name != 'workflow_dispatch' || inputs.upload }}
 
     steps:
       - name: Checkout
@@ -108,12 +132,58 @@ jobs:
             --token "$env:GITHUB_TOKEN" `
             --outputDir 'dist/release'
 
+      # Third-party action with OIDC access: pinned to a full commit SHA (v3.1.0), as in
+      # 626labs-terminal.
+      - name: Azure login (OIDC, for code signing)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Write signing metadata
+        shell: pwsh
+        run: |
+          @{
+            Endpoint               = '${{ vars.SIGNING_ENDPOINT }}'
+            CodeSigningAccountName = '${{ vars.SIGNING_ACCOUNT }}'
+            CertificateProfileName = '${{ vars.SIGNING_PROFILE }}'
+          } | ConvertTo-Json | Set-Content "$env:RUNNER_TEMP\signing.json"
+
       - name: Build Velopack release
         shell: pwsh
         run: |
           pwsh scripts/build-velopack-release.ps1 `
             -Version '${{ steps.ver.outputs.version }}' `
-            -NoClean
+            -NoClean `
+            -SignFile "$env:RUNNER_TEMP\signing.json"
+
+      - name: Check the signatures
+        # vpk can skip signing without an error, so this check is what makes signing required.
+        # Setup.exe is checked as built; the app exe and the updater are checked inside the full
+        # package (vpk 1.2.161 names the updater Squirrel.exe there, older ones Update.exe).
+        shell: pwsh
+        env:
+          CERT_SUBJECT: ${{ vars.CERT_SUBJECT }}
+        run: |
+          $cn = ($env:CERT_SUBJECT -split ',\s*' | Where-Object { $_ -like 'CN=*' }) -replace '^CN=', ''
+          if (-not $cn) { throw 'CERT_SUBJECT has no CN.' }
+          $pv = ('${{ steps.ver.outputs.version }}' -split '\.')[0..2] -join '.'
+          $full = Get-ChildItem dist/release -Filter "*-$pv-full.nupkg" | Select-Object -First 1
+          if (-not $full) { throw "The full package for $pv is missing." }
+          $x = Join-Path $env:RUNNER_TEMP 'pkg'
+          Expand-Archive $full.FullName $x -Force
+          $files = @(Get-ChildItem $x -Recurse -Include ROROROblox.App.exe, Squirrel.exe, Update.exe) + @(Get-ChildItem dist/release -Filter *Setup.exe)
+          if (-not ($files | Where-Object Name -eq 'ROROROblox.App.exe')) { throw 'ROROROblox.App.exe is not in the package.' }
+          if (-not ($files | Where-Object Name -like '*Setup.exe')) { throw 'Setup.exe is missing.' }
+          if (-not ($files | Where-Object { $_.Name -in 'Squirrel.exe', 'Update.exe' })) { throw 'The updater is not in the package.' }
+          foreach ($f in $files) {
+            $s = Get-AuthenticodeSignature $f.FullName
+            $who = if ($s.SignerCertificate) { $s.SignerCertificate.GetNameInfo('SimpleName', $false) } else { '' }
+            Write-Host "$($f.Name): $($s.Status), $who"
+            if ($s.Status -ne 'Valid') { throw "$($f.Name) is not validly signed ($($s.Status))." }
+            if ($who -ne $cn) { throw "$($f.Name) is signed by '$who', expected '$cn'." }
+          }
 
       - name: Upload artifacts (audit trail)
         uses: actions/upload-artifact@v4
@@ -124,6 +194,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish to GitHub Releases
+        if: env.UPLOAD == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
@@ -144,6 +215,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "vpk upload failed (exit $LASTEXITCODE)" }
 
       - name: Sign compat config
+        if: env.UPLOAD == 'true'
         env:
           ROBLOXCOMPAT_SIGNING_KEY: ${{ secrets.ROBLOXCOMPAT_SIGNING_KEY }}
         shell: pwsh
@@ -164,6 +236,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "CompatSigner failed on known-issues.json (exit $LASTEXITCODE)" }
 
       - name: Upload remote compat config
+        if: env.UPLOAD == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
@@ -195,7 +268,7 @@ jobs:
           $tag = '${{ steps.ver.outputs.tag }}'
           $url = "https://github.com/${{ github.repository }}/releases/tag/$tag"
           $isDraft = '${{ inputs.publish }}' -ne 'true'
-          $state = if ($isDraft) { 'DRAFT (review + publish manually)' } else { 'PUBLISHED' }
+          $state = if ($env:UPLOAD -ne 'true') { 'PROOF RUN (signed and checked, not uploaded; see the velopack artifact)' } elseif ($isDraft) { 'DRAFT (review + publish manually)' } else { 'PUBLISHED' }
           @"
           ## RORORO $tag
           - State: **$state**
