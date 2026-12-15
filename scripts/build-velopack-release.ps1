@@ -1,8 +1,10 @@
 # ROROROblox -- build a Velopack Setup.exe + delta package for GitHub Releases.
 #
-# Produces a self-contained, no-cert, no-runtime-install installer that the Pet Sim 99
-# clan can download from the Releases page. SmartScreen will warn ("More info -> Run
-# anyway") on first install -- that's the v1 trade for shipping without a code-sign cert.
+# Produces a self-contained, no-runtime-install installer that the Pet Sim 99 clan can
+# download from the Releases page. With -SignFile (release.yml passes it since 2026-12-15),
+# vpk signs Setup.exe, the app exe and the updater through Azure Artifact Signing as
+# 626Labs LLC. Without it the output is unsigned: fine for a local test, never for a release.
+# SmartScreen can still warn on a new file until its publisher builds reputation.
 #
 # Output (under dist/release/):
 #   - RORORO-win-Setup.exe        installer the clan downloads (packId RORORO sets the name)
@@ -44,7 +46,10 @@ param(
     [switch]$SkipIco,
     # CI: leave dist/release/ contents in place (prior nupkgs from `vpk download github`)
     # so vpk pack can compute a delta against the previous release.
-    [switch]$NoClean
+    [switch]$NoClean,
+    # Azure Artifact Signing metadata (Endpoint, CodeSigningAccountName, CertificateProfileName).
+    # The signer authenticates with the ambient Azure login (OIDC in CI).
+    [string]$SignFile
 )
 
 $ErrorActionPreference = 'Stop'
@@ -176,6 +181,10 @@ $vpkArgs = @(
 )
 if ($ReleaseNotes -and (Test-Path $ReleaseNotes)) {
     $vpkArgs += @('--releaseNotes', (Resolve-Path $ReleaseNotes).Path)
+}
+if ($SignFile) {
+    if (-not (Test-Path $SignFile)) { throw "Signing metadata not found: $SignFile" }
+    $vpkArgs += @('--azureTrustedSignFile', (Resolve-Path $SignFile).Path)
 }
 
 Write-Host "[vpk] vpk $($vpkArgs -join ' ')" -ForegroundColor Cyan
