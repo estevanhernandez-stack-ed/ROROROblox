@@ -2844,3 +2844,15 @@ One swap. The direct download has not been run.
 **Decision:** the commit ran at about 12:46 CST, and its status is CommitStarted. The console clone on this PC was on `chore/rororo-live-1.44`, which lacks the smoke-gate refusal (store-listing-console #68), so the console's check did not run. Master's `smoke_gate.check()` was run afterward on the same payload. It found no problems: `release=True pass=True`, with both hashes named.
 **Consequences:** the rule held, because `smoke-gate.ps1 -Release` passed for these hashes, but the enforcement was missing. Before a Store commit, check that the console clone is on current master. The 1.45 pin is store-listing-console #72, merged as `cec69c6`.
 **Evidence:** `docs/store/submission-packet-1.45.0.0.md`, store-listing-console `apps/rororo-live/config.toml`.
+
+### 2026-12-14 — The 1.45 network trace ran after the commit, with Ur Score on a test folder
+**Context:** the 1.45 reviewer letter says the daily plugin check is visible in any network trace as one GET of `manifest.json` from the pasted address. Before the commit, the smoke had seen that read only against `smoke.invalid` behind a network cut.
+**Decision (the owner, "yes run the trace with Ur Score"):** a dev build on a test data folder installed Ur Score from its GitHub link, and the Plugins window was reopened to fire the window-open check. The install starts the plugin by design (`CompleteInstallAsync`), so Ur Score ran for 42 s on the test host with no accounts; the session had said it would not start, and said so after.
+**Consequences:** the check wrote one row (`seenVersion` 0.7.0, outcome `current`); the install wrote none. The only new remote during the check was GitHub's front end (140.82.112.4). No file holds the link as text. Request headers were not observed. The letter's claim stands as written.
+**Evidence:** `docs/store/submission-packet-1.45.0.0.md` ("Letter, owed on submission day", item 2), `dist/smoke/1.45.0.0/trace-1.45.json` (local).
+
+### 2026-12-15 — 1.45 shipped on both channels; the sideload certificate is read from the package
+**Context:** the owner clicked Publish at about 13:10 CST, and the public catalog served 1.45.0.0 within minutes. GitHub Phase 6 attaches the sideload package and `dev-cert.cer`. The repo root holds a `dev-cert.cer` whose thumbprint (`4D745C22…`) is not the package's signer.
+**Decision (the owner, "yes publish it and set Latest"):** the release attaches the certificate from the v1.44.0.0 release, whose thumbprint (`8232F92D…`) equals the 1.45 sideload package's signer, and was published as Latest at 13:27 CST after `verify-published.ps1 -StoreOnly` passed.
+**Consequences:** `verify-published.ps1` passed 7 of 7 after Latest. A release that attaches the repo-root file would give sideload users a certificate that does not match the package, and the install would fail. Read the signer with `Get-AuthenticodeSignature` before attaching, every release; the stray file should be renamed or removed.
+**Evidence:** `docs/store/submission-packet-1.45.0.0.md` ("Shipped"), `docs/feature-ledger.md`.

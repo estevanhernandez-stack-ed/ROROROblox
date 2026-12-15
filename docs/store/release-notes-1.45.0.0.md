@@ -1,9 +1,10 @@
 # RoRoRo v1.45.0.0: release notes
 
-> **PREPARED 2026-12-14 on `release/1.45.0.0`, NOT SHIPPED.** The owner asked for the Store
-> submission on 2026-12-14 ("Start the RoRoRo 1.45 Store submission. You have my explicit
-> approval."). He has not read this file. Everything below the `---` is the GitHub release's notes,
-> held until the Store is live and he says so.
+> **SHIPPED 2026-12-15.** Store live after the owner's publish click (about 13:10 CST); GitHub
+> release published as Latest at 13:27 CST on his word ("yes publish it and set Latest"), with
+> everything below the `---` as its notes. Record: `submission-packet-1.45.0.0.md`, "Shipped".
+> Prepared 2026-12-14 on `release/1.45.0.0`, after the owner asked for the Store submission ("Start
+> the RoRoRo 1.45 Store submission. You have my explicit approval.").
 >
 > **Built by the 1.45 Cart run** (`docs/cart-runs/2026-12-11-plugin-update-notices/`, design and
 > list; run report in the scratch worktree): PR #363, merged `28fdf234`. The letter corrections are
