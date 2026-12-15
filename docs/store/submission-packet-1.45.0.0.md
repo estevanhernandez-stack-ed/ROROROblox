@@ -1,7 +1,7 @@
 # Submission packet — v1.45.0.0
 
-> **SUBMITTED 2026-12-14, about 12:46 CST: submission 1152921505702709570, CommitStarted, Manual
-> publish. See "Submission" at the end.** Prepared on `release/1.45.0.0`. Source: `main` at `7e3fbfa6`
+> **SHIPPED 2026-12-15: Store published (submission 1152921505702709570) and GitHub Latest at 13:27
+> CST. Submitted 2026-12-14, about 12:46 CST. See "Submission" and "Shipped" at the end.** Prepared on `release/1.45.0.0`. Source: `main` at `7e3fbfa6`
 > (PR #363, the 1.45 Cart run, and PR #364, the corrected reviewer letter) on top of v1.44.0.0
 > (live on both channels since 2026-12-11). One feature: RoRoRo tells you when an installed plugin
 > has a newer version and updates it only after the consent sheet. With it: a plugin's install
@@ -216,3 +216,35 @@ new sentence in any language.
 5. **Still owed:** the Publish click after certification; then GitHub Phase 6 (sideload file and
    `dev-cert.cer`, release body, Latest), the hub privacy merge and the clan post. The network trace
    ran after the commit; see "Letter, owed on submission day", item 2.
+
+## Shipped
+
+- **Certified:** not observed. The status read `Certification` at 20:52 CST on 2026-12-14 (about
+  8 h after the commit) and was not polled after that. The certification time is not known; it is
+  under about 24.4 h, the time to the publish click.
+- **Publish:** the owner's own click, about 13:10 CST on 2026-12-15 ("I just clicked publish").
+  The first read after it, about 13:13 CST, found the public catalog serving 1.45.0.0.
+  `verify-published.ps1 -StoreOnly` passed for x64 and arm64 at about 13:26 CST. The API then
+  read the submission as `Published`, and as the app's last published submission.
+- **GitHub:** the draft from run 49362746073 (11 assets) got the sideload package and
+  `dev-cert.cer`, and its notes from `release-notes-1.45.0.0.md` below the edit-log banner, titled
+  "RoRoRo v1.45.0.0 — Live on the Microsoft Store". Published as Latest at 13:27:30 CST on the
+  owner's word ("yes publish it and set Latest"). `verify-published.ps1` then passed 7 of 7: the
+  Store catalog for x64 and arm64, GitHub Latest, 9 of 9 release files, the update feed naming a
+  Full package for 1.45.0, the Setup link (HTTP 200) and the privacy page (HTTP 200).
+- **The certificate:** the sideload package is signed by thumbprint `8232F92D…94AB87`. The attached
+  `dev-cert.cer` is the one from the v1.44.0.0 release, which has that thumbprint. The repo-root
+  `dev-cert.cer` is a different certificate (`4D745C22…5E0C16`) and was not attached.
+- **The sideload file** attached is the one the smokes started: SHA-256 `AC6401AB…EB0D85`, named
+  in `RORORO-Sideload-x64-1.45.0.0.json` and `.sandbox.json`.
+- **The bulletin:** the 2026-12-15 daily edition quoted the 2026-12-14 note that the tag run failed
+  and "no GitHub draft exists". That note is older than path A; the draft existed from 18:44 CST
+  that day.
+- **Hosted privacy page:** hub issue 626Labs-LLC/626Labs-LLC.github.io#375, filed 2026-12-15 with
+  no hold, pointing at `hub-privacy-1.45.0.0.md` at `7d933960`. `docs/PRIVACY.md` has not changed
+  since. The live page had 0 matches for the deploy-check phrase when the issue was filed.
+- **No compat run.** `roblox-compat.json` and `known-issues.json` are the same on `main` as at the
+  tag; `plugins-catalog.json` changed only by #366, which the release run carried.
+- **Still owed:** the clan post, which is the owner's; the hub merge (#375); the header-button
+  screenshot review against the mock (open item 5); the first real plugin update through a built
+  package; a first start of the arm64 package on real hardware.
