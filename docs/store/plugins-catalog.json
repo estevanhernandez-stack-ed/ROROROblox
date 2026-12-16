@@ -48,7 +48,7 @@
     "name": "RoRoRo Ur Plug",
     "description": "Browse RoRoRo's plugins, see what each one asks for, and install through RoRoRo's own consent sheet. Ur Plug never installs anything itself.",
     "publisher": "626Labs LLC",
-    "latestVersion": "0.1.0",
+    "latestVersion": "0.1.1",
     "installUrl": "https://github.com/estevanhernandez-stack-ed/rororo-ur-plug/releases/latest/download/",
     "minHostVersion": "1.45.0.0"
   }
