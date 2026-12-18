@@ -66,6 +66,10 @@ public class ClientLogWatchTests : IDisposable
     private static string Refused(double at, int number = 3713) =>
         $"{Stamp(at)},4547.830078,e35c,12 [DFLog::HttpTraceError] HttpResponse(#{number} 0x0) time:69.1ms (net:69.1ms timeInRetryQueue:0.0ms)status:403  bodySize:82 url:{{ \"https://gamejoin.roblox.com/v1/join-game\" }} ip:10.0.0.1 external:0 numberOfTimesRetried:0 challengedByGcs";
 
+    /// <summary>A refused private-server join. Whether Roblox marks it <c>challengedByGcs</c> is not known: the one case's line was lost.</summary>
+    private static string RefusedPrivate(double at, bool mark, int number = 4100) =>
+        $"{Stamp(at)},12.830078,e35c,12 [DFLog::HttpTraceError] HttpResponse(#{number} 0x0) time:69.1ms (net:69.1ms timeInRetryQueue:0.0ms)status:403  bodySize:82 url:{{ \"https://gamejoin.roblox.com/v1/join-private-game\" }} ip:10.0.0.1 external:0 numberOfTimesRetried:0" + (mark ? " challengedByGcs" : "");
+
     private static string Displayed(double at) =>
         $"{Stamp(at)},4550.045898,f160,6,Warning [FLog::NewWebView2Browser] Webview handles hybrid javascript event {{\"moduleID\":\"Navigation\",\"functionName\":\"navigateToFeature\",\"params\":{{\"params\":{{\"feature\":\"challengeDisplayed\",\"data\":{{\"displayed\":true}}}}}},\"callbackID\":\"cb\"}}";
 
@@ -264,6 +268,56 @@ public class ClientLogWatchTests : IDisposable
         Assert.Equal(LandingKind.CheckWaiting, watch.StateFor(B).Kind);
         var change = Assert.Single(_changes);
         Assert.Equal(B, change.AccountId);
+    }
+
+    /// <summary>The 2026-12-15 05:30 case: a squad relaunch into a private server; one log never joins.</summary>
+    [Fact]
+    public void APrivateServerRefusalWithNoMark_ThenACheckOnScreen_IsACheckWaiting_ByElimination()
+    {
+        using var watch = Watch();
+        watch.OnAttached(A, UserA, 100, T0);
+        watch.OnAttached(B, UserB, 200, T0.AddSeconds(2));
+        Log("JOINS", 3.0, Tick(3), Join(12, UserA));
+        Log("CHECK", 4.5, Tick(5), RefusedPrivate(15, mark: false), Displayed(27));
+
+        At(60);
+        watch.Poll();
+
+        Assert.Equal(LandingState.None, watch.StateFor(A));
+        var state = watch.StateFor(B);
+        Assert.Equal(LandingKind.CheckWaiting, state.Kind);
+        Assert.Equal(JoinRequestKind.PrivateServer, state.Request);
+        Assert.True(watch.IsCheckPending(B));
+        Assert.Equal(B, Assert.Single(_changes).AccountId);
+    }
+
+    [Fact]
+    public void APrivateServerRefusalWithNoMark_AndNoCheckAfterIt_ShowsNothing()
+    {
+        using var watch = Watch();
+        watch.OnAttached(A, UserA, 100, T0);
+        Log("AAAAA", 2.5, Tick(3), RefusedPrivate(15, mark: false), Tick(80));
+
+        At(90);
+        watch.Poll();
+
+        Assert.Equal(LandingState.None, watch.StateFor(A));
+        Assert.False(watch.IsCheckPending(A));
+        Assert.Empty(_changes);
+    }
+
+    [Fact]
+    public void APrivateServerRefusalWithTheMark_IsCheckPendingAtOnce()
+    {
+        using var watch = Watch();
+        watch.OnAttached(A, UserA, 100, T0);
+        Log("AAAAA", 2.5, Tick(3), RefusedPrivate(15, mark: true));
+
+        At(30);
+        watch.Poll();
+
+        Assert.Equal(LandingKind.JoinRefused, watch.StateFor(A).Kind);
+        Assert.True(watch.IsCheckPending(A));
     }
 
     [Fact]

@@ -238,7 +238,9 @@ public class ClientLogSignalsTests
     [InlineData("status:429  bodySize:0 url:{ \"https://gamejoin.roblox.com/v1/join-game\" }")]
     [InlineData("status:4030 bodySize:0 url:{ \"https://gamejoin.roblox.com/v1/join-game\" }")]
     [InlineData("status:403  bodySize:82 url:{ \"https://gamejoin.roblox.com/v1/join-game-instance\" } challengedByGcs")]
-    [InlineData("status:403  bodySize:82 url:{ \"https://gamejoin.roblox.com/v1/join-private-game\" } challengedByGcs")]
+    [InlineData("status:403  bodySize:82 url:{ \"https://gamejoin.roblox.com/v1/join-private-game-x\" } challengedByGcs")]
+    [InlineData("status:200 OK bodySize:900 url:{ \"https://gamejoin.roblox.com/v1/join-private-game\" }")]
+    [InlineData("status:403  bodySize:82 url:{ \"https://apis.roblox.com/v1/join-private-game\" } challengedByGcs")]
     [InlineData("status:403  bodySize:82 url:{ \"https://gamejoin.roblox.com/v2/join-game\" } challengedByGcs")]
     [InlineData("status:403  bodySize:82 url:{ \"https://apis.roblox.com/v1/join-game\" } challengedByGcs")]
     [InlineData("status:403 Forbidden bodySize:53 url:{ \"https://auth.roblox.com/v1/authentication-ticket/redeem\" }")]
@@ -247,7 +249,7 @@ public class ClientLogSignalsTests
 
     [Theory]
     [InlineData("status:403  bodySize:82 url:{ \"https://gamejoin.roblox.com/v1/join-game-instance\" } challengedByGcs", "join-game-instance")]
-    [InlineData("status:403  bodySize:82 url:{ \"https://gamejoin.roblox.com/v1/join-private-game\" }", "join-private-game")]
+    [InlineData("status:403  bodySize:82 url:{ \"https://gamejoin.roblox.com/v1/join-private-game-x\" }", "join-private-game-x")]
     public void A403OnAJoinPathWithNoSample_IsNamedForTheRecord_AndIsNotASignal(string tail, string path)
     {
         Assert.Equal(path, ClientLogSignals.UnsampledRefusedJoinPath(RefusalHead + tail));
@@ -255,10 +257,27 @@ public class ClientLogSignalsTests
     }
 
     [Fact]
-    public void TheTwoSampledJoins_AndOrdinaryLines_AreNotNamedAsUnsampled()
+    public void TheSampledJoins_AndOrdinaryLines_AreNotNamedAsUnsampled()
     {
         Assert.All(All.SelectMany(Fixture), l => Assert.Null(ClientLogSignals.UnsampledRefusedJoinPath(l)));
         Assert.Null(ClientLogSignals.UnsampledRefusedJoinPath(RefusalHead + "status:200 url:{ \"https://gamejoin.roblox.com/v1/join-private-game\" }"));
+        Assert.Null(ClientLogSignals.UnsampledRefusedJoinPath(RefusalHead + "status:403  bodySize:82 url:{ \"https://gamejoin.roblox.com/v1/join-private-game\" }"));
+    }
+
+    // --- The private-server join (2026-12-15: one case, read from RoRoRo's own log) ---
+
+    [Theory]
+    [InlineData("status:403  bodySize:82 url:{ \"https://gamejoin.roblox.com/v1/join-private-game\" } ip:10.0.0.1 external:0 numberOfTimesRetried:0 challengedByGcs", true)]
+    [InlineData("status:403 Forbidden bodySize:0 url:{ \"https://gamejoin.roblox.com/v1/join-private-game\" }", false)]
+    public void ARefusedPrivateServerJoin_IsARefusedJoin_WithItsOwnRequestKind(string tail, bool challenged)
+    {
+        var signal = ClientLogSignals.Parse(RefusalHead + tail);
+
+        Assert.NotNull(signal);
+        Assert.Equal(ClientLogSignalKind.JoinRefused, signal!.Kind);
+        Assert.Equal(JoinRequestKind.PrivateServer, signal.Request);
+        Assert.Equal(3713, signal.RequestNumber);
+        Assert.Equal(challenged, signal.Challenged);
     }
 
     [Fact]
@@ -296,6 +315,9 @@ public class ClientLogSignalsTests
 
     private static ClientLogSignal Refused(double at, int number = 7) =>
         new(ClientLogSignalKind.JoinRefused, T0.AddSeconds(at)) { Request = JoinRequestKind.JoinGame, RequestNumber = number, Challenged = true };
+
+    private static ClientLogSignal Private(double at, bool challenged, int number = 11) =>
+        new(ClientLogSignalKind.JoinRefused, T0.AddSeconds(at)) { Request = JoinRequestKind.PrivateServer, RequestNumber = number, Challenged = challenged };
 
     private static ClientLogSignal Stage(double at, CheckStage stage) => new(ClientLogSignalKind.CheckStage, T0.AddSeconds(at)) { Stage = stage };
 
@@ -362,6 +384,72 @@ public class ClientLogSignalsTests
 
         Assert.Equal(LandingKind.JoinRefused, fold.State.Kind);
         Assert.Equal(CheckStage.Initialized, fold.LastCheckStage);
+    }
+
+    [Fact]
+    public void APrivateServerRefusalWithNoMark_ChangesNothing_UntilACheckIsDrawn()
+    {
+        var alone = Folded(Private(0, challenged: false));
+        Assert.Equal(LandingState.None, alone.State);
+        Assert.False(alone.State.IsCheckPending);
+        Assert.NotNull(alone.UnconfirmedRefusal);
+
+        var drawn = Folded(Private(0, challenged: false), Stage(12, CheckStage.Displayed));
+        Assert.Equal(LandingKind.CheckWaiting, drawn.State.Kind);
+        Assert.Equal(JoinRequestKind.PrivateServer, drawn.State.Request);
+        Assert.Equal(11, drawn.State.RequestNumber);
+        Assert.False(drawn.State.Challenged);
+        Assert.True(drawn.State.IsCheckPending);
+        Assert.Equal(0, drawn.UnpairedChecksDisplayed);
+        Assert.Null(drawn.UnconfirmedRefusal);
+    }
+
+    [Fact]
+    public void APrivateServerRefusalWithNoMark_PairsOnlyWithinAMinute_AndOnlyWithDisplayed()
+    {
+        var late = Folded(Private(0, challenged: false), Stage(61, CheckStage.Displayed));
+        Assert.Equal(LandingState.None, late.State);
+        Assert.Equal(1, late.UnpairedChecksDisplayed);
+
+        var inTime = Folded(Private(0, challenged: false), Stage(60, CheckStage.Displayed));
+        Assert.Equal(LandingKind.CheckWaiting, inTime.State.Kind);
+
+        var notDrawn = Folded(Private(0, challenged: false), Stage(1, CheckStage.PageLoaded), Stage(1, CheckStage.Initialized));
+        Assert.Equal(LandingState.None, notDrawn.State);
+
+        var before = Folded(Stage(0, CheckStage.Displayed), Private(5, challenged: false));
+        Assert.Equal(LandingState.None, before.State);
+    }
+
+    [Fact]
+    public void APrivateServerRefusalWithNoMark_IsClearedByAJoin_AndItsRepeatReportCannotRearmIt()
+    {
+        var joined = Folded(Private(0, challenged: false), Joined(3), Stage(10, CheckStage.Displayed));
+        Assert.Equal(LandingState.None, joined.State);
+        Assert.Null(joined.UnconfirmedRefusal);
+
+        var repeat = Folded(Private(0, challenged: false, number: 4), Joined(3), Private(4000, challenged: false, number: 4), Stage(4002, CheckStage.Displayed));
+        Assert.Equal(LandingState.None, repeat.State);
+    }
+
+    [Fact]
+    public void APrivateServerRefusalWithTheMark_CountsLikeTheOtherTwoPaths()
+    {
+        var refused = Folded(Private(0, challenged: true));
+        Assert.Equal(LandingKind.JoinRefused, refused.State.Kind);
+        Assert.Equal(JoinRequestKind.PrivateServer, refused.State.Request);
+        Assert.True(refused.State.IsCheckPending);
+
+        Assert.Equal(LandingKind.CheckWaiting, Folded(Private(0, challenged: true), Stage(3, CheckStage.Displayed)).State.Kind);
+    }
+
+    [Fact]
+    public void ADropAfterAPairedPrivateServerCheck_RemembersTheCheck()
+    {
+        var fold = Folded(Private(0, challenged: false), Stage(2, CheckStage.Displayed), Dropped(300, 278));
+
+        Assert.True(fold.State.AfterCheck);
+        Assert.True(fold.State.IsCheckPending);
     }
 
     [Fact]

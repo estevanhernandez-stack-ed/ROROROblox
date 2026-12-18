@@ -85,13 +85,13 @@ Branch `spec/now1-say-why-not-landed`, attended. Spec: `docs/superpowers/specs/2
   Stop class: go
   Done 2026-12-11 (`5a07e6b6`, and the 1.44 release commit for the letter). **`docs/PRIVACY.md` does not say what this item said it would.** The item says the app reads the log "for the clients it launched"; the watch follows every client log being written while a client it started runs, because it cannot know whose log it is before the join line. PRIVACY and the reviewer letter say that. There is no switch for the read. Full suite on the stamped tree: 4,850 unit and 27 harness passed.
 
-- [ ] **11. The first real occurrence, read against the build**
+- [x] **11. The first real occurrence, read against the build**
   Spec ref: spec > What cannot be tested before release
   What to build: not a build item, and nothing is staged. The next time Roblox challenges or drops an account with a dev build or the release running: read RoRoRo's log and the client's log the same day, and record whether the row, the alert and the hold each did what the spec says, with times from Roblox's log. Until then the replay test over that week's real logs is the stand-in, run by hand.
   Acceptance: Done when `live-run.md` in this folder says which of the row, the alert and the hold were seen, and which were not.
   Verify: Roblox's client log for that session.
   Stop class: stop
-  **First read 2026-12-17, still open:** [live-run.md](live-run.md). A real disconnect on 12-15 05:09 was recognised and its four alerts were raised but routed nowhere. A real human check on a private-server launch on 12-15 05:30 was missed: the refused join was on `/v1/join-private-game`, which has no known-answer row, so no row, alert or hold. Item stays open until a check of a held shape is read live. Follow-up: dashboard task `task-1797570267026-s0fowxshu`.
+  **Done 2026-12-18:** a real check on CElCPapa's Follow (06:45 CST) was recognised by 1.45; the owner saw the row, the alert was raised and routed nowhere, the hold was not exercised ([live-run.md](live-run.md) section 3). **First read 2026-12-17:** [live-run.md](live-run.md). A real disconnect on 12-15 05:09 was recognised and its four alerts were raised but routed nowhere. A real human check on a private-server launch on 12-15 05:30 was missed: the refused join was on `/v1/join-private-game`, which has no known-answer row, so no row, alert or hold. Item stays open until a check of a held shape is read live. Follow-up: dashboard task `task-1797570267026-s0fowxshu`.
 
 ## Not this run
 
