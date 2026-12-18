@@ -91,6 +91,7 @@ Branch `spec/now1-say-why-not-landed`, attended. Spec: `docs/superpowers/specs/2
   Acceptance: Done when `live-run.md` in this folder says which of the row, the alert and the hold were seen, and which were not.
   Verify: Roblox's client log for that session.
   Stop class: stop
+  **First read 2026-12-17, still open:** [live-run.md](live-run.md). A real disconnect on 12-15 05:09 was recognised and its four alerts were raised but routed nowhere. A real human check on a private-server launch on 12-15 05:30 was missed: the refused join was on `/v1/join-private-game`, which has no known-answer row, so no row, alert or hold. Item stays open until a check of a held shape is read live. Follow-up: dashboard task `task-1797570267026-s0fowxshu`.
 
 ## Not this run
 
