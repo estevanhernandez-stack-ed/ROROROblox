@@ -444,11 +444,11 @@ public class AlertDispatcherTests
     [Fact]
     public async Task DispatchAsync_EverythingOff_SendsNothingAnywhere()
     {
-        // The shipped default. Nothing leaves the machine, and nothing pops on screen, until the
-        // user picks a destination.
+        // Every box unticked. Not the shipped default for drop alerts since 1.46 (they go to the
+        // desktop when never chosen); nothing leaves the machine either way.
         var (sender, handler) = Sender(HttpStatusCode.NoContent);
         var tray = new SpyTrayService();
-        var dispatcher = Build(sender, tray, new DiscordConfig());
+        var dispatcher = Build(sender, tray, new DiscordConfig { DroppedOutDestinations = [] });
 
         await dispatcher.DispatchAsync([Dropped(Guid.NewGuid(), "A")]).WaitAsync(TimeSpan.FromSeconds(5));
 

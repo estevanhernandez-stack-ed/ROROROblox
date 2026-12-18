@@ -120,9 +120,11 @@ public sealed class AlertDispatcher(
             // muted, or inside the cooldown all look like "the feature is broken" from outside.
             if (routed.Count == 0)
             {
+                // Names the cause that held (2026-12-18). The prefix is what tools/MetricSmoke's
+                // LogTail matches; keep it.
                 log.LogInformation(
-                    "Alert raised for {Count} account(s) but routed nowhere — check the destination, the per-account mute, and the {Cooldown}-minute cooldown.",
-                    triggers.Count, pace.Global.TotalMinutes);
+                    "Alert raised for {Count} account(s) but routed nowhere: {Why}.",
+                    triggers.Count, AlertRouter.WhyNowhere(triggers, current, _lastSent, now, phoneReady, pace));
                 return;
             }
 

@@ -37,7 +37,17 @@ public sealed record DiscordConfig
     /// Empty list + singular set = a pre-fanout blob; <see cref="DestinationsFor"/> migrates on
     /// read, so no store rewrite is needed.
     /// </summary>
-    public IReadOnlyList<AlertDestination> DroppedOutDestinations { get; init; } = [];
+    /// <para>
+    /// NULL MEANS NEVER CHOSEN, and it routes to the desktop notification (owner's ruling,
+    /// 2026-12-18). Until 1.46 this started empty, so a drop alert, and since 1.44 a human-check
+    /// alert, went nowhere on every install that had not ticked a box: measured on the owner's PC,
+    /// whose file dated from 2026-08-10, as "routed nowhere" for the 12-15 disconnects and the
+    /// 12-18 check. A pre-fanout file with a singular destination still routes there, and an
+    /// explicit empty list (every box unticked in Settings) still routes nowhere. Left out of the
+    /// file while null, so an older binary reading it sees its own empty default, not a null.
+    /// </para>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<AlertDestination>? DroppedOutDestinations { get; init; }
 
     public IReadOnlyList<AlertDestination> MemoryWarningDestinations { get; init; } = [];
 
@@ -145,9 +155,14 @@ public sealed record DiscordConfig
     /// migrated singular field. A method, not a property, so the JSON serializer never sees it.</summary>
     public IReadOnlyList<AlertDestination> DestinationsFor(AlertKind kind)
     {
+        if (kind == AlertKind.AccountDroppedOut && DroppedOutDestinations is null)
+        {
+            return DroppedOutDestination == AlertDestination.None ? [AlertDestination.Local] : [DroppedOutDestination];
+        }
+
         var (list, single) = kind switch
         {
-            AlertKind.AccountDroppedOut => (DroppedOutDestinations, DroppedOutDestination),
+            AlertKind.AccountDroppedOut => (DroppedOutDestinations ?? [], DroppedOutDestination),
             AlertKind.MemoryWarning => (MemoryWarningDestinations, MemoryWarningDestination),
             AlertKind.Recycled => (RecycledDestinations, AlertDestination.None),
             AlertKind.UptimeMark => (UptimeMarkDestinations, AlertDestination.None),

@@ -16,12 +16,52 @@ public class AlertRouterTests
     [Fact]
     public void Route_TriggerSetToNone_ProducesNothing()
     {
-        // The default. Nothing outbound until the user configures it.
+        // Every box unticked. Not the default since 1.46 (see the test below).
         var routed = AlertRouter.Route(
             [Trigger(AlertKind.AccountDroppedOut, AccountA, "A")],
-            new DiscordConfig(), NothingSentYet, Now);
+            new DiscordConfig { DroppedOutDestinations = [] }, NothingSentYet, Now);
 
         Assert.Empty(routed);
+    }
+
+    [Fact]
+    public void Route_ADropAlertNobodyRouted_GoesToTheDesktop_AndAChosenOneKeepsItsChoice()
+    {
+        // 2026-12-18: on the owner's PC a check alert and four disconnect alerts went nowhere
+        // because drop alerts started with no destination. Never chosen now means the desktop.
+        Assert.Equal(AlertDestination.Local, Assert.Single(AlertRouter.Route(
+            [Trigger(AlertKind.AccountDroppedOut, AccountA, "A")], new DiscordConfig(), NothingSentYet, Now)).Destination);
+
+        // The owner's own file: written before per-kind lists, singular None, no list.
+        Assert.Equal([AlertDestination.Local], new DiscordConfig { DroppedOutDestination = AlertDestination.None }.DestinationsFor(AlertKind.AccountDroppedOut));
+
+        // A pre-list file with a singular choice keeps it; a list keeps it; an empty list is off.
+        Assert.Equal([AlertDestination.Mine], new DiscordConfig { DroppedOutDestination = AlertDestination.Mine }.DestinationsFor(AlertKind.AccountDroppedOut));
+        Assert.Equal([AlertDestination.Phone], new DiscordConfig { DroppedOutDestinations = [AlertDestination.Phone] }.DestinationsFor(AlertKind.AccountDroppedOut));
+        Assert.Empty(new DiscordConfig { DroppedOutDestinations = [] }.DestinationsFor(AlertKind.AccountDroppedOut));
+
+        // Memory warnings stay opt-in (owner's ruling, same day).
+        Assert.Empty(new DiscordConfig().DestinationsFor(AlertKind.MemoryWarning));
+    }
+
+    [Fact]
+    public void WhyNowhere_NamesTheCauseThatHeld()
+    {
+        var unrouted = new DiscordConfig { DroppedOutDestinations = [] };
+        Assert.Equal("AccountDroppedOut: no destination is set for this kind",
+            AlertRouter.WhyNowhere([Trigger(AlertKind.AccountDroppedOut, AccountA, "A")], unrouted, NothingSentYet, Now));
+        Assert.Equal("MemoryWarning: no destination is set for this kind",
+            AlertRouter.WhyNowhere([Trigger(AlertKind.MemoryWarning, AccountA, "A")], new DiscordConfig(), NothingSentYet, Now));
+
+        var muted = new DiscordConfig { MutedAccountIds = [AccountA] };
+        Assert.Equal("AccountDroppedOut: the account is muted",
+            AlertRouter.WhyNowhere([Trigger(AlertKind.AccountDroppedOut, AccountA, "A")], muted, NothingSentYet, Now));
+
+        var trigger = Trigger(AlertKind.AccountDroppedOut, AccountA, "A");
+        var justSent = new Dictionary<AlertCooldownKey, DateTimeOffset> { [AlertCooldownKey.For(trigger)] = Now };
+        Assert.Equal($"AccountDroppedOut: inside its {AlertCadence.Default.For(AlertKind.AccountDroppedOut).TotalMinutes}-minute quiet period",
+            AlertRouter.WhyNowhere([trigger], new DiscordConfig(), justSent, Now));
+        Assert.Empty(AlertRouter.Route([trigger], new DiscordConfig(), justSent, Now));
     }
 
     [Fact]
@@ -228,7 +268,7 @@ public class AlertRouterTests
         // consume the cooldown slot or swallow the kind that IS configured.
         var config = new DiscordConfig
         {
-            DroppedOutDestination = AlertDestination.None,
+            DroppedOutDestinations = [],
             MemoryWarningDestination = AlertDestination.Local,
         };
 

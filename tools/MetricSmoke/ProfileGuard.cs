@@ -918,7 +918,7 @@ public sealed class ProfileGuard : IDisposable
         $"join={c.JoinEnabled}",
         $"droppedOut={c.DroppedOutDestination}",
         $"memoryWarning={c.MemoryWarningDestination}",
-        $"droppedOutSet={c.DroppedOutDestinations.Count}",
+        $"droppedOutSet={(c.DroppedOutDestinations is { } set ? set.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) : "unset")}",
         $"memoryWarningSet={c.MemoryWarningDestinations.Count}",
         $"recycledSet={c.RecycledDestinations.Count}",
         $"uptimeSet={c.UptimeMarkDestinations.Count}",

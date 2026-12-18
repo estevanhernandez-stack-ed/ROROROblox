@@ -118,6 +118,42 @@ public static class AlertRouter
     }
 
     /// <summary>
+    /// Why triggers that <see cref="Route"/> sent nowhere went nowhere, one clause per kind and
+    /// cause, for the log: muted, inside the kind's quiet period, or no destination for the kind.
+    /// Until 2026-12-18 the log listed all three as things to check, and on the owner's PC the
+    /// answer (no destination for drop alerts) took a decrypt of <c>discord.dat</c> to find.
+    /// Checked in <see cref="Route"/>'s order, so each trigger gets the first cause that held.
+    /// </summary>
+    public static string WhyNowhere(
+        IReadOnlyList<AlertTrigger> pending,
+        DiscordConfig config,
+        IReadOnlyDictionary<AlertCooldownKey, DateTimeOffset> lastSentPerAccount,
+        DateTimeOffset nowUtc,
+        bool phoneConfigured = false,
+        AlertCadence? cadence = null)
+    {
+        ArgumentNullException.ThrowIfNull(pending);
+        ArgumentNullException.ThrowIfNull(config);
+        ArgumentNullException.ThrowIfNull(lastSentPerAccount);
+
+        var muted = config.MutedAccountIds.ToHashSet();
+        var pace = cadence ?? AlertCadence.Default;
+        var clauses = pending
+            .Select(t =>
+            {
+                if (muted.Contains(t.AccountId)) return $"{t.Kind}: the account is muted";
+                var quiet = pace.For(t.Kind);
+                if (!MaySpeak(t, lastSentPerAccount, nowUtc, quiet)) return $"{t.Kind}: inside its {quiet.TotalMinutes}-minute quiet period";
+                return Resolve(t.Kind, config, phoneConfigured).Count == 0
+                    ? $"{t.Kind}: no destination is set for this kind"
+                    : $"{t.Kind}: routed";
+            })
+            .Distinct()
+            .ToList();
+        return string.Join("; ", clauses);
+    }
+
+    /// <summary>
     /// Whether this trigger's slot has gone quiet long enough to speak again.
     /// <para>
     /// The comparison is <c>&gt;=</c>, not <c>&gt;</c>, and that is a fix rather than a taste

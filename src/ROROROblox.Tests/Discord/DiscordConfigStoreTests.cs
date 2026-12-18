@@ -58,6 +58,38 @@ public class DiscordConfigStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task LoadAsync_TheOwnersPreListFile_SendsDropAlertsToTheDesktop()
+    {
+        // The file on the owner's PC (written 2026-08-10, before per-kind lists): singular None and no
+        // list. Through 1.45 that routed every drop and human-check alert nowhere (2026-12-15, 12-18).
+        var beforeTheLists = """{"PresenceEnabled":false,"DroppedOutDestination":0,"MemoryWarningDestination":0}""";
+        await File.WriteAllBytesAsync(_path, ProtectedData.Protect(
+            Encoding.UTF8.GetBytes(beforeTheLists), optionalEntropy: null, DataProtectionScope.CurrentUser));
+
+        var config = await new DiscordConfigStore(_path).LoadAsync();
+
+        Assert.Null(config.DroppedOutDestinations);
+        Assert.Equal([AlertDestination.Local], config.DestinationsFor(AlertKind.AccountDroppedOut));
+        Assert.Empty(config.DestinationsFor(AlertKind.MemoryWarning));
+    }
+
+    [Fact]
+    public async Task SaveAsync_AnUnchosenDropList_StaysOutOfTheFile_AndAnExplicitEmptyOneStaysOff()
+    {
+        // Left out while null, so an older binary reading this file sees its own empty default and
+        // never a null list. An empty list (every box unticked) is a choice and must round-trip.
+        var store = new DiscordConfigStore(_path);
+        await store.SaveAsync(new DiscordConfig { MineWebhookUrl = null });
+        var json = Encoding.UTF8.GetString(ProtectedData.Unprotect(
+            await File.ReadAllBytesAsync(_path), optionalEntropy: null, DataProtectionScope.CurrentUser));
+        Assert.DoesNotContain("\"DroppedOutDestinations\"", json, StringComparison.Ordinal);
+        Assert.Equal([AlertDestination.Local], (await store.LoadAsync()).DestinationsFor(AlertKind.AccountDroppedOut));
+
+        await store.SaveAsync(new DiscordConfig { DroppedOutDestinations = [] });
+        Assert.Empty((await store.LoadAsync()).DestinationsFor(AlertKind.AccountDroppedOut));
+    }
+
+    [Fact]
     public async Task LoadAsync_AFileWrittenBeforeMetricAlerts_StillGetsTheDesktopDefault()
     {
         // A defaulted property and a deserialized-absent property are not automatically the same

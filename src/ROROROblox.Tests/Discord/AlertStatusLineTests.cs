@@ -16,13 +16,27 @@ public class AlertStatusLineTests
     [Fact]
     public void Compose_NothingRouted_SaysSoPlainly()
     {
-        var line = AlertStatusLine.Compose(new DiscordConfig());
+        // Every drop box unticked: since 1.46 that is the only way a bare config routes nothing.
+        var line = AlertStatusLine.Compose(new DiscordConfig { DroppedOutDestinations = [] });
 
         Assert.Contains("No alerts yet", line.Text, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
-    public void Compose_FreshConfig_AutoRejoinNeverUsed_SaysNoAlertsYet_ExactText()
+    public void Compose_FreshConfig_SaysDesktopOnly_BecauseDropAlertsDefaultToTheDesktop_ExactText()
+    {
+        // Changed 2026-12-18 (owner's ruling): a drop alert, and the human-check alert that rides it,
+        // goes to the desktop when no destination was ever chosen, so a fresh install is no longer
+        // "No alerts yet". It says what it does. The auto-rejoin gate below still holds for a
+        // config that unticked drops (Compose_FreshConfig_AutoRejoinNeverUsed_...).
+        var fresh = AlertStatusLine.Compose(new DiscordConfig(), autoRejoinInUse: false);
+
+        Assert.Equal("Desktop only. You'll see these at the PC, but nothing will reach your phone.", fresh.Text);
+        Assert.False(fresh.IsFailure);
+    }
+
+    [Fact]
+    public void Compose_DropsUnticked_AutoRejoinNeverUsed_SaysNoAlertsYet_ExactText()
     {
         // Controller correction (2026-09-29, round 2): AutoRejoinPausedDestinations ships as
         // [Local] so the pause toast is on the moment someone turns auto-rejoin on for anything
@@ -30,7 +44,7 @@ public class AlertStatusLineTests
         // every fresh install sees — say "Desktop only" for users who never touch auto-rejoin at
         // all. Gated on autoRejoinInUse instead, the same shape the metric flag already uses.
         // Exact text pinned: this is the line every user reads before configuring anything.
-        var line = AlertStatusLine.Compose(new DiscordConfig(), autoRejoinInUse: false);
+        var line = AlertStatusLine.Compose(new DiscordConfig { DroppedOutDestinations = [] }, autoRejoinInUse: false);
 
         Assert.Equal("No alerts yet. Pick what you want to hear about above.", line.Text);
         Assert.False(line.IsFailure);
@@ -244,7 +258,7 @@ public class AlertStatusLineTests
         // the same shipped-on default for the same reason (controller correction, 2026-09-29) —
         // gated on autoRejoinInUse, same as this test's config needs no opt-out: the gate defaults
         // closed, so a call that (like every real fresh-install read) doesn't pass it stays excluded.
-        var line = AlertStatusLine.Compose(new DiscordConfig());
+        var line = AlertStatusLine.Compose(new DiscordConfig { DroppedOutDestinations = [] });
 
         Assert.Contains("No alerts yet", line.Text, StringComparison.OrdinalIgnoreCase);
     }
@@ -252,7 +266,7 @@ public class AlertStatusLineTests
     [Fact]
     public void WithMetricAlertsOff_TheMetricDestinationIsNotCounted()
     {
-        var config = new DiscordConfig { MetricBreachDestinations = [AlertDestination.Local] };
+        var config = new DiscordConfig { DroppedOutDestinations = [], MetricBreachDestinations = [AlertDestination.Local] };
         var line = AlertStatusLine.Compose(config, metricAlertsEnabled: false);
 
         Assert.Contains("No alerts yet", line.Text, StringComparison.OrdinalIgnoreCase);
