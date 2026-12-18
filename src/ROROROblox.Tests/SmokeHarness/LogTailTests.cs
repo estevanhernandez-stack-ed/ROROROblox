@@ -56,8 +56,8 @@ public sealed class LogTailTests : IDisposable
     // hardcode "15-minute" against a 5-minute constant).
     private static readonly string RoutedNowhereLine =
         "2026-09-11 14:22:05.777 -07:00 [INF] v1.25.0.0 ROROROblox.App.Discord.AlertDispatcher "
-        + "Alert raised for 2 account(s) but routed nowhere — check the destination, the "
-        + $"per-account mute, and the {AlertCadence.DefaultQuietPeriod.TotalMinutes}-minute cooldown.";
+        + "Alert raised for 2 account(s) but routed nowhere: MetricBreach: inside its "
+        + $"{AlertCadence.DefaultQuietPeriod.TotalMinutes}-minute quiet period.";
 
     // AlertDispatcher.DispatchAsync's catch-all. Serilog renders the message and then puts the
     // exception on the lines after it, which is what the second line here stands in for.
