@@ -2856,3 +2856,9 @@ One swap. The direct download has not been run.
 **Decision (the owner, "yes publish it and set Latest"):** the release attaches the certificate from the v1.44.0.0 release, whose thumbprint (`8232F92D…`) equals the 1.45 sideload package's signer, and was published as Latest at 13:27 CST after `verify-published.ps1 -StoreOnly` passed.
 **Consequences:** `verify-published.ps1` passed 7 of 7 after Latest. A release that attaches the repo-root file would give sideload users a certificate that does not match the package, and the install would fail. Read the signer with `Get-AuthenticodeSignature` before attaching, every release; the stray file should be renamed or removed.
 **Evidence:** `docs/store/submission-packet-1.45.0.0.md` ("Shipped"), `docs/feature-ledger.md`.
+
+### 2026-12-17 — Rest test readout: rest did not clear the human check; no Rest state
+**Context:** the 48-hour rest test (set 2026-12-05) benched PapasbbBri and ItsJustEste from joins and kept ItsJustEstePapa and CECPapa in use. The bench ended 2026-12-06 17:00 CST, and the readout ran 11 days late. Roblox's client logs of both benched accounts' first launches after the bench were gone by then.
+**Decision:** no Rest state in RoRoRo on this evidence. PapasbbBri rested about 63 hours and was challenged mid-session on 12-09. ItsJustEste rested about 8 days and shows no check since. No account of the four shows a check in the 12-16 and 12-17 client logs, so the flag lapsing over time fits as well as rest does.
+**Consequences:** the next bench reads its first launch's client log the same day, because Roblox keeps about a day of logs. A 403 on `platform-chat-api/v1/get-conversation-metadata` (PapasbbBri only) is a chat request and is not a human check.
+**Evidence:** `docs/investigations/2026-12-04-human-check-ledger.md` ("Readout"), RoRoRo's log 12-05 to 12-17, Roblox's client logs from 12-16 and 12-17.

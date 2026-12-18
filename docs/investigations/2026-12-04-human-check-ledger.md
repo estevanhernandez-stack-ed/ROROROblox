@@ -291,6 +291,48 @@ not, rest is one reading and "the accounts Roblox flagged later and less let go 
 and this test cannot tell them apart. A benched pair that comes back still challenged reads the
 same as before: 48 hours without a join does not clear it.
 
+### Readout (written 2026-12-17, 11 days late)
+
+**Result: 48 hours without a join did not clear PapasbbBri, and the test does not show that rest
+helps.** Do not build a Rest state on this evidence.
+
+The readout ran late, and most of its planned evidence is gone. Roblox keeps its client logs for
+about a day, and on 12-17 the oldest file on this PC was from 12-16 11:00. The client logs of both
+benched accounts' first launches after the bench no longer exist. Step 2 of the plan (one fresh
+launch each, read for `challengeDisplayed`) was never run as a separate step. Normal use did that
+job instead.
+
+**Both arms stand.** RoRoRo's log has no `Launch dispatch` line for either benched account on 12-05
+or 12-06. Each benched account's first launch after the bench:
+
+| Account | Rested | First launch after the bench | What is on record since |
+|---|---|---|---|
+| PapasbbBri | about 63 h (12-04 16:42 to 12-07 07:49) | 12-07 07:49, a brand-new client, exit code 0 after 2 min 45 s; its client log is gone | a mid-session check on 12-09 at 17:50, on the game's teleport after eight reloads (row above); none in the logs from 12-16 and 12-17 |
+| ItsJustEste | about 8 days (12-04 16:56 to 12-12 14:06) | 12-12 14:06, a swapped tray client, closed after 24 s; its client log is gone | no check in any record: no ledger row, none in RoRoRo's client-log watch (from 12-14), none in the client logs from 12-16 and 12-17 |
+
+**The kept-in-use pair, same two days.** CECPapa was challenged at a launch on 12-05 at 10:00 (row
+above). ItsJustEstePapa has no row on 12-05 or 12-06. Both ran clean in every client log from 12-16
+and 12-17.
+
+**Against the readings written in advance:**
+
+- PapasbbBri fits "clean at launch, challenged at a reload": not cleared. The launch half is not
+  shown, because its log is gone. The check two days later on a reload is on record. Its first
+  launch came on 12-07, a day this PC refused every sign-in at ticket redeem (Roblox's own client
+  data). That 403 is a different event from the human check and is kept apart here.
+- ItsJustEste fits "joins clean, and the other pair also clean by then": time cleared it, or Roblox
+  let go. Rest is not shown. It rested 8 days, not 2, so it tested a longer rest than the one set.
+- No check has been drawn for any of the four in the client logs on record (12-16 and 12-17). So by
+  now the flag has lapsed for every account, rested or used.
+
+**A false friend found in the readout.** PapasbbBri's clients log 403s on
+`apis.roblox.com/platform-chat-api/v1/get-conversation-metadata`: 6, 3 and 1 in its three logs from
+12-16 and 12-17, and none on any other account. That is a chat request, not a join and not a check.
+It must not be read as a human check.
+
+**Not known.** Whether the owner cleared a check on the phone for either benched account from 12-07
+to 12-15 without telling the session. A check on the phone during that time would add a row.
+
 ## A sign-in 16 seconds old was refused (read 2026-12-05 10:50)
 
 The owner's note at 10:43: "cec relocked after a rejoin". Read the same hour from RoRoRo's log and
