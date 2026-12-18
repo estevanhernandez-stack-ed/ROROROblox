@@ -462,6 +462,14 @@ public sealed class ClientLogWatch : IDisposable
                     continue;
                 }
 
+                if (signal is { Kind: ClientLogSignalKind.JoinRefused, Request: JoinRequestKind.PrivateServer, Challenged: false }
+                    && track.UnsampledPaths.Add("join-private-game"))
+                {
+                    _log.LogInformation(
+                        "A Roblox client log shows a 403 on a private-server join without Roblox's challenge mark. It counts as a human check only if a check page is drawn within {Seconds} s.",
+                        (int)LandingFold.CheckPairWindow.TotalSeconds);
+                }
+
                 track.Signals.Add(signal);
                 track.Own.Apply(signal, track.Path);
                 if (signal.Kind == ClientLogSignalKind.Joined && signal.UserId is { } userId)

@@ -59,6 +59,11 @@ public sealed record LandingState(LandingKind Kind)
 /// <item><c>challengeDisplayed</c> within <see cref="CheckPairWindow"/> of a refused join makes it
 /// <see cref="LandingKind.CheckWaiting"/>. With no refused join before it, it changes nothing: no case of that
 /// is on record, and other kinds of check may use the same page.</item>
+/// <item>A refused private-server join (<see cref="JoinRequestKind.PrivateServer"/>) without <c>challengedByGcs</c>
+/// changes nothing on its own. It is held as <see cref="UnconfirmedRefusal"/> and becomes
+/// <see cref="LandingKind.CheckWaiting"/> only if <c>challengeDisplayed</c> follows within <see cref="CheckPairWindow"/>.
+/// One case is on record and its raw line was lost, so a 403 there for another reason (no access to the server,
+/// say) must not hold the account.</item>
 /// <item>A drop keeps whether a check was waiting when it came.</item>
 /// <item>A lost connection does not replace a waiting check or a drop after one: the check is the more
 /// particular truth, and both mean the client is not in a game.</item>
@@ -84,6 +89,12 @@ public sealed class LandingFold
     public int UnpairedChecksDisplayed { get; private set; }
 
     /// <summary>
+    /// The latest refused private-server join with no <c>challengedByGcs</c> and no check drawn after it yet, or
+    /// null. It is not a state: it waits for a check page, and a join clears it.
+    /// </summary>
+    public ClientLogSignal? UnconfirmedRefusal { get; private set; }
+
+    /// <summary>
     /// Folds one signal; true when <see cref="State"/> changed. <paramref name="source"/> names the log the
     /// signal came from, because request numbers are per client.
     /// </summary>
@@ -97,6 +108,7 @@ public sealed class LandingFold
             case ClientLogSignalKind.Joined:
                 SawJoin = true;
                 LastCheckStage = null;
+                UnconfirmedRefusal = null;
                 State = LandingState.None;
                 break;
 
@@ -104,6 +116,12 @@ public sealed class LandingFold
                 if (signal.RequestNumber is { } number && !_refusedRequests.Add((source, number)))
                 {
                     return false;
+                }
+
+                if (signal.Request == JoinRequestKind.PrivateServer && !signal.Challenged)
+                {
+                    UnconfirmedRefusal = signal;
+                    break;
                 }
 
                 if (State.Kind != LandingKind.CheckWaiting)
@@ -142,10 +160,24 @@ public sealed class LandingFold
                         Challenged = State.Challenged,
                     };
                 }
+                else if (UnconfirmedRefusal is { } unconfirmed
+                    && signal.AtUtc >= unconfirmed.AtUtc
+                    && signal.AtUtc - unconfirmed.AtUtc <= CheckPairWindow)
+                {
+                    State = new LandingState(LandingKind.CheckWaiting)
+                    {
+                        AtUtc = signal.AtUtc,
+                        Request = unconfirmed.Request,
+                        RequestNumber = unconfirmed.RequestNumber,
+                        Challenged = false,
+                    };
+                }
                 else
                 {
                     UnpairedChecksDisplayed++;
                 }
+
+                UnconfirmedRefusal = null;
 
                 break;
 

@@ -30,6 +30,13 @@ public enum JoinRequestKind
 
     /// <summary><c>/v1/play-with-user</c>: a Follow.</summary>
     PlayWithUser,
+
+    /// <summary>
+    /// <c>/v1/join-private-game</c>: a launch into a private server. One case on record (2026-12-15, read from
+    /// RoRoRo's own log; the client log was gone), so <see cref="LandingFold"/> counts it only when it carries
+    /// <c>challengedByGcs</c> or a check page is drawn after it.
+    /// </summary>
+    PrivateServer,
 }
 
 /// <summary>How far the human-check page got. Only <see cref="Displayed"/> means the check was drawn.</summary>
@@ -85,6 +92,7 @@ public static partial class ClientLogSignals
     private const string JoinHost = "://gamejoin.roblox.com/v1/";
     private const string JoinGamePath = "join-game";
     private const string PlayWithUserPath = "play-with-user";
+    private const string PrivateServerPath = "join-private-game";
     private const string ChallengedMark = "challengedByGcs";
     private const string RequestKey = "HttpResponse(#";
     private const string FeatureKey = "\"feature\"";
@@ -144,8 +152,8 @@ public static partial class ClientLogSignals
     }
 
     /// <summary>
-    /// The path of a 403 on a <c>gamejoin</c> request RoRoRo has no sample of (a private-server or
-    /// server-instance join, say), or null. Not a signal: the caller writes it down so the next real one
+    /// The path of a 403 on a <c>gamejoin</c> request RoRoRo has no sample of (a server-instance join, say),
+    /// or null. Not a signal: the caller writes it down so the next real one
     /// can be read against a known outcome.
     /// </summary>
     public static string? UnsampledRefusedJoinPath(string? line)
@@ -156,7 +164,7 @@ public static partial class ClientLogSignals
         }
 
         var path = JoinPath(line);
-        return path is null or JoinGamePath or PlayWithUserPath ? null : path;
+        return path is null or JoinGamePath or PlayWithUserPath or PrivateServerPath ? null : path;
     }
 
     /// <summary>The line's own timestamp: the text before its first comma, read as UTC.</summary>
@@ -193,6 +201,7 @@ public static partial class ClientLogSignals
         {
             case JoinGamePath: request = JoinRequestKind.JoinGame; break;
             case PlayWithUserPath: request = JoinRequestKind.PlayWithUser; break;
+            case PrivateServerPath: request = JoinRequestKind.PrivateServer; break;
             default: return null;
         }
 
