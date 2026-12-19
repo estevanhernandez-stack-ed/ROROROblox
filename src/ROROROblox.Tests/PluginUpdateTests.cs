@@ -463,6 +463,11 @@ public class PluginUpdateTests : IDisposable
 
     private const string FakeQuerySecret = "https://example.invalid/p/?token=FAKE-SECRET-123";
 
+    /// <summary>A pasted link a 1.46 install accepts: no ? or # part. The fake secret sits in the path.</summary>
+    private const string PastedSource = "https://example.test/fake-secret-value/";
+
+    private const string FakePathSecret = "https://example.invalid/FAKE-SECRET-123/";
+
     private PluginUpdateStore NewUpdateStore() => new(Path.Combine(_tempRoot, "plugin-updates.json"));
 
     private static PluginUpdateRow Row(string outcome, string? seen, string? minHost = null) =>
@@ -574,7 +579,7 @@ public class PluginUpdateTests : IDisposable
     {
         using var store = NewUpdateStore();
         using var vm = NewVm(store);
-        vm.InstallUrlInput = FakeQuerySecret;
+        vm.InstallUrlInput = FakePathSecret;
         _http.EnqueueResponse(new HttpResponseMessage(HttpStatusCode.InternalServerError));
 
         await vm.InstallAsync();
@@ -621,7 +626,7 @@ public class PluginUpdateTests : IDisposable
         using var store = NewUpdateStore();
         await store.SaveRowAsync(PluginId, Row(PluginUpdateStore.Newer, "0.2.0"));
         using var vm = NewVm(store);
-        vm.InstallUrlInput = Source;
+        vm.InstallUrlInput = PastedSource;
         QueueNewVersion("0.2.0");
 
         await vm.InstallAsync();
@@ -652,7 +657,7 @@ public class PluginUpdateTests : IDisposable
         var requestsAtSheet = -1;
         using var vm = NewInstallVm(_ => { requestsAtSheet = _http.Requests.Count; return Task.FromResult<IReadOnlyList<string>?>(null); });
         QueueNewVersion("0.2.0");
-        vm.InstallUrlInput = Source;
+        vm.InstallUrlInput = PastedSource;
 
         await vm.InstallAsync();
 
@@ -670,7 +675,7 @@ public class PluginUpdateTests : IDisposable
         var sheetShown = false;
         using var vm = NewInstallVm(_ => { sheetShown = true; return Task.FromResult<IReadOnlyList<string>?>([Launched]); });
         Respond(ManifestJson("0.2.0", Launched).Replace("\"capabilities\"", "\"minHostVersion\":\"99.0.0.0\",\"capabilities\"", StringComparison.Ordinal));
-        vm.InstallUrlInput = Source;
+        vm.InstallUrlInput = PastedSource;
 
         await vm.InstallAsync();
 
@@ -686,7 +691,7 @@ public class PluginUpdateTests : IDisposable
         var requestsAtSheet = -1;
         using var vm = NewInstallVm(m => { requestsAtSheet = _http.Requests.Count; return Task.FromResult<IReadOnlyList<string>?>(m.Capabilities.ToList()); });
         QueueNewVersion("0.2.0");
-        vm.InstallUrlInput = Source;
+        vm.InstallUrlInput = PastedSource;
 
         await vm.InstallAsync();
 
@@ -697,6 +702,44 @@ public class PluginUpdateTests : IDisposable
         Assert.Equal(PluginId, record.PluginId);
         Assert.Equal(string.Empty, vm.InstallUrlInput);
     }
+
+    [Theory]
+    [InlineData("https://example.test/fake/?token=fake-secret-value")]
+    [InlineData("https://example.test/fake/#fake-secret-value")]
+    [InlineData("https://example.test/fake?x=1#y")]
+    [InlineData("example.test/fake/?token=fake-secret-value")]
+    public async Task APastedLinkWithAQueryOrAFragment_IsRefusedBeforeAnyFetch_AndNeverLogged(string pasted)
+    {
+        // The owner's ruling, 2026-12-14: refuse at paste. The installer adds manifest.json to the end of the
+        // link, so ?token=x became ?token=x/manifest.json, and a # part was never sent at all.
+        var before = Snapshot(_installDir);
+        var sheetShown = false;
+        using var vm = NewInstallVm(_ => { sheetShown = true; return Task.FromResult<IReadOnlyList<string>?>(null); });
+        QueueNewVersion("0.2.0");
+        vm.InstallUrlInput = pasted;
+
+        await vm.InstallAsync();
+
+        Assert.Empty(_http.Requests);
+        Assert.False(sheetShown);
+        Assert.Equal(Loc.Get("Plugin_InstallAddressHasQuery"), vm.StatusBanner);
+        Assert.Equal(pasted, vm.InstallUrlInput); // kept, so the person can edit it
+        AssertUntouched(before);
+        Assert.Empty(await _consentStore.ListAsync());
+        foreach (var line in _vmLog.Snapshot().Concat(_installerLog.Snapshot()))
+        {
+            Assert.DoesNotContain("example.test", line, StringComparison.Ordinal);
+            Assert.DoesNotContain("fake-secret-value", line, StringComparison.Ordinal);
+        }
+    }
+
+    [Theory]
+    [InlineData("https://example.test/fake/", false)]
+    [InlineData("https://github.com/o/r/releases/latest/download/", false)]
+    [InlineData("https://example.test/fake/?", true)]
+    [InlineData("https://example.test/fake/#", true)]
+    public void HasQueryOrFragment_ReadsTheText(string address, bool expected)
+        => Assert.Equal(expected, PluginsViewModel.HasQueryOrFragment(address));
 
     [Fact]
     public async Task ARemove_DropsTheStoredCheck()

@@ -3273,6 +3273,9 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
   <data name="Plugin_InstallCancelled" xml:space="preserve">
     <value>Instalasi dibatalkan.</value>
   </data>
+  <data name="Plugin_InstallAddressHasQuery" xml:space="preserve">
+    <value>RoRoRo tidak bisa memasang dari tautan yang berisi ? atau #. Tempel tautannya tanpa bagian itu.</value>
+  </data>
   <data name="Plugin_InstalledRunning" xml:space="preserve">
     <value>{0} terinstal dan berjalan.</value>
   </data>

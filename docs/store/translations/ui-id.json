@@ -1341,5 +1341,6 @@
   "MainWindow_PluginUpdateTooltipLine": "{0} {1} sudah rilis. Kamu memakai {2}.",
   "Plugin_NeedsNewerRororo": "{0} sudah rilis dan butuh RoRoRo {1} atau yang lebih baru.",
   "Plugin_NoUpdateAddress": "Belum ada alamat pembaruan. Pasang sekali lagi dari tautannya, lalu RoRoRo akan memberi tahu kamu soal pembaruan.",
-  "SettingsPage_CheckPluginUpdates_Description": "Kira-kira sekali sehari, RoRoRo membaca manifes setiap plugin yang terpasang dari tautan tempat kamu memasangnya, untuk melihat apakah ada versi yang lebih baru. Tidak ada yang diunduh atau dipasang sampai kamu klik Perbarui."
+  "SettingsPage_CheckPluginUpdates_Description": "Kira-kira sekali sehari, RoRoRo membaca manifes setiap plugin yang terpasang dari tautan tempat kamu memasangnya, untuk melihat apakah ada versi yang lebih baru. Tidak ada yang diunduh atau dipasang sampai kamu klik Perbarui.",
+  "Plugin_InstallAddressHasQuery": "RoRoRo tidak bisa memasang dari tautan yang berisi ? atau #. Tempel tautannya tanpa bagian itu."
 }

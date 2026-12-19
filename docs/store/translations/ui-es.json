@@ -1341,5 +1341,6 @@
   "MainWindow_PluginUpdateTooltipLine": "{0} {1} ya está disponible. Tienes la {2}.",
   "Plugin_NeedsNewerRororo": "{0} ya está disponible y necesita RoRoRo {1} o posterior.",
   "Plugin_NoUpdateAddress": "Aún no hay dirección de actualización. Instálalo una vez más desde su enlace y RoRoRo te avisará de las actualizaciones.",
-  "SettingsPage_CheckPluginUpdates_Description": "Más o menos una vez al día, RoRoRo lee el manifiesto de cada plugin instalado desde el enlace con el que lo instalaste, para ver si hay una versión más nueva. No se descarga ni se instala nada hasta que hagas clic en Actualizar."
+  "SettingsPage_CheckPluginUpdates_Description": "Más o menos una vez al día, RoRoRo lee el manifiesto de cada plugin instalado desde el enlace con el que lo instalaste, para ver si hay una versión más nueva. No se descarga ni se instala nada hasta que hagas clic en Actualizar.",
+  "Plugin_InstallAddressHasQuery": "RoRoRo no puede instalar desde un enlace que contiene ? o #. Pega el enlace sin esa parte."
 }
