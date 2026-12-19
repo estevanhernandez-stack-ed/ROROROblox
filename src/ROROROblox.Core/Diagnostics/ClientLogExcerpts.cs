@@ -39,18 +39,7 @@ public sealed class ClientLogExcerpts : IClientLogExcerpts
     /// <summary>Where excerpts go, read on every use (the AppDataRoot rule).</summary>
     public static string DefaultFolder => AppDataRoot.Combine("client-log-samples");
 
-    private const string Removed = "[removed]";
-
-    // The cookie shape, built from pieces so the secret scan does not read this file as a cookie.
-    private static readonly Regex CookieShape =
-        new(Regex.Escape("_|") + "WARNING" + @"[^\s""',;]*", RegexOptions.Compiled);
-
-    private static readonly Regex CookieValue =
-        new(@"(\.ROBLOSECURITY\s*[=:]\s*""?)[^\s;,""']+", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
-    private static readonly Regex TicketValue =
-        new(@"((?:RBX-Authentication-Ticket|authenticationTicket|authticket|ticket)""?\s*[=:]\s*""?)[^\s&;,""']+",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    private const string Removed = SecretScrub.Removed;
 
     private readonly Func<string> _folder;
     private readonly Func<DateTimeOffset> _now;
@@ -105,13 +94,8 @@ public sealed class ClientLogExcerpts : IClientLogExcerpts
         }
     }
 
-    /// <summary>Cookie shapes, <c>.ROBLOSECURITY</c> values and authentication-ticket values become [removed].</summary>
-    internal static string Scrub(string line)
-    {
-        var result = CookieShape.Replace(line, Removed);
-        result = CookieValue.Replace(result, "$1" + Removed);
-        return TicketValue.Replace(result, "$1" + Removed);
-    }
+    /// <summary>The shared scrub: <see cref="SecretScrub.Line"/>.</summary>
+    internal static string Scrub(string line) => SecretScrub.Line(line);
 
     /// <summary>Deletes excerpts older than <see cref="KeptFor"/>, then the oldest past <see cref="MaxFiles"/>.</summary>
     internal static void Prune(string folder, DateTimeOffset now)
