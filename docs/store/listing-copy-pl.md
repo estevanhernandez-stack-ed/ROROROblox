@@ -48,7 +48,7 @@ Co dostajesz:
 • Dołącz ponownie, jeśli wypadnie. Włączasz to osobno dla każdego konta, a alt, którego okno Roblox jest wciąż otwarte, ale który wypadł z gry (wyrzucenie za bezczynność, nieudane dołączenie), jest zamykany i sam dołącza ponownie. Najwyżej trzy razy na godzinę, nigdy twoje główne konto, a twoje własne „Zatrzymaj” zawsze ma pierwszeństwo.
 • Jedno okno narzędzi. Biblioteka, ustawienia, historia, diagnostyka, pluginy, Znane problemy Roblox i O programie to strony jednego okna obok listy kont — ze skrótami klawiszowymi wszędzie; F1 pokazuje listę.
 • Motywy. Cztery wbudowane, w tym jeden, który nigdy nie przekazuje znaczenia samym kolorem, plus edytor własnych motywów z dziesięciu kolorów, z udostępnianiem w pliku.
-• Alerty opcjonalne — pulpit, Discord albo telefon. Skieruj każdy alert w dowolną kombinację: powiadomienia na pulpicie, utworzony przez ciebie webhook Discorda albo telefon przez Pushover lub ntfy. Wypadnięcia z gry, ostrzeżenia o pamięci, bezczynne konta, zakończenia Recycle i sygnał „wszystko gra" co dwie godziny, dopóki twoje konta działają. Wybierz, jak często najwyżej każdy alert może się powtarzać i jak brzmi. Świeża instalacja nie wykonuje żadnych wywołań alertów — nic nie wychodzi, dopóki sam czegoś nie skonfigurujesz.
+• Alerty opcjonalne — pulpit, Discord albo telefon. Skieruj każdy alert w dowolną kombinację: powiadomienia na pulpicie, utworzony przez ciebie webhook Discorda albo telefon przez Pushover lub ntfy. Wypadnięcia z gry, ostrzeżenia o pamięci, bezczynne konta, zakończenia Recycle i sygnał „wszystko gra" co dwie godziny, dopóki twoje konta działają. Wybierz, jak często najwyżej każdy alert może się powtarzać i jak brzmi. W świeżej instalacji alerty o wyrzuceniu i weryfikacji pojawiają się jako powiadomienia na pulpicie, a nic nie jest nigdzie wysyłane, dopóki nie skonfigurujesz Discorda lub telefonu.
 • Zasobnik systemowy. Ikona w kolorze stanu rzutem oka pokazuje stan multi-instancji; dwuklik uruchamia główne konto.
 • System pluginów. Opcjonalne pluginy działają jako osobne procesy i nie mają żadnych uprawnień, dopóki nie nadasz każdemu z osobna.
 • Automatyczne aktualizacje przez Velopack. Zdalna konfiguracja śledzi znaną wersję Roblox i nazwę mutexa, żeby zmiana po stronie Roblox nie blokowała cię na długo.
@@ -93,32 +93,30 @@ Znane problemy Roblox — problemy po stronie Roblox, co robić i która funkcja
 Dołącz ponownie, jeśli wypadnie — alt wyrzucony albo taki, który utknął poza grą, jest zamykany i sam dołącza ponownie, nigdy twoje główne konto
 ```
 
-## What's new in this version (v1.45.0.0, ≤1500 chars)
+## What's new in this version (v1.46.0.0, ≤1500 chars)
 
-> **Synced 2026-12-14** from `whats-new-1.45.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-18** from `whats-new-1.46.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.45.0.0
+v1.46.0.0
 
-RoRoRo mówi teraz, gdy plugin ma aktualizację
+Alerty o wyrzuceniu i weryfikacji trafiają teraz na pulpit
 
-• Nowość: gdy plugin zainstalowany z linku ma nowszą wersję, w
-  oknie głównym pojawia się przycisk „Aktualizacja pluginu”.
-  Aktualizacja najpierw pyta o twoją zgodę, tak jak
-  instalacja, a jeśli coś się nie uda, zostaje stara wersja.
-• Nowość: plugin, któremu na to pozwolisz, może poprosić
-  RoRoRo o instalację innego pluginu. RoRoRo pokazuje wtedy
-  własne okno zgody i nic się nie instaluje bez twojego
-  kliknięcia.
-• Nowość: jeśli RoRoRo nie może w całości odczytać jednego ze
-  swoich plików, zachowuje wiersze, które odczytało, i odkłada
-  plik na bok zamiast go nadpisać.
-• Poprawka: plugin, który zamyka się sam zaraz po starcie, nie
-  jest już pokazywany jako awaria.
-
-Sprawdzanie mniej więcej raz dziennie odczytuje manifest
-każdego pluginu z linku, z którego go zainstalowano. Można je
-wyłączyć w ustawieniach.
+• Nowość: gdy konto wypadnie z gry albo zatrzyma się na
+  weryfikacji człowieka, RoRoRo pokazuje powiadomienie na
+  pulpicie, nawet jeśli nigdy nie ustawiałeś alertów. Zmienisz
+  to lub wyłączysz w Ustawieniach.
+• Zmiana: po wklejeniu linku do pluginu okno zgody pojawia się
+  przed jakimkolwiek pobieraniem.
+• Zmiana: odrzucone wejście na serwer prywatny liczy się jako
+  weryfikacja człowieka tylko wtedy, gdy Roblox tak je
+  oznaczy.
+• Nowość: gdy Roblox odrzuci wejście w sposób, którego RoRoRo
+  jeszcze nie zna, RoRoRo zachowuje na twoim PC krótką kopię
+  tego fragmentu dziennika Robloxa, bez danych logowania. Nic
+  nie jest nigdzie wysyłane.
+• Poprawka: zapis mógł się nie udać, gdy inny program trzymał
+  otwarty plik. RoRoRo próbuje teraz ponownie.
 
 Zakończ RoRoRo przed aktualizacją ze Store: kliknij prawym
 przyciskiem ikonę w zasobniku i wybierz „Zakończ”. Aktualizacja,

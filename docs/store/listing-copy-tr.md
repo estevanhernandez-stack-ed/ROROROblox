@@ -32,7 +32,7 @@ Neler var:
 • Düşerse yeniden katıl. Hesap başına aç; Roblox penceresi hâlâ açık ama oyunun dışına düşmüş bir alt hesap (boşta atılma, başarısız katılma) kapatılır ve kendiliğinden yeniden katılır. Saatte en fazla üç kez, ana hesabın asla, ve senin kendi Durdur'un her zaman önceliklidir.
 • Tek araç penceresi. Kitaplık, Ayarlar, Geçmiş, Tanılama, Eklentiler, Bilinen Roblox sorunları ve Hakkında, hesaplarının yanında duran tek pencerenin sayfalarıdır. Klavye kısayolları her yerde, F1 listeyi gösterir.
 • Temalar. Dört yerleşik tema, bunların arasında anlamı yalnızca renkle taşımayan bir tane, artı kendi temanı on renkten oluşturup dosya olarak paylaşabileceğin bir editör.
-• İsteğe bağlı uyarılar: masaüstü, Discord ya da telefonun. Her uyarıyı masaüstü bildirimleri, senin oluşturduğun bir Discord webhook'u ve Pushover ya da ntfy ile telefonun arasından istediğin karışıma yönlendir. Düşmeler, bellek uyarıları, boşta hesaplar, Recycle bitişleri ve hesapların çalışırken iki saatte bir gelen "her şey yolunda" işareti. Her uyarının en sık ne kadar tekrar edebileceğini ve nasıl ses çıkaracağını seç. Yeni bir kurulum hiç uyarı çağrısı yapmaz: sen bir hedef kurana kadar hiçbir şey tetiklenmez.
+• İsteğe bağlı uyarılar: masaüstü, Discord ya da telefonun. Her uyarıyı masaüstü bildirimleri, senin oluşturduğun bir Discord webhook'u ve Pushover ya da ntfy ile telefonun arasından istediğin karışıma yönlendir. Düşmeler, bellek uyarıları, boşta hesaplar, Recycle bitişleri ve hesapların çalışırken iki saatte bir gelen "her şey yolunda" işareti. Her uyarının en sık ne kadar tekrar edebileceğini ve nasıl ses çıkaracağını seç. Yeni bir kurulumda düşme ve doğrulama uyarıları masaüstü bildirimi olarak görünür; sen Discord'u ya da telefonunu ayarlayana kadar hiçbir yere bir şey gönderilmez.
 • Sistem tepsisi deneyimi. Duruma göre renk değiştiren bir tepsi simgesi Multi-Instance durumunu bir bakışta gösterir; çift tıklamak ana hesabını başlatır.
 • Eklenti sistemi. İsteğe bağlı eklentiler ayrı süreçler olarak çalışır ve her birine adıyla izin verene kadar hiçbir yetkileri olmaz.
 • Velopack ile otomatik güncelleme. Uzak yapılandırma, bilinen sağlam Roblox sürümünü ve mutex adını izler, böylece Roblox tarafındaki bir ad değişikliği seni uzun süre yolda bırakmaz.
@@ -73,32 +73,29 @@ Bilinen Roblox sorunları: Roblox tarafındaki sorunlar, ne yapmalı ve yardımc
 Düşerse yeniden katıl: oyunun dışına atılan ya da takılan bir alt hesap kapatılır ve kendiliğinden yeniden katılır, ana hesabın asla
 ```
 
-## What's new in this version (v1.45.0.0, ≤1500 chars)
+## What's new in this version (v1.46.0.0, ≤1500 chars)
 
-> **Synced 2026-12-14** from `whats-new-1.45.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-18** from `whats-new-1.46.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.45.0.0
+v1.46.0.0
 
-RoRoRo artık bir eklentinin güncellemesi olduğunda söylüyor
+Düşme ve doğrulama uyarıları artık masaüstüne geliyor
 
-• Yeni: bir bağlantıdan yüklediğin bir eklentinin daha yeni
-  bir sürümü çıktığında, ana pencerede “Eklenti güncellemesi”
-  düğmesi görünüyor. Güncelleme, bir yükleme gibi önce onayını
-  istiyor ve bir şey ters giderse eski sürüm kalıyor.
-• Yeni: izin verdiğin bir eklenti, RoRoRo'dan başka bir
-  eklentiyi yüklemesini isteyebiliyor. RoRoRo kendi onay
-  ekranını gösteriyor ve senin tıklaman olmadan hiçbir şey
-  yüklenmiyor.
-• Yeni: RoRoRo kendi dosyalarından birini tamamen okuyamazsa,
-  okuyabildiği satırları tutuyor ve dosyanın üzerine yazmak
-  yerine onu bir kenara ayırıyor.
-• Düzeltme: başladıktan hemen sonra kendini kapatan bir
-  eklenti artık çökme olarak gösterilmiyor.
-
-Denetim, her eklentinin manifest dosyasını onu yüklediğin
-bağlantıdan günde yaklaşık bir kez okuyor. Bir ayarla
-kapatabilirsin.
+• Yeni: bir hesap oyundan düştüğünde ya da bir insan
+  doğrulamasında takıldığında, uyarıları hiç ayarlamamış olsan
+  bile RoRoRo masaüstünde bir bildirim gösteriyor. Bunu
+  Ayarlar'dan değiştirebilir ya da kapatabilirsin.
+• Değişti: bir eklentinin bağlantısını yapıştırınca, herhangi
+  bir şey indirilmeden önce onay ekranı açılıyor.
+• Değişti: reddedilen bir özel sunucu girişi, yalnızca Roblox
+  onu böyle işaretlediğinde insan doğrulaması sayılıyor.
+• Yeni: Roblox bir girişi RoRoRo'nun henüz tanımadığı bir
+  şekilde reddettiğinde, RoRoRo Roblox kaydının o kısmının
+  kısa bir kopyasını giriş bilgileri çıkarılmış olarak
+  bilgisayarında tutuyor. Hiçbir yere bir şey gönderilmiyor.
+• Düzeltme: başka bir program dosyayı açık tutarken kaydetme
+  başarısız olabiliyordu. RoRoRo artık yeniden deniyor.
 
 Store'dan güncellemeden önce RoRoRo'dan çık: tepsi simgesine
 sağ tıkla ve Çıkış'ı seç. RoRoRo çalışırken gelen bir güncelleme

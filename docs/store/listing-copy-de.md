@@ -49,7 +49,7 @@ Was du bekommst:
 • Erneut beitreten, wenn es ausfällt. Schalte es je Konto ein, und ein Alt, dessen Roblox-Fenster noch offen ist, der aber aus dem Spiel gefallen ist (ein Kick wegen Inaktivität, ein fehlgeschlagener Beitritt), wird geschlossen und tritt von selbst erneut bei. Höchstens dreimal pro Stunde, nie dein Hauptkonto, und dein eigenes „Stoppen“ hat immer Vorrang.
 • Ein Werkzeugfenster. Bibliothek, Einstellungen, Verlauf, Diagnose, Plugins, Bekannte Roblox-Probleme und Über sind Seiten eines Fensters neben deinen Konten — mit Tastenkürzeln überall; F1 zeigt die Liste.
 • Themes. Vier eingebaute, darunter eines, das Bedeutung nie allein über Farbe transportiert, plus ein Editor für eigene Themes aus zehn Farben, teilbar als Datei.
-• Optionale Alarme — Desktop, Discord oder Handy. Leite jeden Alarm an jede Kombination: Desktop-Benachrichtigungen, einen selbst erstellten Discord-Webhook oder dein Handy über Pushover oder ntfy. Verbindungsabbrüche, RAM-Warnungen, inaktive Konten, Recycle-Abschlüsse und ein „Alles gut“-Zeichen alle zwei Stunden, während deine Konten laufen. Wähle, wie oft jeder Alarm höchstens wiederholt wird und wie er klingt. Eine frische Installation macht keinerlei Alarm-Aufrufe — nichts sendet, bevor du etwas einrichtest.
+• Optionale Alarme — Desktop, Discord oder Handy. Leite jeden Alarm an jede Kombination: Desktop-Benachrichtigungen, einen selbst erstellten Discord-Webhook oder dein Handy über Pushover oder ntfy. Verbindungsabbrüche, RAM-Warnungen, inaktive Konten, Recycle-Abschlüsse und ein „Alles gut“-Zeichen alle zwei Stunden, während deine Konten laufen. Wähle, wie oft jeder Alarm höchstens wiederholt wird und wie er klingt. Bei einer frischen Installation erscheinen Abbruch- und Bot-Prüfungs-Alarme als Desktop-Benachrichtigungen, und nichts wird irgendwohin gesendet, bevor du Discord oder dein Handy einrichtest.
 • Infobereich mit statusfarbenem Symbol — der Multi-Instanz-Status auf einen Blick; Doppelklick startet dein Hauptkonto.
 • Plugin-System. Optionale Plugins laufen als getrennte Prozesse und haben keine Berechtigungen, bis du sie einzeln und namentlich erteilst.
 • Auto-Update über Velopack. Eine entfernte Konfiguration verfolgt die bekannte Roblox-Version und den Mutex-Namen, damit eine Umbenennung auf Roblox-Seite dich nicht lange ausbremst.
@@ -94,33 +94,32 @@ Bekannte Roblox-Probleme — Probleme auf Roblox-Seite, was zu tun ist und welch
 Erneut beitreten, wenn es ausfällt — ein Alt, der gekickt wurde oder außerhalb des Spiels hängt, wird geschlossen und tritt von selbst erneut bei, nie dein Hauptkonto
 ```
 
-## What's new in this version (v1.45.0.0, ≤1500 chars)
+## What's new in this version (v1.46.0.0, ≤1500 chars)
 
-> **Synced 2026-12-14** from `whats-new-1.45.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-18** from `whats-new-1.46.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.45.0.0
+v1.46.0.0
 
-RoRoRo sagt dir jetzt, wenn ein Plugin ein Update hat
+Abbruch- und Bot-Prüfungs-Hinweise erreichen jetzt deinen Desktop
 
-• Neu: Hat ein Plugin, das du über einen Link installiert
-  hast, eine neuere Version, erscheint im Hauptfenster die
-  Schaltfläche „Plugin-Update“. Das Update fragt wie eine
-  Installation zuerst nach deiner Zustimmung, und schlägt
-  etwas fehl, bleibt die alte Version.
-• Neu: Ein Plugin, dem du das erlaubt hast, kann RoRoRo
-  bitten, ein anderes Plugin zu installieren. RoRoRo zeigt
-  dafür sein eigenes Zustimmungsfenster, und ohne deinen Klick
-  wird nichts installiert.
-• Neu: Kann RoRoRo eine seiner eigenen Dateien nicht ganz
-  lesen, behält es die Zeilen, die es lesen konnte, und legt
-  die Datei beiseite, statt sie zu überschreiben.
-• Behoben: Ein Plugin, das sich gleich nach dem Start selbst
-  schließt, wird nicht mehr als Absturz angezeigt.
-
-Die Prüfung liest etwa einmal am Tag das Manifest jedes
-Plugins von dem Link, über den du es installiert hast. Eine
-Einstellung schaltet sie aus.
+• Neu: Fliegt ein Konto aus einem Spiel oder bleibt es an
+  einer Bot-Prüfung hängen, zeigt RoRoRo eine
+  Desktop-Benachrichtigung, auch wenn du nie
+  Benachrichtigungen eingerichtet hast. Ändern oder
+  ausschalten kannst du das in den Einstellungen.
+• Geändert: Fügst du den Link eines Plugins ein, erscheint das
+  Zustimmungsfenster, bevor etwas heruntergeladen wird.
+• Geändert: Ein abgelehnter Beitritt zu einem privaten Server
+  zählt nur dann als Bot-Prüfung, wenn Roblox ihn so
+  kennzeichnet.
+• Neu: Lehnt Roblox einen Beitritt auf eine Art ab, die RoRoRo
+  noch nicht kennt, behält RoRoRo eine kurze Kopie dieses
+  Teils des Roblox-Protokolls auf deinem PC, ohne
+  Anmeldedaten. Nichts wird irgendwohin gesendet.
+• Behoben: Ein Speichern konnte fehlschlagen, wenn ein anderes
+  Programm die Datei geöffnet hatte. RoRoRo versucht es jetzt
+  erneut.
 
 Beende RoRoRo, bevor du aus dem Store aktualisierst: Rechtsklick
 auf das Symbol im Infobereich, dann „Beenden“. Ein Update, das

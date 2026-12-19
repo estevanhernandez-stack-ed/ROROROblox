@@ -32,7 +32,7 @@ Yang kamu dapat:
 • Gabung lagi kalau terputus. Aktifkan per akun, dan alt yang jendela Roblox-nya masih terbuka tapi sudah keluar dari game (ditendang karena idle, gagal bergabung) akan ditutup dan bergabung lagi sendiri. Paling banyak tiga kali sejam, tidak pernah untuk akun utama, dan Hentikan darimu selalu didahulukan.
 • Satu jendela alat. Pustaka, Pengaturan, Riwayat, Diagnostik, Plugin, Masalah Roblox yang diketahui, dan Tentang adalah halaman dalam satu jendela yang duduk di samping akun-akunmu. Pintasan keyboard di mana-mana, F1 menampilkan daftarnya.
 • Tema. Empat bawaan, termasuk satu yang tidak menyampaikan arti lewat warna saja, plus pembuat tema untuk membuat milikmu sendiri dari sepuluh warna dan membagikannya sebagai file.
-• Peringatan opsional: desktop, Discord, atau ponselmu. Arahkan tiap peringatan ke campuran apa pun dari notifikasi desktop, webhook Discord yang kamu buat, dan ponselmu lewat Pushover atau ntfy. Terputus, peringatan memori, akun idle, Recycle selesai, dan tanda semua aman tiap dua jam selama akunmu berjalan. Pilih seberapa sering tiap peringatan boleh berulang dan bunyinya seperti apa. Instalasi baru tidak melakukan panggilan peringatan sama sekali: tidak ada yang terkirim sampai kamu menyiapkan tujuannya.
+• Peringatan opsional: desktop, Discord, atau ponselmu. Arahkan tiap peringatan ke campuran apa pun dari notifikasi desktop, webhook Discord yang kamu buat, dan ponselmu lewat Pushover atau ntfy. Terputus, peringatan memori, akun idle, Recycle selesai, dan tanda semua aman tiap dua jam selama akunmu berjalan. Pilih seberapa sering tiap peringatan boleh berulang dan bunyinya seperti apa. Pada instalasi baru, peringatan terputus dan verifikasi muncul sebagai notifikasi desktop, dan tidak ada yang dikirim ke mana pun sampai kamu menyiapkan Discord atau ponselmu.
 • Baki sistem. Ikon baki berwarna sesuai status menunjukkan status multi-instance sekilas pandang; klik dua kali meluncurkan akun utamamu.
 • Sistem plugin. Plugin opsional berjalan sebagai proses terpisah dan tidak memegang izin apa pun sampai kamu memberikan tiap izin dengan menyebut namanya.
 • Pembaruan otomatis lewat Velopack. Konfigurasi jarak jauh melacak versi Roblox dan nama mutex yang diketahui aman, jadi perubahan nama dari sisi Roblox tidak membuatmu terhenti lama.
@@ -73,33 +73,29 @@ Masalah Roblox yang diketahui: masalah di sisi Roblox, cara mengatasinya, dan fi
 Gabung lagi kalau terputus: alt yang tertendang atau tersangkut di luar game ditutup dan bergabung lagi sendiri, tidak pernah akun utama
 ```
 
-## What's new in this version (v1.45.0.0, ≤1500 chars)
+## What's new in this version (v1.46.0.0, ≤1500 chars)
 
-> **Synced 2026-12-14** from `whats-new-1.45.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-18** from `whats-new-1.46.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.45.0.0
+v1.46.0.0
 
-RoRoRo sekarang memberi tahu saat plugin punya pembaruan
+Peringatan terputus dan verifikasi kini sampai ke desktopmu
 
-• Baru: saat plugin yang kamu pasang dari sebuah tautan punya
-  versi lebih baru, tombol “Pembaruan plugin” muncul di
-  jendela utama. Pembaruan meminta persetujuanmu dulu, sama
-  seperti pemasangan, dan versi lama tetap ada jika ada yang
-  gagal.
-• Baru: plugin yang sudah kamu izinkan bisa meminta RoRoRo
-  memasang plugin lain. RoRoRo menampilkan layar
-  persetujuannya sendiri, dan tidak ada yang terpasang tanpa
-  klikmu.
-• Baru: jika RoRoRo tidak bisa membaca seluruh salah satu
-  filenya sendiri, RoRoRo menyimpan baris yang bisa dibaca dan
-  menyisihkan file itu alih-alih menimpanya.
-• Perbaikan: plugin yang menutup sendiri tepat setelah dimulai
-  tidak lagi ditampilkan sebagai mogok.
-
-Pemeriksaan ini membaca manifest setiap plugin dari tautan
-tempat kamu memasangnya, kira-kira sekali sehari. Sebuah
-pengaturan bisa mematikannya.
+• Baru: saat sebuah akun terlempar dari game atau tertahan di
+  verifikasi manusia, RoRoRo menampilkan notifikasi desktop,
+  meskipun kamu belum pernah mengatur peringatan. Ubah atau
+  matikan di Pengaturan.
+• Berubah: menempelkan tautan plugin menampilkan layar
+  persetujuan sebelum ada yang diunduh.
+• Berubah: masuk ke server privat yang ditolak baru dihitung
+  sebagai verifikasi manusia jika Roblox menandainya begitu.
+• Baru: saat Roblox menolak masuk dengan cara yang belum
+  dikenal RoRoRo, RoRoRo menyimpan salinan singkat bagian log
+  Roblox itu di PC-mu, tanpa data masuk. Tidak ada yang
+  dikirim ke mana pun.
+• Perbaikan: menyimpan bisa gagal saat program lain sedang
+  membuka file itu. Sekarang RoRoRo mencoba lagi.
 
 Keluar dari RoRoRo sebelum memperbarui dari Store: klik kanan
 ikon baki sistem dan pilih Keluar. Pembaruan yang masuk saat
