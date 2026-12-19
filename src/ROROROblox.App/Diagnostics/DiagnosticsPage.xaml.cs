@@ -226,7 +226,7 @@ internal partial class DiagnosticsPage : UserControl
 
     /// <summary>
     /// Compose a small zip with: snapshot.txt (the rendered diagnostics) and the latest log
-    /// files. Logs are scanned for inline secrets (.ROBLOSECURITY) and redacted before
+    /// files. Logs are scanned for inline secrets (the cookie by name or by shape, ticket values) and redacted before
     /// inclusion as a defense-in-depth — the logger itself never writes them, but a future
     /// caller or third-party library might.
     /// </summary>
@@ -319,15 +319,21 @@ internal partial class DiagnosticsPage : UserControl
         writer.WriteLine($"Data path         : {snapshot.DataDirectory}");
     }
 
-    private static string RedactSecrets(string line)
+    /// <summary>
+    /// One log line as it goes into the bundle. The shared scrub removes a cookie-shaped value
+    /// (with or without its name), a <c>.ROBLOSECURITY</c> value and a ticket value; then a line
+    /// that still names the cookie loses everything after the name.
+    /// </summary>
+    internal static string RedactSecrets(string line)
     {
         // Defense in depth — the logger never writes ROBLOSECURITY values, but redact anyway.
+        var scrubbed = SecretScrub.Line(line);
         const string cookieName = ".ROBLOSECURITY";
-        var idx = line.IndexOf(cookieName, StringComparison.OrdinalIgnoreCase);
+        var idx = scrubbed.IndexOf(cookieName, StringComparison.OrdinalIgnoreCase);
         if (idx >= 0)
         {
-            return line[..(idx + cookieName.Length)] + "=[REDACTED]";
+            return scrubbed[..(idx + cookieName.Length)] + "=[REDACTED]";
         }
-        return line;
+        return scrubbed;
     }
 }
