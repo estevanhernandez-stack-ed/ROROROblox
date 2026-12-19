@@ -104,7 +104,7 @@ public sealed class FileStreamerIdentityStore : IStreamerIdentityStore
             _shape.BeforeSave(_path);
             var tempPath = _path + ".tmp";
             await File.WriteAllTextAsync(tempPath, JsonSerializer.Serialize(map)).ConfigureAwait(false);
-            File.Move(tempPath, _path, overwrite: true);
+            await AtomicFile.MoveAsync(tempPath, _path).ConfigureAwait(false);
         }
         finally { _gate.Release(); }
     }

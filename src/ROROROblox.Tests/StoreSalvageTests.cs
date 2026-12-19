@@ -673,7 +673,7 @@ public sealed class StoreSalvageTests : IDisposable
         var source = File.ReadAllText(Path.Combine(XamlStyleScanner.FindRepoRoot(), "src", "ROROROblox.Core", "StreamerMode", "FileStreamerIdentityStore.cs"));
 
         Assert.DoesNotContain("WriteAllTextAsync(_path", source, StringComparison.Ordinal);
-        Assert.Contains("File.Move(", source, StringComparison.Ordinal);
+        Assert.Contains("AtomicFile.MoveAsync(", source, StringComparison.Ordinal); // the rename, retried (1.46)
     }
 
     // ---- game icon cache ----
@@ -961,7 +961,7 @@ public sealed class StoreSalvageTests : IDisposable
 
         var source = File.ReadAllText(Path.Combine(XamlStyleScanner.FindRepoRoot(), "src", "ROROROblox.App", "Plugins", "ConsentStore.cs"));
         Assert.DoesNotContain("WriteAllBytesAsync(_filePath", source, StringComparison.Ordinal);
-        Assert.Contains("File.Move(", source, StringComparison.Ordinal);
+        Assert.Contains("AtomicFile.MoveAsync(", source, StringComparison.Ordinal); // the rename, retried (1.46)
     }
 
     private sealed class NoApi : IRobloxApi

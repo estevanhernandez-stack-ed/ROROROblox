@@ -178,7 +178,7 @@ public sealed class ClientAppSettingsWriter : IClientAppSettingsWriter
         try
         {
             await File.WriteAllTextAsync(tempPath, root.ToJsonString(WriteOptions), ct).ConfigureAwait(false);
-            File.Move(tempPath, jsonPath, overwrite: true);
+            await AtomicFile.MoveAsync(tempPath, jsonPath).ConfigureAwait(false);
             moved = true;
         }
         finally

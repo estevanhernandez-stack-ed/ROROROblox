@@ -107,7 +107,7 @@ public static class ThemeShare
         var canonical = ThemeStore.ParseUserTheme(DecodeUtf8(bytes)).CanonicalBytes;
         var tempPath = path + ".tmp";
         File.WriteAllBytes(tempPath, canonical);
-        File.Move(tempPath, path, overwrite: true);
+        AtomicFile.Move(tempPath, path);
         return new ThemeImportResult(ThemeImportOutcome.Written, theme);
     }
 

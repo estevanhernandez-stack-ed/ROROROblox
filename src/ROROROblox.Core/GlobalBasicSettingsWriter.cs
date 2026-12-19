@@ -124,7 +124,7 @@ public sealed class GlobalBasicSettingsWriter : IGlobalBasicSettingsWriter
             {
                 await doc.SaveAsync(write, SaveOptions.DisableFormatting, ct).ConfigureAwait(false);
             }
-            File.Move(tempPath, path, overwrite: true);
+            await AtomicFile.MoveAsync(tempPath, path).ConfigureAwait(false);
             moved = true;
         }
         catch (Exception ex)
@@ -255,7 +255,7 @@ public sealed class GlobalBasicSettingsWriter : IGlobalBasicSettingsWriter
             {
                 await doc.SaveAsync(write, SaveOptions.DisableFormatting, ct).ConfigureAwait(false);
             }
-            File.Move(tempPath, path, overwrite: true);
+            await AtomicFile.MoveAsync(tempPath, path).ConfigureAwait(false);
             moved = true;
         }
         catch (Exception ex)

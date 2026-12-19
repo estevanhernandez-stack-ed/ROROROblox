@@ -54,6 +54,6 @@ public sealed class PhoneNotifyConfigStore : IPhoneNotifyConfigStore
         // Settings page puts behind a confirm dialog (review 2026-09-04).
         var tmp = _filePath + ".tmp";
         await File.WriteAllBytesAsync(tmp, encrypted).ConfigureAwait(false);
-        File.Move(tmp, _filePath, overwrite: true);
+        await AtomicFile.MoveAsync(tmp, _filePath).ConfigureAwait(false);
     }
 }

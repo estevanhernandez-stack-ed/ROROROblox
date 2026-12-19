@@ -199,7 +199,7 @@ public sealed class GameIconCache : IGameIconCache
             var bytes = JsonSerializer.SerializeToUtf8Bytes(new Blob(1, Rows()), JsonOptions);
             var tempPath = _filePath + ".tmp";
             File.WriteAllBytes(tempPath, bytes);
-            File.Move(tempPath, _filePath, overwrite: true);
+            AtomicFile.Move(tempPath, _filePath);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
