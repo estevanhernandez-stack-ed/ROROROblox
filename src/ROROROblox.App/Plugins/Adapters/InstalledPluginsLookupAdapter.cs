@@ -42,6 +42,14 @@ public sealed class InstalledPluginsLookupAdapter : IInstalledPluginsLookup
         }
     }
 
+    public IReadOnlyList<InstalledPlugin> All()
+    {
+        lock (_lock)
+        {
+            return _byId.Values.OrderBy(p => p.Manifest.Id, StringComparer.Ordinal).ToList();
+        }
+    }
+
     /// <summary>
     /// Re-scan the plugins root and rebuild the in-memory index. <c>PluginsViewModel</c>
     /// (the Plugins page) calls this after install, update, uninstall, an autostart toggle,

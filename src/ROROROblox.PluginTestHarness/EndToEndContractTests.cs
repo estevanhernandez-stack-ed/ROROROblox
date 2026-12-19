@@ -1950,6 +1950,7 @@ public class EndToEndContractTests
         private readonly InstalledPlugin _plugin;
         public SingleInstalledPluginLookup(InstalledPlugin p) { _plugin = p; }
         public InstalledPlugin? FindById(string id) => id == _plugin.Manifest.Id ? _plugin : null;
+        public IReadOnlyList<InstalledPlugin> All() => [_plugin];
     }
 
     private sealed class FixedHostState : IPluginHostStateProvider

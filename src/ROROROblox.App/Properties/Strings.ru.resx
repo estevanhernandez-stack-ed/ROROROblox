@@ -3201,6 +3201,9 @@ RoRoRo спрашивает про обводку кнопок только дл
   <data name="Plugin_Cap_RequestInstall" xml:space="preserve">
     <value>Просить RoRoRo устанавливать другие плагины. RoRoRo показывает собственное окно согласия для каждого из них, и без вашего нажатия ничего не устанавливается.</value>
   </data>
+  <data name="Plugin_Cap_InstalledPlugins" xml:space="preserve">
+    <value>Видеть, какие плагины у вас установлены, и их версии — больше ничего о них.</value>
+  </data>
   <data name="Plugin_Cap_LaunchTarget" xml:space="preserve">
     <value>Разрешить плагину запускать один из ваших аккаунтов на выбранный им сервер Roblox: по ссылке, вслед за другом или на один конкретный сервер.</value>
   </data>

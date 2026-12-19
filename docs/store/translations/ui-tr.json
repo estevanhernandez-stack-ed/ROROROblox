@@ -452,6 +452,7 @@
   "Plugin_Cap_ReadScreen": "Eklenti ekranındaki pikselleri okuyacak.",
   "Plugin_Cap_RequestLaunch": "Eklentinin RoRoRo'dan bir Roblox hesabını başlatmasını istemesine izin ver.",
   "Plugin_Cap_RequestInstall": "RoRoRo'dan başka eklentileri yüklemesini istemek. RoRoRo her biri için kendi onay penceresini gösterir ve sen tıklamadan hiçbir şey yüklenmez.",
+  "Plugin_Cap_InstalledPlugins": "Yüklü eklentilerini ve sürümlerini gör, onlar hakkında başka hiçbir şeyi değil.",
   "Plugin_Cap_RowBadge": "Eklentinin her kayıtlı hesap satırına bir rozet eklemesine izin ver.",
   "Plugin_Cap_StatusPanel": "Eklentinin ana pencereye bir durum paneli eklemesine izin ver.",
   "Plugin_Cap_StopAccounts": "Eklentinin RoRoRo'nun başlattığı Roblox istemcilerini kapatmasına izin ver. O istemcilerdeki kaydedilmemiş oyun ilerlemesi kaybolur.",

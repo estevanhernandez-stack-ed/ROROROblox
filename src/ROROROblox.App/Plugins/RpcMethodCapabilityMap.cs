@@ -47,12 +47,18 @@ public static class RpcMethodCapabilityMap
         // itself the wrong colour, which is the exact defect this contract addition removes.
         ["GetTheme"] = null,                     // free read
         ["SubscribeThemeChanged"] = null,        // free stream -- see above
+        // UI language (contract 0.16.0): ungated for the theme's reason. A language name is not
+        // account data or host state, and a plugin denied it would speak the wrong language. The
+        // stream is the second ungated stream on this service; it sends state, like the theme's.
+        ["GetUiLanguage"] = null,                // free read
+        ["SubscribeUiLanguageChanged"] = null,   // free stream -- see above
         ["RequestLaunch"] = PluginCapability.HostCommandsRequestLaunch,
         ["RequestLaunchTarget"] = PluginCapability.HostCommandsLaunchTarget,
         ["RequestInstall"] = PluginCapability.HostCommandsRequestInstall,
         ["GetCurrentServer"] = PluginCapability.HostQueriesCurrentServer,
         ["GetAccountActivity"] = PluginCapability.HostQueriesAccountActivity,
         ["GetAccounts"] = PluginCapability.HostQueriesAccounts,
+        ["GetInstalledPlugins"] = PluginCapability.HostQueriesInstalledPlugins,
         ["MarkAccountActive"] = PluginCapability.HostCommandsMarkAccountActive,
         ["StopAccounts"] = PluginCapability.HostCommandsStopAccounts,
         // Metric reporting (0.10.0). Gated, unlike the ungated reads above, because this one

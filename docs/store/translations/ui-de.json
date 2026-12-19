@@ -452,6 +452,7 @@
   "Plugin_Cap_ReadScreen": "Das Plugin liest Pixel von deinem Bildschirm.",
   "Plugin_Cap_RequestLaunch": "Dem Plugin erlauben, RoRoRo zu bitten, ein Roblox-Konto zu starten.",
   "Plugin_Cap_RequestInstall": "RoRoRo bitten, andere Plugins zu installieren. RoRoRo zeigt dir für jedes Plugin ein eigenes Einwilligungsfenster, und ohne deinen Klick wird nichts installiert.",
+  "Plugin_Cap_InstalledPlugins": "Sehen, welche Plugins du installiert hast und in welcher Version — sonst nichts über sie.",
   "Plugin_Cap_RowBadge": "Dem Plugin erlauben, in jeder Zeile eines gespeicherten Kontos ein Badge hinzuzufügen.",
   "Plugin_Cap_StatusPanel": "Dem Plugin erlauben, dem Hauptfenster ein Statusfeld hinzuzufügen.",
   "Plugin_Cap_StopAccounts": "Dem Plugin erlauben, von RoRoRo gestartete Roblox-Clients zu schließen. Nicht gespeicherter Spielfortschritt in diesen Clients geht verloren.",

@@ -100,6 +100,18 @@ service RoRoRoHost {
   // It cannot install without the sheet, take a list, or update a plugin that is already installed.
   rpc RequestInstall(InstallRequest) returns (InstallResult);
 
+  // UI language (additive, NuGet 0.16.0). RoRoRo's own UI language as a BCP 47 name: "en", "fr",
+  // "de", "ru", "pt-BR", "pl", "es", "tr", "id". The person can switch it live in Settings, so, like
+  // the theme, it is state: GetUiLanguage answers "which language now", the stream sends the current
+  // one on subscribe and then each change. Ungated, like the theme. Older hosts answer Unimplemented;
+  // treat that as "en".
+  rpc GetUiLanguage(Empty) returns (UiLanguage);
+  rpc SubscribeUiLanguageChanged(SubscriptionRequest) returns (stream UiLanguage);
+
+  // Installed plugins (additive, NuGet 0.16.0; host.queries.installed-plugins). The id and version of
+  // each installed plugin, the caller included, and nothing else: no name, path, consent or state.
+  rpc GetInstalledPlugins(Empty) returns (InstalledPluginsList);
+
   // UI surface (v1: tray menu, row badge, status panel)
   rpc AddTrayMenuItem(MenuItemSpec) returns (UIHandle);
   rpc AddRowBadge(RowBadgeSpec) returns (UIHandle);
@@ -447,4 +459,19 @@ message UIInteractionEvent {
 message ConsentChangeEvent {
   repeated string newly_granted_capabilities = 1;
   repeated string newly_revoked_capabilities = 2;
+}
+
+// 0.16.0: RoRoRo's UI language.
+message UiLanguage {
+  string culture = 1;  // BCP 47, e.g. "en", "pt-BR"; never empty
+}
+
+// 0.16.0: what GetInstalledPlugins answers.
+message InstalledPluginsList {
+  repeated InstalledPluginInfo plugins = 1;
+}
+
+message InstalledPluginInfo {
+  string plugin_id = 1;  // reverse-DNS id from the plugin's manifest
+  string version = 2;    // the manifest's version, as written there
 }
