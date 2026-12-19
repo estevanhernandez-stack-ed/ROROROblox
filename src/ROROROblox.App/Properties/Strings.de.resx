@@ -3201,6 +3201,9 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   <data name="Plugin_Cap_RequestInstall" xml:space="preserve">
     <value>RoRoRo bitten, andere Plugins zu installieren. RoRoRo zeigt dir für jedes Plugin ein eigenes Einwilligungsfenster, und ohne deinen Klick wird nichts installiert.</value>
   </data>
+  <data name="Plugin_Cap_InstalledPlugins" xml:space="preserve">
+    <value>Sehen, welche Plugins du installiert hast und in welcher Version — sonst nichts über sie.</value>
+  </data>
   <data name="Plugin_Cap_LaunchTarget" xml:space="preserve">
     <value>Dem Plugin erlauben, eines deiner Konten in einen Roblox-Server zu starten, den es auswählt: über einen Link, einen Freund oder einen bestimmten Server.</value>
   </data>

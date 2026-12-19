@@ -3201,6 +3201,9 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
   <data name="Plugin_Cap_RequestInstall" xml:space="preserve">
     <value>Prosić RoRoRo o instalowanie innych wtyczek. RoRoRo pokazuje własne okno zgody dla każdej z nich i nic nie instaluje się bez twojego kliknięcia.</value>
   </data>
+  <data name="Plugin_Cap_InstalledPlugins" xml:space="preserve">
+    <value>Zobacz, jakie wtyczki masz zainstalowane i w jakich wersjach — nic więcej o nich.</value>
+  </data>
   <data name="Plugin_Cap_LaunchTarget" xml:space="preserve">
     <value>Pozwól wtyczce uruchomić jedno z twoich kont na wybranym przez nią serwerze Roblox: z linku, dołączając do znajomego lub na jednym konkretnym serwerze.</value>
   </data>

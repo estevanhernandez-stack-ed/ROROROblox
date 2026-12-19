@@ -1119,6 +1119,7 @@ public class PluginHostServiceTests
         private readonly List<InstalledPlugin> _plugins;
         public InMemoryRegistry(IEnumerable<InstalledPlugin> plugins) { _plugins = plugins.ToList(); }
         public InstalledPlugin? FindById(string id) => _plugins.FirstOrDefault(p => p.Manifest.Id == id);
+        public IReadOnlyList<InstalledPlugin> All() => _plugins.OrderBy(p => p.Manifest.Id, StringComparer.Ordinal).ToList();
     }
 
     private sealed class FakeHostStateProvider : IPluginHostStateProvider

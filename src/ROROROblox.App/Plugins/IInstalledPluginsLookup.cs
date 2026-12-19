@@ -12,4 +12,10 @@ public interface IInstalledPluginsLookup
     /// with that id is installed.
     /// </summary>
     InstalledPlugin? FindById(string id);
+
+    /// <summary>
+    /// Every installed plugin the index holds, one per id (the kept folder of a duplicate), ordered by
+    /// id. Read by GetInstalledPlugins (contract 0.16.0).
+    /// </summary>
+    IReadOnlyList<InstalledPlugin> All();
 }
