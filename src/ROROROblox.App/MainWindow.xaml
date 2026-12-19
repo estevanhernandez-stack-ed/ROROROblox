@@ -1482,9 +1482,22 @@
                                 Padding="6,1" Margin="0,0,6,3" MinHeight="0"
                                 VerticalAlignment="Center"
                                 Visibility="{Binding ShowFollowMarkBadge, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <!-- Cyan text on an ordinary row; white on an expired row, the same stand-down the
+                                 coloured facts badges take (FactBadgeAccentTextStyle): Cyan on RowExpiredBg is
+                                 3.54:1 under magenta-heat, below AA (2026-11-02, fixed 2026-12-18). -->
                             <TextBlock Text="{Binding FollowMarkBadgeText}"
-                                       FontSize="{DynamicResource MetaFontSize}" FontWeight="SemiBold"
-                                       Foreground="{DynamicResource CyanBrush}" />
+                                       FontSize="{DynamicResource MetaFontSize}" FontWeight="SemiBold">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource CyanBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SessionExpired}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource WhiteBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                         </Button>
                         <!-- Roadmap Now 1 (the mock's pick B, taken further): the whole account of what Roblox's client
                              log said, on the line that has the row's width. The status line above is a short label:
