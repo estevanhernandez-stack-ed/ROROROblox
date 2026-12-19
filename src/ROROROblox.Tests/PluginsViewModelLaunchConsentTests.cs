@@ -186,7 +186,8 @@ public class PluginsViewModelLaunchConsentTests : IDisposable
     [Fact]
     public async Task Install_FromAnAddress_KeepsItInConsent_AndNeverLogsIt()
     {
-        const string source = "https://example.test/plugin/?token=fake-secret-value";
+        // The secret sits in the path: since 1.46 a pasted link with a ? or # part is refused before any fetch.
+        const string source = "https://example.test/plugin/fake-secret-value";
         const string freshJson = """{"schemaVersion":1,"id":"626labs.fresh","name":"Fresh Plugin","version":"0.1.0","contractVersion":"1.0","publisher":"626 Labs","description":"x","capabilities":["host.events.account-launched"]}""";
         using var ms = new MemoryStream();
         using (var archive = new System.IO.Compression.ZipArchive(ms, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
@@ -216,7 +217,7 @@ public class PluginsViewModelLaunchConsentTests : IDisposable
         vm.InstallUrlInput = source;
         await vm.InstallAsync();
 
-        // Kept as the installer used it: the trailing slash is added after the query string, as the installer does.
+        // Kept as the installer used it, with the trailing slash the installer adds.
         var record = (await new ConsentStore(Path.Combine(_tempRoot, "consent.dat")).ListAsync())
             .Single(r => r.PluginId == "626labs.fresh");
         Assert.Equal(source + "/", record.InstallSource);

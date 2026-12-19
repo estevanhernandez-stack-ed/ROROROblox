@@ -3273,6 +3273,9 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
   <data name="Plugin_InstallCancelled" xml:space="preserve">
     <value>Anulowano instalację.</value>
   </data>
+  <data name="Plugin_InstallAddressHasQuery" xml:space="preserve">
+    <value>RoRoRo nie może zainstalować z linku, który zawiera ? lub #. Wklej link bez tej części.</value>
+  </data>
   <data name="Plugin_InstalledRunning" xml:space="preserve">
     <value>{0} zainstalowano i uruchomiono.</value>
   </data>

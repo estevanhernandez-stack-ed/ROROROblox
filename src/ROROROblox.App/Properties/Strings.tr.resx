@@ -3273,6 +3273,9 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
   <data name="Plugin_InstallCancelled" xml:space="preserve">
     <value>Yükleme iptal edildi.</value>
   </data>
+  <data name="Plugin_InstallAddressHasQuery" xml:space="preserve">
+    <value>RoRoRo, içinde ? veya # olan bir bağlantıdan yükleme yapamaz. Bağlantıyı o kısım olmadan yapıştır.</value>
+  </data>
   <data name="Plugin_InstalledRunning" xml:space="preserve">
     <value>{0} yüklendi ve çalışıyor.</value>
   </data>

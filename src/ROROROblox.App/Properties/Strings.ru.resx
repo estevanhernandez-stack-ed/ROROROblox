@@ -3273,6 +3273,9 @@ RoRoRo спрашивает про обводку кнопок только дл
   <data name="Plugin_InstallCancelled" xml:space="preserve">
     <value>Установка отменена.</value>
   </data>
+  <data name="Plugin_InstallAddressHasQuery" xml:space="preserve">
+    <value>RoRoRo не может установить плагин по ссылке, в которой есть ? или #. Вставьте ссылку без этой части.</value>
+  </data>
   <data name="Plugin_InstalledRunning" xml:space="preserve">
     <value>{0} установлен и работает.</value>
   </data>

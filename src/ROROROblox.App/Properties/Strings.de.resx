@@ -3273,6 +3273,9 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   <data name="Plugin_InstallCancelled" xml:space="preserve">
     <value>Installation abgebrochen.</value>
   </data>
+  <data name="Plugin_InstallAddressHasQuery" xml:space="preserve">
+    <value>RoRoRo kann nicht über einen Link installieren, der ein ? oder # enthält. Füge den Link ohne diesen Teil ein.</value>
+  </data>
   <data name="Plugin_InstalledRunning" xml:space="preserve">
     <value>{0} installiert und läuft.</value>
   </data>

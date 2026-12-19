@@ -1341,5 +1341,6 @@
   "MainWindow_PluginUpdateTooltipLine": "{0} {1} çıktı. Sende {2} var.",
   "Plugin_NeedsNewerRororo": "{0} çıktı ve RoRoRo {1} veya daha yenisini gerektiriyor.",
   "Plugin_NoUpdateAddress": "Henüz güncelleme adresi yok. Bir kez daha bağlantısından yükle, RoRoRo güncellemeleri sana haber versin.",
-  "SettingsPage_CheckPluginUpdates_Description": "RoRoRo yaklaşık günde bir kez, yüklü her eklentinin manifestosunu onu yüklediğin bağlantıdan okuyup daha yeni bir sürüm çıkıp çıkmadığına bakar. Güncelle'ye tıklamadan hiçbir şey indirilmez ya da yüklenmez."
+  "SettingsPage_CheckPluginUpdates_Description": "RoRoRo yaklaşık günde bir kez, yüklü her eklentinin manifestosunu onu yüklediğin bağlantıdan okuyup daha yeni bir sürüm çıkıp çıkmadığına bakar. Güncelle'ye tıklamadan hiçbir şey indirilmez ya da yüklenmez.",
+  "Plugin_InstallAddressHasQuery": "RoRoRo, içinde ? veya # olan bir bağlantıdan yükleme yapamaz. Bağlantıyı o kısım olmadan yapıştır."
 }

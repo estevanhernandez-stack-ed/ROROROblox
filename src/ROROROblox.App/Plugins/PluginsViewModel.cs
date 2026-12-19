@@ -292,6 +292,17 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable, IP
             // self-contained plugin, seen 2026-12-15) before the sheet, and a cancel then deleted the folder.
             // 1. The manifest only, then the host version, so "needs a newer RoRoRo" comes before the sheet.
             var address = InstallUrlInput.Trim();
+
+            // A link with a ? or # part is refused before anything is fetched (1.46; owner's ruling 2026-12-14).
+            // The installer adds manifest.json and plugin.zip to the end of the link, so ?token=x became
+            // ?token=x/manifest.json and a # part was never sent at all. The address stays out of the log.
+            if (HasQueryOrFragment(address))
+            {
+                _log.LogInformation("Plugin install refused: the pasted link has a query string or a fragment; nothing fetched.");
+                StatusBanner = Loc.Get("Plugin_InstallAddressHasQuery");
+                return;
+            }
+
             _log.LogInformation("Plugin install starting.");
             var manifest = await _installer.ReadManifestAsync(address).ConfigureAwait(true);
             _installer.EnsureHostCanRun(manifest);
@@ -891,6 +902,12 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable, IP
         PluginExitKind.Crashed => Loc.Format("Plugin_Health_Crashed", exit.CodeHex),
         _ => Loc.Get("Plugin_Health_Stopped"),
     };
+
+    /// <summary>
+    /// True when a pasted install link carries a query string or a fragment. Checked on the text, so it
+    /// holds for a link that does not parse too (that one fails the https check next).
+    /// </summary>
+    internal static bool HasQueryOrFragment(string address) => address.IndexOfAny(['?', '#']) >= 0;
 
     private static void TryDeleteInstallDir(string dir)
     {
