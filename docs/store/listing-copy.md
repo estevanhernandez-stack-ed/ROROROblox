@@ -58,6 +58,8 @@ One place to launch Roblox on Windows: your games, FPS caps, alerts to your phon
 
 > **Amended 2026-11-27 (v1.41.0.0).** "During launch" dropped from the Roblox-side clause: it now reads "the Roblox-side calls RoRoRo makes for you". Account facts have been read outside a launch since v1.36, and from 1.41 the client-version check runs about every 30 minutes while the window is open, so "during launch" named the timing too narrowly. No claim about your data changed. Same edit in all six sheets.
 
+> **Refreshed 2026-12-18 (v1.46.0.0), owner-approved 2026-12-18 ("Replace it"):** the alerts entry's last sentence said a fresh install fires nothing until a destination is set up. Since #381 a fresh install shows drop and check alerts as desktop notifications, so the sentence now says that, and that nothing is sent anywhere until Discord or a phone is set up. Same edit in all nine sheets; verifier result in `submission-packet-1.46.0.0.md`.
+>
 > **Refreshed 2026-12-14 (v1.45.0.0), owner-approved 2026-12-14:** one sentence added at the end of the privacy paragraph, matching the English sheet: for a plugin installed from a link, RoRoRo re-reads its manifest about once a day, sends nothing about you, and has a switch in Settings. Translated by hand from the English sentence, register and Settings name as this sheet's Status.io sentence.
 >
 > **Refreshed 2026-11-26 (v1.41.0.0), owner-approval pending (`submission-packet-1.41.0.0.md`, open item 1).** The privacy paragraph gains one sentence: RoRoRo reads Roblox's public status page, hosted by a third party (Status.io), sends nothing about you, and has a switch in Settings. A default-on call to a new host would otherwise make the paragraph wrong in seven languages. Same edit in all six sheets, each translated by hand from this sentence (translation verifier run recorded in the packet). Short description and product features audited against the tree the same day and unchanged. No image changes: variant B runs to 2027-02-20.
@@ -129,7 +131,7 @@ What you get:
 • Rejoin if it drops out. Turn it on per account, and an alt whose Roblox window is still open but has fallen out of the game (an idle kick, a failed join) is closed and joined again on its own. At most three times an hour, never your main, and your own Stop always wins.
 • One tools window. Library, Settings, History, Diagnostics, Plugins, Known Roblox issues and About are pages of one window that sits beside your accounts. Keyboard shortcuts throughout — F1 shows the list.
 • Themes. Four built-in, including one that carries no meaning in colour alone, plus a builder to make your own from ten colours and share it as a file.
-• Optional alerts — desktop, Discord, or your phone. Route each alert to any mix of desktop notifications, a Discord webhook you create, and your phone through Pushover or ntfy. Drops, memory warnings, idle accounts, recycle completions, and an every-two-hours all-good mark while your accounts run. Choose how often each may repeat and what it sounds like. A fresh install makes no alert calls at all — nothing fires until you set a destination up.
+• Optional alerts — desktop, Discord, or your phone. Route each alert to any mix of desktop notifications, a Discord webhook you create, and your phone through Pushover or ntfy. Drops, memory warnings, idle accounts, recycle completions, and an every-two-hours all-good mark while your accounts run. Choose how often each may repeat and what it sounds like. On a fresh install, drop and check alerts show as desktop notifications, and nothing is sent anywhere until you set up Discord or your phone.
 • System tray UX. A state-coloured tray icon shows the multi-instance state at a glance; double-click launches your main account.
 • Plugin system. Optional plugins run as separate processes and hold no permissions until you grant each one by name.
 • Auto-update via Velopack. Remote config tracks the current known-good Roblox version and mutex name, so a Roblox-side rename doesn't break you for long.
@@ -265,8 +267,8 @@ roblox, multi instance, multi-account, launcher, account manager, alt accounts, 
 > **This section moved.** Since v1.21 the paste-ready What's-new block lives in a per-version
 > file, `docs/store/whats-new-<version>.md`, written next to that release's reviewer letter so
 > the two are drafted against the same facts. Current:
-> [`whats-new-1.45.0.0.md`](whats-new-1.45.0.0.md) (prepared 2026-12-14, not shipped). Previous:
-> [`whats-new-1.44.0.0.md`](whats-new-1.44.0.0.md) (published 2026-12-11). (This pointer had gone six versions stale,
+> [`whats-new-1.46.0.0.md`](whats-new-1.46.0.0.md) (prepared 2026-12-18, not shipped). Previous:
+> [`whats-new-1.45.0.0.md`](whats-new-1.45.0.0.md) (published 2026-12-15). (This pointer had gone six versions stale,
 > still naming v1.22 as current at the v1.28 cut, and four more by the v1.32.1.0 cut — worth
 > knowing that it is hand-maintained and nothing fails when it rots.) The v1.14 and v1.12 blocks that used to sit
 > here are preserved in git history and in their `release-notes-*.md` files.

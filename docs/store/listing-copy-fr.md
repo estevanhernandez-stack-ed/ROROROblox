@@ -49,7 +49,7 @@ Ce que vous obtenez :
 • Rejoindre à nouveau s'il décroche. Activez-le compte par compte : un alt dont la fenêtre Roblox est toujours ouverte mais qui est sorti du jeu (une expulsion pour inactivité, une connexion échouée) est fermé et rejoint à nouveau tout seul. Au plus trois fois par heure, jamais votre compte principal, et un « Arrêter » de votre part l'emporte toujours.
 • Une seule fenêtre d'outils. Bibliothèque, réglages, historique, diagnostics, plugins, Problèmes Roblox connus et À propos sont les pages d'une même fenêtre, à côté de vos comptes, avec raccourcis clavier partout — F1 affiche la liste.
 • Thèmes. Quatre intégrés, dont un qui ne repose jamais sur la couleur seule, plus un éditeur pour créer le vôtre à partir de dix couleurs et le partager en fichier.
-• Alertes en option — bureau, Discord ou téléphone. Routez chaque alerte vers n'importe quelle combinaison : notifications bureau, un webhook Discord que vous créez, ou votre téléphone via Pushover ou ntfy. Déconnexions, alertes mémoire, comptes inactifs, fin de Recycle, et un signal « tout va bien » toutes les deux heures pendant que vos comptes tournent. Choisissez à quelle fréquence au maximum chaque alerte peut se répéter et le son qu'elle émet. Une installation neuve n'émet aucun appel d'alerte — rien ne part tant que vous n'avez rien configuré.
+• Alertes en option — bureau, Discord ou téléphone. Routez chaque alerte vers n'importe quelle combinaison : notifications bureau, un webhook Discord que vous créez, ou votre téléphone via Pushover ou ntfy. Déconnexions, alertes mémoire, comptes inactifs, fin de Recycle, et un signal « tout va bien » toutes les deux heures pendant que vos comptes tournent. Choisissez à quelle fréquence au maximum chaque alerte peut se répéter et le son qu'elle émet. Sur une installation neuve, les alertes de déconnexion et de vérification s'affichent en notifications sur le bureau, et rien n'est envoyé nulle part tant que vous n'avez pas configuré Discord ou votre téléphone.
 • Icône de zone de notification colorée selon l'état — l'état multi-instance en un coup d'œil ; double-clic pour lancer le compte principal.
 • Système de plugins. Des plugins optionnels tournent dans des processus séparés et n'ont aucune permission tant que vous ne les accordez pas un par un.
 • Mise à jour automatique via Velopack. Une configuration distante suit la version et le nom de mutex Roblox connus, pour qu'un changement côté Roblox ne vous bloque pas longtemps.
@@ -94,33 +94,31 @@ Problèmes Roblox connus — les problèmes côté Roblox, que faire, et la fonc
 Rejoindre à nouveau s'il décroche — un alt expulsé ou coincé hors du jeu est fermé et rejoint à nouveau tout seul, jamais votre compte principal
 ```
 
-## What's new in this version (v1.45.0.0, ≤1500 chars)
+## What's new in this version (v1.46.0.0, ≤1500 chars)
 
-> **Synced 2026-12-14** from `whats-new-1.45.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-18** from `whats-new-1.46.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.45.0.0
+v1.46.0.0
 
-RoRoRo vous signale maintenant la mise à jour d'un plugin
+Les alertes de déconnexion et de vérification arrivent sur votre bureau
 
-• Nouveau : quand un plugin installé depuis un lien a une
-  version plus récente, un bouton « Mise à jour de plugin »
-  apparaît dans la fenêtre principale. La mise à jour demande
-  d'abord votre accord, comme une installation, et l'ancienne
-  version reste si quelque chose échoue.
-• Nouveau : un plugin que vous y avez autorisé peut demander à
-  RoRoRo d'installer un autre plugin. RoRoRo affiche alors sa
-  propre fenêtre d'accord, et rien ne s'installe sans votre
-  clic.
-• Nouveau : si RoRoRo ne peut pas lire en entier l'un de ses
-  propres fichiers, il garde les lignes qu'il a pu lire et met
-  le fichier de côté au lieu de l'écraser.
-• Corrigé : un plugin qui se ferme tout seul juste après son
-  démarrage n'est plus affiché comme un plantage.
-
-La vérification lit le manifeste de chaque plugin depuis le
-lien d'installation, environ une fois par jour. Un réglage
-permet de la désactiver.
+• Nouveau : quand un compte est éjecté d'un jeu ou bloqué par
+  une vérification humaine, RoRoRo affiche une notification
+  sur le bureau, même si vous n'avez jamais configuré
+  d'alertes. Modifiez-la ou désactivez-la dans les Paramètres.
+• Modifié : coller le lien d'un plugin affiche la fenêtre
+  d'accord avant tout téléchargement.
+• Modifié : un refus d'accès à un serveur privé ne compte
+  comme une vérification humaine que si Roblox l'indique comme
+  tel.
+• Nouveau : quand Roblox refuse une connexion d'une façon que
+  RoRoRo ne connaît pas encore, RoRoRo garde sur votre PC une
+  courte copie de ce passage du journal de Roblox, sans les
+  données de connexion. Rien n'est envoyé nulle part.
+• Corrigé : un enregistrement pouvait échouer quand un autre
+  programme tenait le fichier ouvert. RoRoRo réessaie
+  maintenant.
 
 Quittez RoRoRo avant de mettre à jour depuis le Store : clic
 droit sur l'icône de la zone de notification, puis « Quitter ».

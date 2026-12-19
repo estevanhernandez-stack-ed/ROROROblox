@@ -49,7 +49,7 @@ O que você leva:
 • Entrar de novo se cair. Ative por conta, e um alt cuja janela do Roblox ainda está aberta, mas que caiu do jogo (uma expulsão por inatividade, uma entrada que falhou), é fechado e entra de novo sozinho. No máximo três vezes por hora, nunca a sua conta principal, e um "Parar" feito por você sempre tem prioridade.
 • Uma só janela de ferramentas. Biblioteca, configurações, histórico, diagnóstico, plugins, Problemas conhecidos do Roblox e Sobre são páginas de uma única janela ao lado das contas — com atalhos de teclado em tudo; F1 mostra a lista.
 • Temas. Quatro embutidos, incluindo um que nunca depende só de cor, mais um editor para criar o seu a partir de dez cores e compartilhar como arquivo.
-• Alertas opcionais — desktop, Discord ou celular. Direcione cada alerta para qualquer combinação: notificações no desktop, um webhook do Discord que você cria, ou seu celular via Pushover ou ntfy. Quedas de conta, avisos de memória, contas inativas, conclusões de Recycle e um sinal de "tudo certo" a cada duas horas enquanto suas contas rodam. Escolha com que frequência no máximo cada alerta pode repetir e como ele soa. Uma instalação nova não faz nenhuma chamada de alerta — nada sai antes de você configurar.
+• Alertas opcionais — desktop, Discord ou celular. Direcione cada alerta para qualquer combinação: notificações no desktop, um webhook do Discord que você cria, ou seu celular via Pushover ou ntfy. Quedas de conta, avisos de memória, contas inativas, conclusões de Recycle e um sinal de "tudo certo" a cada duas horas enquanto suas contas rodam. Escolha com que frequência no máximo cada alerta pode repetir e como ele soa. Numa instalação nova, os alertas de queda e de verificação aparecem como notificações na área de trabalho, e nada é enviado para lugar nenhum até você configurar o Discord ou o celular.
 • Bandeja do sistema com ícone colorido por estado — o status de multi-instância à primeira vista; clique duplo inicia sua conta principal.
 • Sistema de plugins. Plugins opcionais rodam como processos separados e não têm permissão nenhuma até você conceder uma a uma.
 • Atualização automática via Velopack. Uma configuração remota acompanha a versão do Roblox e o nome do mutex conhecidos, para uma mudança do lado do Roblox não te travar por muito tempo.
@@ -94,32 +94,29 @@ Problemas conhecidos do Roblox — problemas do lado do Roblox, o que fazer e o 
 Entrar de novo se cair — um alt expulso ou preso fora do jogo é fechado e entra de novo sozinho, nunca a sua conta principal
 ```
 
-## What's new in this version (v1.45.0.0, ≤1500 chars)
+## What's new in this version (v1.46.0.0, ≤1500 chars)
 
-> **Synced 2026-12-14** from `whats-new-1.45.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-18** from `whats-new-1.46.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.45.0.0
+v1.46.0.0
 
-O RoRoRo agora avisa quando um plugin tem atualização
+Alertas de queda e de verificação agora chegam à sua área de trabalho
 
-• Novo: quando um plugin que você instalou por um link tem uma
-  versão mais nova, aparece o botão “Atualização de plugin” na
-  janela principal. A atualização pede seu consentimento
-  antes, como uma instalação, e a versão antiga continua se
-  algo falhar.
-• Novo: um plugin que você autorizou pode pedir ao RoRoRo para
-  instalar outro plugin. O RoRoRo mostra a própria tela de
-  consentimento, e nada é instalado sem o seu clique.
-• Novo: se o RoRoRo não consegue ler inteiro um dos próprios
-  arquivos, ele mantém as linhas que conseguiu ler e deixa o
-  arquivo de lado em vez de gravar por cima.
-• Corrigido: um plugin que se fecha sozinho logo depois de
-  iniciar não aparece mais como travamento.
-
-A verificação lê o manifesto de cada plugin no link de onde
-você o instalou, mais ou menos uma vez por dia. Uma opção nas
-configurações desliga isso.
+• Novo: quando uma conta cai de um jogo ou para numa
+  verificação humana, o RoRoRo mostra uma notificação na área
+  de trabalho, mesmo que você nunca tenha configurado alertas.
+  Mude ou desligue isso nas Configurações.
+• Mudou: colar o link de um plugin mostra a tela de
+  consentimento antes de qualquer download.
+• Mudou: uma entrada recusada num servidor privado só conta
+  como verificação humana quando o Roblox a marca assim.
+• Novo: quando o Roblox recusa uma entrada de um jeito que o
+  RoRoRo ainda não conhece, o RoRoRo guarda no seu PC uma
+  cópia curta desse trecho do log do Roblox, sem os dados de
+  login. Nada é enviado para lugar nenhum.
+• Corrigido: salvar podia falhar quando outro programa estava
+  com o arquivo aberto. Agora o RoRoRo tenta de novo.
 
 Saia do RoRoRo antes de atualizar pela Store: clique com o
 botão direito no ícone da bandeja e escolha “Sair”. Uma

@@ -49,7 +49,7 @@ Lo que obtienes:
 • Volver a unirse si se desconecta. Actívalo por cuenta, y un alt cuya ventana de Roblox sigue abierta pero que ha quedado fuera del juego (una expulsión por inactividad, un intento fallido de unirse) se cierra y vuelve a unirse solo. Como máximo tres veces por hora, nunca tu cuenta principal, y tu propio "Detener" siempre tiene prioridad.
 • Una sola ventana de herramientas. Biblioteca, ajustes, historial, diagnóstico, plugins, Problemas conocidos de Roblox y Acerca de son páginas de una misma ventana junto a tus cuentas, con atajos de teclado en todas partes — F1 muestra la lista.
 • Temas. Cuatro integrados, incluido uno que nunca transmite significado solo con color, más un editor para crear el tuyo a partir de diez colores y compartirlo como archivo.
-• Alertas opcionales: escritorio, Discord o móvil. Dirige cada alerta a cualquier combinación: notificaciones de escritorio, un webhook de Discord que tú creas, o tu móvil mediante Pushover o ntfy. Desconexiones, avisos de memoria, cuentas inactivas, finales de Recycle y una señal de "todo bien" cada dos horas mientras tus cuentas corren. Elige con qué frecuencia como máximo puede repetirse cada alerta y cómo suena. Una instalación nueva no hace ninguna llamada de alertas: nada sale hasta que tú lo configuras.
+• Alertas opcionales: escritorio, Discord o móvil. Dirige cada alerta a cualquier combinación: notificaciones de escritorio, un webhook de Discord que tú creas, o tu móvil mediante Pushover o ntfy. Desconexiones, avisos de memoria, cuentas inactivas, finales de Recycle y una señal de "todo bien" cada dos horas mientras tus cuentas corren. Elige con qué frecuencia como máximo puede repetirse cada alerta y cómo suena. En una instalación nueva, las alertas de caída y de verificación aparecen como notificaciones en el escritorio, y no se envía nada a ningún sitio hasta que configures Discord o tu teléfono.
 • Bandeja del sistema con icono coloreado por estado — el estado de multi-instancia de un vistazo; doble clic lanza tu cuenta principal.
 • Sistema de plugins. Los plugins opcionales corren como procesos separados y no tienen permisos hasta que concedes cada uno por su nombre.
 • Actualización automática vía Velopack. Una configuración remota sigue la versión de Roblox y el nombre del mutex conocidos, para que un cambio del lado de Roblox no te deje fuera mucho tiempo.
@@ -94,32 +94,29 @@ Problemas conocidos de Roblox — problemas del lado de Roblox, qué hacer y la 
 Volver a unirse si se desconecta: un alt expulsado o atascado fuera del juego se cierra y vuelve a unirse solo, nunca tu cuenta principal
 ```
 
-## What's new in this version (v1.45.0.0, ≤1500 chars)
+## What's new in this version (v1.46.0.0, ≤1500 chars)
 
-> **Synced 2026-12-14** from `whats-new-1.45.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-18** from `whats-new-1.46.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.45.0.0
+v1.46.0.0
 
-RoRoRo ahora te avisa cuando un plugin tiene una actualización
+Los avisos de caída y de verificación ahora llegan a tu escritorio
 
-• Nuevo: cuando un plugin que instalaste desde un enlace tiene
-  una versión más nueva, aparece el botón «Actualización de
-  plugin» en la ventana principal. La actualización pide tu
-  consentimiento antes, como una instalación, y si algo falla
-  se queda la versión anterior.
-• Nuevo: un plugin al que se lo permitiste puede pedirle a
-  RoRoRo que instale otro plugin. RoRoRo muestra su propia
-  ventana de consentimiento y nada se instala sin tu clic.
-• Nuevo: si RoRoRo no puede leer entero uno de sus propios
-  archivos, conserva las filas que pudo leer y aparta el
-  archivo en vez de sobrescribirlo.
-• Corregido: un plugin que se cierra solo justo después de
-  iniciarse ya no aparece como un fallo.
-
-La comprobación lee el manifiesto de cada plugin desde el
-enlace con el que lo instalaste, más o menos una vez al día.
-Un ajuste la desactiva.
+• Nuevo: cuando una cuenta se cae de un juego o se queda en
+  una verificación humana, RoRoRo muestra una notificación en
+  el escritorio, aunque nunca hayas configurado alertas.
+  Cámbialo o desactívalo en Configuración.
+• Cambio: al pegar el enlace de un plugin aparece la ventana
+  de consentimiento antes de que se descargue nada.
+• Cambio: un acceso rechazado a un servidor privado solo
+  cuenta como verificación humana cuando Roblox lo marca así.
+• Nuevo: cuando Roblox rechaza un acceso de una forma que
+  RoRoRo aún no conoce, RoRoRo guarda en tu PC una copia corta
+  de esa parte del registro de Roblox, sin los datos de inicio
+  de sesión. No se envía nada a ningún sitio.
+• Corregido: guardar podía fallar cuando otro programa tenía
+  el archivo abierto. Ahora RoRoRo lo vuelve a intentar.
 
 Sal de RoRoRo antes de actualizar desde la Store: haz clic
 derecho en el icono de la bandeja y elige «Salir». Una
