@@ -1,6 +1,6 @@
 # Submission packet — v1.46.0.0
 
-> **PREPARED 2026-12-18 on `release/1.46.0.0`, NOT SUBMITTED.** Source: `main` at `829cc058` (PRs
+> **PREPARED 2026-12-18 on `release/1.46.0.0`; the API half done and COMMITTED 2026-12-19.** Source: `main` at `829cc058` (PRs
 > #379 to #389) on top of v1.45.0.0 (live on both channels since 2026-12-15). Sections 6, 7 and
 > "Submission" are filled in as the run goes; a follow-up PR records them, as on 1.45.
 
@@ -20,8 +20,8 @@ Listing ruling the same evening (asked during the Phase 2 audit): "Replace it" (
 
 ## Open items for Este
 
-1. **Quit the Store RoRoRo (1.45, pid 74400 at 23:00) when asked.** The local smoke exits 2 while any
-   RoRoRo runs.
+1. ~~Quit the Store RoRoRo when asked.~~ Done 2026-12-19 morning, and the Roblox clients closed for the
+   Sandbox lane (section 6).
 2. **Copy you have not read:** the What's new (nine blocks), the release notes and the reviewer letter.
 3. **The Store commit and the Publish click.**
 
@@ -86,7 +86,33 @@ task `o4n3zzjyw` (support bundle: make it fit for what the app says about it) ow
 
 ## 6. Smoke
 
-To be filled in.
+**`smoke-gate.ps1 -Version 1.46.0.0 -Release -Rehearsal <the one rehearsal file>`: GATE: pass**
+(2026-12-19, about 07:03 CST). Record: `dist/smoke/1.46.0.0/smoke-gate.json`.
+
+| Package | Lane | Result |
+|---|---|---|
+| `RORORO-Store-x64-1.46.0.0.msix` (sha256 `40d970c2…`) | runner, installed (`smoke-lane.yml` run 50448650165, on `632ea1b9`) | 38 checks passed |
+| `RORORO-Store-arm64-1.46.0.0.msix` (sha256 `2db40951…`) | runner, installed, native arm64 | 38 checks passed |
+| `RORORO-Sideload-x64-1.46.0.0.msix` (sha256 `e0522e61…`, signer `8232F92D…`) | unpacked on this PC (`smoke-release.ps1 -Tag HEAD -RequireTagCommit`) | 25 passed, 1 not run (installed package, by design); both walks 15/15 and 16/16; nine languages; network cut held, 0 outside connections |
+| same | installed in Windows Sandbox (`sandbox-lane.ps1`) | 18 passed, 3 not run (by design); walk 15/15 |
+| same | rehearsal in the Sandbox: "a human check, then a disconnect after it went unanswered" | 3 of 3 readings as the rehearsal says |
+
+**The Sandbox lane failed three times first, and the build was not the cause.** On 2026-12-18 between
+23:35 and 23:50 the installed walk failed 3 of 3 runs, at different routes each time (10/15, 14/15,
+10/15: UI Automation elements not found, or the shell window not stable within 8 s). The app log was
+clean every time and the app exited with code 0. A control run of the **1.45** sideload package, which
+passed 15/15 in the same lane on 2026-12-14, failed the same way that night (10/15). At the time this PC
+ran at least 6 Roblox clients (about 1.4 GB each), CPU 56%, 6.4 of 32 GB free. With the clients closed
+the next morning (CPU 8%), the first run passed 15/15. The walk's fixed waits are too short for a
+starved Sandbox. Run this lane on an idle PC. Decision `JBjRgqSxdrxORGsriIeJ`. The unpacked smoke on
+this PC passed both walks with the same clients running, which is consistent.
+
+The rehearsal raised a desktop notification inside the Sandbox, which the owner saw. That is the 1.46
+default (a fresh install shows drop and check alerts on the desktop), rehearsed, not seen live.
+
+**What no lane started:** a Setup-installed (direct download) version updating to this one, and a real
+Roblox event. The Setup lane (`setup-lane.ps1`) runs once `release.yml` has made the Setup, before
+GitHub Latest.
 
 ## 7. Verification
 
@@ -114,4 +140,24 @@ No translation changed after the check.
 
 ## Submission
 
-To be filled in.
+- **Tag:** `v1.46.0.0` on `632ea1b9` (the merge of #390), pushed 2026-12-19 about 07:04 CST.
+  `release.yml` run 50490615833 drafts the GitHub release; it is the first tag run signed through
+  Azure Artifact Signing (#371).
+- **Console:** `apps/rororo-live/config.toml` pinned to `ref = "632ea1b9"`, `version = "1.46.0.0"`,
+  packages `RORORO-Store-{x64,arm64}-1.46.0.0.msix` (copied from the release worktree's dist into the
+  main clone's dist with the gate record; both hashes checked against `smoke-gate.json`).
+- **Submission `1152921505702767578`**, created by `apply` on 2026-12-19. The plan changed 24 fields:
+  `description` and `releaseNotes` in all 12 listings. All 24 read back and match.
+- **Captions:** already matched; nothing written.
+- **Packages:** 1.45 x64 and arm64 out, 1.46 x64 and arm64 in. ZIP 219,558,173 bytes uploaded, manifest
+  read back. Screenshots and trailers untouched (listing experiment until 2027-02-20). The engine
+  carried the published English product name onto the submission, because the pending read held a
+  different one; no name was written.
+- **`verify --media`:** VERIFIED. Every listing field, caption and package the payload carries.
+- **Reviewer letter:** saved on the Additional Testing Info page in Partner Center, reloaded, and the
+  saved text's SHA-256 matches `reviewer-letter-1.46.0.0.paste.txt` (3,998 characters).
+- **Committed** 2026-12-19 09:19 CST on the owner's word, "Send it" (from his phone, through another
+  session, in answer to "Should I send 1.46 to certification?"). The console's gate check passed on
+  both package hashes; status `CommitStarted`, then `PreProcessing` at 09:22 with no errors.
+- **Not done (waits for the owner):** the Publish click, the Setup lane and GitHub Latest, the hub
+  privacy change.
