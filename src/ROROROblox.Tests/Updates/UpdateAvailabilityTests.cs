@@ -264,23 +264,23 @@ public sealed class StoreContextUpdateProbeTests
     [InlineData(3, true)]
     public async Task OneOrMoreUpdates_MeansWaiting(int count, bool expected)
     {
-        IReadOnlyList<string> offered = Enumerable.Range(0, count).Select(i => $"1.42.{i}.0").ToList();
-        var probe = new StoreContextUpdateProbe(_ => Task.FromResult(offered));
+        var probe = new StoreContextUpdateProbe(_ => Task.FromResult(count));
 
         Assert.Equal(expected, await probe.IsUpdateWaitingAsync(CancellationToken.None));
     }
 
     [Fact]
-    public async Task AFoundUpdate_IsLoggedAtInformation_WithBothVersions()
+    public async Task AFoundUpdate_IsLoggedAtInformation_WithTheCountAndThisInstallsVersion_AndNoOfferedVersion()
     {
+        // 2026-12-14: the 1.43 build logged "(1.43.0.0)" as the waiting version while 1.44 waited, because
+        // StorePackageUpdate.Package is the installed package. The line now claims no version it is not given.
         var log = new CapturingLogger<StoreContextUpdateProbe>();
-        IReadOnlyList<string> offered = ["1.42.0.0"];
-        var probe = new StoreContextUpdateProbe(_ => Task.FromResult(offered), log, "1.41.0.0");
+        var probe = new StoreContextUpdateProbe(_ => Task.FromResult(1), log, "1.43.0.0");
 
         Assert.True(await probe.IsUpdateWaitingAsync(CancellationToken.None));
 
         Assert.Equal(
-            ["[Information] Store update check: 1 update(s) waiting (1.42.0.0); this install is 1.41.0.0."],
+            ["[Information] Store update check: 1 update(s) waiting; this install is 1.43.0.0."],
             log.Snapshot());
     }
 
@@ -288,8 +288,7 @@ public sealed class StoreContextUpdateProbeTests
     public async Task NoUpdate_IsLoggedAtDebug_WithTheRunningVersion()
     {
         var log = new CapturingLogger<StoreContextUpdateProbe>();
-        IReadOnlyList<string> none = [];
-        var probe = new StoreContextUpdateProbe(_ => Task.FromResult(none), log, "1.42.0.0");
+        var probe = new StoreContextUpdateProbe(_ => Task.FromResult(0), log, "1.42.0.0");
 
         Assert.False(await probe.IsUpdateWaitingAsync(CancellationToken.None));
 
