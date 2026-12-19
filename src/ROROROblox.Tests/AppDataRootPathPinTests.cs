@@ -23,7 +23,7 @@ namespace ROROROblox.Tests;
 /// literal folder name) so a typo in a file name, a dropped segment, or a changed folder fails here
 /// and not on a user's disk.
 /// <para>
-/// Nineteen sites expose their path through the class (a public or internal member, or a private
+/// Twenty sites expose their path through the class (a public or internal member, or a private
 /// field read by reflection where the class cannot be built without WPF). Four have no seam: three
 /// registrations in <c>App.xaml.cs</c> (the webview2-data folder, the data-dir handed to the
 /// recorder and the Discord and phone-notify stores, and <c>consent.dat</c>) and the Diagnostics
@@ -62,6 +62,7 @@ public class AppDataRootPathPinTests
         // Core
         Row("AccountStore.DefaultPath", () => AccountStore.DefaultPath(), "accounts.dat");
         Row("AppSettings.DefaultPath", () => AppSettings.DefaultPath(), "settings.json");
+        Row("ClientLogExcerpts.DefaultFolder", () => ROROROblox.Core.Diagnostics.ClientLogExcerpts.DefaultFolder, "client-log-samples");
         Row("FavoriteGameStore.DefaultPath", () => FavoriteGameStore.DefaultPath(), "favorites.json");
         Row("KnownIssuesDismissals.DefaultPath", () => KnownIssuesDismissals.DefaultPath, "known-issues-dismissed.json");
         Row("PluginUpdateStore.DefaultPath", () => PluginUpdateStore.DefaultPath(), "plugin-updates.json");

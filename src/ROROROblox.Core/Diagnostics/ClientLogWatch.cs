@@ -84,6 +84,9 @@ public sealed class ClientLogWatch : IDisposable
     public static readonly TimeSpan LiveWithin = TimeSpan.FromMinutes(5);
 
     private static readonly TimeSpan HistoryKept = TimeSpan.FromMinutes(10);
+
+    /// <summary>How long after an unsampled refusal its excerpt waits for the lines after it (1.46).</summary>
+    public static readonly TimeSpan ExcerptDelay = TimeSpan.FromSeconds(60);
     private const int RetiredCap = 512;
 
     private readonly Func<string> _logDirectory;
@@ -101,6 +104,8 @@ public sealed class ClientLogWatch : IDisposable
     private readonly List<Launch> _owedFinalRead = new();
     private readonly Dictionary<string, LogTrack> _tracks = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _retired = new(StringComparer.OrdinalIgnoreCase);
+    private readonly IClientLogExcerpts? _excerpts;
+    private readonly List<ClientLogExcerptRequest> _pendingExcerpts = new();
     private readonly ConcurrentDictionary<Guid, LandingState> _published = new();
     private bool _probeOlderLogs;
     private bool _loopRunning;
@@ -111,12 +116,14 @@ public sealed class ClientLogWatch : IDisposable
         Func<string> logDirectory,
         IClock? clock = null,
         Func<TimeSpan, CancellationToken, Task>? delay = null,
-        ILogger? log = null)
+        ILogger? log = null,
+        IClientLogExcerpts? excerpts = null)
     {
         _logDirectory = logDirectory ?? throw new ArgumentNullException(nameof(logDirectory));
         _clock = clock ?? new SystemClock();
         _delay = delay ?? Task.Delay;
         _log = log ?? NullLogger.Instance;
+        _excerpts = excerpts;
     }
 
     /// <summary>An account's state changed. Raised on a worker thread, never on the caller of a handler.</summary>
@@ -236,17 +243,25 @@ public sealed class ClientLogWatch : IDisposable
     {
         var changes = new List<LandingChange>();
         var ended = new List<LandingEnded>();
+        var excerpts = new List<ClientLogExcerptRequest>();
 
         try
         {
             lock (_pollLock)
             {
                 PollLocked(changes, ended);
+                TakeDueExcerpts(_clock.UtcNow, excerpts);
             }
         }
         catch (Exception ex)
         {
             _log.LogDebug(ex, "Client log read threw; nothing is changed by it.");
+        }
+
+        // Outside the locks: a keep re-reads one log file. Keep never throws.
+        foreach (var request in excerpts)
+        {
+            _excerpts?.Keep(request);
         }
 
         foreach (var change in changes)
@@ -457,6 +472,7 @@ public sealed class ClientLogWatch : IDisposable
                         _log.LogInformation(
                             "A Roblox client log shows a 403 on a join request RoRoRo has no sample of: {Path}. Nothing is shown for it.",
                             path);
+                        NoteExcerpt(track, line, path);
                     }
 
                     continue;
@@ -468,6 +484,7 @@ public sealed class ClientLogWatch : IDisposable
                     _log.LogInformation(
                         "A Roblox client log shows a 403 on a private-server join without Roblox's challenge mark. It counts as a human check only if a check page is drawn within {Seconds} s.",
                         (int)LandingFold.CheckPairWindow.TotalSeconds);
+                    NoteExcerpt(track, line, "join-private-game");
                 }
 
                 track.Signals.Add(signal);
@@ -485,6 +502,32 @@ public sealed class ClientLogWatch : IDisposable
                     track.LastLineUtc = at;
                     break;
                 }
+            }
+        }
+    }
+
+    /// <summary>Notes an unsampled refusal for an excerpt (1.46; the owner's ruling, 2026-12-18).</summary>
+    private void NoteExcerpt(LogTrack track, string line, string shape)
+    {
+        if (_excerpts is not null)
+        {
+            _pendingExcerpts.Add(new ClientLogExcerptRequest(track.Path, line, shape, _clock.UtcNow));
+        }
+    }
+
+    /// <summary>
+    /// Hands over each noted excerpt once <see cref="ExcerptDelay"/> has passed, or as soon as its log is
+    /// no longer followed: a closed client's log is complete, and the loop stops when no client is left.
+    /// </summary>
+    private void TakeDueExcerpts(DateTimeOffset now, List<ClientLogExcerptRequest> due)
+    {
+        for (var i = _pendingExcerpts.Count - 1; i >= 0; i--)
+        {
+            var request = _pendingExcerpts[i];
+            if (now - request.DetectedAtUtc >= ExcerptDelay || !_tracks.ContainsKey(request.LogPath))
+            {
+                due.Insert(0, request);
+                _pendingExcerpts.RemoveAt(i);
             }
         }
     }

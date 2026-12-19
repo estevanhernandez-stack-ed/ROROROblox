@@ -55,6 +55,26 @@ public class ClientLogWatchTests : IDisposable
 
     private void At(double secondsAfterT0) => _clock.UtcNow = T0.AddSeconds(secondsAfterT0);
 
+    private sealed class RecordingExcerpts : IClientLogExcerpts
+    {
+        public List<ClientLogExcerptRequest> Kept { get; } = new();
+        public void Keep(ClientLogExcerptRequest request) => Kept.Add(request);
+    }
+
+    /// <summary>A watch like <see cref="Watch()"/> that notes unsampled refusals for excerpts (1.46).</summary>
+    private ClientLogWatch Watch(IClientLogExcerpts excerpts)
+    {
+        var watch = new ClientLogWatch(() => _dir, _clock, (_, ct) => Task.Delay(Timeout.Infinite, ct), excerpts: excerpts);
+        watch.Changed += (_, c) => _changes.Add(c);
+        watch.Ended += (_, e) => _ended.Add(e);
+        return watch;
+    }
+
+    /// <summary>A 403 on a join path with no known-answer row.</summary>
+    private static string RefusedInstance(double at) =>
+        $"{Stamp(at)},4547.830078,e35c,12 [DFLog::HttpTraceError] HttpResponse(#3800 0x0) time:69.1ms (net:69.1ms timeInRetryQueue:0.0ms)status:403  bodySize:82 url:{{ \"https://gamejoin.roblox.com/v1/join-game-instance\" }} ip:10.0.0.1 external:0 numberOfTimesRetried:0";
+
+
     private static string Stamp(double at) =>
         T0.AddSeconds(at).UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
 
@@ -726,5 +746,75 @@ public class ClientLogWatchTests : IDisposable
         watch.Poll();
 
         Assert.Equal(LandingKind.Dropped, watch.StateFor(A).Kind);
+    }
+
+    // ---- excerpts of unsampled refusals (1.46) --------------------------------------------------
+
+    [Fact]
+    public void AnUnsampledRefusal_IsHandedOverOnce_OnlyAfterTheLinesAfterItHadTimeToArrive()
+    {
+        var excerpts = new RecordingExcerpts();
+        using var watch = Watch(excerpts);
+        watch.OnAttached(A, UserA, 100, T0);
+        var path = Log("INST1", 1.0, Tick(2), RefusedInstance(10), Tick(12));
+
+        At(30);
+        watch.Poll();
+        Assert.Empty(excerpts.Kept);
+
+        At(89);
+        watch.Poll();
+        Assert.Empty(excerpts.Kept);
+
+        At(91);
+        watch.Poll();
+        var request = Assert.Single(excerpts.Kept);
+        Assert.Equal(path, request.LogPath);
+        Assert.Equal("join-game-instance", request.Shape);
+        Assert.Equal(RefusedInstance(10), request.RefusedLine);
+        Assert.Equal(T0.AddSeconds(30), request.DetectedAtUtc);
+
+        Append(path, RefusedInstance(95));
+        At(200);
+        watch.Poll();
+        Assert.Single(excerpts.Kept);
+    }
+
+    [Fact]
+    public void AClientThatClosesSoonAfter_HasItsExcerptHandedOverAtOnce()
+    {
+        // The loop stops when no client is left, so a closed client's excerpt cannot wait for the delay.
+        var excerpts = new RecordingExcerpts();
+        using var watch = Watch(excerpts);
+        watch.OnAttached(A, UserA, 100, T0);
+        Log("INST2", 1.0, Tick(2), RefusedInstance(10), Tick(12));
+
+        At(30);
+        watch.Poll();
+        Assert.Empty(excerpts.Kept);
+
+        watch.OnExited(A, 100);
+        At(35);
+        watch.Poll();
+
+        Assert.Equal("join-game-instance", Assert.Single(excerpts.Kept).Shape);
+    }
+
+    [Fact]
+    public void OnlyTheUnsampledShapesAreKept_NeverAShapeTheWatchReads()
+    {
+        var excerpts = new RecordingExcerpts();
+        using var watch = Watch(excerpts);
+        watch.OnAttached(A, UserA, 100, T0);
+        watch.OnAttached(B, UserB, 200, T0.AddSeconds(20));
+        Log("KNOWN", 1.0, Tick(2), Refused(10), RefusedPrivate(12, mark: true), Tick(14));
+        Log("UNMRK", 21.0, Tick(22), RefusedPrivate(25, mark: false), Tick(27));
+
+        At(200);
+        watch.Poll();
+        At(400);
+        watch.Poll();
+
+        Assert.Equal("join-private-game", Assert.Single(excerpts.Kept).Shape);
     }
 }
