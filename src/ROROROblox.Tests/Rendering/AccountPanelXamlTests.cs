@@ -263,6 +263,46 @@ public class AccountPanelXamlTests
     }
 
     /// <summary>
+    /// The Follow-marked badge takes the same stand-down as the coloured facts (dashboard task mq6fqtwr3, found
+    /// 2026-11-02): its text is Cyan on an ordinary row and white on an expired one, because Cyan on RowExpiredBg
+    /// measured 3.54:1 under magenta-heat. Rendered under magenta-heat, the theme that failed, and read from the
+    /// real row's text block.
+    /// </summary>
+    [WindowRenderFact]
+    public void OnAnExpiredRow_TheFollowMarkBadgeFallsBackToWhiteText_AndAnOrdinaryRowIsCyan()
+    {
+        string Hex(Brush? b) => b is SolidColorBrush s ? $"#{s.Color.R:X2}{s.Color.G:X2}{s.Color.B:X2}" : "<not a solid brush>";
+
+        var seen = new Dictionary<bool, string>();
+        string cyan = "", white = "";
+        foreach (var expired in new[] { false, true })
+        {
+            seen[expired] = ThemedWindowRender.Inspect(
+                MainWindowOneAccountFitsTests.BuiltIn("magenta-heat"), $"follow mark colour, expired={expired}",
+                () => PanelWindowFixtures.Build(1, expanded: false, savedGames: true, plus: true,
+                    beforeOpen: (row, _) =>
+                    {
+                        row.JoinViaFriend = true;
+                        row.SessionExpired = expired;
+                        return Task.CompletedTask;
+                    }),
+                content =>
+                {
+                    cyan = Hex(content.TryFindResource("CyanBrush") as Brush);
+                    white = Hex(content.TryFindResource("WhiteBrush") as Brush);
+                    var badgeText = (TextBlock)ThemedWindowRender.Find(content,
+                        fe => fe is TextBlock t && t.Text.EndsWith(AccountHealthInfo.Word(AccountHealth.FollowMarked), StringComparison.Ordinal),
+                        "the Follow-marked badge text");
+                    return Hex(badgeText.Foreground);
+                });
+        }
+
+        Assert.Equal(cyan, seen[false]);
+        Assert.Equal(white, seen[true]);
+        Assert.NotEqual(cyan, white);                           // vacuity: the two states are different colours
+    }
+
+    /// <summary>
     /// Este's call after C3 (2026-11-03, option a): the Plus badge leads with a plus glyph of our own drawing, not Roblox's
     /// hexagon mark (a Roblox trademark; the listing claims no affiliation). The glyph is decoration on a badge that already
     /// names itself, it takes the word's colour in both states (so the expired-row white fallback reaches it too), and it
