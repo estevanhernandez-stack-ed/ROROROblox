@@ -310,7 +310,7 @@ public sealed class FavoriteGameStore : IFavoriteGameStore, IDisposable
         var bytes = JsonSerializer.SerializeToUtf8Bytes(blob, JsonOptions);
         var tempPath = _filePath + ".tmp";
         await File.WriteAllBytesAsync(tempPath, bytes).ConfigureAwait(false);
-        File.Move(tempPath, _filePath, overwrite: true);
+        await AtomicFile.MoveAsync(tempPath, _filePath).ConfigureAwait(false);
     }
 
     public void Dispose()

@@ -186,7 +186,7 @@ public sealed class LastExitRecorder : ILastExitSource
             var json = JsonSerializer.Serialize(new Record(state, detail, _time.GetUtcNow().ToUnixTimeMilliseconds()));
             var tmp = _path + ".tmp";
             File.WriteAllText(tmp, json);
-            File.Move(tmp, _path, overwrite: true);
+            AtomicFile.Move(tmp, _path);
         }
         catch (Exception ex)
         {

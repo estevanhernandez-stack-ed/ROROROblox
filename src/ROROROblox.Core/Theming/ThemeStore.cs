@@ -117,7 +117,7 @@ public sealed class ThemeStore : IThemeStore
         var path = Path.Combine(_userThemesFolder, theme.Id + ".json");
         var tempPath = path + ".tmp";
         await File.WriteAllBytesAsync(tempPath, canonical).ConfigureAwait(false);
-        File.Move(tempPath, path, overwrite: true);
+        await AtomicFile.MoveAsync(tempPath, path).ConfigureAwait(false);
 
         return theme;
     }

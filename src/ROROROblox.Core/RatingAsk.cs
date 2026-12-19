@@ -148,7 +148,7 @@ public sealed class RatingAsk
         {
             var temp = _path + ".tmp";
             File.WriteAllText(temp, JsonSerializer.Serialize(_state, Json));
-            File.Move(temp, _path, overwrite: true);
+            AtomicFile.Move(temp, _path);
         }
         catch (Exception ex)
         {

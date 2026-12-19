@@ -209,8 +209,8 @@ public sealed class KnownIssuesFeed : IKnownIssuesFeed
             var tempSignature = CacheSignaturePath + ".tmp";
             File.WriteAllBytes(tempBody, body);
             File.WriteAllBytes(tempSignature, signature);
-            File.Move(tempBody, CachePath, overwrite: true);
-            File.Move(tempSignature, CacheSignaturePath, overwrite: true);
+            AtomicFile.Move(tempBody, CachePath);
+            AtomicFile.Move(tempSignature, CacheSignaturePath);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

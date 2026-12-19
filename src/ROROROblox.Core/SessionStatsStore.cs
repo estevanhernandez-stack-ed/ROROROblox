@@ -392,7 +392,7 @@ public sealed class SessionStatsStore : ISessionStatsStore, IDisposable
 
         var tmp = _filePath + ".tmp";
         await File.WriteAllTextAsync(tmp, JsonSerializer.Serialize(blob, JsonOptions)).ConfigureAwait(false);
-        File.Move(tmp, _filePath, overwrite: true);
+        await AtomicFile.MoveAsync(tmp, _filePath).ConfigureAwait(false);
     }
 
     public void Dispose()

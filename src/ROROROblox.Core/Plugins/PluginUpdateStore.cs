@@ -215,7 +215,7 @@ public sealed class PluginUpdateStore : IDisposable
         var bytes = JsonSerializer.SerializeToUtf8Bytes(new Blob { Plugins = rows }, JsonOptions);
         var tempPath = _filePath + ".tmp";
         await File.WriteAllBytesAsync(tempPath, bytes).ConfigureAwait(false);
-        File.Move(tempPath, _filePath, overwrite: true);
+        await AtomicFile.MoveAsync(tempPath, _filePath).ConfigureAwait(false);
     }
 
     public void Dispose()

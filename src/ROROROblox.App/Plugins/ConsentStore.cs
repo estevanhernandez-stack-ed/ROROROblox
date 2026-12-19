@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
+using ROROROblox.Core;
 
 namespace ROROROblox.App.Plugins;
 
@@ -200,7 +201,7 @@ public sealed class ConsentStore
         // not decrypt, and every plugin's record with it.
         var tempPath = _filePath + ".tmp";
         await File.WriteAllBytesAsync(tempPath, encrypted).ConfigureAwait(false);
-        File.Move(tempPath, _filePath, overwrite: true);
+        await AtomicFile.MoveAsync(tempPath, _filePath).ConfigureAwait(false);
     }
 }
 
