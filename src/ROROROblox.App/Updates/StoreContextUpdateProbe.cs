@@ -20,29 +20,35 @@ namespace ROROROblox.App.Updates;
 /// </para>
 /// <para>
 /// Every answered check is logged (board row 5, 2026-11-30): Information when an update is waiting, with the
-/// offered package versions and this install's version, Debug when none is. Through 1.41 only failures were
-/// logged, so nothing could say whether the six-hourly check ever saw a published update. Versions only.
+/// number of updates and this install's version, Debug when none is. Through 1.41 only failures were
+/// logged, so nothing could say whether the six-hourly check ever saw a published update.
+/// </para>
+/// <para>
+/// The line names no offered version (1.46). <c>StorePackageUpdate.Package</c> is the package installed now,
+/// the one the update applies to, so its version is this install's: on 2026-12-14 the 1.43 build logged
+/// "1 update(s) waiting (1.43.0.0)" while 1.44 waited. The API gives no field with the new version, so the
+/// seam returns a count and nothing else.
 /// </para>
 /// </summary>
 internal sealed class StoreContextUpdateProbe : IStoreUpdateProbe
 {
-    private readonly Func<CancellationToken, Task<IReadOnlyList<string>>> _offeredVersions;
+    private readonly Func<CancellationToken, Task<int>> _waitingCount;
     private readonly string _runningVersion;
     private readonly ILogger _log;
     private bool _loggedFailure;
 
     public StoreContextUpdateProbe(string runningVersion, ILogger<StoreContextUpdateProbe>? log = null)
-        : this(OfferedVersionsFromStore, log, runningVersion)
+        : this(WaitingCountFromStore, log, runningVersion)
     {
     }
 
-    /// <param name="offeredVersions">The package version of each update the Store offers; empty when none.</param>
+    /// <param name="waitingCount">How many updates the Store offers for this app; 0 when none.</param>
     internal StoreContextUpdateProbe(
-        Func<CancellationToken, Task<IReadOnlyList<string>>> offeredVersions,
+        Func<CancellationToken, Task<int>> waitingCount,
         ILogger? log = null,
         string? runningVersion = null)
     {
-        _offeredVersions = offeredVersions ?? throw new ArgumentNullException(nameof(offeredVersions));
+        _waitingCount = waitingCount ?? throw new ArgumentNullException(nameof(waitingCount));
         _runningVersion = string.IsNullOrWhiteSpace(runningVersion) ? "unknown" : runningVersion;
         _log = log ?? NullLogger.Instance;
     }
@@ -51,12 +57,12 @@ internal sealed class StoreContextUpdateProbe : IStoreUpdateProbe
     {
         try
         {
-            var offered = await _offeredVersions(cancellationToken).ConfigureAwait(false) ?? [];
-            if (offered.Count > 0)
+            var count = await _waitingCount(cancellationToken).ConfigureAwait(false);
+            if (count > 0)
             {
                 _log.LogInformation(
-                    "Store update check: {Count} update(s) waiting ({Versions}); this install is {Running}.",
-                    offered.Count, string.Join(", ", offered), _runningVersion);
+                    "Store update check: {Count} update(s) waiting; this install is {Running}.",
+                    count, _runningVersion);
                 return true;
             }
 
@@ -75,32 +81,12 @@ internal sealed class StoreContextUpdateProbe : IStoreUpdateProbe
         }
     }
 
-    private static async Task<IReadOnlyList<string>> OfferedVersionsFromStore(CancellationToken cancellationToken)
+    private static async Task<int> WaitingCountFromStore(CancellationToken cancellationToken)
     {
         var updates = await StoreContext.GetDefault()
             .GetAppAndOptionalStorePackageUpdatesAsync()
             .AsTask(cancellationToken)
             .ConfigureAwait(false);
-        var versions = new List<string>(updates.Count);
-        foreach (var update in updates)
-        {
-            versions.Add(VersionOf(update));
-        }
-
-        return versions;
-    }
-
-    /// <summary>"Major.Minor.Build.Revision" of the offered package, or "unknown" when the Store left it out.</summary>
-    private static string VersionOf(StorePackageUpdate update)
-    {
-        try
-        {
-            var v = update.Package.Id.Version;
-            return $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}";
-        }
-        catch (Exception)
-        {
-            return "unknown";
-        }
+        return updates.Count;
     }
 }
