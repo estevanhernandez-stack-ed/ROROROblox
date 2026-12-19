@@ -3201,6 +3201,9 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
   <data name="Plugin_Cap_RequestInstall" xml:space="preserve">
     <value>Meminta RoRoRo menginstal plugin lain. RoRoRo menampilkan lembar persetujuannya sendiri untuk setiap plugin, dan tidak ada yang terinstal tanpa klikmu.</value>
   </data>
+  <data name="Plugin_Cap_InstalledPlugins" xml:space="preserve">
+    <value>Lihat plugin apa saja yang kamu instal dan versinya — tidak ada hal lain tentang plugin itu.</value>
+  </data>
   <data name="Plugin_Cap_LaunchTarget" xml:space="preserve">
     <value>Izinkan plugin meluncurkan salah satu akunmu ke server Roblox pilihannya, lewat tautan, teman, atau satu server tertentu.</value>
   </data>

@@ -47,6 +47,13 @@ public sealed partial class PluginHostService : RoRoRoHost.RoRoRoHostBase
     private readonly Adapters.IThemePaletteSource? _themePalettes;
 
     /// <summary>
+    /// RoRoRo's UI language for GetUiLanguage and its stream (contract 0.16.0). Optional for the theme
+    /// source's reason, and guarded the same way: <c>UiLanguageFeedWiringTests</c> asserts the production
+    /// registration supplies it. Null makes GetUiLanguage fail with FailedPrecondition, never answer "en".
+    /// </summary>
+    private readonly Adapters.IUiLanguageSource? _uiLanguage;
+
+    /// <summary>
     /// All-saved-accounts source for <c>GetAccounts</c> (contract 0.9.0). Optional for the same
     /// reason as <see cref="_themePalettes"/> above — 30 construction sites, 29 of which do not
     /// care — and guarded the same way: <c>SavedAccountsWiringTests</c> asserts the production
@@ -113,7 +120,8 @@ public sealed partial class PluginHostService : RoRoRoHost.RoRoRoHostBase
         IMetricReportSink? metricSink = null,
         IHostBuildIdentity? buildIdentity = null,
         ROROROblox.Core.Diagnostics.ILastExitSource? lastExit = null,
-        IPluginInstallRequests? installRequests = null)
+        IPluginInstallRequests? installRequests = null,
+        Adapters.IUiLanguageSource? uiLanguage = null)
     {
         _registry = registry ?? throw new ArgumentNullException(nameof(registry));
         _hostVersion = hostVersion ?? throw new ArgumentNullException(nameof(hostVersion));
@@ -134,7 +142,11 @@ public sealed partial class PluginHostService : RoRoRoHost.RoRoRoHostBase
         _buildIdentity = buildIdentity ?? new HostBuildIdentity();
         _lastExit = lastExit;
         _installRequests = installRequests;
+        _uiLanguage = uiLanguage;
     }
+
+    /// <summary><see cref="_uiLanguage"/>, for tests only: the fact worth guarding is that the production factory hands it over.</summary>
+    internal Adapters.IUiLanguageSource? UiLanguageForTests => _uiLanguage;
 
     // =====================================================================
     // ReportMetric (external metric alerts, plan 2 — contract 0.10.0).
@@ -599,6 +611,68 @@ public sealed partial class PluginHostService : RoRoRoHost.RoRoRoHostBase
             _eventBus.ThemeChanged -= Handler;
             channel.Writer.TryComplete();
         }
+    }
+
+    // =====================================================================
+    // UI language (contract 0.16.0). The theme's shape: a read and a state stream, both ungated in
+    // RpcMethodCapabilityMap. The stream sends the current language on subscribe, then each change.
+    // =====================================================================
+
+    public override Task<UiLanguage> GetUiLanguage(Empty request, ServerCallContext context)
+    {
+        if (_uiLanguage is null)
+        {
+            throw new RpcException(new Status(StatusCode.FailedPrecondition, "No UI language source is configured."));
+        }
+        return Task.FromResult(new UiLanguage { Culture = _uiLanguage.Current });
+    }
+
+    public override async Task SubscribeUiLanguageChanged(
+        SubscriptionRequest request,
+        IServerStreamWriter<UiLanguage> responseStream,
+        ServerCallContext context)
+    {
+        if (_uiLanguage is null)
+        {
+            return; // no source: end the stream rather than hang (the theme stream's rule)
+        }
+
+        // Depth 1, DropOldest: state, where only the latest matters (the theme stream's reasoning).
+        var channel = Channel.CreateBounded<string>(
+            new BoundedChannelOptions(1) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true, SingleWriter = false });
+
+        void Handler(string culture) => channel.Writer.TryWrite(culture);
+
+        _uiLanguage.Changed += Handler;
+        try
+        {
+            await responseStream.WriteAsync(new UiLanguage { Culture = _uiLanguage.Current }).ConfigureAwait(false);
+            await foreach (var culture in channel.Reader.ReadAllAsync(context.CancellationToken).ConfigureAwait(false))
+            {
+                await responseStream.WriteAsync(new UiLanguage { Culture = culture }).ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException) { /* clean stream end on caller disconnect */ }
+        finally
+        {
+            _uiLanguage.Changed -= Handler;
+            channel.Writer.TryComplete();
+        }
+    }
+
+    // =====================================================================
+    // GetInstalledPlugins (contract 0.16.0; host.queries.installed-plugins, enforced upstream by
+    // CapabilityInterceptor). The id and version of each installed plugin and nothing else.
+    // =====================================================================
+
+    public override Task<InstalledPluginsList> GetInstalledPlugins(Empty request, ServerCallContext context)
+    {
+        var list = new InstalledPluginsList();
+        foreach (var plugin in _registry.All())
+        {
+            list.Plugins.Add(new InstalledPluginInfo { PluginId = plugin.Manifest.Id, Version = plugin.Manifest.Version });
+        }
+        return Task.FromResult(list);
     }
 
     private static ThemePalette ToProto(ROROROblox.Core.Theming.ResolvedPalette p) => new()

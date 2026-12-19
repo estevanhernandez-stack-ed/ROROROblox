@@ -1802,6 +1802,10 @@ public partial class App : Application
                 () => (Current as App)?.OpenPluginInstallSurface(),
                 sp.GetRequiredService<ILogger<ROROROblox.App.Plugins.PluginInstallRequestCoordinator>>()));
 
+        // UI language for plugins (contract 0.16.0). UiLanguageFeedWiringTests asserts the host gets it.
+        services.AddSingleton<ROROROblox.App.Plugins.Adapters.IUiLanguageSource>(_ =>
+            new ROROROblox.App.Plugins.Adapters.UiLanguageFeed(ROROROblox.App.Localization.TranslationSource.Instance));
+
         services.AddSingleton(sp => new ROROROblox.App.Plugins.PluginHostService(
             sp.GetRequiredService<ROROROblox.App.Plugins.IInstalledPluginsLookup>(),
             typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0.0.0",
@@ -1818,7 +1822,8 @@ public partial class App : Application
             sp.GetRequiredService<ROROROblox.App.Plugins.ISavedAccountsProvider>(),
             sp.GetRequiredService<ROROROblox.App.Plugins.IMetricReportSink>(),
             lastExit: sp.GetRequiredService<ROROROblox.Core.Diagnostics.LastExitRecorder>(),
-            installRequests: sp.GetRequiredService<ROROROblox.App.Plugins.IPluginInstallRequests>()));
+            installRequests: sp.GetRequiredService<ROROROblox.App.Plugins.IPluginInstallRequests>(),
+            uiLanguage: sp.GetRequiredService<ROROROblox.App.Plugins.Adapters.IUiLanguageSource>()));
 
         // CapabilityInterceptor: per-connection plugin id binding is deferred to v1.5+
         // (the gRPC interceptor sees the call before any plugin-id metadata is bound).

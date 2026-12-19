@@ -452,6 +452,7 @@
   "Plugin_Cap_ReadScreen": "Wtyczka będzie odczytywać piksele z twojego ekranu.",
   "Plugin_Cap_RequestLaunch": "Pozwól wtyczce poprosić RoRoRo o uruchomienie konta Roblox.",
   "Plugin_Cap_RequestInstall": "Prosić RoRoRo o instalowanie innych wtyczek. RoRoRo pokazuje własne okno zgody dla każdej z nich i nic nie instaluje się bez twojego kliknięcia.",
+  "Plugin_Cap_InstalledPlugins": "Zobacz, jakie wtyczki masz zainstalowane i w jakich wersjach — nic więcej o nich.",
   "Plugin_Cap_RowBadge": "Pozwól wtyczce dodać plakietkę do każdego wiersza zapisanego konta.",
   "Plugin_Cap_StatusPanel": "Pozwól wtyczce dodać panel statusu do okna głównego.",
   "Plugin_Cap_StopAccounts": "Pozwól wtyczce zamykać klienty Roblox uruchomione przez RoRoRo. Wszelkie niezapisane postępy w grze w tych klientach zostaną utracone.",

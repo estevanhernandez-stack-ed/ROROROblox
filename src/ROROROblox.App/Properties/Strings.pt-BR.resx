@@ -3201,6 +3201,9 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
   <data name="Plugin_Cap_RequestInstall" xml:space="preserve">
     <value>Pedir ao RoRoRo que instale outros plugins. O RoRoRo mostra a própria folha de consentimento de cada um, e nada é instalado sem o seu clique.</value>
   </data>
+  <data name="Plugin_Cap_InstalledPlugins" xml:space="preserve">
+    <value>Ver quais plugins você instalou e as versões deles — nada além disso sobre eles.</value>
+  </data>
   <data name="Plugin_Cap_LaunchTarget" xml:space="preserve">
     <value>Permitir que o plugin inicie uma das suas contas em um servidor do Roblox que ele escolher, a partir de um link, de um amigo ou de um servidor específico.</value>
   </data>
