@@ -25,5 +25,9 @@ internal static class AppStorageTestIsolation
         // ...and the refused-sign-in read, which every attach in every view-model test now schedules.
         MainViewModel.SignInLogDirectory = Path.Combine(
             Path.GetTempPath(), "rororo-tests-no-roblox-identity", "logs");
+
+        // ...and the excerpts of unsampled refusals (1.46), which would otherwise land in the real data folder.
+        MainViewModel.ClientLogExcerptFolder = Path.Combine(
+            Path.GetTempPath(), "rororo-tests-no-roblox-identity", "client-log-samples");
     }
 }

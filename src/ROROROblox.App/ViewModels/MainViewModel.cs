@@ -268,7 +268,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         _streamerIdentity = streamerIdentity;
         _discordConfigService = discordConfigService;
         _log = log ?? NullLogger<MainViewModel>.Instance;
-        ClientLogs = new ClientLogWatch(() => SignInLogDirectory, log: _log);
+        ClientLogs = new ClientLogWatch(() => SignInLogDirectory, log: _log,
+            excerpts: new ClientLogExcerpts(() => ClientLogExcerptFolder ?? ClientLogExcerpts.DefaultFolder, _log));
         // Raised on the watch's own threads; marshalled like presence. Nothing here is awaited by a launch.
         ClientLogs.Changed += (_, change) => _ui.Invoke(() => ApplyLanding(change));
 
@@ -6917,6 +6918,13 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
     /// <summary>Roblox's client log folder for the sign-in read. The test host points it at an empty folder so no test reads the real one.</summary>
     internal static string SignInLogDirectory { get; set; } = StaleTrayHandoff.DefaultLogDirectory;
+
+    /// <summary>
+    /// Where client log excerpts go (1.46). Null means <see cref="ClientLogExcerpts.DefaultFolder"/>, in the
+    /// RoRoRo data folder. Tests point it at a temp folder (AppStorageTestIsolation), so no test writes the
+    /// real data folder.
+    /// </summary>
+    internal static string? ClientLogExcerptFolder { get; set; }
 
     /// <summary>
     /// Follows each tracked client's own Roblox log past the 64 KB the sign-in read stops at, binds it to its
