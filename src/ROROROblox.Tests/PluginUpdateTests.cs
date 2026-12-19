@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
 using ROROROblox.App.Distribution;
+using ROROROblox.App.Localization;
 using ROROROblox.App.Plugins;
 using ROROROblox.App.Plugins.Adapters;
 using ROROROblox.Core.Plugins;
@@ -627,6 +628,74 @@ public class PluginUpdateTests : IDisposable
 
         Assert.DoesNotContain("failed", vm.StatusBanner ?? "", StringComparison.OrdinalIgnoreCase);
         Assert.False((await store.ReadAsync()).ContainsKey(PluginId));
+    }
+
+    // --- The pasted-link install asks first, downloads second (1.46) ---
+
+    private PluginsViewModel NewInstallVm(Func<PluginManifest, Task<IReadOnlyList<string>?>> sheet) =>
+        new(_registry, _adapter, _consentStore, _installer, _supervisor,
+            sheet,
+            new FakeDistributionMode(),
+            new PluginCatalogClient(_ => Task.FromResult("[]")),
+            new Version(1, 8, 0, 0),
+            _vmLog)
+        {
+            DispatcherSource = () => null,
+        };
+
+    [Fact]
+    public async Task APastedLinkInstall_ShowsTheSheetAfterTheManifestOnly_AndACancelDownloadsNothing()
+    {
+        // Seen 2026-12-15: the sheet for a 63 MB plugin took a long time to appear, because the whole
+        // plugin.zip came down first, and a cancel then deleted the folder it had unpacked.
+        var before = Snapshot(_installDir);
+        var requestsAtSheet = -1;
+        using var vm = NewInstallVm(_ => { requestsAtSheet = _http.Requests.Count; return Task.FromResult<IReadOnlyList<string>?>(null); });
+        QueueNewVersion("0.2.0");
+        vm.InstallUrlInput = Source;
+
+        await vm.InstallAsync();
+
+        Assert.Equal(1, requestsAtSheet);
+        var only = Assert.Single(_http.Requests);
+        Assert.EndsWith("manifest.json", only.RequestUri!.OriginalString, StringComparison.Ordinal);
+        Assert.Equal(Loc.Get("Plugin_InstallCancelled"), vm.StatusBanner);
+        AssertUntouched(before);
+        Assert.Empty(await _consentStore.ListAsync());
+    }
+
+    [Fact]
+    public async Task APastedLinkInstall_ThatNeedsANewerRoRoRo_IsRefusedBeforeTheSheet()
+    {
+        var sheetShown = false;
+        using var vm = NewInstallVm(_ => { sheetShown = true; return Task.FromResult<IReadOnlyList<string>?>([Launched]); });
+        Respond(ManifestJson("0.2.0", Launched).Replace("\"capabilities\"", "\"minHostVersion\":\"99.0.0.0\",\"capabilities\"", StringComparison.Ordinal));
+        vm.InstallUrlInput = Source;
+
+        await vm.InstallAsync();
+
+        Assert.False(sheetShown);
+        Assert.Single(_http.Requests);
+        Assert.StartsWith("Install failed", vm.StatusBanner);
+        Assert.Contains("99.0.0.0", vm.StatusBanner, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task APastedLinkInstall_DownloadsAfterTheClick_AndRecordsTheGrant()
+    {
+        var requestsAtSheet = -1;
+        using var vm = NewInstallVm(m => { requestsAtSheet = _http.Requests.Count; return Task.FromResult<IReadOnlyList<string>?>(m.Capabilities.ToList()); });
+        QueueNewVersion("0.2.0");
+        vm.InstallUrlInput = Source;
+
+        await vm.InstallAsync();
+
+        Assert.Equal(1, requestsAtSheet);
+        Assert.Equal(3, _http.Requests.Count);
+        Assert.Equal("new payload", File.ReadAllText(Path.Combine(_installDir, "payload.txt")));
+        var record = Assert.Single(await _consentStore.ListAsync());
+        Assert.Equal(PluginId, record.PluginId);
+        Assert.Equal(string.Empty, vm.InstallUrlInput);
     }
 
     [Fact]

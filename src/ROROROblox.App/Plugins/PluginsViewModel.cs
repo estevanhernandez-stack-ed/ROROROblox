@@ -287,21 +287,28 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable, IP
         InstalledPlugin? installed = null;
         try
         {
-            installed = await _installer.InstallAsync(InstallUrlInput.Trim(), Array.Empty<string>())
-                .ConfigureAwait(true);
+            // Asks first, downloads second (1.46): the order the update path and a plugin's install request
+            // already use. Until 1.46 this downloaded and unpacked the whole plugin.zip (63 MB for a
+            // self-contained plugin, seen 2026-12-15) before the sheet, and a cancel then deleted the folder.
+            // 1. The manifest only, then the host version, so "needs a newer RoRoRo" comes before the sheet.
+            var address = InstallUrlInput.Trim();
+            _log.LogInformation("Plugin install starting.");
+            var manifest = await _installer.ReadManifestAsync(address).ConfigureAwait(true);
+            _installer.EnsureHostCanRun(manifest);
 
-            // Hand the manifest to the consent sheet. Null = user cancelled — roll back the
-            // install dir so a half-installed plugin doesn't haunt the next scan.
-            var granted = await _showConsentSheet(installed.Manifest).ConfigureAwait(true);
+            // 2. The sheet. Null is a cancel: nothing past the manifest was fetched, nothing is on disk.
+            var granted = await _showConsentSheet(manifest).ConfigureAwait(true);
             if (granted is null)
             {
                 _log.LogInformation(
-                    "Plugin consent: sheet cancelled for {PluginId} v{Version} during install — install dir rolled back.",
-                    installed.Manifest.Id, installed.Manifest.Version);
-                TryDeleteInstallDir(installed.InstallDir);
+                    "Plugin consent: sheet cancelled for {PluginId} v{Version} during install — nothing downloaded.",
+                    manifest.Id, manifest.Version);
                 StatusBanner = Loc.Get("Plugin_InstallCancelled");
                 return;
             }
+
+            // 3. Only after the click: manifest.sha256, plugin.zip, verify, unpack, swap.
+            installed = await _installer.InstallManifestAsync(address, manifest).ConfigureAwait(true);
 
             await CompleteInstallAsync(installed, granted).ConfigureAwait(true);
 
