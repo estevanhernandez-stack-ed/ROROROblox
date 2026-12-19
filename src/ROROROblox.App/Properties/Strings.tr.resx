@@ -3202,7 +3202,7 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
     <value>RoRoRo'dan başka eklentileri yüklemesini istemek. RoRoRo her biri için kendi onay penceresini gösterir ve sen tıklamadan hiçbir şey yüklenmez.</value>
   </data>
   <data name="Plugin_Cap_InstalledPlugins" xml:space="preserve">
-    <value>Yüklü eklentilerini ve sürümlerini gör; onlar hakkında başka hiçbir şeyi görmez.</value>
+    <value>Yüklü eklentilerini ve sürümlerini gör, onlar hakkında başka hiçbir şeyi değil.</value>
   </data>
   <data name="Plugin_Cap_LaunchTarget" xml:space="preserve">
     <value>Eklentinin hesaplarından birini, seçtiği bir Roblox sunucusunda başlatmasına izin ver: bir bağlantı, bir arkadaş ya da belirli bir sunucu üzerinden.</value>
