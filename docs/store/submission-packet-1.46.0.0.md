@@ -1,6 +1,6 @@
 # Submission packet — v1.46.0.0
 
-> **PREPARED 2026-12-18 on `release/1.46.0.0`; the API half done and COMMITTED 2026-12-19.** Source: `main` at `829cc058` (PRs
+> **PREPARED 2026-12-18 on `release/1.46.0.0`; the API half done and COMMITTED 2026-12-19; PUBLISHED on both channels (Store seen 2026-12-24, GitHub Latest 2026-12-24 11:40 CST).** Source: `main` at `829cc058` (PRs
 > #379 to #389) on top of v1.45.0.0 (live on both channels since 2026-12-15). Sections 6, 7 and
 > "Submission" are filled in as the run goes; a follow-up PR records them, as on 1.45.
 
@@ -23,7 +23,7 @@ Listing ruling the same evening (asked during the Phase 2 audit): "Replace it" (
 1. ~~Quit the Store RoRoRo when asked.~~ Done 2026-12-19 morning, and the Roblox clients closed for the
    Sandbox lane (section 6).
 2. **Copy you have not read:** the What's new (nine blocks), the release notes and the reviewer letter.
-3. **The Store commit and the Publish click.**
+3. ~~The Store commit and the Publish click.~~ Committed 2026-12-19; Published by 2026-12-24 (see "Publish").
 
 ## 1. Version
 
@@ -159,5 +159,21 @@ No translation changed after the check.
 - **Committed** 2026-12-19 09:19 CST on the owner's word, "Send it" (from his phone, through another
   session, in answer to "Should I send 1.46 to certification?"). The console's gate check passed on
   both package hashes; status `CommitStarted`, then `PreProcessing` at 09:22 with no errors.
-- **Not done (waits for the owner):** the Publish click, the Setup lane and GitHub Latest, the hub
-  privacy change.
+- **Not done (waits for the owner):** the hub privacy change.
+
+## Publish
+
+- **Store:** seen `Published` on 2026-12-24 10:28 CST; 1.46 is `lastPublishedApplicationSubmission`,
+  nothing pending. The exact time was not recorded, because the watch ended with its session. The
+  record does not say whether it went live on its own (the overview page said it would) or on the
+  owner's click, though the API's `targetPublishMode` read `Manual`.
+- **Setup lane** (owner's "yes please", 2026-12-24 11:26 CST): the draft's `RORORO-win-Setup.exe`,
+  111,803,600 bytes, sha256 `d3433582…`, signature **Valid**. 1.46 is the first release whose Setup
+  is signed through Azure Artifact Signing. The lane passed: 12 checks passed, 5 not run (update,
+  walk, languages, network and the interactive prompt, as on every Setup report).
+  Report: `dist/smoke/1.46.0.0/RORORO-win-Setup.setup.json`.
+- **GitHub:** body set from the release notes, then `--draft=false --latest`. Step 1 of Phase 6 (attach
+  the sideload pair) was missed before the un-draft. `verify-published.ps1` caught it (7 checks,
+  1 failed: two files missing). The pair went up minutes later: the sideload whose sha256
+  `e0522e61…` the local, Sandbox and rehearsal reports name, and 1.45's `dev-cert.cer`
+  (thumbprint `8232F92D…`, the same as the package's signer). Re-run: all 7 checks passed.
