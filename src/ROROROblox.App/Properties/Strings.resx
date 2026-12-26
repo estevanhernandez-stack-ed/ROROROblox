@@ -1069,7 +1069,7 @@
     <comment>src/ROROROblox.App/Modals/RobloxAlreadyRunningWindow.xaml:1 xaml-text</comment>
   </data>
   <data name="RobloxAlreadyRunningWindow_RororoNeedsTheMultiInstance" xml:space="preserve">
-    <value>RoRoRo needs the multi-instance lock, but Roblox is holding it — it may be running with no window at all, hidden in your system tray.</value>
+    <value>RoRoRo needs the multi-instance lock, but Roblox is holding it. It may be open in a game or running hidden in your system tray.</value>
     <comment>src/ROROROblox.App/Modals/RobloxAlreadyRunningWindow.xaml:40 xaml-text</comment>
   </data>
   <data name="RobloxAlreadyRunningWindow_StartAnyway" xml:space="preserve">
@@ -2315,7 +2315,7 @@
     <comment>Joins the alert channel list ("X and Y"); composed by AlertStatusLine. Translators localize the connector, spaces included (localized Phase D 2026-09-07)</comment>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>Roblox has the multi-instance lock — it's probably running in your system tray. Until it's back, only one account can be in a game.</value>
+    <value>Roblox has the multi-instance lock. It may be open in a game or hidden in your system tray. Until it's back, only one account can be in a game.</value>
     <comment>Main-window banner; composed by MultiInstanceCopy. "Roblox"/"multi-instance" stay English (localized Phase D step 3)</comment>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
@@ -3352,7 +3352,7 @@ Alerts will arrive in that server — on your phone too, as long as Discord is i
     <comment>Launch warning (1.47): first line, the result. "Roblox" stays as written.</comment>
   </data>
   <data name="OneWindow_Reason_RobloxHoldsLock" xml:space="preserve">
-    <value>Roblox is holding the multi-instance lock. It may be running hidden in your system tray.</value>
+    <value>Roblox is holding the multi-instance lock. It may be open in a game or running hidden in your system tray.</value>
     <comment>Launch warning: the reason when Roblox holds the singleton name.</comment>
   </data>
   <data name="OneWindow_Reason_TurnedOff" xml:space="preserve">

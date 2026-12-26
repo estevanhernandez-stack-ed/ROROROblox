@@ -13,8 +13,8 @@
   "tr",
   "id"
  ],
- "sourceCommit": "55563f94",
- "generatedUtc": "2026-12-26T05:25:55+00:00",
+ "sourceCommit": "b14d3bbe",
+ "generatedUtc": "2026-12-26T13:20:05+00:00",
  "sourceOfTruth": "src/ROROROblox.App/Properties/Strings.resx (en) + docs/store/translations/ui-<culture>.json — corrections are edits to the ui-<culture>.json, then re-run gen-culture-resx.py and this script",
  "fields": [
   {
@@ -33,16 +33,16 @@
   },
   {
    "field": "Shell_MultiInstance_ContestedBanner",
-   "en": "Roblox has the multi-instance lock — it's probably running in your system tray. Until it's back, only one account can be in a game.",
+   "en": "Roblox has the multi-instance lock. It may be open in a game or hidden in your system tray. Until it's back, only one account can be in a game.",
    "translations": {
-    "fr": "Roblox détient le verrou multi-instance — il est probablement en cours d'exécution dans votre barre d'état système. Tant que le verrou n'est pas revenu, un seul compte peut être dans un jeu.",
-    "de": "Roblox hat die Multi-Instance-Sperre — es läuft wahrscheinlich in deinem System-Tray. Bis die Sperre zurück ist, kann nur ein Konto in einem Spiel sein.",
-    "ru": "Блокировка multi-instance у Roblox — вероятно, он работает в системном трее. Пока блокировка не вернётся, в игре может быть только один аккаунт.",
-    "pt-br": "O Roblox tem o bloqueio de multi-instance — ele provavelmente está em execução na bandeja do sistema. Até o bloqueio voltar, só uma conta pode estar em um jogo.",
-    "pl": "Roblox ma blokadę multi-instance — prawdopodobnie działa w zasobniku systemowym. Dopóki blokada nie wróci, tylko jedno konto może być w grze.",
-    "es": "Roblox tiene el bloqueo de multi-instance: probablemente esté en ejecución en la bandeja del sistema. Hasta que vuelva el bloqueo, solo una cuenta puede estar en un juego.",
-    "tr": "Multi-Instance kilidi Roblox'ta — büyük ihtimalle sistem tepsisinde çalışıyor. Kilit geri gelene kadar yalnızca bir hesap oyunda olabilir.",
-    "id": "Roblox memegang kunci multi-instance — kemungkinan dia berjalan di baki sistemmu. Sampai kuncinya kembali, hanya satu akun yang bisa berada di dalam game."
+    "fr": "Roblox détient le verrou multi-instance. Il est peut-être ouvert dans un jeu ou caché dans votre barre d'état système. Tant que le verrou n'est pas revenu, un seul compte peut être dans un jeu.",
+    "de": "Roblox hat die Multi-Instance-Sperre. Es ist womöglich in einem Spiel offen oder versteckt in deinem System-Tray. Bis die Sperre zurück ist, kann nur ein Konto in einem Spiel sein.",
+    "ru": "Блокировка multi-instance у Roblox. Возможно, он открыт в игре или скрыт в системном трее. Пока блокировка не вернётся, в игре может быть только один аккаунт.",
+    "pt-br": "O Roblox tem o bloqueio de multi-instance. Ele pode estar aberto em um jogo ou escondido na bandeja do sistema. Até o bloqueio voltar, só uma conta pode estar em um jogo.",
+    "pl": "Roblox ma blokadę multi-instance. Może być otwarty w grze albo ukryty w zasobniku systemowym. Dopóki blokada nie wróci, tylko jedno konto może być w grze.",
+    "es": "Roblox tiene el bloqueo de multi-instance. Puede que esté abierto en un juego u oculto en la bandeja del sistema. Hasta que vuelva el bloqueo, solo una cuenta puede estar en un juego.",
+    "tr": "Multi-Instance kilidi Roblox'ta. Bir oyunda açık ya da sistem tepsisinde gizli olabilir. Kilit geri gelene kadar yalnızca bir hesap oyunda olabilir.",
+    "id": "Roblox memegang kunci multi-instance. Mungkin ia sedang terbuka di dalam game atau tersembunyi di baki sistemmu. Sampai kuncinya kembali, hanya satu akun yang bisa berada di dalam game."
    }
   },
   {
@@ -61,16 +61,16 @@
   },
   {
    "field": "OneWindow_Reason_RobloxHoldsLock",
-   "en": "Roblox is holding the multi-instance lock. It may be running hidden in your system tray.",
+   "en": "Roblox is holding the multi-instance lock. It may be open in a game or running hidden in your system tray.",
    "translations": {
-    "fr": "Roblox détient le verrou multi-instance. Il est peut-être en cours d'exécution, caché dans votre barre d'état système.",
-    "de": "Roblox hält die Multi-Instance-Sperre. Es läuft womöglich versteckt in deinem System-Tray.",
-    "ru": "Roblox держит блокировку multi-instance. Возможно, он работает скрытно в системном трее.",
-    "pt-br": "O Roblox está com o bloqueio de multi-instance. Ele pode estar em execução, escondido na bandeja do sistema.",
-    "pl": "Roblox trzyma blokadę multi-instance. Może działać ukryty w zasobniku systemowym.",
-    "es": "Roblox tiene el bloqueo de multi-instance. Puede que se esté ejecutando oculto en la bandeja del sistema.",
-    "tr": "Multi-Instance kilidi Roblox'ta. Sistem tepsisinde gizli çalışıyor olabilir.",
-    "id": "Roblox memegang kunci multi-instance. Mungkin ia berjalan tersembunyi di baki sistemmu."
+    "fr": "Roblox détient le verrou multi-instance. Il est peut-être ouvert dans un jeu ou en cours d'exécution, caché dans votre barre d'état système.",
+    "de": "Roblox hält die Multi-Instance-Sperre. Es ist womöglich in einem Spiel offen oder läuft versteckt in deinem System-Tray.",
+    "ru": "Roblox держит блокировку multi-instance. Возможно, он открыт в игре или работает скрытно в системном трее.",
+    "pt-br": "O Roblox está com o bloqueio de multi-instance. Ele pode estar aberto em um jogo ou em execução, escondido na bandeja do sistema.",
+    "pl": "Roblox trzyma blokadę multi-instance. Może być otwarty w grze albo działać ukryty w zasobniku systemowym.",
+    "es": "Roblox tiene el bloqueo de multi-instance. Puede que esté abierto en un juego o ejecutándose oculto en la bandeja del sistema.",
+    "tr": "Multi-Instance kilidi Roblox'ta. Bir oyunda açık olabilir ya da sistem tepsisinde gizli çalışıyor olabilir.",
+    "id": "Roblox memegang kunci multi-instance. Mungkin ia sedang terbuka di dalam game atau berjalan tersembunyi di baki sistemmu."
    }
   },
   {
@@ -280,7 +280,21 @@
     "pl": "Uruchomiono {0}. Liczba pominiętych kont: {1}. Teraz można otworzyć tylko jedno okno Roblox.",
     "es": "Se inició {0}. Cuentas que se quedaron fuera: {1}. Ahora mismo solo se puede abrir una ventana de Roblox.",
     "tr": "{0} başlatıldı. Dışarıda kalan hesap sayısı: {1}. Şu anda yalnızca bir Roblox penceresi açılabilir.",
-    "id": "{0} diluncurkan. {1} lainnya dilewati: saat ini hanya satu jendela Roblox yang bisa terbuka."
+    "id": "{0} diluncurkan. Dilewati: {1} lagi. Saat ini hanya satu jendela Roblox yang bisa terbuka."
+   }
+  },
+  {
+   "field": "RobloxAlreadyRunningWindow_RororoNeedsTheMultiInstance",
+   "en": "RoRoRo needs the multi-instance lock, but Roblox is holding it. It may be open in a game or running hidden in your system tray.",
+   "translations": {
+    "fr": "RoRoRo a besoin du verrou multi-instance, mais Roblox le détient. Il est peut-être ouvert dans un jeu ou en cours d'exécution, caché dans votre barre d'état système.",
+    "de": "RoRoRo braucht die Multi-Instance-Sperre, aber Roblox hält sie. Es ist womöglich in einem Spiel offen oder läuft versteckt in deinem Infobereich.",
+    "ru": "RoRoRo нужна блокировка multi-instance, но её держит Roblox. Возможно, он открыт в игре или работает скрытно в области уведомлений.",
+    "pt-br": "O RoRoRo precisa da trava de multi-instância, mas o Roblox está segurando ela. Ele pode estar aberto em um jogo ou rodando escondido na bandeja do sistema.",
+    "pl": "RoRoRo potrzebuje blokady Multi-Instance, ale Roblox ją trzyma. Może być otwarty w grze albo działać ukryty w zasobniku systemowym.",
+    "es": "RoRoRo necesita el bloqueo de multi-instancia, pero Roblox lo está reteniendo. Puede que esté abierto en un juego o ejecutándose oculto en la bandeja del sistema.",
+    "tr": "RoRoRo'nun Multi-Instance kilidine ihtiyacı var ama Roblox onu tutuyor. Bir oyunda açık olabilir ya da sistem tepsisinde gizli çalışıyor olabilir.",
+    "id": "RoRoRo butuh kunci multi-instance, tapi Roblox sedang memegangnya. Mungkin ia sedang terbuka di dalam game atau berjalan tersembunyi di baki sistemmu."
    }
   }
  ]

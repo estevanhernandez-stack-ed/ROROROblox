@@ -805,7 +805,7 @@
     <value>Roblox sudah berjalan</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_RororoNeedsTheMultiInstance" xml:space="preserve">
-    <value>RoRoRo butuh kunci multi-instance, tapi Roblox sedang memegangnya — mungkin ia berjalan tanpa jendela sama sekali, tersembunyi di baki sistemmu.</value>
+    <value>RoRoRo butuh kunci multi-instance, tapi Roblox sedang memegangnya. Mungkin ia sedang terbuka di dalam game atau berjalan tersembunyi di baki sistemmu.</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_StartAnyway" xml:space="preserve">
     <value>Mulai saja</value>
@@ -1762,7 +1762,7 @@
     <value> dan </value>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>Roblox memegang kunci multi-instance — kemungkinan dia berjalan di baki sistemmu. Sampai kuncinya kembali, hanya satu akun yang bisa berada di dalam game.</value>
+    <value>Roblox memegang kunci multi-instance. Mungkin ia sedang terbuka di dalam game atau tersembunyi di baki sistemmu. Sampai kuncinya kembali, hanya satu akun yang bisa berada di dalam game.</value>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
     <value>Masih terkunci — Roblox masih berjalan.</value>
@@ -4066,7 +4066,7 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
     <value>Saat ini hanya satu jendela Roblox yang bisa terbuka.</value>
   </data>
   <data name="OneWindow_Reason_RobloxHoldsLock" xml:space="preserve">
-    <value>Roblox memegang kunci multi-instance. Mungkin ia berjalan tersembunyi di baki sistemmu.</value>
+    <value>Roblox memegang kunci multi-instance. Mungkin ia sedang terbuka di dalam game atau berjalan tersembunyi di baki sistemmu.</value>
   </data>
   <data name="OneWindow_Reason_TurnedOff" xml:space="preserve">
     <value>Kamu mematikan Multi-Instance.</value>

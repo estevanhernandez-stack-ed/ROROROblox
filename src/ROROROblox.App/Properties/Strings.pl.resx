@@ -805,7 +805,7 @@
     <value>Roblox jest już uruchomiony</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_RororoNeedsTheMultiInstance" xml:space="preserve">
-    <value>RoRoRo potrzebuje blokady Multi-Instance, ale Roblox ją trzyma — może działać zupełnie bez okna, ukryty w zasobniku systemowym.</value>
+    <value>RoRoRo potrzebuje blokady Multi-Instance, ale Roblox ją trzyma. Może być otwarty w grze albo działać ukryty w zasobniku systemowym.</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_StartAnyway" xml:space="preserve">
     <value>Uruchom mimo to</value>
@@ -1762,7 +1762,7 @@
     <value> i </value>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>Roblox ma blokadę multi-instance — prawdopodobnie działa w zasobniku systemowym. Dopóki blokada nie wróci, tylko jedno konto może być w grze.</value>
+    <value>Roblox ma blokadę multi-instance. Może być otwarty w grze albo ukryty w zasobniku systemowym. Dopóki blokada nie wróci, tylko jedno konto może być w grze.</value>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
     <value>Nadal zablokowane — Roblox wciąż działa.</value>
@@ -4066,7 +4066,7 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
     <value>Teraz można otworzyć tylko jedno okno Roblox.</value>
   </data>
   <data name="OneWindow_Reason_RobloxHoldsLock" xml:space="preserve">
-    <value>Roblox trzyma blokadę multi-instance. Może działać ukryty w zasobniku systemowym.</value>
+    <value>Roblox trzyma blokadę multi-instance. Może być otwarty w grze albo działać ukryty w zasobniku systemowym.</value>
   </data>
   <data name="OneWindow_Reason_TurnedOff" xml:space="preserve">
     <value>Multi-Instance zostało przez ciebie wyłączone.</value>

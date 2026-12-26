@@ -138,7 +138,7 @@ public class MainViewModelTests
 
             vm.SetContested(true);
             Assert.Equal(
-                "Roblox has the multi-instance lock — it's probably running in your system tray. " +
+                "Roblox has the multi-instance lock. It may be open in a game or hidden in your system tray. " +
                 "Until it's back, only one account can be in a game.",
                 vm.ContestedBannerText);
 
