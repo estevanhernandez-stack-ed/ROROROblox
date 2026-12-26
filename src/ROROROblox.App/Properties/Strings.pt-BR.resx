@@ -1762,7 +1762,7 @@
     <value> e </value>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>O Roblox tem o bloqueio de multi-instance — ele provavelmente está em execução na bandeja do sistema.</value>
+    <value>O Roblox tem o bloqueio de multi-instance — ele provavelmente está em execução na bandeja do sistema. Até o bloqueio voltar, só uma conta pode estar em um jogo.</value>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
     <value>Ainda bloqueado — o Roblox ainda está em execução.</value>

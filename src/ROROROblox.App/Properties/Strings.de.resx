@@ -1762,7 +1762,7 @@
     <value> und </value>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>Roblox hat die Multi-Instance-Sperre — es läuft wahrscheinlich in deinem System-Tray.</value>
+    <value>Roblox hat die Multi-Instance-Sperre — es läuft wahrscheinlich in deinem System-Tray. Bis die Sperre zurück ist, kann nur ein Konto in einem Spiel sein.</value>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
     <value>Immer noch gesperrt — Roblox läuft noch.</value>

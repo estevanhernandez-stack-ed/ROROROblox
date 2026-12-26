@@ -1762,7 +1762,7 @@
     <value> dan </value>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>Roblox memegang kunci multi-instance — kemungkinan dia berjalan di baki sistemmu.</value>
+    <value>Roblox memegang kunci multi-instance — kemungkinan dia berjalan di baki sistemmu. Sampai kuncinya kembali, hanya satu akun yang bisa berada di dalam game.</value>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
     <value>Masih terkunci — Roblox masih berjalan.</value>

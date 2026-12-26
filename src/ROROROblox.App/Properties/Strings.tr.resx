@@ -1762,7 +1762,7 @@
     <value> ve </value>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>Multi-Instance kilidi Roblox'ta — büyük ihtimalle sistem tepsisinde çalışıyor.</value>
+    <value>Multi-Instance kilidi Roblox'ta — büyük ihtimalle sistem tepsisinde çalışıyor. Kilit geri gelene kadar yalnızca bir hesap oyunda olabilir.</value>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
     <value>Hâlâ kilitli — Roblox hâlâ çalışıyor.</value>

@@ -1762,7 +1762,7 @@
     <value> i </value>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>Roblox ma blokadę multi-instance — prawdopodobnie działa w zasobniku systemowym.</value>
+    <value>Roblox ma blokadę multi-instance — prawdopodobnie działa w zasobniku systemowym. Dopóki blokada nie wróci, tylko jedno konto może być w grze.</value>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
     <value>Nadal zablokowane — Roblox wciąż działa.</value>

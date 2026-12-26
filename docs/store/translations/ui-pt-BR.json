@@ -1007,7 +1007,7 @@
   "Shell_Msg_ThatFriend": "esse amigo",
   "Shell_Msg_WaitingForLanding": "Esperando {0} entrar para que os demais possam entrar nesse servidor...",
   "Shell_Msg_WaitingSquadMember": "Esperando um membro do squad entrar (para contas de entrada via amigo)...",
-  "Shell_MultiInstance_ContestedBanner": "O Roblox tem o bloqueio de multi-instance — ele provavelmente está em execução na bandeja do sistema.",
+  "Shell_MultiInstance_ContestedBanner": "O Roblox tem o bloqueio de multi-instance — ele provavelmente está em execução na bandeja do sistema. Até o bloqueio voltar, só uma conta pode estar em um jogo.",
   "Shell_MultiInstance_FpsCapMismatch": "Defina o mesmo limite de FPS para todas as contas para iniciar na velocidade máxima. O Roblox mantém um único arquivo de configurações compartilhado por todos os clientes, então limites diferentes fazem o RoRoRo esperar cada conta terminar de carregar antes de iniciar a próxima, em até cerca de 20 segundos cada.",
   "Shell_MultiInstance_StillLocked": "Ainda bloqueado — o Roblox ainda está em execução.",
   "Shell_Muted_few": "{0} contas estão silenciadas. Nada que elas façam gera um alerta, seja lá o que as configurações acima digam.",

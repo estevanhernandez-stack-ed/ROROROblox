@@ -1762,7 +1762,7 @@
     <value> и </value>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>Блокировка multi-instance у Roblox — вероятно, он работает в системном трее.</value>
+    <value>Блокировка multi-instance у Roblox — вероятно, он работает в системном трее. Пока блокировка не вернётся, в игре может быть только один аккаунт.</value>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
     <value>Всё ещё заблокировано — Roblox всё ещё работает.</value>

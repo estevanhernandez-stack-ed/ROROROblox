@@ -1762,7 +1762,7 @@
     <value> et </value>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>Roblox détient le verrou multi-instance — il est probablement en cours d'exécution dans votre barre d'état système.</value>
+    <value>Roblox détient le verrou multi-instance — il est probablement en cours d'exécution dans votre barre d'état système. Tant que le verrou n'est pas revenu, un seul compte peut être dans un jeu.</value>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
     <value>Toujours verrouillé — Roblox est encore en cours d'exécution.</value>

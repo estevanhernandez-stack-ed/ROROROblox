@@ -1007,7 +1007,7 @@
   "Shell_Msg_ThatFriend": "cet ami",
   "Shell_Msg_WaitingForLanding": "En attente de l'arrivée de {0} pour que les autres puissent rejoindre ce serveur...",
   "Shell_Msg_WaitingSquadMember": "En attente de l'arrivée d'un membre de l'escouade (pour les comptes en connexion via un ami)...",
-  "Shell_MultiInstance_ContestedBanner": "Roblox détient le verrou multi-instance — il est probablement en cours d'exécution dans votre barre d'état système.",
+  "Shell_MultiInstance_ContestedBanner": "Roblox détient le verrou multi-instance — il est probablement en cours d'exécution dans votre barre d'état système. Tant que le verrou n'est pas revenu, un seul compte peut être dans un jeu.",
   "Shell_MultiInstance_FpsCapMismatch": "Réglez tous les comptes sur la même limite de FPS pour lancer à pleine vitesse. Roblox conserve un seul fichier de réglages partagé pour tous les clients, donc des limites différentes obligent RoRoRo à attendre que chaque compte finisse de charger avant de démarrer le suivant, jusqu'à environ 20 secondes chacun.",
   "Shell_MultiInstance_StillLocked": "Toujours verrouillé — Roblox est encore en cours d'exécution.",
   "Shell_Muted_few": "{0} comptes sont en sourdine. Rien de ce qu'ils font ne déclenche d'alerte, quels que soient les réglages ci-dessus.",

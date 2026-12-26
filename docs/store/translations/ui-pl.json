@@ -1007,7 +1007,7 @@
   "Shell_Msg_ThatFriend": "tego znajomego",
   "Shell_Msg_WaitingForLanding": "Czekanie, aż {0} wyląduje, aby reszta mogła dołączyć do tego serwera...",
   "Shell_Msg_WaitingSquadMember": "Czekanie, aż członek drużyny wyląduje (dla kont dołączających przez znajomego)...",
-  "Shell_MultiInstance_ContestedBanner": "Roblox ma blokadę multi-instance — prawdopodobnie działa w zasobniku systemowym.",
+  "Shell_MultiInstance_ContestedBanner": "Roblox ma blokadę multi-instance — prawdopodobnie działa w zasobniku systemowym. Dopóki blokada nie wróci, tylko jedno konto może być w grze.",
   "Shell_MultiInstance_FpsCapMismatch": "Ustaw ten sam limit FPS dla każdego konta, aby uruchamiać z pełną szybkością. Roblox przechowuje jeden wspólny plik ustawień dla wszystkich klientów, więc różne limity sprawiają, że RoRoRo czeka na zakończenie ładowania każdego konta przed uruchomieniem następnego, nawet do około 20 sekund każde.",
   "Shell_MultiInstance_StillLocked": "Nadal zablokowane — Roblox wciąż działa.",
   "Shell_Muted_few": "{0} konta są wyciszone. Nic, co robią, nie wywołuje alertu, niezależnie od ustawień powyżej.",

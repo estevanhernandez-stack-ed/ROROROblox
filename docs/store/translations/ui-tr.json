@@ -1007,7 +1007,7 @@
   "Shell_Msg_ThatFriend": "o arkadaş",
   "Shell_Msg_WaitingForLanding": "Diğerleri o sunucuya katılabilsin diye {0} hesabının girmesi bekleniyor...",
   "Shell_Msg_WaitingSquadMember": "Bir ekip üyesinin girmesi bekleniyor (arkadaş üzerinden katılan hesaplar için)...",
-  "Shell_MultiInstance_ContestedBanner": "Multi-Instance kilidi Roblox'ta — büyük ihtimalle sistem tepsisinde çalışıyor.",
+  "Shell_MultiInstance_ContestedBanner": "Multi-Instance kilidi Roblox'ta — büyük ihtimalle sistem tepsisinde çalışıyor. Kilit geri gelene kadar yalnızca bir hesap oyunda olabilir.",
   "Shell_MultiInstance_FpsCapMismatch": "Tam hızda başlatmak için tüm hesaplara aynı FPS sınırını ver. Roblox tüm istemciler için tek bir ortak ayar dosyası tutar; sınırlar farklıysa RoRoRo sıradaki hesabı başlatmadan önce her hesabın yüklenmesini bekler, bu da hesap başına yaklaşık 20 saniyeye kadar sürebilir.",
   "Shell_MultiInstance_StillLocked": "Hâlâ kilitli — Roblox hâlâ çalışıyor.",
   "Shell_Muted_few": "{0} hesap sessize alındı. Yukarıdaki ayarlar ne derse desin, bunların yaptığı hiçbir şey uyarı oluşturmaz.",

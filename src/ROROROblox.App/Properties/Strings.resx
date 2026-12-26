@@ -2315,7 +2315,7 @@
     <comment>Joins the alert channel list ("X and Y"); composed by AlertStatusLine. Translators localize the connector, spaces included (localized Phase D 2026-09-07)</comment>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>Roblox has the multi-instance lock — it's probably running in your system tray.</value>
+    <value>Roblox has the multi-instance lock — it's probably running in your system tray. Until it's back, only one account can be in a game.</value>
     <comment>Main-window banner; composed by MultiInstanceCopy. "Roblox"/"multi-instance" stay English (localized Phase D step 3)</comment>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">

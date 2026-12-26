@@ -1007,7 +1007,7 @@
   "Shell_Msg_ThatFriend": "teman itu",
   "Shell_Msg_WaitingForLanding": "Menunggu {0} masuk agar yang lain bisa bergabung ke server itu...",
   "Shell_Msg_WaitingSquadMember": "Menunggu anggota squad masuk (untuk akun gabung lewat teman)...",
-  "Shell_MultiInstance_ContestedBanner": "Roblox memegang kunci multi-instance — kemungkinan dia berjalan di baki sistemmu.",
+  "Shell_MultiInstance_ContestedBanner": "Roblox memegang kunci multi-instance — kemungkinan dia berjalan di baki sistemmu. Sampai kuncinya kembali, hanya satu akun yang bisa berada di dalam game.",
   "Shell_MultiInstance_FpsCapMismatch": "Atur semua akun ke batas FPS yang sama agar peluncuran berjalan secepat mungkin. Roblox hanya punya satu file pengaturan bersama untuk semua klien, jadi batas yang berbeda membuat RoRoRo menunggu tiap akun selesai memuat sebelum memulai yang berikutnya, sampai sekitar 20 detik per akun.",
   "Shell_MultiInstance_StillLocked": "Masih terkunci — Roblox masih berjalan.",
   "Shell_Muted_few": "{0} akun dibisukan. Apa pun yang mereka lakukan tidak memicu peringatan, apa pun kata pengaturan di atas.",

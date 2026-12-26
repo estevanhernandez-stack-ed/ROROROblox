@@ -1007,7 +1007,7 @@
   "Shell_Msg_ThatFriend": "diesem Freund",
   "Shell_Msg_WaitingForLanding": "Warte darauf, dass {0} landet, damit die übrigen diesem Server beitreten können...",
   "Shell_Msg_WaitingSquadMember": "Warte darauf, dass ein Squad-Mitglied landet (für Beitritt-über-Freund-Konten)...",
-  "Shell_MultiInstance_ContestedBanner": "Roblox hat die Multi-Instance-Sperre — es läuft wahrscheinlich in deinem System-Tray.",
+  "Shell_MultiInstance_ContestedBanner": "Roblox hat die Multi-Instance-Sperre — es läuft wahrscheinlich in deinem System-Tray. Bis die Sperre zurück ist, kann nur ein Konto in einem Spiel sein.",
   "Shell_MultiInstance_FpsCapMismatch": "Stelle bei jedem Konto denselben FPS-Cap ein, um mit voller Geschwindigkeit zu starten. Roblox behält eine gemeinsame Einstellungsdatei für alle Clients, daher lässt RoRoRo bei unterschiedlichen Caps jedes Konto erst fertig laden, bevor das nächste startet — bis zu etwa 20 Sekunden pro Konto.",
   "Shell_MultiInstance_StillLocked": "Immer noch gesperrt — Roblox läuft noch.",
   "Shell_Muted_few": "{0} Konten sind stummgeschaltet. Nichts, was sie tun, löst eine Benachrichtigung aus, egal was die Einstellungen oben sagen.",
