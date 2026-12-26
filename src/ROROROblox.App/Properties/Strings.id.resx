@@ -4111,6 +4111,6 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
     <value>Tidak diluncurkan: saat ini hanya satu jendela Roblox yang bisa terbuka.</value>
   </data>
   <data name="OneWindow_BatchCut" xml:space="preserve">
-    <value>{0} diluncurkan. {1} lainnya dilewati: saat ini hanya satu jendela Roblox yang bisa terbuka.</value>
+    <value>{0} diluncurkan. Dilewati: {1} lagi. Saat ini hanya satu jendela Roblox yang bisa terbuka.</value>
   </data>
 </root>
