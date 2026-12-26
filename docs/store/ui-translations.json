@@ -13,8 +13,8 @@
     "tr",
     "id"
   ],
-  "sourceCommit": "55563f94",
-  "generatedUtc": "2026-12-26T05:25:55+00:00",
+  "sourceCommit": "a92da851",
+  "generatedUtc": "2026-12-26T05:33:17+00:00",
   "sourceOfTruth": "src/ROROROblox.App/Properties/Strings.resx (en) + docs/store/translations/ui-<culture>.json — corrections are edits to the ui-<culture>.json, then re-run gen-culture-resx.py and this script",
   "fields": [
     {
@@ -19082,7 +19082,7 @@
         "pl": "Uruchomiono {0}. Liczba pominiętych kont: {1}. Teraz można otworzyć tylko jedno okno Roblox.",
         "es": "Se inició {0}. Cuentas que se quedaron fuera: {1}. Ahora mismo solo se puede abrir una ventana de Roblox.",
         "tr": "{0} başlatıldı. Dışarıda kalan hesap sayısı: {1}. Şu anda yalnızca bir Roblox penceresi açılabilir.",
-        "id": "{0} diluncurkan. {1} lainnya dilewati: saat ini hanya satu jendela Roblox yang bisa terbuka."
+        "id": "{0} diluncurkan. Dilewati: {1} lagi. Saat ini hanya satu jendela Roblox yang bisa terbuka."
       }
     }
   ]

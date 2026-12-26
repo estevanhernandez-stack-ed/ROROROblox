@@ -1360,5 +1360,5 @@
   "OneWindow_StillHeld": "Roblox masih memegang kunci.",
   "OneWindow_TurnOnFailed": "Roblox lebih dulu mengambil kunci.",
   "OneWindow_RowHeld": "Tidak diluncurkan: saat ini hanya satu jendela Roblox yang bisa terbuka.",
-  "OneWindow_BatchCut": "{0} diluncurkan. {1} lainnya dilewati: saat ini hanya satu jendela Roblox yang bisa terbuka."
+  "OneWindow_BatchCut": "{0} diluncurkan. Dilewati: {1} lagi. Saat ini hanya satu jendela Roblox yang bisa terbuka."
 }
