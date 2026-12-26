@@ -187,7 +187,7 @@
   `Checked` allow-list includes only these methods and Recycle. The full suite passes.
   **Checkpoint 2:** report items 5 to 8 and the suite result.
 
-- [ ] **9. Recycle checks before it stops anything**
+- [x] **9. Recycle checks before it stops anything**
   Spec ref: `spec.md > App: where the check runs > Recycle`
   What to build: `RecycleAccountAsync` calls `CheckOneWindow(Person, excludePid: <the account's
   own client>)` before the stop. `Cancel` stops nothing. `Recovered` and `LaunchAnyway` continue,
@@ -199,7 +199,7 @@
   Verify: The Recycle cases fail before and pass after, and the stopper fake records no stop on
   `Cancel`. The full suite passes.
 
-- [ ] **10. A plugin's launch is refused with `multi-instance-off`**
+- [x] **10. A plugin's launch is refused with `multi-instance-off`**
   Spec ref: `spec.md > App: where the check runs > The plugin path`
   What to build:
   - Add `PluginLaunchReasonCodes.MultiInstanceOff = "multi-instance-off"`, with its doc comment.
@@ -214,7 +214,7 @@
   Verify: `OneWindowPluginTests` fails before and passes after. The harness
   (`ROROROblox.PluginTestHarness`) passes. The full suite passes.
 
-- [ ] **11. The warning is reachable by the release smoke and fits at 900 px**
+- [x] **11. The warning is reachable by the release smoke and fits at 900 px**
   Spec ref: `spec.md > Tests` (release smoke) and `prd.md > Words that tell the truth` (900 px)
   What to build:
   - Add a `docs/ui-coverage.json` row for `OneWindowLaunchWindow`.

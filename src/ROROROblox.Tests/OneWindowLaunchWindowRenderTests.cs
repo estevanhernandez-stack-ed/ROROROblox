@@ -18,8 +18,8 @@ namespace ROROROblox.Tests;
 /// in French (the longest wording), for each reason, one account and a batch, in a frame no wider than the app's
 /// 900 px. The release smoke cannot open this window (docs/ui-coverage.json says why), so this is where its
 /// layout is held. Real window, app resources and brand theme, shown off-screen on the shared render host.
-/// <para>Set <c>RORORO_CAPTURE_ONE_WINDOW</c> to a folder to also write the English and French single-account
-/// renders there as PNGs.</para>
+/// <para>Set <c>RORORO_CAPTURE_ONE_WINDOW</c> to a folder to also write each language's single-account
+/// render there as a PNG.</para>
 /// </summary>
 [Collection("MutatesUiCulture")]
 public class OneWindowLaunchWindowRenderTests
@@ -31,7 +31,7 @@ public class OneWindowLaunchWindowRenderTests
     public static TheoryData<string, OneWindowReason, string[]> Scenes()
     {
         var data = new TheoryData<string, OneWindowReason, string[]>();
-        foreach (var culture in new[] { "en", "fr" })
+        foreach (var culture in new[] { "en", "fr", "de", "es", "pt-BR", "pl", "ru", "tr", "id" })
         {
             foreach (var reason in Enum.GetValues<OneWindowReason>())
             {
@@ -49,7 +49,8 @@ public class OneWindowLaunchWindowRenderTests
     public void EveryLineAndButtonIsWhole(string culture, OneWindowReason reason, string[] names)
         => Show(culture, reason, names, w =>
         {
-            Assert.Equal(culture == "fr", ((TextBlock)w.FindName("TitleText")).Text.StartsWith("Une ", StringComparison.Ordinal));
+            // The culture really applied: only English shows the English title.
+            Assert.Equal(culture == "en", ((TextBlock)w.FindName("TitleText")).Text == "Only one Roblox window can open right now.");
             Assert.True(w.ActualWidth <= WidestAllowed, $"the window is {w.ActualWidth:F0}px wide");
             Assert.Empty(Clipped(w));
             Capture(w, culture, reason, names);
@@ -68,7 +69,10 @@ public class OneWindowLaunchWindowRenderTests
     {
         Show("fr", OneWindowReason.RobloxHoldsLock, ["Alt"], w =>
         {
-            ((TextBlock)w.FindName("ReasonText")).TextWrapping = TextWrapping.NoWrap;
+            // A line longer than any frame, so the control does not depend on the window's width.
+            var reasonText = (TextBlock)w.FindName("ReasonText");
+            reasonText.Text = string.Join(' ', Enumerable.Repeat(reasonText.Text, 4));
+            reasonText.TextWrapping = TextWrapping.NoWrap;
             w.UpdateLayout();
             Assert.NotEmpty(Clipped(w));
         });
