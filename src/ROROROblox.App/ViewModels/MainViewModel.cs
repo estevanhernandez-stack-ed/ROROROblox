@@ -27,6 +27,22 @@ using ROROROblox.App.Notices;
 namespace ROROROblox.App.ViewModels;
 
 /// <summary>
+/// What a launch does about the one-window state (Multi-Instance not on and a game window open). Required on
+/// <c>MainViewModel.LaunchAccountAsync</c>, so a new launch path cannot leave the choice out.
+/// </summary>
+internal enum OneWindowMode
+{
+    /// <summary>A person's click: they are told before anything starts.</summary>
+    Ask,
+
+    /// <summary>Nobody clicked, or nobody can answer: the launch is not sent.</summary>
+    Refuse,
+
+    /// <summary>A batch already asked, or the caller already decided. No check.</summary>
+    Checked,
+}
+
+/// <summary>
 /// Orchestrates the main-window flows: Add Account, Launch As, Remove, Re-authenticate.
 /// Coordinates <see cref="ICookieCapture"/> + <see cref="IRobloxApi"/> + <see cref="IAccountStore"/>
 /// + <see cref="IRobloxLauncher"/>; surfaces error modals for the four spec §7 buckets.
@@ -336,7 +352,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         // A refused account's launch opens the sign-in: the join could only fail (1.42.1).
         LaunchAccountCommand = new RelayCommand(p => p is AccountSummary { SessionRefused: true } refused
             ? ReauthenticateAsync(refused)
-            : LaunchAccountAsync(p as AccountSummary));
+            : LaunchAccountAsync(p as AccountSummary, OneWindowMode.Ask));
         RemoveAccountCommand = new RelayCommand(p => RemoveAccountAsync(p as AccountSummary));
         // !IsBusy gate matches AddAccountCommand: the capture window is modeless, so without it
         // a second capture can start while one is open — each capture's user-data-dir sweep
@@ -347,7 +363,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         HealthActionCommand = new RelayCommand(p => RunHealthActionAsync(p as AccountSummary),
             p => p is AccountSummary row && HealthActionFor(row.Health) != HealthAction.None && (HealthActionFor(row.Health) != HealthAction.Reauthenticate || !IsBusy));
         OpenRobloxHomeCommand = new RelayCommand(p => p is AccountSummary row
-            ? LaunchAccountAsync(row, new LaunchTarget.Home())
+            ? LaunchAccountAsync(row, OneWindowMode.Ask, new LaunchTarget.Home())
             : Task.FromResult(0));
         OpenGamesCommand = new RelayCommand(OpenGames);
         UpdateButtonCommand = new RelayCommand(RunUpdateButton);
@@ -873,7 +889,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         return HealthActionFor(summary.Health) switch
         {
             HealthAction.Reauthenticate => ReauthenticateAsync(summary),
-            HealthAction.OpenRobloxHome => LaunchAccountAsync(summary, new LaunchTarget.Home()),
+            HealthAction.OpenRobloxHome => LaunchAccountAsync(summary, OneWindowMode.Ask, new LaunchTarget.Home()),
             HealthAction.OpenHumanCheckHelp => OpenHumanCheckHelp(),
             _ => Task.CompletedTask,
         };
@@ -980,6 +996,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// caller of <see cref="LaunchAccountAsync"/> already is.
     /// </summary>
     internal Func<FlaggedLaunchAsk, FlaggedLaunchChoice> FlaggedLaunchPrompt { get; set; } = Modals.FlaggedLaunchWindow.Ask;
+
+    /// <summary>Who holds the singleton name when RoRoRo does not. Read at the moment of a launch.</summary>
+    internal Func<NameHolder> NameHolderProbe { get; set; } = () => NameHolder.None;
 
     /// <summary>The WebView2-missing interruption.</summary>
     internal Action WebView2NotInstalledPrompt { get; set; } = static () =>
@@ -1914,7 +1933,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// this path.
     /// </summary>
     internal Task LaunchAccountForPluginAsync(AccountSummary summary, LaunchTarget target)
-        => LaunchAccountAsync(summary, overrideTarget: target, flaggedMode: FlaggedLaunchMode.Refuse);
+        => LaunchAccountAsync(summary, OneWindowMode.Refuse, overrideTarget: target, flaggedMode: FlaggedLaunchMode.Refuse);
 
     /// <summary>Plugin-host seam: read-only access to the saved private-server store.</summary>
     internal IPrivateServerStore PrivateServerStoreForPlugin => _privateServerStore;
@@ -2023,8 +2042,31 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             StatusBanner = Loc.Format("Shell_Msg_JoiningViaTakeover", row.RenderName);
         }
 
-        await LaunchAccountAsync(row, overrideTarget: target).ConfigureAwait(true);
+        await LaunchAccountAsync(row, OneWindowMode.Ask, overrideTarget: target).ConfigureAwait(true);
         return true;
+    }
+
+    /// <summary>
+    /// The one-window rule on this moment's inputs: the tray's state, who holds the singleton name, and how
+    /// many Roblox clients have a window (<paramref name="excludePid"/> left out when it is not 0). Every
+    /// launch path reads them here. Synchronous: a process listing, no network and no await.
+    /// </summary>
+    internal OneWindowVerdict CheckOneWindow(LaunchOrigin origin, int excludePid = 0)
+    {
+        int windowed;
+        try
+        {
+            windowed = _runningProbe.GetRunningPlayers()
+                .Count(p => p.HasWindow && (excludePid == 0 || p.Pid != excludePid));
+        }
+        catch (Exception ex)
+        {
+            // A launch that would have worked is never refused on a count that could not be taken.
+            _log.LogDebug(ex, "Counting open Roblox windows for the one-window check failed; counting none.");
+            windowed = 0;
+        }
+
+        return OneWindowRule.Decide(_multiInstanceState, NameHolderProbe(), windowed, origin);
     }
 
     /// <summary>
@@ -2036,8 +2078,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// rather than making the caller reverse-engineer success from mutated <see cref="AccountSummary"/>
     /// state.
     /// </summary>
-    private async Task<int> LaunchAccountAsync(AccountSummary? summary, LaunchTarget? overrideTarget = null,
-        FlaggedLaunchMode flaggedMode = FlaggedLaunchMode.Ask, bool fromAutoRejoin = false, bool fromSignInReset = false)
+    private async Task<int> LaunchAccountAsync(AccountSummary? summary, OneWindowMode oneWindow,
+        LaunchTarget? overrideTarget = null, FlaggedLaunchMode flaggedMode = FlaggedLaunchMode.Ask,
+        bool fromAutoRejoin = false, bool fromSignInReset = false, Action? onOneWindowRefused = null)
     {
         if (summary is null)
         {
@@ -2069,6 +2112,26 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             // thread, and the pending set is UI-thread only.
             var launchingId = summary.Id;
             _ui.Invoke(() => _relaunchPending.Remove(launchingId));
+        }
+
+        // The one-window state (Multi-Instance not on, a game window open): this launch would go to the window
+        // already there. Decided here, so a refusal leaves no "Launching" text, defender, stamp or handoff gate.
+        if (oneWindow == OneWindowMode.Refuse
+            && CheckOneWindow(LaunchOrigin.Automatic) is OneWindowVerdict.Refuse refused)
+        {
+            _log.LogInformation("Launch for {AccountId} not sent: one-window state ({Reason}); automatic launches are refused.",
+                summary.Id, refused.Reason);
+            summary.StatusText = Loc.Get("OneWindow_RowHeld");
+            // A relaunch auto-rejoin owed is dropped, not held: nothing refused is retried on its own.
+            var refusedId = summary.Id;
+            _ui.Invoke(() => _relaunchPending.Remove(refusedId));
+            onOneWindowRefused?.Invoke();
+            return 0;
+        }
+
+        if (oneWindow == OneWindowMode.Ask && CheckOneWindow(LaunchOrigin.Person) is OneWindowVerdict.Ask)
+        {
+            // item 6: the warning window is asked here; until then an Ask verdict launches as Go.
         }
 
         summary.IsLaunching = true;
@@ -2499,7 +2562,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         // AccountsSnapshot: safe off the UI thread too, matching every other id->summary lookup
         // in this file's plugin-adjacent seams (MainViewModelLaunchInvokerAdapter et al.).
         var summary = AccountsSnapshot.FirstOrDefault(a => a.Id == accountId);
-        return summary is null ? Task.FromResult(0) : LaunchAccountAsync(summary, overrideTarget: target);
+        // item 9: RecycleAccountAsync checks before it stops anything; the relaunch does not ask again.
+        return summary is null ? Task.FromResult(0) : LaunchAccountAsync(summary, OneWindowMode.Checked, overrideTarget: target);
     }
 
     /// <summary>
@@ -2509,7 +2573,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// </summary>
     internal Task LaunchAccountByIdAsync(Guid accountId, LaunchTarget target)
         => AccountsSnapshot.FirstOrDefault(a => a.Id == accountId) is { } row
-            ? LaunchAccountAsync(row, overrideTarget: target)
+            ? LaunchAccountAsync(row, OneWindowMode.Ask, overrideTarget: target)
             : Task.CompletedTask;
 
     /// <summary>
@@ -2937,7 +3001,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             // client we just started from one left over from before it.
             var firstLaunchedAtUtc = DateTimeOffset.UtcNow;
             // A batch never opens a per-row flagged dialog; the batch asks once itself.
-            await LaunchAccountAsync(first, overrideTarget, FlaggedLaunchMode.Refuse).ConfigureAwait(true);
+            // item 8: the batch asks once, before this first launch.
+            await LaunchAccountAsync(first, OneWindowMode.Checked, overrideTarget, FlaggedLaunchMode.Refuse).ConfigureAwait(true);
 
             if (decision == PreWarmDecision.PreWarmThenRelease)
             {
@@ -3105,7 +3170,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         {
             var summary = targets[idx];
             StatusBanner = launchingBanner(summary, idx + 1, targets.Count);
-            await LaunchAccountAsync(summary, overrideTarget, flaggedMode).ConfigureAwait(true);
+            // item 8: the batch asks once, before the loop.
+            await LaunchAccountAsync(summary, OneWindowMode.Checked, overrideTarget, flaggedMode).ConfigureAwait(true);
             if (waitForLanding)
             {
                 // careful mode: serialize joins
@@ -3477,7 +3543,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 // store directly on next open.
                 await ReloadGamesAsync();
             }
-            await LaunchAccountAsync(summary, overrideTarget: target);
+            await LaunchAccountAsync(summary, OneWindowMode.Ask, overrideTarget: target);
         }
     }
 
@@ -3607,7 +3673,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 StatusBanner = decision.BlockedMessage!; // non-null whenever CanFollow is false (see FollowDecision.Block)
                 return;
             }
-            await LaunchAccountAsync(summary, overrideTarget: pick.Target);
+            await LaunchAccountAsync(summary, OneWindowMode.Ask, overrideTarget: pick.Target);
         }
     }
 
@@ -4538,7 +4604,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 var pid = 0;
                 try
                 {
-                    pid = await LaunchAccountAsync(row, target, FlaggedLaunchMode.Refuse, fromAutoRejoin: true).ConfigureAwait(true);
+                    pid = await LaunchAccountAsync(row, OneWindowMode.Refuse, target, FlaggedLaunchMode.Refuse, fromAutoRejoin: true).ConfigureAwait(true);
                 }
                 catch (Exception ex)
                 {
@@ -4746,12 +4812,17 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             }
 
             _log.LogInformation("Auto-rejoin {AccountId}: {Reason} -> {TargetKind}", id, reason, target.GetType().Name);
-            var pid = await LaunchAccountAsync(row, target, FlaggedLaunchMode.Refuse, fromAutoRejoin: true).ConfigureAwait(true);
+            var oneWindowRefused = false;
+            var pid = await LaunchAccountAsync(row, OneWindowMode.Refuse, target, FlaggedLaunchMode.Refuse, fromAutoRejoin: true,
+                onOneWindowRefused: () => oneWindowRefused = true).ConfigureAwait(true);
             if (pid == 0)
             {
                 _log.LogInformation("Auto-rejoin {AccountId}: the relaunch didn't start.", id);
                 _autoRejoin.ClearInFlight(id);
-                MarkRelaunchPending(id, unflaggedTarget, now);
+                if (!oneWindowRefused)
+                {
+                    MarkRelaunchPending(id, unflaggedTarget, now);
+                }
             }
         }
         catch (Exception ex)
@@ -5537,7 +5608,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     {
         var panel = new AccountPanelViewModel(summary, _sessionHistory.ListAsync,
             () => _libraryCatalog is null ? Task.FromResult<IReadOnlyList<LibraryEntry>>([]) : _libraryCatalog.ListAsync(),
-            target => LaunchAccountAsync(summary, target),
+            target => LaunchAccountAsync(summary, OneWindowMode.Ask, target),
             () => { _factsService?.Enqueue(summary.Id); return Task.CompletedTask; },
             _gameIcons, _favorites, _ui,
             // The Favourites / Private servers headers' "See all" link opens the Library page, the same call
@@ -5754,7 +5825,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         }
         StatusBanner = Loc.Format("Shell_Msg_FollowingFromSource", target.RenderName, source.RenderName);
         var follow = new LaunchTarget.FollowFriend(targetUserId);
-        await LaunchAccountAsync(source, overrideTarget: follow);
+        await LaunchAccountAsync(source, OneWindowMode.Ask, overrideTarget: follow);
     }
 
     /// <summary>
@@ -5851,7 +5922,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     {
         var main = MainAccount;
         if (main is null) return;
-        await LaunchAccountAsync(main);
+        await LaunchAccountAsync(main, OneWindowMode.Ask);
     }
 
     private void ShowWebView2NotInstalledModal() => WebView2NotInstalledPrompt();
@@ -7498,7 +7569,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             int launched;
             try
             {
-                launched = await LaunchAccountAsync(row, target, fromSignInReset: true).ConfigureAwait(true);
+                // The automatic reset has nobody to ask; a clicked one does.
+                launched = await LaunchAccountAsync(row, automatic ? OneWindowMode.Refuse : OneWindowMode.Ask, target,
+                    fromSignInReset: true).ConfigureAwait(true);
             }
             catch (Exception ex)
             {
