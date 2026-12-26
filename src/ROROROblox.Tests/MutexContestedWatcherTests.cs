@@ -14,6 +14,7 @@ public class MutexContestedWatcherTests
         public string MutexName => @"Local\fake";
         public bool IsHeld => Held;
         public bool IsHeldElsewhere() => HeldElsewhere;
+        public NameHolder HeldElsewhereBy() => HeldElsewhere ? NameHolder.Roblox : NameHolder.None;
         public bool Acquire() { Held = true; return true; }
         public void Release() { Held = false; }
         public event System.EventHandler? MutexLost { add { } remove { } }

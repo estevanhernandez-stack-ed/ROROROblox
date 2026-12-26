@@ -26,6 +26,12 @@ public interface IMutexHolder
     bool IsHeldElsewhere();
 
     /// <summary>
+    /// <see cref="IsHeldElsewhere"/> with the kind of holder. <see cref="NameHolder.None"/> when we
+    /// hold the name or nobody does. Same non-acquiring probe.
+    /// </summary>
+    NameHolder HeldElsewhereBy();
+
+    /// <summary>
     /// Attempt the name once and report WHY, instead of collapsing "Roblox has it" and "a
     /// compatible tool has it" into a bare false — they call for opposite user-facing behavior.
     /// <para>The default implementation preserves the boolean contract so existing fakes keep

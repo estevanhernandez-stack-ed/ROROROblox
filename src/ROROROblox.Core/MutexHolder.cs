@@ -183,30 +183,40 @@ public sealed class MutexHolder : IMutexHolder, IDisposable
         }
     }
 
+    public bool IsHeldElsewhere() => HeldElsewhereBy() != NameHolder.None;
+
     /// <summary>
     /// Non-acquiring probe. Never waits, never mutates <see cref="_handle"/>. If we already hold the
-    /// name, that's ownership, not contention — return false without touching the OS.
+    /// name, that's ownership, not contention — return <see cref="NameHolder.None"/> without touching
+    /// the OS.
     ///
     /// <para>Probes BOTH object types. Opening only as a Mutex was a real bug: Roblox's
     /// <c>ROBLOX_singletonEvent</c> is an Event, so <c>OpenMutex</c> fails it with
-    /// ERROR_INVALID_HANDLE and this returned false — meaning the contested banner never fired in
-    /// the one case it exists for. The old unit tests all held the name with another
-    /// <see cref="MutexHolder"/>, which is the compatible-tool case, so they passed throughout.</para>
+    /// ERROR_INVALID_HANDLE and the probe reported nobody — meaning the contested banner never fired
+    /// in the one case it exists for. The old unit tests all held the name with another
+    /// <see cref="MutexHolder"/>, which is the compatible-tool case, so they passed throughout.
+    /// The Event is tested first, because an Event under the name is the state that stops
+    /// multi-instance.</para>
     ///
     /// <para>Any unexpected failure is swallowed and treated as "not elsewhere" — fail-safe, so a
     /// probe glitch never raises a false contested alarm.</para>
     /// </summary>
-    public bool IsHeldElsewhere()
+    public NameHolder HeldElsewhereBy()
     {
         lock (_lock)
         {
             if (_handle is { IsInvalid: false })
             {
-                return false; // we hold it — not "elsewhere"
+                return NameHolder.None; // we hold it — not "elsewhere"
             }
         }
 
-        return ExistsAsMutex() || ExistsAsEvent();
+        if (ExistsAsEvent())
+        {
+            return NameHolder.Roblox;
+        }
+
+        return ExistsAsMutex() ? NameHolder.CompatibleTool : NameHolder.None;
     }
 
     /// <summary>A compatible tool (or another RoRoRo) squatting the name the way we do.</summary>
