@@ -376,7 +376,7 @@ only one account can open until you close Roblox."
 | `OneWindow_StillHeld` | Roblox still has the lock. |
 | `OneWindow_TurnOnFailed` | Roblox took the lock first. |
 | `OneWindow_RowHeld` | Not launched: only one Roblox window can open right now. |
-| `OneWindow_BatchCut` | Launched {0}. {1} more were left out: only one Roblox window can open right now. |
+| `OneWindow_BatchCut` | Launched {0}. Left out: {1} more. Only one Roblox window can open right now. (Changed in /build, 2026-12-25: "1 more were left out" was wrong for a batch of 2.) |
 
 Reuse existing keys where they say the same thing (Retry and Cancel may already exist; /build
 checks first). English goes into `Strings.resx` by hand. Then:

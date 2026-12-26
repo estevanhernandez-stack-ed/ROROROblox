@@ -3412,7 +3412,7 @@ Alerts will arrive in that server — on your phone too, as long as Discord is i
     <comment>Account row status after an automatic launch was refused.</comment>
   </data>
   <data name="OneWindow_BatchCut" xml:space="preserve">
-    <value>Launched {0}. {1} more were left out: only one Roblox window can open right now.</value>
+    <value>Launched {0}. Left out: {1} more. Only one Roblox window can open right now.</value>
     <comment>Status banner after Launch anyway on a batch. {0} is the launched account's display name, {1} the number left out.</comment>
   </data>
 </root>

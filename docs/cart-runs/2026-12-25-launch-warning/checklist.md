@@ -34,7 +34,7 @@
 
 ## Checklist
 
-- [ ] **1. The name's holder is known: none, a compatible tool, or Roblox**
+- [x] **1. The name's holder is known: none, a compatible tool, or Roblox**
   Spec ref: `spec.md > Core: the rule > NameHolder and IMutexHolder.HeldElsewhereBy()`
   What to build:
   - Add `NameHolder` (`src/ROROROblox.Core/NameHolder.cs`).
@@ -52,7 +52,7 @@
   holder with a real named Event or Mutex under a test-only name, never Roblox's. The full suite
   passes.
 
-- [ ] **2. The contested banner shows only when Roblox holds the name, and says what it costs**
+- [x] **2. The contested banner shows only when Roblox holds the name, and says what it costs**
   Spec ref: `spec.md > App: the words that change > The contested banner`
   What to build:
   - `MutexContestedWatcher.Poll()` reports contested only when `HeldElsewhereBy() == Roblox`.
@@ -66,7 +66,7 @@
   Verify: The `MutexContestedWatcherTests` cases for each holder fail before and pass after.
   `CultureKeyParityFenceTests` passes. The full suite passes.
 
-- [ ] **3. The one-window rule decides Go, Ask or Refuse**
+- [x] **3. The one-window rule decides Go, Ask or Refuse**
   Spec ref: `spec.md > Core: the rule > OneWindowRule`
   What to build: `src/ROROROblox.Core/OneWindowRule.cs`, holding `LaunchOrigin`,
   `OneWindowReason`, `OneWindowVerdict` and `Decide(state, holder, windowedClients, origin)`. It
@@ -78,7 +78,7 @@
   Verify: Write `OneWindowRuleTests` first and watch it fail to compile, then fail. It passes after
   the change. The full suite passes.
 
-- [ ] **4. Every new string exists in 9 languages, and the Start anyway text tells the truth**
+- [x] **4. Every new string exists in 9 languages, and the Start anyway text tells the truth**
   Spec ref: `spec.md > App: the words that change > New keys` and `> The Start anyway text`
   What to build:
   - Add every `OneWindow_*` key from the spec's table to `Strings.resx`. Reuse existing Retry and
