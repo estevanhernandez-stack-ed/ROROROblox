@@ -1003,6 +1003,26 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>Who holds the singleton name when RoRoRo does not. Read at the moment of a launch.</summary>
     internal Func<NameHolder> NameHolderProbe { get; set; } = () => NameHolder.None;
 
+    /// <summary>
+    /// The launch warning: asked before a person's launch when only one Roblox window can open. Runs on the UI
+    /// thread, like <see cref="FlaggedLaunchPrompt"/>.
+    /// </summary>
+    internal Func<OneWindowAsk, OneWindowRecovery, OneWindowOutcome> OneWindowPrompt { get; set; } = Modals.OneWindowLaunchWindow.Ask;
+
+    /// <summary>Takes the multi-instance lock back, closing Roblox first when asked to. App wires it; until it
+    /// does, the recovery fails.</summary>
+    internal Func<bool, Task<bool>>? RecoverMultiInstance { get; set; }
+
+    /// <summary>Turns Multi-Instance back on and says whether the lock was taken. App wires it.</summary>
+    internal Func<Task<bool>>? TurnMultiInstanceOn { get; set; }
+
+    /// <summary>The warning's buttons, over the seams above as they stand when a button is pressed.</summary>
+    private OneWindowRecovery OneWindowRecoveries() => new(
+        CloseRobloxAndRecover: () => RecoverMultiInstance?.Invoke(true) ?? Task.FromResult(false),
+        Retry: () => RecoverMultiInstance?.Invoke(false) ?? Task.FromResult(false),
+        TurnOn: () => TurnMultiInstanceOn?.Invoke() ?? Task.FromResult(false),
+        HolderNow: () => NameHolderProbe());
+
     /// <summary>The WebView2-missing interruption.</summary>
     internal Action WebView2NotInstalledPrompt { get; set; } = static () =>
     {
@@ -2139,9 +2159,16 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             return 0;
         }
 
-        if (oneWindow == OneWindowMode.Ask && CheckOneWindow(LaunchOrigin.Person) is OneWindowVerdict.Ask)
+        // A person's launch is told first. Recovered and Launch anyway go on; Cancel starts nothing.
+        if (oneWindow == OneWindowMode.Ask && CheckOneWindow(LaunchOrigin.Person) is OneWindowVerdict.Ask asked)
         {
-            // item 6: the warning window is asked here; until then an Ask verdict launches as Go.
+            var answer = OneWindowPrompt(new OneWindowAsk(asked.Reason, [summary.RenderName], 1), OneWindowRecoveries());
+            _log.LogInformation("One-window warning for {AccountId} ({Reason}): {Answer}", summary.Id, asked.Reason, answer);
+            if (answer == OneWindowOutcome.Cancel)
+            {
+                summary.StatusText = string.Empty;
+                return 0;
+            }
         }
 
         summary.IsLaunching = true;

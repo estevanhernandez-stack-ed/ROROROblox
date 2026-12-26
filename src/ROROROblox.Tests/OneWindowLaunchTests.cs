@@ -262,7 +262,7 @@ public class OneWindowLaunchTests
     }
 
     [Fact]
-    public async Task TheStartButton_IsAPersonsClick_AndIsNotRefused()
+    public async Task TheStartButton_IsAPersonsClick_SoItIsAsked_NotRefused()
     {
         var launcher = new MainViewModelTests.RecordingSuccessLauncher();
         var f = Build(launcher);
@@ -270,17 +270,190 @@ public class OneWindowLaunchTests
         {
             var main = await MainRowAsync(f);
             f.Set(MultiInstanceState.Off, NameHolder.Roblox, true);
+            var asks = new List<OneWindowAsk>();
+            f.Vm.OneWindowPrompt = (ask, _) => { asks.Add(ask); return OneWindowOutcome.LaunchAnyway; };
 
             f.Vm.StartMainCommand.Execute(null); // fire-and-forget, and the cookie read is real file I/O
-
-            var deadline = DateTime.UtcNow + Limit;
-            while (launcher.Launches.Count == 0 && DateTime.UtcNow < deadline)
-            {
-                await Task.Delay(5);
-            }
+            await UntilAsync(() => launcher.Launches.Count > 0);
 
             Assert.Single(launcher.Launches);
+            Assert.Single(asks);
             Assert.Equal(0, f.Log.Refusals(main.Id));
+        }
+        finally { f.Cleanup(); }
+    }
+
+    // ---- A person's launch is asked (item 6) -------------------------------------------------------
+
+    private static async Task UntilAsync(Func<bool> done)
+    {
+        var deadline = DateTime.UtcNow + Limit;
+        while (!done() && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(5);
+        }
+    }
+
+    public enum PersonPath { LaunchButton, LibraryPlay, JoinByLink }
+
+    public static TheoryData<PersonPath, string> PersonLaunches()
+    {
+        var data = new TheoryData<PersonPath, string>();
+        foreach (var path in Enum.GetValues<PersonPath>())
+        {
+            foreach (var outcome in Enum.GetNames<OneWindowOutcome>())
+            {
+                data.Add(path, outcome);
+            }
+        }
+
+        return data;
+    }
+
+    private static async Task<AccountSummary> AltRowAsync(Fixture f)
+    {
+        var alt = new AccountSummary(await f.Store.AddAsync("Alt", "", "c")) { RobloxUserId = 2 };
+        f.Vm.Accounts.Add(alt);
+        return alt;
+    }
+
+    private static async Task ClickAsync(Fixture f, PersonPath path, AccountSummary row)
+    {
+        switch (path)
+        {
+            case PersonPath.LaunchButton:
+                f.Vm.LaunchAccountCommand.Execute(row); // fire-and-forget
+                break;
+            case PersonPath.LibraryPlay:
+                await f.Vm.LaunchAccountByIdAsync(row.Id, new LaunchTarget.Home()).WaitAsync(Limit);
+                break;
+            default:
+                f.Vm.JoinByLinkPicker = _ => (new LaunchTarget.Home(), false);
+                await f.Vm.OpenJoinByLinkAsync(row).WaitAsync(Limit);
+                break;
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(PersonLaunches))]
+    public async Task APersonsLaunch_IsAskedOnce_BeforeAnyClientStarts(PersonPath path, string answer)
+    {
+        var outcome = Enum.Parse<OneWindowOutcome>(answer);
+        var launcher = new MainViewModelTests.RecordingSuccessLauncher();
+        var f = Build(launcher);
+        try
+        {
+            var row = await AltRowAsync(f);
+            row.StatusText = "Closed";
+            f.Set(MultiInstanceState.Off, NameHolder.Roblox, true);
+            var asks = new List<OneWindowAsk>();
+            var startedAtTheAsk = -1;
+            var launchingAtTheAsk = true;
+            f.Vm.OneWindowPrompt = (ask, _) =>
+            {
+                asks.Add(ask);
+                startedAtTheAsk = launcher.Launches.Count;
+                launchingAtTheAsk = row.IsLaunching;
+                return outcome;
+            };
+
+            await ClickAsync(f, path, row);
+            var goesOn = outcome != OneWindowOutcome.Cancel;
+            if (goesOn)
+            {
+                await UntilAsync(() => launcher.Launches.Count > 0);
+            }
+
+            var asked = Assert.Single(asks);
+            Assert.Equal(OneWindowReason.RobloxHoldsLock, asked.Reason);
+            Assert.Equal(row.RenderName, Assert.Single(asked.AccountNames));
+            Assert.Equal(1, asked.RequestedCount);
+            Assert.Equal(0, startedAtTheAsk);
+            Assert.False(launchingAtTheAsk);
+            Assert.Equal(goesOn ? 1 : 0, launcher.Launches.Count);
+            if (!goesOn)
+            {
+                Assert.Equal(string.Empty, row.StatusText);
+                Assert.False(row.IsLaunching);
+            }
+        }
+        finally { f.Cleanup(); }
+    }
+
+    [Theory]
+    [InlineData(MultiInstanceState.Off, NameHolder.None, OneWindowReason.TurnedOff)]
+    [InlineData(MultiInstanceState.Error, NameHolder.None, OneWindowReason.LockLost)]
+    public async Task TheQuestion_CarriesTheReason(MultiInstanceState state, NameHolder holder, OneWindowReason reason)
+    {
+        var f = Build(new MainViewModelTests.RecordingSuccessLauncher());
+        try
+        {
+            var row = await AltRowAsync(f);
+            f.Set(state, holder, true);
+            var asks = new List<OneWindowAsk>();
+            f.Vm.OneWindowPrompt = (ask, _) => { asks.Add(ask); return OneWindowOutcome.Cancel; };
+
+            await ClickAsync(f, PersonPath.LibraryPlay, row);
+
+            Assert.Equal(reason, Assert.Single(asks).Reason);
+        }
+        finally { f.Cleanup(); }
+    }
+
+    [Theory]
+    [MemberData(nameof(OutsideTheState))]
+    public async Task APersonsLaunch_OutsideTheState_IsNotAsked(MultiInstanceState state, NameHolder holder, bool[] clients)
+    {
+        var launcher = new MainViewModelTests.RecordingSuccessLauncher();
+        var f = Build(launcher);
+        try
+        {
+            var row = await AltRowAsync(f);
+            f.Set(state, holder, clients);
+            var asked = 0;
+            f.Vm.OneWindowPrompt = (_, _) => { asked++; return OneWindowOutcome.Cancel; };
+
+            await ClickAsync(f, PersonPath.LibraryPlay, row);
+
+            Assert.Equal(0, asked);
+            Assert.Single(launcher.Launches);
+        }
+        finally { f.Cleanup(); }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]  // nothing wired yet (App does that): every recovery reports failure
+    public async Task TheQuestionsRecovery_ReachesTheViewModelsSeams(bool wired)
+    {
+        var f = Build(new MainViewModelTests.RecordingSuccessLauncher());
+        try
+        {
+            var row = await AltRowAsync(f);
+            f.Set(MultiInstanceState.Off, NameHolder.Roblox, true);
+            var calls = new List<string>();
+            if (wired)
+            {
+                f.Vm.RecoverMultiInstance = closeFirst => { calls.Add($"recover:{closeFirst}"); return Task.FromResult(true); };
+                f.Vm.TurnMultiInstanceOn = () => { calls.Add("turnOn"); return Task.FromResult(true); };
+            }
+
+            var results = new List<bool>();
+            NameHolder? holderNow = null;
+            f.Vm.OneWindowPrompt = (_, recovery) =>
+            {
+                results.Add(recovery.CloseRobloxAndRecover().Result);
+                results.Add(recovery.Retry().Result);
+                results.Add(recovery.TurnOn().Result);
+                holderNow = recovery.HolderNow();
+                return OneWindowOutcome.Cancel;
+            };
+
+            await ClickAsync(f, PersonPath.LibraryPlay, row);
+
+            Assert.Equal([wired, wired, wired], results);
+            Assert.Equal(wired ? ["recover:True", "recover:False", "turnOn"] : Array.Empty<string>(), calls);
+            Assert.Equal(NameHolder.Roblox, holderNow);
         }
         finally { f.Cleanup(); }
     }
