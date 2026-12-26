@@ -2881,6 +2881,13 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             _log.LogInformation("LaunchMultiple: {Count} eligible, {Running} running, {Expired} expired, {Deselected} deselected",
                 targets.Count, result.Breakdown.Running, result.Breakdown.Expired, result.Breakdown.Deselected);
 
+            // Before the headroom warning, so that one counts what will really start.
+            if (AskBeforeBatch(targets) is not { } batch)
+            {
+                return;
+            }
+            (targets, var cutBanner) = batch;
+
             // F-082, the preventive half. Batch launch is where oversubscription actually happens —
             // ten accounts want about 26.5 GB at the measured footprint, and a 16 GB machine has
             // roughly 12.9 GB usable. Until now RoRoRo started all ten and said nothing.
@@ -2889,6 +2896,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             // same dialog would interrupt one-at-a-time play on a machine already near its limit.
             // That is nagging, and a nagged warning gets ignored by the time it finally matters.
             if (askHeadroom
+                && cutBanner is null // one account is the single-launch case, which is never asked
                 && targets.Count > 0
                 && !Modals.LaunchHeadroomWindow.ShouldProceed(
                     _memoryWatchdog.GetSnapshot(), _memoryWatchdog.ReserveBytes, targets.Count,
@@ -2938,12 +2946,44 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                         ? DispatchBatchAsync(cleared, overrideTarget: null, launchingBanner)
                         : ReleaseBatchAsync(cleared, overrideTarget: null, launchingBanner, startIndex: 0));
             }
-            StatusBanner = leftStoppedBanner ?? result.PartialBanner(targets.Count, Loc.Get("Shell_Launch_VerbMultiple"), plan.FollowMarkedCount, suppressFollowClause: !HasMultipleAccounts);
+            StatusBanner = leftStoppedBanner ?? cutBanner ?? result.PartialBanner(targets.Count, Loc.Get("Shell_Launch_VerbMultiple"), plan.FollowMarkedCount, suppressFollowClause: !HasMultipleAccounts);
         }
         finally
         {
             IsBusy = false;
         }
+    }
+
+    /// <summary>
+    /// The one-window question for a whole batch, asked once after its rows are chosen and before the first
+    /// launch; the launches then pass <see cref="OneWindowMode.Checked"/>. Returns the rows to launch and, when
+    /// Launch anyway cut the batch to its first account, the banner that says so. Null on Cancel.
+    /// </summary>
+    private (List<AccountSummary> Targets, string? CutBanner)? AskBeforeBatch(List<AccountSummary> targets)
+    {
+        if (targets.Count == 0 || CheckOneWindow(LaunchOrigin.Person) is not OneWindowVerdict.Ask asked)
+        {
+            return (targets, null);
+        }
+
+        var names = targets.Select(t => t.RenderName).ToList();
+        var answer = OneWindowPrompt(new OneWindowAsk(asked.Reason, names, targets.Count), OneWindowRecoveries());
+        _log.LogInformation("One-window warning for a batch of {Count} ({Reason}): {Answer}", targets.Count, asked.Reason, answer);
+        if (answer == OneWindowOutcome.Cancel)
+        {
+            return null;
+        }
+
+        if (answer == OneWindowOutcome.Recovered || targets.Count == 1)
+        {
+            return (targets, null);
+        }
+
+        // Each further launch would land in the same window. The one kept is the first the batch would have
+        // launched: a join-via-friend row waits for somebody else, so a direct row goes ahead of it.
+        var direct = SquadLaunchPlan.Build(targets).Direct;
+        var first = direct.Count > 0 ? direct[0] : targets[0];
+        return ([first], Loc.Format("OneWindow_BatchCut", first.RenderName, targets.Count - 1));
     }
 
     /// <summary>
@@ -3050,7 +3090,6 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             // client we just started from one left over from before it.
             var firstLaunchedAtUtc = DateTimeOffset.UtcNow;
             // A batch never opens a per-row flagged dialog; the batch asks once itself.
-            // item 8: the batch asks once, before this first launch.
             await LaunchAccountAsync(first, OneWindowMode.Checked, overrideTarget, FlaggedLaunchMode.Refuse).ConfigureAwait(true);
 
             if (decision == PreWarmDecision.PreWarmThenRelease)
@@ -3219,7 +3258,6 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         {
             var summary = targets[idx];
             StatusBanner = launchingBanner(summary, idx + 1, targets.Count);
-            // item 8: the batch asks once, before the loop.
             await LaunchAccountAsync(summary, OneWindowMode.Checked, overrideTarget, flaggedMode).ConfigureAwait(true);
             if (waitForLanding)
             {
@@ -3406,6 +3444,12 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             var summaries = Accounts.ToList();
             var result = LaunchEligibility.Compute(summaries.Select(ToLaunchCandidate));
             var targets = MatchEligible(summaries, result.Eligible);
+            // Once for both phases below: the direct rows and the join-via-friend rows are one batch.
+            if (AskBeforeBatch(targets) is not { } batch)
+            {
+                return;
+            }
+            (targets, var cutBanner) = batch;
             var careful = await _settings.GetCarefulSquadLaunchAsync();
             var plan = SquadLaunchPlan.Build(targets);
             _log.LogInformation(
@@ -3477,7 +3521,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                             waitForLanding: careful));
             }
 
-            StatusBanner = leftStoppedBanner ?? result.PartialBanner(targets.Count, Loc.Get("Shell_Launch_VerbSquad"), plan.FollowMarkedCount, suppressFollowClause: !HasMultipleAccounts);
+            StatusBanner = leftStoppedBanner ?? cutBanner ?? result.PartialBanner(targets.Count, Loc.Get("Shell_Launch_VerbSquad"), plan.FollowMarkedCount, suppressFollowClause: !HasMultipleAccounts);
 
             // Everyone was aimed at one specific server — check with presence who actually made it.
             // Fire-and-forget: the verdict is up to four minutes out (ServerLandingGate.MaxWait,

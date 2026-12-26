@@ -13,8 +13,8 @@ public class OneWindowEntryFenceTests
     /// <summary>The methods that may pass <c>Checked</c>, each with the check that stands in front of it.</summary>
     private static readonly IReadOnlyDictionary<string, string> CheckedAllowed = new Dictionary<string, string>
     {
-        ["DispatchBatchAsync"] = "a batch asks once before its first launch",
-        ["ReleaseBatchAsync"] = "the tail of a batch that already asked",
+        ["DispatchBatchAsync"] = "LaunchAllCoreAsync and SquadLaunchAsync ask once, through AskBeforeBatch",
+        ["ReleaseBatchAsync"] = "only reached from those two batches, after the ask",
         ["LaunchForRecycleAsync"] = "Recycle checks before it stops the client",
     };
 

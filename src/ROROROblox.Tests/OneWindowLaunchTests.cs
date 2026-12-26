@@ -571,6 +571,190 @@ public class OneWindowLaunchTests
         finally { f.Cleanup(); }
     }
 
+    // ---- A batch is asked once (item 8) -------------------------------------------------------------
+
+    /// <summary>Records whose cookie each launch used: the cookie is the account's name here.</summary>
+    private sealed class CookieLauncher : IRobloxLauncher
+    {
+        public List<string> Accounts { get; } = [];
+
+        public Task<LaunchResult> LaunchAsync(string cookie, LaunchTarget target, int? fpsCap = null, long? browserTrackerId = null)
+        {
+            Accounts.Add(cookie);
+            return Task.FromResult<LaunchResult>(new LaunchResult.Started(6000 + Accounts.Count, DateTimeOffset.UtcNow));
+        }
+
+        public Task<LaunchResult> LaunchAsync(string cookie, string? placeUrl = null, int? fpsCap = null, long? browserTrackerId = null)
+            => throw new NotImplementedException();
+    }
+
+    public enum BatchPath { LaunchAll, SquadLaunch }
+
+    public static TheoryData<BatchPath, string> BatchAnswers()
+    {
+        var data = new TheoryData<BatchPath, string>();
+        foreach (var path in Enum.GetValues<BatchPath>())
+        {
+            foreach (var outcome in Enum.GetNames<OneWindowOutcome>())
+            {
+                data.Add(path, outcome);
+            }
+        }
+
+        return data;
+    }
+
+    private static async Task<List<AccountSummary>> RowsAsync(Fixture f, params string[] names)
+    {
+        var rows = new List<AccountSummary>();
+        foreach (var name in names)
+        {
+            var row = new AccountSummary(await f.Store.AddAsync(name, "", name)) { RobloxUserId = rows.Count + 1 };
+            rows.Add(row);
+            f.Vm.Accounts.Add(row);
+        }
+
+        f.Vm.InterLaunchThrottle = TimeSpan.Zero;
+        return rows;
+    }
+
+    private static Task BatchAsync(Fixture f, BatchPath path) => (path == BatchPath.LaunchAll
+        ? f.Vm.LaunchAllForTestAsync()
+        : f.Vm.SquadLaunchAsync(new LaunchTarget.PrivateServer(5, "code", PrivateServerCodeKind.LinkCode))).WaitAsync(Limit);
+
+    [Theory]
+    [MemberData(nameof(BatchAnswers))]
+    public async Task ABatch_IsAskedOnce_BeforeItsFirstLaunch(BatchPath path, string answer)
+    {
+        var outcome = Enum.Parse<OneWindowOutcome>(answer);
+        var launcher = new CookieLauncher();
+        var f = Build(launcher);
+        try
+        {
+            var rows = await RowsAsync(f, "One", "Two", "Three", "Four");
+            f.Set(MultiInstanceState.Off, NameHolder.Roblox, true);
+            f.Vm.StatusBanner = "before";
+            var asks = new List<OneWindowAsk>();
+            var startedAtTheAsk = -1;
+            f.Vm.OneWindowPrompt = (ask, _) =>
+            {
+                asks.Add(ask);
+                startedAtTheAsk = launcher.Accounts.Count;
+                return outcome;
+            };
+
+            await BatchAsync(f, path);
+
+            var asked = Assert.Single(asks);
+            Assert.Equal(OneWindowReason.RobloxHoldsLock, asked.Reason);
+            Assert.Equal(rows.Select(r => r.RenderName), asked.AccountNames);
+            Assert.Equal(4, asked.RequestedCount);
+            Assert.Equal(0, startedAtTheAsk);
+            var cut = Loc.Format("OneWindow_BatchCut", rows[0].RenderName, 3);
+            switch (outcome)
+            {
+                case OneWindowOutcome.Recovered:
+                    Assert.Equal(["One", "Two", "Three", "Four"], launcher.Accounts);
+                    Assert.NotEqual(cut, f.Vm.StatusBanner);
+                    break;
+                case OneWindowOutcome.LaunchAnyway:
+                    Assert.Equal(["One"], launcher.Accounts);
+                    Assert.Equal(cut, f.Vm.StatusBanner);
+                    break;
+                default:
+                    Assert.Empty(launcher.Accounts);
+                    Assert.Equal("before", f.Vm.StatusBanner);
+                    Assert.All(rows, r => Assert.False(r.IsLaunching));
+                    break;
+            }
+        }
+        finally { f.Cleanup(); }
+    }
+
+    public static TheoryData<BatchPath, MultiInstanceState, NameHolder, bool[]> BatchesOutsideTheState()
+    {
+        var data = new TheoryData<BatchPath, MultiInstanceState, NameHolder, bool[]>();
+        foreach (var path in Enum.GetValues<BatchPath>())
+        {
+            data.Add(path, MultiInstanceState.On, NameHolder.None, [true]);
+            data.Add(path, MultiInstanceState.Off, NameHolder.CompatibleTool, [true]);
+            data.Add(path, MultiInstanceState.Off, NameHolder.Roblox, []);
+            data.Add(path, MultiInstanceState.Off, NameHolder.Roblox, [false]);
+        }
+
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(BatchesOutsideTheState))]
+    public async Task ABatch_OutsideTheState_IsNotAsked(BatchPath path, MultiInstanceState state, NameHolder holder, bool[] clients)
+    {
+        var launcher = new CookieLauncher();
+        var f = Build(launcher);
+        try
+        {
+            await RowsAsync(f, "One", "Two");
+            f.Set(state, holder, clients);
+            var asked = 0;
+            f.Vm.OneWindowPrompt = (_, _) => { asked++; return OneWindowOutcome.Cancel; };
+
+            await BatchAsync(f, path);
+
+            Assert.Equal(0, asked);
+            Assert.Equal(["One", "Two"], launcher.Accounts);
+        }
+        finally { f.Cleanup(); }
+    }
+
+    [Theory]
+    [InlineData(BatchPath.LaunchAll)]
+    [InlineData(BatchPath.SquadLaunch)]
+    public async Task ABatchOfOne_LaunchedAnyway_SaysNothingWasLeftOut(BatchPath path)
+    {
+        var launcher = new CookieLauncher();
+        var f = Build(launcher);
+        try
+        {
+            var rows = await RowsAsync(f, "One");
+            f.Set(MultiInstanceState.Off, NameHolder.Roblox, true);
+            var asks = new List<OneWindowAsk>();
+            f.Vm.OneWindowPrompt = (ask, _) => { asks.Add(ask); return OneWindowOutcome.LaunchAnyway; };
+
+            await BatchAsync(f, path);
+
+            Assert.Equal(1, Assert.Single(asks).RequestedCount);
+            Assert.Equal(["One"], launcher.Accounts);
+            Assert.NotEqual(Loc.Format("OneWindow_BatchCut", rows[0].RenderName, 0), f.Vm.StatusBanner);
+        }
+        finally { f.Cleanup(); }
+    }
+
+    /// <summary>A join-via-friend row listed first can't join on its own, so the one window goes to the first
+    /// account the batch would have launched.</summary>
+    [Theory]
+    [InlineData(BatchPath.LaunchAll)]
+    [InlineData(BatchPath.SquadLaunch)]
+    public async Task ABatchLaunchedAnyway_TakesTheFirstAccountItWouldHaveLaunched(BatchPath path)
+    {
+        var launcher = new CookieLauncher();
+        var f = Build(launcher);
+        try
+        {
+            var rows = await RowsAsync(f, "Main", "Follower", "Direct");
+            rows[0].IsSelected = false;
+            rows[1].JoinViaFriend = true;
+            f.Set(MultiInstanceState.Off, NameHolder.Roblox, true);
+            f.Vm.FlaggedLaunchPrompt = _ => throw new InvalidOperationException("must not ask");
+            f.Vm.OneWindowPrompt = (_, _) => OneWindowOutcome.LaunchAnyway;
+
+            await BatchAsync(f, path);
+
+            Assert.Equal(["Direct"], launcher.Accounts);
+            Assert.Equal(Loc.Format("OneWindow_BatchCut", rows[2].RenderName, 1), f.Vm.StatusBanner);
+        }
+        finally { f.Cleanup(); }
+    }
+
     // ---- The warning's buttons, wired as the app wires them (item 7) -------------------------------
 
     private sealed class NamedMutex : IMutexHolder
