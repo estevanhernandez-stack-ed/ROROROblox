@@ -110,13 +110,13 @@ public class SignInResetViewModelTests
         }
     }
 
-    internal static async Task<Rig> BuildAsync(bool autoReset = false)
+    internal static async Task<Rig> BuildAsync(bool autoReset = false, ToggleStreamerIdentity? streamer = null)
     {
         var launcher = new MainViewModelTests.RecordingSuccessLauncher();
         var probe = new ListProbe();
         var settings = new MainViewModelTests.FakeAppSettings { AutoResetRobloxSignIn = autoReset };
         var tray = new RecordingTray();
-        var (vm, store, tracker, path) = MainViewModelTests.Build(launcher, tray: tray, uiDispatcher: new InlineUi(), runningProbe: probe, settings: settings);
+        var (vm, store, tracker, path) = MainViewModelTests.Build(launcher, tray: tray, uiDispatcher: new InlineUi(), runningProbe: probe, settings: settings, streamerIdentity: streamer);
         var alt = new AccountSummary(await store.AddAsync("Alt", "", "c")) { RobloxUserId = 2 };
         var other = new AccountSummary(await store.AddAsync("Bob", "", "c")) { RobloxUserId = 3 };
         vm.Accounts.Add(alt);
@@ -124,6 +124,7 @@ public class SignInResetViewModelTests
         // Multi-instance on, as in a normal session: these rigs open game windows, and with the lock not
         // held a second window would be its own subject (OneWindowLaunchTests).
         tray.RaiseStatus(MultiInstanceState.On);
+        if (streamer is not null) { alt.AttachIdentityProvider(streamer); other.AttachIdentityProvider(streamer); }
         var rig = new Rig { Vm = vm, Tray = tray, Launcher = launcher, Tracker = tracker, Alt = alt, Other = other, StorePath = path, Probe = probe, Settings = settings };
         vm.SignInCheckDelay = _ => Task.CompletedTask;
         vm.SignInResetRelaunchDelay = _ => new TaskCompletionSource().Task;
@@ -383,6 +384,27 @@ public class SignInResetViewModelTests
             Assert.Equal(RobloxNoticeTone.Info, rig.Vm.RobloxLine.Top.Tone);
             Assert.False(rig.Vm.RobloxLine.Top.ShowResetSignIn);
             Assert.False(rig.Vm.SignInResetLatched);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    [Fact]
+    public async Task TurningStreamerModeOn_MasksTheNameInTheResetWorkedLine() // #359
+    {
+        var streamer = new ToggleStreamerIdentity();
+        var rig = await BuildAsync(streamer: streamer);
+        try
+        {
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(5));
+            await rig.Vm.ResetSignInAsync();
+            rig.Refused = false;
+            await rig.AttachAndCheckAsync(rig.Alt.Id, 6000);
+            Assert.Equal(Loc.Format("RobloxLine_SignInReset", "Alt"), rig.Vm.RobloxLine.Top!.Text);
+
+            await streamer.SetActiveAsync(true);
+
+            Assert.Equal(Loc.Format("RobloxLine_SignInReset", rig.Alt.RenderName), rig.Vm.RobloxLine.Top!.Text);
+            Assert.NotEqual("Alt", rig.Alt.RenderName);
         }
         finally { Cleanup(rig); }
     }

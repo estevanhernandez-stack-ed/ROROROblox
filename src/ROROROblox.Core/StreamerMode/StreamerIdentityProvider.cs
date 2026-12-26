@@ -68,7 +68,19 @@ public sealed class StreamerIdentityProvider : IStreamerIdentityProvider
     {
         var usedNames = _map.Values.Select(v => v.FakeName).ToHashSet(StringComparer.Ordinal);
         var usedAvatars = _map.Values.Select(v => v.FakeAvatarId).ToHashSet(StringComparer.Ordinal);
-        return new StreamerIdentity(_names.Next(usedNames), _avatars.Next(usedAvatars));
+        return new StreamerIdentity(UnheldName(usedNames), _avatars.Next(usedAvatars));
+    }
+
+    // A name no other key holds (#358). Every masked friend is saved and counts as holding one, so a long
+    // friends list uses the whole pool up, and the pool then repeats a held name from a cursor that
+    // restarts at zero each launch: accounts named on different launches all got the same alias. A
+    // repeated pick takes a number. Avatars may repeat.
+    private string UnheldName(IReadOnlySet<string> usedNames)
+    {
+        var picked = _names.Next(usedNames);
+        var name = picked;
+        for (var n = 2; usedNames.Contains(name); n++) name = $"{picked} {n}";
+        return name;
     }
 
     public async Task RerollAsync(string identityKey)

@@ -248,20 +248,22 @@ public class TrayHandoffPerInstallTests
     }
 
     private static async Task<(MainViewModel Vm, MainViewModelTests.FakeRobloxProcessTracker Tracker, AccountSummary Alt, AccountSummary A, AccountSummary B, string Path)>
-        LaunchIntoAStaleRecord(int[] holders)
+        LaunchIntoAStaleRecord(int[] holders, ToggleStreamerIdentity? streamer = null)
     {
         var stopper = new MainViewModelTests.FakeRobloxInstanceStopper
         {
             HandoffPlan = new TrayHandoffPlan([], [], null, new StaleTrayRecord(Old, 54928, false, holders)),
         };
         var (vm, store, tracker, path) = MainViewModelTests.Build(
-            new MainViewModelTests.RecordingSuccessLauncher(), instanceStopper: stopper, uiDispatcher: new InlineUi());
+            new MainViewModelTests.RecordingSuccessLauncher(), instanceStopper: stopper, uiDispatcher: new InlineUi(),
+            streamerIdentity: streamer);
         var alt = new AccountSummary(await store.AddAsync("Papa", "", "c1")) { RobloxUserId = 2 };
         var a = new AccountSummary(await store.AddAsync("estehernandez", "", "c2")) { RobloxUserId = 3 };
         var b = new AccountSummary(await store.AddAsync("CECPapa", "", "c3")) { RobloxUserId = 4 };
         vm.Accounts.Add(alt);
         vm.Accounts.Add(a);
         vm.Accounts.Add(b);
+        if (streamer is not null) { foreach (var row in vm.Accounts) { row.AttachIdentityProvider(streamer); } }
         tracker.AttachedMap[a.Id] = new TrackedProcess(64092, DateTimeOffset.UtcNow);
         tracker.AttachedMap[b.Id] = new TrackedProcess(72264, DateTimeOffset.UtcNow);
         vm.StaleHandoffLogCheck = _ => true;
@@ -284,6 +286,23 @@ public class TrayHandoffPerInstallTests
             Assert.Equal(
                 ROROROblox.App.Localization.Loc.Format("RobloxLine_StaleHandoff_Named", $"{a.RenderName}, {b.RenderName}"),
                 vm.RobloxLine.Top!.Text);
+        }
+        finally { Cleanup(path); }
+    }
+
+    [Fact]
+    public async Task TurningStreamerModeOn_MasksTheNamesInTheStaleRecordLine() // #359
+    {
+        var streamer = new ToggleStreamerIdentity();
+        var (vm, _, _, _, _, path) = await LaunchIntoAStaleRecord([64092, 72264], streamer);
+        try
+        {
+            Assert.Contains("estehernandez", vm.RobloxLine.Top!.Text);
+
+            await streamer.SetActiveAsync(true);
+
+            Assert.DoesNotContain("estehernandez", vm.RobloxLine.Top!.Text);
+            Assert.DoesNotContain("CECPapa", vm.RobloxLine.Top!.Text);
         }
         finally { Cleanup(path); }
     }

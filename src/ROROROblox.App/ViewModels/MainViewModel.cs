@@ -2387,9 +2387,6 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                         _pendingHandoffs.TryRemove(summary.Id, out _);
                         // The notice names an account only when that account's launch is in the tray
                         // client right now. Whose game left it does not say whose name it carries.
-                        var inUseName = inUseBy is { } inUseId
-                            ? AccountsSnapshot.FirstOrDefault(a => a.Id == inUseId)?.RenderName ?? string.Empty
-                            : string.Empty;
                         var leftByText = leftBy?.ToString() ?? "an account RoRoRo cannot name";
                         if (inUseBy is null)
                         {
@@ -2405,7 +2402,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                         }
 
                         summary.StatusText = string.Empty;
-                        _ui.Invoke(() => SetHandoffRefused(true, inUseName));
+                        _ui.Invoke(() => SetHandoffRefused(true, inUseBy));
                         return 0;
                     }
 
@@ -3375,12 +3372,13 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         {
             case FlaggedLaunchChoice.FollowAccount f:
             {
-                var followName = ask.JoinableOthers.FirstOrDefault(o => o.UserId == f.UserId).Name
-                    ?? f.UserId.ToString(System.Globalization.CultureInfo.InvariantCulture);
                 await ReleaseBatchAsync(
                     flagged,
                     overrideTarget: new LaunchTarget.FollowFriend(f.UserId),
-                    launchingBanner: (summary, n, total) => Loc.Format("Shell_Msg_JoiningViaAnchorProgress", summary.RenderName, followName, n, total),
+                    // The followed name is read per banner: the ask's copy predates any streamer-mode switch.
+                    launchingBanner: (summary, n, total) => Loc.Format("Shell_Msg_JoiningViaAnchorProgress", summary.RenderName,
+                        AccountsSnapshot.FirstOrDefault(a => a.RobloxUserId == f.UserId)?.RenderName
+                            ?? f.UserId.ToString(System.Globalization.CultureInfo.InvariantCulture), n, total),
                     startIndex: 0,
                     waitForLanding: careful,
                     flaggedMode: FlaggedLaunchMode.Refuse).ConfigureAwait(true);
@@ -5547,7 +5545,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             // account's session would silently corrupt the row, so refuse and say why.
             if (summary.RobloxUserId is long knownUserId && knownUserId != success.UserId)
             {
-                StatusBanner = Loc.Format("Shell_Msg_ReauthDifferentAccount", success.Username, summary.RenderName);
+                // The other account may have no row, so it is masked by user id like a friend.
+                var otherName = _streamerIdentity?.ForFriend(success.UserId, success.Username, string.Empty).Name ?? success.Username;
+                StatusBanner = Loc.Format("Shell_Msg_ReauthDifferentAccount", otherName, summary.RenderName);
                 return;
             }
 
@@ -5788,7 +5788,30 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     private void OnStreamerIdentityChanged(object? sender, EventArgs e)
     {
         OnPropertyChanged(nameof(StreamerModeOn));
+        // #359: text already on screen was composed with the names of the old mode. Marshalled because
+        // the provider raises Changed off the UI thread. The status banner is a finished string (it may
+        // name a friend or a removed account), so it is cleared; the Roblox line keeps ids and is redrawn.
+        _ui.Invoke(() =>
+        {
+            if (_streamerIdentity?.IsActive == true)
+            {
+                StatusBanner = string.Empty;
+            }
+
+            RecomputeRobloxLine();
+        });
         DiscordPresence?.Refresh();
+    }
+
+    /// <summary>
+    /// The named accounts' rows' <see cref="AccountSummary.RenderName"/>s, joined, read when the text is
+    /// drawn and never stored, so a streamer-mode switch masks them. Empty when any id has no row.
+    /// </summary>
+    private string RenderNames(IReadOnlyList<Guid> accountIds)
+    {
+        var accounts = AccountsSnapshot;
+        var names = accountIds.Select(id => accounts.FirstOrDefault(a => a.Id == id)?.RenderName).ToList();
+        return names.Contains(null) ? string.Empty : string.Join(", ", names);
     }
 
     /// <summary>"Reroll all identities" button body — reassigns every streamer-mode fake identity at once. Task 10.</summary>
@@ -6835,23 +6858,23 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     }
 
     private bool _handoffRefused;
-    private string _handoffRefusedOwner = string.Empty;
+    private Guid? _handoffRefusedOwnerId;
 
     internal bool HandoffRefusedShowing => _handoffRefused;
 
-    internal string HandoffRefusedOwner => _handoffRefusedOwner;
+    internal string HandoffRefusedOwner => _handoffRefusedOwnerId is { } id ? RenderNames([id]) : string.Empty;
 
     /// <summary>UI thread.</summary>
-    private void SetHandoffRefused(bool showing, string owner = "")
+    private void SetHandoffRefused(bool showing, Guid? ownerId = null)
     {
-        owner = showing ? owner : string.Empty;
-        if (_handoffRefused == showing && _handoffRefusedOwner == owner)
+        ownerId = showing ? ownerId : null;
+        if (_handoffRefused == showing && _handoffRefusedOwnerId == ownerId)
         {
             return;
         }
 
         _handoffRefused = showing;
-        _handoffRefusedOwner = owner;
+        _handoffRefusedOwnerId = ownerId;
         RecomputeRobloxLine();
     }
 
@@ -6923,8 +6946,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
     private bool _staleHandoff;
 
-    /// <summary>Who holds the stale record, by account name, when every holder is one of ours; else empty.</summary>
-    private string _staleHandoffNames = string.Empty;
+    /// <summary>Who holds the stale record, by account id, when every holder is one of ours; else empty.</summary>
+    private IReadOnlyList<Guid> _staleHandoffHolderIds = [];
 
     /// <summary>The clients holding a stale record when this account's launch was planned (#309, update day).</summary>
     private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, (IReadOnlyList<int> Holders, DateTimeOffset At)> _staleRecordHolders = new();
@@ -6932,37 +6955,35 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>Holders recorded longer ago than this describe an older launch.</summary>
     private static readonly TimeSpan StaleHoldersLifetime = TimeSpan.FromMinutes(2);
 
-    internal string StaleHandoffNames => _staleHandoffNames;
+    internal string StaleHandoffNames => RenderNames(_staleHandoffHolderIds);
 
     /// <summary>
-    /// The account names of the clients holding the stale record, joined, when every holder is a client
+    /// The accounts of the clients holding the stale record, when every holder is a client
     /// RoRoRo tracks; empty otherwise (the line then says to close every Roblox window). Off the UI thread:
-    /// reads the snapshot and the tracker only.
+    /// reads the tracker only.
     /// </summary>
-    private string StaleHolderNames(Guid accountId)
+    private IReadOnlyList<Guid> StaleHolderIds(Guid accountId)
     {
         if (!_staleRecordHolders.TryRemove(accountId, out var entry)
             || DateTimeOffset.UtcNow - entry.At > StaleHoldersLifetime
             || entry.Holders.Count == 0)
         {
-            return string.Empty;
+            return [];
         }
 
         var byPid = _processTracker.Attached.ToDictionary(kv => kv.Value.Pid, kv => kv.Key);
-        var accounts = AccountsSnapshot;
-        var names = new List<string>(entry.Holders.Count);
+        var ids = new List<Guid>(entry.Holders.Count);
         foreach (var pid in entry.Holders)
         {
-            if (!byPid.TryGetValue(pid, out var holderId)
-                || accounts.FirstOrDefault(a => a.Id == holderId) is not { } holder)
+            if (!byPid.TryGetValue(pid, out var holderId))
             {
-                return string.Empty;
+                return [];
             }
 
-            names.Add(holder.RenderName);
+            ids.Add(holderId);
         }
 
-        return string.Join(", ", names);
+        return ids;
     }
 
     /// <summary>
@@ -7003,26 +7024,26 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 return;
             }
 
-            var names = StaleHolderNames(e.AccountId);
+            var holders = StaleHolderIds(e.AccountId);
             _log.LogWarning(
                 "Roblox client pid {Pid} for account {AccountId} died at start on Roblox's stale tray handoff (SingleInstanceGuard, #309). {Cure}",
                 e.Pid, e.AccountId,
-                names.Length > 0 ? "Closing the clients that hold the stale record clears it." : "Closing every Roblox client clears it.");
-            _ui.Invoke(() => SetStaleHandoff(true, names));
+                RenderNames(holders).Length > 0 ? "Closing the clients that hold the stale record clears it." : "Closing every Roblox client clears it.");
+            _ui.Invoke(() => SetStaleHandoff(true, holders));
         });
     }
 
     /// <summary>UI thread.</summary>
-    private void SetStaleHandoff(bool showing, string names = "")
+    private void SetStaleHandoff(bool showing, IReadOnlyList<Guid>? holderIds = null)
     {
-        names = showing ? names : string.Empty;
-        if (_staleHandoff == showing && _staleHandoffNames == names)
+        holderIds = showing ? holderIds ?? [] : [];
+        if (_staleHandoff == showing && _staleHandoffHolderIds.SequenceEqual(holderIds))
         {
             return;
         }
 
         _staleHandoff = showing;
-        _staleHandoffNames = names;
+        _staleHandoffHolderIds = holderIds;
         RecomputeRobloxLine();
     }
 
@@ -7361,9 +7382,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                         _signInLastResetWasGentle = false;
                         _signInToastShown = false;
                         _signInOptInOffered = !_signInResetWasAutomatic && !autoResetOn;
-                        var name = Accounts.FirstOrDefault(a => a.Id == e.AccountId)?.RenderName ?? string.Empty;
                         _log.LogInformation("Sign-in reset worked: the relaunch of {AccountId} passed sign-in.", e.AccountId);
-                        ApplySignInState(SignInLineState.Reset, name);
+                        ApplySignInState(SignInLineState.Reset, e.AccountId);
                     }
                     else
                     {
@@ -7539,7 +7559,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// UI thread. Moves the sign-in notice to <paramref name="state"/>: the notice and the refused account's row
     /// text move together. <paramref name="accountId"/> is the account whose launch the state is about.
     /// </summary>
-    private void ApplySignInState(SignInLineState state, string accountName = "", Guid? accountId = null)
+    private void ApplySignInState(SignInLineState state, Guid? accountId = null)
     {
         var rowText = Loc.Get("Shell_Status_SignInRefused");
         if (state != SignInLineState.Resetting)
@@ -7583,12 +7603,13 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             _signInOptInOffered = false;
         }
 
-        _signInAccountName = accountName;
+        _signInNamedAccount = accountId;
         _signInState = state;
         RecomputeRobloxLine();
     }
 
-    private string _signInAccountName = string.Empty;
+    /// <summary>The account the line's sentence names, by id (see <see cref="RenderNames"/>).</summary>
+    private Guid? _signInNamedAccount;
 
     /// <summary>
     /// The reset button (1.43.1). One click: ends every Roblox client, sets Roblox's saved sign-in aside, launches the
@@ -7767,6 +7788,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>UI thread. Runs on every input of the line: contested, known issues, hold banner, accounts, compact, feeds, culture.</summary>
     private void RecomputeRobloxLine()
     {
+        var signInName = _signInNamedAccount is { } named ? RenderNames([named]) : string.Empty;
         RobloxLine.Apply(RobloxNoticeResolver.Resolve(new RobloxLineInputs(
             ContestedText: _contestedBannerText,
             Status: _robloxStatus,
@@ -7777,15 +7799,15 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             HasMultipleAccounts: HasMultipleAccounts,
             Compact: _isCompact,
             StaleHandoff: _staleHandoff,
-            StaleHandoffNames: _staleHandoffNames,
-            SignIn: _signInState,
-            SignInAccountName: _signInAccountName,
+            StaleHandoffNames: StaleHandoffNames,
+            SignIn: _signInState == SignInLineState.Reset && signInName.Length == 0 ? SignInLineState.None : _signInState,
+            SignInAccountName: signInName,
             SignInResetAutomatic: _signInResetWasAutomatic,
             SignInOfferAutomatic: _signInOptInOffered,
             SignInOpenGames: _signInOpenGames,
             SignInGentleSpent: _signInGentleSpent,
             HandoffRefused: _handoffRefused,
-            HandoffRefusedOwner: _handoffRefusedOwner)));
+            HandoffRefusedOwner: HandoffRefusedOwner)));
     }
 
     // === The header's update button (2026-11-17) ===

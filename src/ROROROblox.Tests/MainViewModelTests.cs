@@ -45,7 +45,8 @@ public class MainViewModelTests
         AccountUserIdBackfillService? userIdBackfill = null,
         string? accountStorePath = null,
         IGameIconCache? gameIcons = null,
-        IRobloxUpdateProbe? updateProbe = null)
+        IRobloxUpdateProbe? updateProbe = null,
+        Core.StreamerMode.IStreamerIdentityProvider? streamerIdentity = null)
     {
         var path = accountStorePath ?? Path.Combine(Path.GetTempPath(), $"rororo-mvm-test-{Guid.NewGuid():N}.dat");
         var accountStore = new AccountStore(path);
@@ -84,7 +85,8 @@ public class MainViewModelTests
             log: log,
             factsService: factsService,
             userIdBackfill: userIdBackfill,
-            gameIcons: gameIcons);
+            gameIcons: gameIcons,
+            streamerIdentity: streamerIdentity);
 
         // MainViewModel never disposes the window decorator (App.xaml.cs's DI container owns
         // that lifetime in production); its ctor starts a real 1.5s reapply Timer that would
