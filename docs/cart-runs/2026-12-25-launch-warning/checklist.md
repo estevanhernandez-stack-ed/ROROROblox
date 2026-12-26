@@ -230,7 +230,7 @@
   suite passes.
   **Checkpoint 3:** report items 9 to 11, the captures and the suite result.
 
-- [ ] **12. Documentation & security verification**
+- [x] **12. Documentation & security verification**
   Spec ref: `prd.md > What we're building` + `spec.md > all sections`
   What to build:
   - **Docs:**
