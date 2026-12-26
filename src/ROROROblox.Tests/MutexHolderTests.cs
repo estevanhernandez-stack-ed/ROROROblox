@@ -165,4 +165,43 @@ public class MutexHolderTests
 
         Assert.Equal(MutexHolder.DefaultMutexName, holder.MutexName);
     }
+
+    // ---- Who holds the name (launch warning): one-window state depends on which kind it is. ----
+
+    [Fact]
+    public void HeldElsewhereBy_WeHoldIt_IsNone()
+    {
+        using var holder = new MutexHolder(UniqueName());
+        Assert.True(holder.Acquire());
+
+        Assert.Equal(NameHolder.None, holder.HeldElsewhereBy());
+    }
+
+    [Fact]
+    public void HeldElsewhereBy_NameHeldAsEvent_IsRoblox()
+    {
+        var name = UniqueName();
+        using var robloxsEvent = new EventWaitHandle(false, EventResetMode.ManualReset, name);
+        using var holder = new MutexHolder(name);
+
+        Assert.Equal(NameHolder.Roblox, holder.HeldElsewhereBy());
+    }
+
+    [Fact]
+    public void HeldElsewhereBy_NameHeldAsMutex_IsCompatibleTool()
+    {
+        var name = UniqueName();
+        using var peer = new Mutex(initiallyOwned: false, name);
+        using var holder = new MutexHolder(name);
+
+        Assert.Equal(NameHolder.CompatibleTool, holder.HeldElsewhereBy());
+    }
+
+    [Fact]
+    public void HeldElsewhereBy_NobodyHoldsTheName_IsNone()
+    {
+        using var holder = new MutexHolder(UniqueName());
+
+        Assert.Equal(NameHolder.None, holder.HeldElsewhereBy());
+    }
 }

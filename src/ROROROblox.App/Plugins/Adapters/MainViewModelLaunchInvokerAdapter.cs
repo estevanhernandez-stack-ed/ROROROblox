@@ -50,6 +50,12 @@ internal sealed class MainViewModelLaunchInvokerAdapter : IPluginLaunchInvoker
     /// </summary>
     private const string HumanCheckMessage = "Roblox is asking this account for a human check; clear it in the Roblox app on a phone, then launch the account from RoRoRo.";
 
+    /// <summary>
+    /// The one-window state (see <see cref="PluginLaunchReasonCodes.MultiInstanceOff"/>): this launch would
+    /// take over the game window already open, and a plugin cannot be asked.
+    /// </summary>
+    private const string OneWindowMessage = "Only one Roblox window can open right now: RoRoRo does not hold the multi-instance lock and a game window is open. Launch from RoRoRo, or try again when the lock is back.";
+
     public MainViewModelLaunchInvokerAdapter(MainViewModel vm, ILogger<MainViewModelLaunchInvokerAdapter>? log = null)
     {
         _vm = vm ?? throw new ArgumentNullException(nameof(vm));
@@ -92,6 +98,11 @@ internal sealed class MainViewModelLaunchInvokerAdapter : IPluginLaunchInvoker
         if (summary.IsRunning)
         {
             return Task.FromResult<(bool, string?, int, string?)>((false, "Account is already running.", 0, null));
+        }
+        // After the account's own refusals: they name a reason that outlasts the lock coming back.
+        if (IsOneWindowRefused())
+        {
+            return Task.FromResult<(bool, string?, int, string?)>((false, OneWindowMessage, 0, PluginLaunchReasonCodes.MultiInstanceOff));
         }
 
         // Spec rule 1, plugin surface: a plugin can't answer the flagged-launch dialog, so it never
@@ -171,6 +182,7 @@ internal sealed class MainViewModelLaunchInvokerAdapter : IPluginLaunchInvoker
         if (summary.CheckPending) return (false, HumanCheckMessage, 0, PluginLaunchReasonCodes.HumanCheckPending);
         if (summary.IsLaunching) return (false, "Account is already launching.", 0, null);
         if (summary.IsRunning) return (false, "Account is already running.", 0, null);
+        if (IsOneWindowRefused()) return (false, OneWindowMessage, 0, PluginLaunchReasonCodes.MultiInstanceOff);
 
         LaunchTarget target;
         if (followUserId is { } uid)
@@ -232,6 +244,17 @@ internal sealed class MainViewModelLaunchInvokerAdapter : IPluginLaunchInvoker
         await launch.ConfigureAwait(false);
 
         return (true, null, 0, null); // PID arrives via SubscribeAccountLaunched
+    }
+
+    /// <summary>
+    /// The view model's one-window rule for a launch nobody clicked, read on its own dispatcher: these
+    /// calls arrive on a gRPC threadpool thread, and the rule reads state the UI thread writes.
+    /// </summary>
+    private bool IsOneWindowRefused()
+    {
+        var refused = false;
+        _vm.UiDispatcher.Invoke(() => refused = _vm.CheckOneWindow(LaunchOrigin.Automatic) is OneWindowVerdict.Refuse);
+        return refused;
     }
 
     public async Task<CurrentServerInfo?> GetCurrentServerAsync()

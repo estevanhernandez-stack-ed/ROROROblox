@@ -52,6 +52,7 @@ public class WindowChromeFenceTests
         "JoinRequestWindow",
         "LaunchHeadroomWindow",
         "LeftoverProcessesWindow",
+        "OneWindowLaunchWindow",
         "RenameWindow",
         "RobloxAlreadyRunningWindow",
         "RobloxNotInstalledWindow",

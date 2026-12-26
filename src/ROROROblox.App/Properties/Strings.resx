@@ -1033,7 +1033,7 @@
     <comment>src/ROROROblox.App/Modals/RenameWindow.xaml:73 xaml-text</comment>
   </data>
   <data name="RobloxAlreadyRunningWindow_AlreadyHaveAnotherCopyOf" xml:space="preserve">
-    <value>Already have another copy of RoRoRo or a compatible tool holding the lock? Start anyway — multi-instance keeps working, and RoRoRo will show a banner while it doesn't hold the lock.</value>
+    <value>Start anyway keeps multi-instance working only if another copy of RoRoRo or a compatible tool holds the lock. If Roblox holds it, only one account can open until you close Roblox.</value>
     <comment>src/ROROROblox.App/Modals/RobloxAlreadyRunningWindow.xaml:78 xaml-text</comment>
   </data>
   <data name="RobloxAlreadyRunningWindow_ChooseQuitRobloxThenHit" xml:space="preserve">
@@ -2315,7 +2315,7 @@
     <comment>Joins the alert channel list ("X and Y"); composed by AlertStatusLine. Translators localize the connector, spaces included (localized Phase D 2026-09-07)</comment>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>Roblox has the multi-instance lock — it's probably running in your system tray.</value>
+    <value>Roblox has the multi-instance lock — it's probably running in your system tray. Until it's back, only one account can be in a game.</value>
     <comment>Main-window banner; composed by MultiInstanceCopy. "Roblox"/"multi-instance" stay English (localized Phase D step 3)</comment>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
@@ -3347,4 +3347,72 @@ Alerts will arrive in that server — on your phone too, as long as Discord is i
   <data name="RobloxLine_SignInOptIn" xml:space="preserve"><value>Do this automatically next time</value><comment>Button on the Roblox line (1.43.1), on the sentence that reports a clicked reset that worked: turns on the automatic reset setting. Only shown while that setting is off.</comment></data>
   <data name="SignInToast_Title" xml:space="preserve"><value>Roblox refused the sign-in on this PC (Error 403)</value><comment>Tray balloon title (1.43.1), shown once when Roblox refuses a sign-in on this PC and the Roblox line is asking for a click. Same words as the Roblox line's first sentence. At most 63 characters in every language. &quot;Roblox&quot; stays as written.</comment></data>
   <data name="SignInToast_Body" xml:space="preserve"><value>Resetting Roblox's saved sign-in has fixed this before. Click here to open RoRoRo, then press "{0}".</value><comment>Tray balloon body (1.43.1). {0} is the label of the reset button on the Roblox line, filled in from RobloxLine_SignInResetAction so the two cannot differ. A click on the balloon brings the RoRoRo window forward; it does not reset anything. The first sentence is the Roblox line's second sentence. At most 255 characters in every language with {0} filled in. &quot;Roblox&quot; and &quot;RoRoRo&quot; stay as written.</comment></data>
+  <data name="OneWindow_Title" xml:space="preserve">
+    <value>Only one Roblox window can open right now.</value>
+    <comment>Launch warning (1.47): first line, the result. "Roblox" stays as written.</comment>
+  </data>
+  <data name="OneWindow_Reason_RobloxHoldsLock" xml:space="preserve">
+    <value>Roblox is holding the multi-instance lock. It may be running hidden in your system tray.</value>
+    <comment>Launch warning: the reason when Roblox holds the singleton name.</comment>
+  </data>
+  <data name="OneWindow_Reason_TurnedOff" xml:space="preserve">
+    <value>You turned Multi-Instance off.</value>
+    <comment>Launch warning: the reason when the tray toggle released the lock. "Multi-Instance" stays English.</comment>
+  </data>
+  <data name="OneWindow_Reason_LockLost" xml:space="preserve">
+    <value>RoRoRo lost the multi-instance lock.</value>
+    <comment>Launch warning: the reason when the lock was lost. "RoRoRo" stays as written.</comment>
+  </data>
+  <data name="OneWindow_Account" xml:space="preserve">
+    <value>You asked for {0}.</value>
+    <comment>Launch warning, one launch. {0} is the account's display name.</comment>
+  </data>
+  <data name="OneWindow_Batch" xml:space="preserve">
+    <value>You asked for {0} accounts.</value>
+    <comment>Launch warning, Launch All or Squad Launch. {0} is the number of accounts, 2 or more.</comment>
+  </data>
+  <data name="OneWindow_AnywayMeans" xml:space="preserve">
+    <value>If you launch anyway, Roblox uses the window that is already open.</value>
+    <comment>Launch warning, one launch: what Launch anyway does.</comment>
+  </data>
+  <data name="OneWindow_AnywayMeansBatch" xml:space="preserve">
+    <value>If you launch anyway, only {0} opens. The rest are left out.</value>
+    <comment>Launch warning, batch: what Launch anyway does. {0} is the first account's display name.</comment>
+  </data>
+  <data name="OneWindow_CloseRoblox" xml:space="preserve">
+    <value>Close Roblox for me</value>
+    <comment>Launch warning button: closes Roblox and takes the lock back.</comment>
+  </data>
+  <data name="OneWindow_Retry" xml:space="preserve">
+    <value>Retry</value>
+    <comment>Launch warning button; the Enter-key default when Roblox holds the lock or the lock was lost.</comment>
+  </data>
+  <data name="OneWindow_TurnOn" xml:space="preserve">
+    <value>Turn it on</value>
+    <comment>Launch warning button: turns Multi-Instance back on.</comment>
+  </data>
+  <data name="OneWindow_LaunchAnyway" xml:space="preserve">
+    <value>Launch anyway</value>
+    <comment>Launch warning button: launches into the window that is already open.</comment>
+  </data>
+  <data name="OneWindow_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>Launch warning button; the Esc key, and the Enter-key default when Multi-Instance is turned off.</comment>
+  </data>
+  <data name="OneWindow_StillHeld" xml:space="preserve">
+    <value>Roblox still has the lock.</value>
+    <comment>Launch warning status line after Close Roblox for me or Retry did not get the lock.</comment>
+  </data>
+  <data name="OneWindow_TurnOnFailed" xml:space="preserve">
+    <value>Roblox took the lock first.</value>
+    <comment>Launch warning status line after Turn it on did not get the lock.</comment>
+  </data>
+  <data name="OneWindow_RowHeld" xml:space="preserve">
+    <value>Not launched: only one Roblox window can open right now.</value>
+    <comment>Account row status after an automatic launch was refused.</comment>
+  </data>
+  <data name="OneWindow_BatchCut" xml:space="preserve">
+    <value>Launched {0}. Left out: {1} more. Only one Roblox window can open right now.</value>
+    <comment>Status banner after Launch anyway on a batch. {0} is the launched account's display name, {1} the number left out.</comment>
+  </data>
 </root>

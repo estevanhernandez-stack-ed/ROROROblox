@@ -778,7 +778,7 @@
     <value>Salvar</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_AlreadyHaveAnotherCopyOf" xml:space="preserve">
-    <value>Já tem outra cópia do RoRoRo ou uma ferramenta compatível segurando a trava? Inicie mesmo assim — a multi-instância continua funcionando, e o RoRoRo mostrará um banner enquanto não segurar a trava.</value>
+    <value>"Iniciar mesmo assim" mantém a multi-instância funcionando só se outra cópia do RoRoRo ou uma ferramenta compatível estiver segurando a trava. Se o Roblox estiver segurando, só uma conta pode abrir até você fechar o Roblox.</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_ChooseQuitRobloxThenHit" xml:space="preserve">
     <value>Escolha Sair do Roblox — depois clique em Tentar novamente</value>
@@ -1762,7 +1762,7 @@
     <value> e </value>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>O Roblox tem o bloqueio de multi-instance — ele provavelmente está em execução na bandeja do sistema.</value>
+    <value>O Roblox tem o bloqueio de multi-instance — ele provavelmente está em execução na bandeja do sistema. Até o bloqueio voltar, só uma conta pode estar em um jogo.</value>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
     <value>Ainda bloqueado — o Roblox ainda está em execução.</value>
@@ -4061,5 +4061,56 @@ Os alertas vão chegar nesse servidor — no seu celular também, desde que o Di
   </data>
   <data name="SignInToast_Body" xml:space="preserve">
     <value>Redefinir o login salvo do Roblox já resolveu isso antes. Clique aqui para abrir o RoRoRo e depois clique em "{0}".</value>
+  </data>
+  <data name="OneWindow_Title" xml:space="preserve">
+    <value>Só uma janela do Roblox pode abrir agora.</value>
+  </data>
+  <data name="OneWindow_Reason_RobloxHoldsLock" xml:space="preserve">
+    <value>O Roblox está com o bloqueio de multi-instance. Ele pode estar em execução, escondido na bandeja do sistema.</value>
+  </data>
+  <data name="OneWindow_Reason_TurnedOff" xml:space="preserve">
+    <value>Você desligou o Multi-Instance.</value>
+  </data>
+  <data name="OneWindow_Reason_LockLost" xml:space="preserve">
+    <value>O RoRoRo perdeu o bloqueio de multi-instance.</value>
+  </data>
+  <data name="OneWindow_Account" xml:space="preserve">
+    <value>Você pediu {0}.</value>
+  </data>
+  <data name="OneWindow_Batch" xml:space="preserve">
+    <value>Contas que você pediu: {0}.</value>
+  </data>
+  <data name="OneWindow_AnywayMeans" xml:space="preserve">
+    <value>Se você iniciar mesmo assim, o Roblox usa a janela que já está aberta.</value>
+  </data>
+  <data name="OneWindow_AnywayMeansBatch" xml:space="preserve">
+    <value>Se você iniciar mesmo assim, só {0} abre. As demais ficam de fora.</value>
+  </data>
+  <data name="OneWindow_CloseRoblox" xml:space="preserve">
+    <value>Fechar o Roblox para mim</value>
+  </data>
+  <data name="OneWindow_Retry" xml:space="preserve">
+    <value>Tentar novamente</value>
+  </data>
+  <data name="OneWindow_TurnOn" xml:space="preserve">
+    <value>Ligar</value>
+  </data>
+  <data name="OneWindow_LaunchAnyway" xml:space="preserve">
+    <value>Iniciar mesmo assim</value>
+  </data>
+  <data name="OneWindow_Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="OneWindow_StillHeld" xml:space="preserve">
+    <value>O Roblox ainda está com o bloqueio.</value>
+  </data>
+  <data name="OneWindow_TurnOnFailed" xml:space="preserve">
+    <value>O Roblox pegou o bloqueio primeiro.</value>
+  </data>
+  <data name="OneWindow_RowHeld" xml:space="preserve">
+    <value>Não iniciado: só uma janela do Roblox pode abrir agora.</value>
+  </data>
+  <data name="OneWindow_BatchCut" xml:space="preserve">
+    <value>{0} foi iniciada. Contas deixadas de fora: {1}. Só uma janela do Roblox pode abrir agora.</value>
   </data>
 </root>

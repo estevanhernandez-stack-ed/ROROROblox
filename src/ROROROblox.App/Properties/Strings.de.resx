@@ -778,7 +778,7 @@
     <value>Speichern</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_AlreadyHaveAnotherCopyOf" xml:space="preserve">
-    <value>Hält bereits eine andere Kopie von RoRoRo oder ein kompatibles Tool die Sperre? Starte trotzdem — Multi-Instance funktioniert weiter, und RoRoRo zeigt ein Banner, solange es die Sperre nicht hält.</value>
+    <value>„Trotzdem starten“ hält Multi-Instance nur am Laufen, wenn eine andere Kopie von RoRoRo oder ein kompatibles Tool die Sperre hält. Hält Roblox sie, kann nur ein Konto geöffnet werden, bis du Roblox schließt.</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_ChooseQuitRobloxThenHit" xml:space="preserve">
     <value>Wähle Roblox beenden — dann klicke auf Erneut versuchen</value>
@@ -1762,7 +1762,7 @@
     <value> und </value>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>Roblox hat die Multi-Instance-Sperre — es läuft wahrscheinlich in deinem System-Tray.</value>
+    <value>Roblox hat die Multi-Instance-Sperre — es läuft wahrscheinlich in deinem System-Tray. Bis die Sperre zurück ist, kann nur ein Konto in einem Spiel sein.</value>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
     <value>Immer noch gesperrt — Roblox läuft noch.</value>
@@ -4061,5 +4061,56 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   </data>
   <data name="SignInToast_Body" xml:space="preserve">
     <value>Das Zurücksetzen der gespeicherten Roblox-Anmeldung hat das schon einmal behoben. Klicke hier, um RoRoRo zu öffnen, und klicke dann auf „{0}“.</value>
+  </data>
+  <data name="OneWindow_Title" xml:space="preserve">
+    <value>Gerade kann nur ein Roblox-Fenster geöffnet werden.</value>
+  </data>
+  <data name="OneWindow_Reason_RobloxHoldsLock" xml:space="preserve">
+    <value>Roblox hält die Multi-Instance-Sperre. Es läuft womöglich versteckt in deinem System-Tray.</value>
+  </data>
+  <data name="OneWindow_Reason_TurnedOff" xml:space="preserve">
+    <value>Du hast Multi-Instance ausgeschaltet.</value>
+  </data>
+  <data name="OneWindow_Reason_LockLost" xml:space="preserve">
+    <value>RoRoRo hat die Multi-Instance-Sperre verloren.</value>
+  </data>
+  <data name="OneWindow_Account" xml:space="preserve">
+    <value>Angefragt: {0}.</value>
+  </data>
+  <data name="OneWindow_Batch" xml:space="preserve">
+    <value>Angefragte Konten: {0}.</value>
+  </data>
+  <data name="OneWindow_AnywayMeans" xml:space="preserve">
+    <value>Wenn du trotzdem startest, nutzt Roblox das bereits geöffnete Fenster.</value>
+  </data>
+  <data name="OneWindow_AnywayMeansBatch" xml:space="preserve">
+    <value>Wenn du trotzdem startest, öffnet sich nur {0}. Die übrigen werden ausgelassen.</value>
+  </data>
+  <data name="OneWindow_CloseRoblox" xml:space="preserve">
+    <value>Roblox für mich schließen</value>
+  </data>
+  <data name="OneWindow_Retry" xml:space="preserve">
+    <value>Erneut versuchen</value>
+  </data>
+  <data name="OneWindow_TurnOn" xml:space="preserve">
+    <value>Einschalten</value>
+  </data>
+  <data name="OneWindow_LaunchAnyway" xml:space="preserve">
+    <value>Trotzdem starten</value>
+  </data>
+  <data name="OneWindow_Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="OneWindow_StillHeld" xml:space="preserve">
+    <value>Roblox hält die Sperre noch.</value>
+  </data>
+  <data name="OneWindow_TurnOnFailed" xml:space="preserve">
+    <value>Roblox war bei der Sperre schneller.</value>
+  </data>
+  <data name="OneWindow_RowHeld" xml:space="preserve">
+    <value>Nicht gestartet: Gerade kann nur ein Roblox-Fenster geöffnet werden.</value>
+  </data>
+  <data name="OneWindow_BatchCut" xml:space="preserve">
+    <value>{0} wurde gestartet. Weitere ausgelassen: {1}. Gerade kann nur ein Roblox-Fenster geöffnet werden.</value>
   </data>
 </root>

@@ -1,6 +1,6 @@
 {
   "_note": "Every window and every shell page in the app, and how the release smoke sees it. The route file (docs/ui-routes.json) says how to open a surface; this file says which surfaces have a route and why the others do not. UiCoverageLedgerTests fails when a window or page exists in the tree and not here, when a 'routed' row names a route that is missing or skipped, and when a row that says it has no route has one. A new window joins the app only after someone decides how the smoke sees it.",
-  "_recorded": "2026-12-11: 6 of 23 windows and 7 of 7 pages routed (5 windows and 6 pages before). Record a new count with its direction when it moves.",
+  "_recorded": "2026-12-11: 6 of 23 windows and 7 of 7 pages routed (5 windows and 6 pages before). 2026-12-25: 6 of 24 (the launch warning added; it cannot be routed, see its row). Record a new count with its direction when it moves.",
   "statuses": {
     "routed": "Opened and closed by the walk, through UI Automation patterns, on a test data folder.",
     "needs-control-change": "A person can reach it; a pattern cannot. Its trigger is a context menu, a mouse handler on something that is not a button, or a per-row control with no id of its own. Routing it means changing a control, which is more than adding an AutomationId, so it is a decision and not a chore.",
@@ -32,6 +32,7 @@
     { "name": "CookieCaptureWindow", "status": "needs-roblox", "why": "The sign-in window: it loads roblox.com." },
     { "name": "FriendFollowWindow", "status": "needs-roblox", "why": "Reads an account's friends from Roblox with that account's cookie." },
     { "name": "FlaggedLaunchWindow", "status": "needs-roblox", "why": "Asked during a launch, when a follow-only account cannot follow the main." },
+    { "name": "OneWindowLaunchWindow", "status": "needs-staged-state", "why": "Shown when a person clicks a launch while only one Roblox window can open: a Roblox client with a window is running and Multi-Instance is off, lost, or Roblox holds the lock. No route can get there: every trigger is a launch control on the deny list, and the smoke's profile has no Roblox window. No switch opens it, and none is added for the smoke. It could be staged later as a rehearsal (scripts/smoke/rehearsals/, sandbox only), which today only reads rows: it would need the stand-in to hold Roblox's singleton name and a step that clicks Launch. Its layout in all 9 languages is held by OneWindowLaunchWindowRenderTests." },
     { "name": "LaunchHeadroomWindow", "status": "needs-roblox", "why": "Warns before a launch the PC probably cannot hold." },
 
     { "name": "SquadLaunchWindow", "status": "denied", "why": "Its button is on the deny list (Squad Launch): the dialog it opens ends in a launch." },

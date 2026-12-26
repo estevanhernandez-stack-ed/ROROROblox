@@ -778,7 +778,7 @@
     <value>Enregistrer</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_AlreadyHaveAnotherCopyOf" xml:space="preserve">
-    <value>Une autre copie de RoRoRo ou un outil compatible détient déjà le verrou ? Démarrez quand même — le multi-instance continue de fonctionner, et RoRoRo affichera une bannière tant qu'il ne détient pas le verrou.</value>
+    <value>« Démarrer quand même » ne garde le multi-instance actif que si une autre copie de RoRoRo ou un outil compatible détient le verrou. Si Roblox le détient, un seul compte peut s'ouvrir jusqu'à ce que vous fermiez Roblox.</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_ChooseQuitRobloxThenHit" xml:space="preserve">
     <value>Choisissez Quitter Roblox — puis appuyez sur Réessayer</value>
@@ -1762,7 +1762,7 @@
     <value> et </value>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>Roblox détient le verrou multi-instance — il est probablement en cours d'exécution dans votre barre d'état système.</value>
+    <value>Roblox détient le verrou multi-instance — il est probablement en cours d'exécution dans votre barre d'état système. Tant que le verrou n'est pas revenu, un seul compte peut être dans un jeu.</value>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
     <value>Toujours verrouillé — Roblox est encore en cours d'exécution.</value>
@@ -4061,5 +4061,56 @@ Les alertes arriveront sur ce serveur — sur votre téléphone aussi, tant que 
   </data>
   <data name="SignInToast_Body" xml:space="preserve">
     <value>Réinitialiser la connexion enregistrée de Roblox a déjà permis de régler ce problème. Cliquez ici pour ouvrir RoRoRo, puis cliquez sur « {0} ».</value>
+  </data>
+  <data name="OneWindow_Title" xml:space="preserve">
+    <value>Une seule fenêtre Roblox peut s'ouvrir pour le moment.</value>
+  </data>
+  <data name="OneWindow_Reason_RobloxHoldsLock" xml:space="preserve">
+    <value>Roblox détient le verrou multi-instance. Il est peut-être en cours d'exécution, caché dans votre barre d'état système.</value>
+  </data>
+  <data name="OneWindow_Reason_TurnedOff" xml:space="preserve">
+    <value>Vous avez désactivé Multi-Instance.</value>
+  </data>
+  <data name="OneWindow_Reason_LockLost" xml:space="preserve">
+    <value>RoRoRo a perdu le verrou multi-instance.</value>
+  </data>
+  <data name="OneWindow_Account" xml:space="preserve">
+    <value>Vous avez demandé {0}.</value>
+  </data>
+  <data name="OneWindow_Batch" xml:space="preserve">
+    <value>Comptes demandés : {0}.</value>
+  </data>
+  <data name="OneWindow_AnywayMeans" xml:space="preserve">
+    <value>Si vous lancez quand même, Roblox utilise la fenêtre déjà ouverte.</value>
+  </data>
+  <data name="OneWindow_AnywayMeansBatch" xml:space="preserve">
+    <value>Si vous lancez quand même, seul {0} s'ouvre. Les autres sont laissés de côté.</value>
+  </data>
+  <data name="OneWindow_CloseRoblox" xml:space="preserve">
+    <value>Fermer Roblox pour moi</value>
+  </data>
+  <data name="OneWindow_Retry" xml:space="preserve">
+    <value>Réessayer</value>
+  </data>
+  <data name="OneWindow_TurnOn" xml:space="preserve">
+    <value>Activer</value>
+  </data>
+  <data name="OneWindow_LaunchAnyway" xml:space="preserve">
+    <value>Lancer quand même</value>
+  </data>
+  <data name="OneWindow_Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="OneWindow_StillHeld" xml:space="preserve">
+    <value>Roblox détient toujours le verrou.</value>
+  </data>
+  <data name="OneWindow_TurnOnFailed" xml:space="preserve">
+    <value>Roblox a pris le verrou en premier.</value>
+  </data>
+  <data name="OneWindow_RowHeld" xml:space="preserve">
+    <value>Non lancé : une seule fenêtre Roblox peut s'ouvrir pour le moment.</value>
+  </data>
+  <data name="OneWindow_BatchCut" xml:space="preserve">
+    <value>{0} a été lancé. Comptes laissés de côté : {1}. Une seule fenêtre Roblox peut s'ouvrir pour le moment.</value>
   </data>
 </root>

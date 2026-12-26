@@ -189,6 +189,7 @@ public class DiagnosticsCollectorTests
         public bool Acquire() => throw new NotImplementedException();
         public void Release() => throw new NotImplementedException();
         public bool IsHeldElsewhere() => throw new NotImplementedException();
+        public NameHolder HeldElsewhereBy() => throw new NotImplementedException();
         public event EventHandler? MutexLost { add { } remove { } }
     }
 }

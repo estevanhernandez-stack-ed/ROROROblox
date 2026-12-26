@@ -3,8 +3,8 @@ using System.Threading;
 namespace ROROROblox.Core.Diagnostics;
 
 /// <summary>
-/// Runtime watcher for the multi-instance lock being held by someone else (the tray-resident
-/// Roblox). Probes only while RoRoRo does NOT hold the mutex — once we hold it, nothing can take
+/// Runtime watcher for the multi-instance lock being held by Roblox (the tray-resident
+/// client). Probes only while RoRoRo does NOT hold the mutex — once we hold it, nothing can take
 /// it, so there is nothing to watch. Edge-triggered: ContestedChanged fires only on a transition.
 /// Mirrors ActivityMonitor's discipline (injectable, Poll() test seam, Interlocked-guarded timer).
 /// </summary>
@@ -35,10 +35,13 @@ public sealed class MutexContestedWatcher : IDisposable
         _timer = null;
     }
 
-    /// <summary>One probe tick. Contested = we don't hold the lock AND someone else does.</summary>
+    /// <summary>
+    /// One probe tick. Contested = we don't hold the lock AND Roblox does. A compatible tool holding
+    /// the name is a shared lock: multi-instance works, so there is nothing to warn about.
+    /// </summary>
     public void Poll()
     {
-        var contested = !_mutex.IsHeld && _mutex.IsHeldElsewhere();
+        var contested = !_mutex.IsHeld && _mutex.HeldElsewhereBy() == NameHolder.Roblox;
         if (contested != _lastContested)
         {
             _lastContested = contested;

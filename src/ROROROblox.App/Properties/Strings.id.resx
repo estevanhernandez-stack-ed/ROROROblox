@@ -778,7 +778,7 @@
     <value>Simpan</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_AlreadyHaveAnotherCopyOf" xml:space="preserve">
-    <value>Sudah ada salinan RoRoRo lain atau alat kompatibel yang memegang kunci? Mulai saja — multi-instance tetap berfungsi, dan RoRoRo menampilkan banner selama belum memegang kunci.</value>
+    <value>"Mulai saja" menjaga multi-instance tetap berfungsi hanya kalau salinan RoRoRo lain atau alat kompatibel yang memegang kunci. Kalau Roblox yang memegangnya, hanya satu akun yang bisa terbuka sampai kamu menutup Roblox.</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_ChooseQuitRobloxThenHit" xml:space="preserve">
     <value>Pilih Quit Roblox — lalu tekan Coba lagi</value>
@@ -1762,7 +1762,7 @@
     <value> dan </value>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>Roblox memegang kunci multi-instance — kemungkinan dia berjalan di baki sistemmu.</value>
+    <value>Roblox memegang kunci multi-instance — kemungkinan dia berjalan di baki sistemmu. Sampai kuncinya kembali, hanya satu akun yang bisa berada di dalam game.</value>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
     <value>Masih terkunci — Roblox masih berjalan.</value>
@@ -4061,5 +4061,56 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
   </data>
   <data name="SignInToast_Body" xml:space="preserve">
     <value>Mereset login tersimpan milik Roblox pernah memperbaikinya. Klik di sini untuk membuka RoRoRo, lalu tekan "{0}".</value>
+  </data>
+  <data name="OneWindow_Title" xml:space="preserve">
+    <value>Saat ini hanya satu jendela Roblox yang bisa terbuka.</value>
+  </data>
+  <data name="OneWindow_Reason_RobloxHoldsLock" xml:space="preserve">
+    <value>Roblox memegang kunci multi-instance. Mungkin ia berjalan tersembunyi di baki sistemmu.</value>
+  </data>
+  <data name="OneWindow_Reason_TurnedOff" xml:space="preserve">
+    <value>Kamu mematikan Multi-Instance.</value>
+  </data>
+  <data name="OneWindow_Reason_LockLost" xml:space="preserve">
+    <value>RoRoRo kehilangan kunci multi-instance.</value>
+  </data>
+  <data name="OneWindow_Account" xml:space="preserve">
+    <value>Kamu meminta {0}.</value>
+  </data>
+  <data name="OneWindow_Batch" xml:space="preserve">
+    <value>Kamu meminta {0} akun.</value>
+  </data>
+  <data name="OneWindow_AnywayMeans" xml:space="preserve">
+    <value>Kalau tetap diluncurkan, Roblox memakai jendela yang sudah terbuka.</value>
+  </data>
+  <data name="OneWindow_AnywayMeansBatch" xml:space="preserve">
+    <value>Kalau tetap diluncurkan, hanya {0} yang terbuka. Sisanya dilewati.</value>
+  </data>
+  <data name="OneWindow_CloseRoblox" xml:space="preserve">
+    <value>Tutup Roblox untukku</value>
+  </data>
+  <data name="OneWindow_Retry" xml:space="preserve">
+    <value>Coba lagi</value>
+  </data>
+  <data name="OneWindow_TurnOn" xml:space="preserve">
+    <value>Nyalakan</value>
+  </data>
+  <data name="OneWindow_LaunchAnyway" xml:space="preserve">
+    <value>Luncurkan saja</value>
+  </data>
+  <data name="OneWindow_Cancel" xml:space="preserve">
+    <value>Batal</value>
+  </data>
+  <data name="OneWindow_StillHeld" xml:space="preserve">
+    <value>Roblox masih memegang kunci.</value>
+  </data>
+  <data name="OneWindow_TurnOnFailed" xml:space="preserve">
+    <value>Roblox lebih dulu mengambil kunci.</value>
+  </data>
+  <data name="OneWindow_RowHeld" xml:space="preserve">
+    <value>Tidak diluncurkan: saat ini hanya satu jendela Roblox yang bisa terbuka.</value>
+  </data>
+  <data name="OneWindow_BatchCut" xml:space="preserve">
+    <value>{0} diluncurkan. {1} lainnya dilewati: saat ini hanya satu jendela Roblox yang bisa terbuka.</value>
   </data>
 </root>

@@ -302,6 +302,15 @@ if (!result.Ok)
 }
 ```
 
+A refused launch can carry a stable `reason_code`. Read the code, not the prose in `FailureReason`. Two codes mean RoRoRo refused before any client started, for both `RequestLaunch` and `RequestLaunchTarget`:
+
+| `reason_code` | What it means | When it clears |
+|---|---|---|
+| `human-check-pending` (host 1.44+) | Roblox's client log shows a human check between this account and a game: a refused join, a check on screen, or a disconnect after one. | When a person launches the account from RoRoRo and it joins a game. A retry from the plugin does not clear it. |
+| `multi-instance-off` (host 1.47+) | Multi-Instance is not on (Roblox holds the lock, the lock was lost, or it was turned off) and a game window is open, so a new client would go to the window already there. | When the lock is back, or no game window is open. Retry later. |
+
+A host older than the version shown never sends the code. Treat a code you do not know as an ordinary refusal.
+
 Account ids come from `GetRunningAccounts()` (already-running) or via `SubscribeAccountLaunched` events. There's no "list all saved accounts" RPC in v1.4 — by design, plugins shouldn't enumerate the user's full account inventory.
 
 ### Squad up — share the server you're in, join the server a clanmate shared

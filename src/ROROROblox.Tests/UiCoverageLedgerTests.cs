@@ -191,6 +191,6 @@ public class UiCoverageLedgerTests
         // which surface lost its route and why.
         Assert.Equal(6, Rows("windows").Count(r => r.Status == "routed"));
         Assert.Equal(7, Rows("pages").Count(r => r.Status == "routed"));
-        Assert.Equal(23, Rows("windows").Count);
+        Assert.Equal(24, Rows("windows").Count);
     }
 }

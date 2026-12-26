@@ -2922,3 +2922,39 @@ One swap. The direct download has not been run.
 **Decision:** treat it as the environment and rerun on an idle PC, not rerun until green. The control was the 1.45 sideload package, which passed 15/15 in the same lane on 2026-12-14: it failed the same way that night (10/15). This PC was running at least 6 Roblox clients (about 1.4 GB each), CPU 56%, 6.4 of 32 GB free. With them closed (CPU 8%) the next run passed 15/15, and the gate passed.
 **Consequences:** before the Sandbox lane, close the Roblox clients. The walk's fixed waits (8 s to stabilise) are too short for a starved Sandbox; a preflight warning on host load, or waits that scale, would make the failure say why. The unpacked smoke on the host passed both walks with the clients running, so the host lane is not affected.
 **Evidence:** `docs/store/submission-packet-1.46.0.0.md` section 6; the three failing reports and the 1.45 control report were kept outside the repo. Dashboard decision `JBjRgqSxdrxORGsriIeJ`.
+
+### 2026-12-25 — Who holds the singleton name is asked in full, and the contested banner shows only for Roblox
+**Context:** `IsHeldElsewhere()` was true for Roblox and for a compatible tool alike. A compatible tool's Mutex is a shared lock and multi-instance works, yet the banner then said Roblox had the lock. The launch warning needed the same split, or it would have warned about launches that work.
+**Decision:** `IMutexHolder.HeldElsewhereBy()` answers `None`, `CompatibleTool` or `Roblox`, testing the Event first. `MutexContestedWatcher` reports contested only for `Roblox`. `IsHeldElsewhere()` stays as that answer compared to `None`; its one production caller was the watcher, so it now has none.
+**Consequences:** a shared lock raises no banner. Built for 1.47, not shipped.
+**Evidence:** `8c6279e8`, `a1d1a836`; `MutexHolderTests`, `MutexContestedWatcherTests`.
+
+### 2026-12-25 — Every launch names its one-window mode: a required parameter and a source fence
+**Context:** a launch in the one-window state goes to the window already open, and RoRoRo said nothing. A check that each entry point has to remember is a check the next entry point forgets.
+**Decision:** `LaunchAccountAsync` takes `OneWindowMode` (`Ask`, `Refuse`, `Checked`) with no default. `OneWindowEntryFenceTests` reads the view model: every call names a mode, and `Checked` appears only in the batch and Recycle methods that asked first.
+**Consequences:** a new launch path does not compile until it chooses. A new `Checked` caller needs a row in the fence that names the check in front of it.
+**Evidence:** `6a065c69`; `src/ROROROblox.Tests/OneWindowEntryFenceTests.cs`.
+
+### 2026-12-25 — Launch anyway on a batch opens only the first account
+**Context:** in the one-window state each further launch in a batch goes to the same window, one after another, and ends on the last account.
+**Decision:** Launch All and Squad Launch ask once. Launch anyway launches the first account the batch would have launched (the first direct row, because a join-via-friend row waits for somebody else) and the banner counts the rest, once that launch has happened. Cancel launches none.
+**Consequences:** the other accounts are not tried. The PRD marked this as assumed; the owner has not ruled on it. The check is read once at the click, so a lock lost in the middle of a batch is not caught.
+**Evidence:** `97941ffa`, `0aa4d928`; `OneWindowLaunchTests`; `docs/cart-runs/2026-12-25-launch-warning/prd.md`.
+
+### 2026-12-25 — Auto-rejoin checks before it stops, and a refused rejoin keeps the client (pending the owner's confirmation)
+**Context:** auto-rejoin stops the dropped client and then relaunches it. Refusing only at the relaunch would close the window and open nothing. The PRD said a refused relaunch is dropped, not queued.
+**Decision:** `RejoinAsync` runs the check before the stop, with the account's own client left out of the count. Refused: nothing is stopped, no budget is spent, the row says why, the log says it once per wait, and a later tick tries again. This departs from the PRD's "drop": nothing has been stopped, and the person's auto-rejoin setting is a standing request. A relaunch already owed after a stop is still dropped when refused, as the PRD says.
+**Consequences:** an account can rejoin with no click once the state ends. **Pending the owner's confirmation.**
+**Evidence:** `0f2e539a`; `OneWindowLaunchTests`; `MainViewModel.RejoinAsync`.
+
+### 2026-12-25 — The startup auto-launch is refused; the Start button and the tray double-click ask
+**Context:** the spec said no launch runs at startup on its own. `LaunchMainOnStartup` does, and it went through the Start button's command, so it would have put a question up with nobody there to click it.
+**Decision:** the setting's launch has its own entry, `StartMainOnStartupAsync`, which passes `Refuse`. The button and the tray double-click keep `StartMainCommand`, which passes `Ask`.
+**Consequences:** with the setting on, a start in the one-window state launches nothing and the main's row says why. A fence holds the startup path off the button's command.
+**Evidence:** `0f2e539a`, `0750c1cd`; `OneWindowEntryFenceTests.TheStartupLaunchOfTheMain_TakesTheStartupEntry_NotTheButtons`.
+
+### 2026-12-25 — The launch warning is 700 px wide, render-tested in 9 languages, and the release smoke cannot route it
+**Context:** at 560 px French put Cancel alone on a second button row, and German and pt-BR did the same at 640. The smoke opens surfaces by UI Automation on a profile with no Roblox window.
+**Decision:** the window is 700 px. `OneWindowLaunchWindowRenderTests` checks every line and button in all 9 languages. `docs/ui-coverage.json` records it as not routed: every trigger is a launch control on the deny list, the profile has no Roblox window, and no switch is added to open it for the smoke.
+**Consequences:** no release lane starts this window. A sandbox rehearsal could, and would need a stand-in that holds the singleton name and a step that clicks Launch.
+**Evidence:** `2136d78d`, `91276b4c`; `docs/ui-coverage.json`.

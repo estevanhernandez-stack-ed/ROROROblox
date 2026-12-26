@@ -27,6 +27,22 @@ using ROROROblox.App.Notices;
 namespace ROROROblox.App.ViewModels;
 
 /// <summary>
+/// What a launch does about the one-window state (Multi-Instance not on and a game window open). Required on
+/// <c>MainViewModel.LaunchAccountAsync</c>, so a new launch path cannot leave the choice out.
+/// </summary>
+internal enum OneWindowMode
+{
+    /// <summary>A person's click: they are told before anything starts.</summary>
+    Ask,
+
+    /// <summary>Nobody clicked, or nobody can answer: the launch is not sent.</summary>
+    Refuse,
+
+    /// <summary>A batch already asked, or the caller already decided. No check.</summary>
+    Checked,
+}
+
+/// <summary>
 /// Orchestrates the main-window flows: Add Account, Launch As, Remove, Re-authenticate.
 /// Coordinates <see cref="ICookieCapture"/> + <see cref="IRobloxApi"/> + <see cref="IAccountStore"/>
 /// + <see cref="IRobloxLauncher"/>; surfaces error modals for the four spec §7 buckets.
@@ -82,6 +98,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// leaves the set when a pass no longer has a rejoin for it, or its rejoin goes ahead. UI thread only.
     /// </summary>
     private readonly HashSet<Guid> _waitingForMainLogged = [];
+
+    /// <summary>Accounts whose "not rejoined: one-window state" line is logged for the current wait.</summary>
+    private readonly HashSet<Guid> _waitingForOneWindowLogged = [];
 
     /// <summary>
     /// Relaunch-pending: accounts whose client auto-rejoin STOPPED but then did not relaunch (the
@@ -336,7 +355,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         // A refused account's launch opens the sign-in: the join could only fail (1.42.1).
         LaunchAccountCommand = new RelayCommand(p => p is AccountSummary { SessionRefused: true } refused
             ? ReauthenticateAsync(refused)
-            : LaunchAccountAsync(p as AccountSummary));
+            : LaunchAccountAsync(p as AccountSummary, OneWindowMode.Ask));
         RemoveAccountCommand = new RelayCommand(p => RemoveAccountAsync(p as AccountSummary));
         // !IsBusy gate matches AddAccountCommand: the capture window is modeless, so without it
         // a second capture can start while one is open — each capture's user-data-dir sweep
@@ -347,7 +366,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         HealthActionCommand = new RelayCommand(p => RunHealthActionAsync(p as AccountSummary),
             p => p is AccountSummary row && HealthActionFor(row.Health) != HealthAction.None && (HealthActionFor(row.Health) != HealthAction.Reauthenticate || !IsBusy));
         OpenRobloxHomeCommand = new RelayCommand(p => p is AccountSummary row
-            ? LaunchAccountAsync(row, new LaunchTarget.Home())
+            ? LaunchAccountAsync(row, OneWindowMode.Ask, new LaunchTarget.Home())
             : Task.FromResult(0));
         OpenGamesCommand = new RelayCommand(OpenGames);
         UpdateButtonCommand = new RelayCommand(RunUpdateButton);
@@ -873,7 +892,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         return HealthActionFor(summary.Health) switch
         {
             HealthAction.Reauthenticate => ReauthenticateAsync(summary),
-            HealthAction.OpenRobloxHome => LaunchAccountAsync(summary, new LaunchTarget.Home()),
+            HealthAction.OpenRobloxHome => LaunchAccountAsync(summary, OneWindowMode.Ask, new LaunchTarget.Home()),
             HealthAction.OpenHumanCheckHelp => OpenHumanCheckHelp(),
             _ => Task.CompletedTask,
         };
@@ -980,6 +999,29 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// caller of <see cref="LaunchAccountAsync"/> already is.
     /// </summary>
     internal Func<FlaggedLaunchAsk, FlaggedLaunchChoice> FlaggedLaunchPrompt { get; set; } = Modals.FlaggedLaunchWindow.Ask;
+
+    /// <summary>Who holds the singleton name when RoRoRo does not. Read at the moment of a launch.</summary>
+    internal Func<NameHolder> NameHolderProbe { get; set; } = () => NameHolder.None;
+
+    /// <summary>
+    /// The launch warning: asked before a person's launch when only one Roblox window can open. Runs on the UI
+    /// thread, like <see cref="FlaggedLaunchPrompt"/>.
+    /// </summary>
+    internal Func<OneWindowAsk, OneWindowRecovery, OneWindowOutcome> OneWindowPrompt { get; set; } = Modals.OneWindowLaunchWindow.Ask;
+
+    /// <summary>Takes the multi-instance lock back, closing Roblox first when asked to. App wires it; until it
+    /// does, the recovery fails.</summary>
+    internal Func<bool, Task<bool>>? RecoverMultiInstance { get; set; }
+
+    /// <summary>Turns Multi-Instance back on and says whether the lock was taken. App wires it.</summary>
+    internal Func<Task<bool>>? TurnMultiInstanceOn { get; set; }
+
+    /// <summary>The warning's buttons, over the seams above as they stand when a button is pressed.</summary>
+    private OneWindowRecovery OneWindowRecoveries() => new(
+        CloseRobloxAndRecover: () => RecoverMultiInstance?.Invoke(true) ?? Task.FromResult(false),
+        Retry: () => RecoverMultiInstance?.Invoke(false) ?? Task.FromResult(false),
+        TurnOn: () => TurnMultiInstanceOn?.Invoke() ?? Task.FromResult(false),
+        HolderNow: () => NameHolderProbe());
 
     /// <summary>The WebView2-missing interruption.</summary>
     internal Action WebView2NotInstalledPrompt { get; set; } = static () =>
@@ -1914,7 +1956,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// this path.
     /// </summary>
     internal Task LaunchAccountForPluginAsync(AccountSummary summary, LaunchTarget target)
-        => LaunchAccountAsync(summary, overrideTarget: target, flaggedMode: FlaggedLaunchMode.Refuse);
+        => LaunchAccountAsync(summary, OneWindowMode.Refuse, overrideTarget: target, flaggedMode: FlaggedLaunchMode.Refuse);
 
     /// <summary>Plugin-host seam: read-only access to the saved private-server store.</summary>
     internal IPrivateServerStore PrivateServerStoreForPlugin => _privateServerStore;
@@ -2023,9 +2065,65 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             StatusBanner = Loc.Format("Shell_Msg_JoiningViaTakeover", row.RenderName);
         }
 
-        await LaunchAccountAsync(row, overrideTarget: target).ConfigureAwait(true);
+        await LaunchAccountAsync(row, OneWindowMode.Ask, overrideTarget: target).ConfigureAwait(true);
         return true;
     }
+
+    /// <summary>The account is no longer waiting on the one-window state: its row stops saying it was not
+    /// launched. A row that says something newer keeps it.</summary>
+    private void LeaveOneWindowWait(Guid accountId)
+    {
+        if (_waitingForOneWindowLogged.Remove(accountId)
+            && Accounts.FirstOrDefault(a => a.Id == accountId) is { } row
+            && row.StatusText == Loc.Get("OneWindow_RowHeld"))
+        {
+            row.StatusText = string.Empty;
+        }
+    }
+
+    private void LogOneWindowRefusal(Guid accountId, OneWindowReason reason)
+        => _log.LogInformation("Launch for {AccountId} not sent: one-window state ({Reason}); automatic launches are refused.",
+            accountId, reason);
+
+    /// <summary>
+    /// The one-window rule on this moment's inputs: the tray's state, who holds the singleton name, and how
+    /// many Roblox clients have a window (<paramref name="excludePid"/> left out when it is not 0). Every
+    /// launch path reads them here. Synchronous: a process listing, no network and no await.
+    /// </summary>
+    internal OneWindowVerdict CheckOneWindow(LaunchOrigin origin, int excludePid = 0)
+    {
+        int windowed;
+        try
+        {
+            windowed = _runningProbe.GetRunningPlayers()
+                .Count(p => p.HasWindow && (excludePid == 0 || p.Pid != excludePid));
+        }
+        catch (Exception ex)
+        {
+            // A launch that would have worked is never refused on a count that could not be taken.
+            _log.LogDebug(ex, "Counting open Roblox windows for the one-window check failed; counting none.");
+            windowed = 0;
+        }
+
+        // Before the tray's first status the state is unknown, not Off: plugins start before it is painted,
+        // with the lock possibly held, and an unknown state refuses nothing.
+        return _trayStatusKnown
+            ? OneWindowRule.Decide(_multiInstanceState, NameHolderProbe(), windowed, origin)
+            : new OneWindowVerdict.Go();
+    }
+
+    /// <summary>The one-window question for one account: a person's launch, and a Recycle before its stop.</summary>
+    private OneWindowOutcome AskForOneAccount(AccountSummary summary, OneWindowReason reason)
+    {
+        var answer = OneWindowPrompt(new OneWindowAsk(reason, [summary.RenderName], 1), OneWindowRecoveries());
+        _log.LogInformation("One-window warning for {AccountId} ({Reason}): {Answer}", summary.Id, reason, answer);
+        return answer;
+    }
+
+    /// <summary>The pid of this account's own client, 0 when none is tracked. A path that stops it before it
+    /// relaunches leaves it out of the one-window count.</summary>
+    private int OwnClientPid(Guid accountId)
+        => _processTracker.Attached.TryGetValue(accountId, out var own) ? own.Pid : 0;
 
     /// <summary>
     /// Returns the launcher pid (<c>RobloxPlayerLauncher.exe</c>, from <see cref="LaunchResult.Started"/>)
@@ -2036,8 +2134,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// rather than making the caller reverse-engineer success from mutated <see cref="AccountSummary"/>
     /// state.
     /// </summary>
-    private async Task<int> LaunchAccountAsync(AccountSummary? summary, LaunchTarget? overrideTarget = null,
-        FlaggedLaunchMode flaggedMode = FlaggedLaunchMode.Ask, bool fromAutoRejoin = false, bool fromSignInReset = false)
+    private async Task<int> LaunchAccountAsync(AccountSummary? summary, OneWindowMode oneWindow,
+        LaunchTarget? overrideTarget = null, FlaggedLaunchMode flaggedMode = FlaggedLaunchMode.Ask,
+        bool fromAutoRejoin = false, bool fromSignInReset = false, Action? onOneWindowRefused = null)
     {
         if (summary is null)
         {
@@ -2069,6 +2168,30 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             // thread, and the pending set is UI-thread only.
             var launchingId = summary.Id;
             _ui.Invoke(() => _relaunchPending.Remove(launchingId));
+        }
+
+        // The one-window state (Multi-Instance not on, a game window open): this launch would go to the window
+        // already there. Decided here, so a refusal leaves no "Launching" text, defender, stamp or handoff gate.
+        if (oneWindow == OneWindowMode.Refuse
+            && CheckOneWindow(LaunchOrigin.Automatic) is OneWindowVerdict.Refuse refused)
+        {
+            LogOneWindowRefusal(summary.Id, refused.Reason);
+            summary.StatusText = Loc.Get("OneWindow_RowHeld");
+            // A relaunch auto-rejoin owed is dropped, not held: nothing refused is retried on its own.
+            var refusedId = summary.Id;
+            _ui.Invoke(() => _relaunchPending.Remove(refusedId));
+            onOneWindowRefused?.Invoke();
+            return 0;
+        }
+
+        // A person's launch is told first. Recovered and Launch anyway go on; Cancel starts nothing.
+        if (oneWindow == OneWindowMode.Ask && CheckOneWindow(LaunchOrigin.Person) is OneWindowVerdict.Ask asked)
+        {
+            if (AskForOneAccount(summary, asked.Reason) == OneWindowOutcome.Cancel)
+            {
+                summary.StatusText = string.Empty;
+                return 0;
+            }
         }
 
         summary.IsLaunching = true;
@@ -2496,7 +2619,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         // AccountsSnapshot: safe off the UI thread too, matching every other id->summary lookup
         // in this file's plugin-adjacent seams (MainViewModelLaunchInvokerAdapter et al.).
         var summary = AccountsSnapshot.FirstOrDefault(a => a.Id == accountId);
-        return summary is null ? Task.FromResult(0) : LaunchAccountAsync(summary, overrideTarget: target);
+        // Checked: RecycleAccountAsync asked before it stopped anything, so the relaunch does not ask again.
+        return summary is null ? Task.FromResult(0) : LaunchAccountAsync(summary, OneWindowMode.Checked, overrideTarget: target);
     }
 
     /// <summary>
@@ -2506,7 +2630,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// </summary>
     internal Task LaunchAccountByIdAsync(Guid accountId, LaunchTarget target)
         => AccountsSnapshot.FirstOrDefault(a => a.Id == accountId) is { } row
-            ? LaunchAccountAsync(row, overrideTarget: target)
+            ? LaunchAccountAsync(row, OneWindowMode.Ask, overrideTarget: target)
             : Task.CompletedTask;
 
     /// <summary>
@@ -2522,6 +2646,15 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     internal async Task<bool> RecycleAccountAsync(AccountSummary? summary)
     {
         if (summary is null) return false;
+
+        // The one-window question comes before anything is stopped or changed: a stop that cannot be followed by
+        // a relaunch only closes the person's window. The account's own client does not count, since the stop
+        // takes it. Cancel leaves everything running.
+        if (CheckOneWindow(LaunchOrigin.Person, excludePid: OwnClientPid(summary.Id)) is OneWindowVerdict.Ask asked
+            && AskForOneAccount(summary, asked.Reason) == OneWindowOutcome.Cancel)
+        {
+            return false;
+        }
 
         var resolved = summary.LastLaunchTarget ?? ResolveLaunchTarget(summary.SelectedGame, overrideTarget: null);
 
@@ -2765,6 +2898,13 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             _log.LogInformation("LaunchMultiple: {Count} eligible, {Running} running, {Expired} expired, {Deselected} deselected",
                 targets.Count, result.Breakdown.Running, result.Breakdown.Expired, result.Breakdown.Deselected);
 
+            // Before the headroom warning, so that one counts what will really start.
+            if (AskBeforeBatch(targets) is not { } batch)
+            {
+                return;
+            }
+            (targets, var cut) = batch;
+
             // F-082, the preventive half. Batch launch is where oversubscription actually happens —
             // ten accounts want about 26.5 GB at the measured footprint, and a 16 GB machine has
             // roughly 12.9 GB usable. Until now RoRoRo started all ten and said nothing.
@@ -2773,6 +2913,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             // same dialog would interrupt one-at-a-time play on a machine already near its limit.
             // That is nagging, and a nagged warning gets ignored by the time it finally matters.
             if (askHeadroom
+                && cut is null // one account is the single-launch case, which is never asked
                 && targets.Count > 0
                 && !Modals.LaunchHeadroomWindow.ShouldProceed(
                     _memoryWatchdog.GetSnapshot(), _memoryWatchdog.ReserveBytes, targets.Count,
@@ -2822,12 +2963,51 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                         ? DispatchBatchAsync(cleared, overrideTarget: null, launchingBanner)
                         : ReleaseBatchAsync(cleared, overrideTarget: null, launchingBanner, startIndex: 0));
             }
-            StatusBanner = leftStoppedBanner ?? result.PartialBanner(targets.Count, Loc.Get("Shell_Launch_VerbMultiple"), plan.FollowMarkedCount, suppressFollowClause: !HasMultipleAccounts);
+            StatusBanner = leftStoppedBanner ?? cut?.BannerIfLaunched() ?? result.PartialBanner(targets.Count, Loc.Get("Shell_Launch_VerbMultiple"), plan.FollowMarkedCount, suppressFollowClause: !HasMultipleAccounts);
         }
         finally
         {
             IsBusy = false;
         }
+    }
+
+    /// <summary>
+    /// The one-window question for a whole batch, asked once after its rows are chosen and before the first
+    /// launch; the launches then pass <see cref="OneWindowMode.Checked"/>. Returns the rows to launch and, when
+    /// Launch anyway cut the batch to its first account, what to say afterwards. Null on Cancel.
+    /// </summary>
+    private (List<AccountSummary> Targets, CutBatch? Cut)? AskBeforeBatch(List<AccountSummary> targets)
+    {
+        if (targets.Count == 0 || CheckOneWindow(LaunchOrigin.Person) is not OneWindowVerdict.Ask asked)
+        {
+            return (targets, null);
+        }
+
+        var names = targets.Select(t => t.RenderName).ToList();
+        var answer = OneWindowPrompt(new OneWindowAsk(asked.Reason, names, targets.Count), OneWindowRecoveries());
+        _log.LogInformation("One-window warning for a batch of {Count} ({Reason}): {Answer}", targets.Count, asked.Reason, answer);
+        if (answer == OneWindowOutcome.Cancel)
+        {
+            return null;
+        }
+
+        if (answer == OneWindowOutcome.Recovered || targets.Count == 1)
+        {
+            return (targets, null);
+        }
+
+        // Each further launch would land in the same window. The one kept is the first the batch would have
+        // launched: a join-via-friend row waits for somebody else, so a direct row goes ahead of it.
+        var direct = SquadLaunchPlan.Build(targets).Direct;
+        var first = direct.Count > 0 ? direct[0] : targets[0];
+        return ([first], new CutBatch(first, first.LastLaunchedAt, Loc.Format("OneWindow_BatchCut", first.RenderName, targets.Count - 1)));
+    }
+
+    /// <summary>A batch Launch anyway cut to one account. The banner says it was launched, so it is used only
+    /// once that row's last-launched stamp has moved; a failed launch keeps what the batch shows anyway.</summary>
+    private sealed record CutBatch(AccountSummary Kept, DateTimeOffset? LastLaunchedBefore, string Banner)
+    {
+        public string? BannerIfLaunched() => Kept.LastLaunchedAt != LastLaunchedBefore ? Banner : null;
     }
 
     /// <summary>
@@ -2934,7 +3114,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             // client we just started from one left over from before it.
             var firstLaunchedAtUtc = DateTimeOffset.UtcNow;
             // A batch never opens a per-row flagged dialog; the batch asks once itself.
-            await LaunchAccountAsync(first, overrideTarget, FlaggedLaunchMode.Refuse).ConfigureAwait(true);
+            await LaunchAccountAsync(first, OneWindowMode.Checked, overrideTarget, FlaggedLaunchMode.Refuse).ConfigureAwait(true);
 
             if (decision == PreWarmDecision.PreWarmThenRelease)
             {
@@ -3102,7 +3282,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         {
             var summary = targets[idx];
             StatusBanner = launchingBanner(summary, idx + 1, targets.Count);
-            await LaunchAccountAsync(summary, overrideTarget, flaggedMode).ConfigureAwait(true);
+            await LaunchAccountAsync(summary, OneWindowMode.Checked, overrideTarget, flaggedMode).ConfigureAwait(true);
             if (waitForLanding)
             {
                 // careful mode: serialize joins
@@ -3289,6 +3469,12 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             var summaries = Accounts.ToList();
             var result = LaunchEligibility.Compute(summaries.Select(ToLaunchCandidate));
             var targets = MatchEligible(summaries, result.Eligible);
+            // Once for both phases below: the direct rows and the join-via-friend rows are one batch.
+            if (AskBeforeBatch(targets) is not { } batch)
+            {
+                return;
+            }
+            (targets, var cut) = batch;
             var careful = await _settings.GetCarefulSquadLaunchAsync();
             var plan = SquadLaunchPlan.Build(targets);
             _log.LogInformation(
@@ -3360,7 +3546,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                             waitForLanding: careful));
             }
 
-            StatusBanner = leftStoppedBanner ?? result.PartialBanner(targets.Count, Loc.Get("Shell_Launch_VerbSquad"), plan.FollowMarkedCount, suppressFollowClause: !HasMultipleAccounts);
+            StatusBanner = leftStoppedBanner ?? cut?.BannerIfLaunched() ?? result.PartialBanner(targets.Count, Loc.Get("Shell_Launch_VerbSquad"), plan.FollowMarkedCount, suppressFollowClause: !HasMultipleAccounts);
 
             // Everyone was aimed at one specific server — check with presence who actually made it.
             // Fire-and-forget: the verdict is up to four minutes out (ServerLandingGate.MaxWait,
@@ -3475,7 +3661,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 // store directly on next open.
                 await ReloadGamesAsync();
             }
-            await LaunchAccountAsync(summary, overrideTarget: target);
+            await LaunchAccountAsync(summary, OneWindowMode.Ask, overrideTarget: target);
         }
     }
 
@@ -3605,7 +3791,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 StatusBanner = decision.BlockedMessage!; // non-null whenever CanFollow is false (see FollowDecision.Block)
                 return;
             }
-            await LaunchAccountAsync(summary, overrideTarget: pick.Target);
+            await LaunchAccountAsync(summary, OneWindowMode.Ask, overrideTarget: pick.Target);
         }
     }
 
@@ -4422,6 +4608,12 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             // game, closed, turned off, gone). The next wait logs its own line.
             _waitingForMainLogged.RemoveWhere(id =>
                 !actions.Any(a => a is AutoRejoinAction.Rejoin && a.AccountId == id));
+            foreach (var id in _waitingForOneWindowLogged
+                .Where(id => !actions.Any(a => a is AutoRejoinAction.Rejoin && a.AccountId == id))
+                .ToList())
+            {
+                LeaveOneWindowWait(id);
+            }
 
             // Each action is handled on its own: a throw from one (a toast, a stop, a launch) is
             // logged and the loop moves on, so a later Rejoin in the same batch still reaches
@@ -4536,7 +4728,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 var pid = 0;
                 try
                 {
-                    pid = await LaunchAccountAsync(row, target, FlaggedLaunchMode.Refuse, fromAutoRejoin: true).ConfigureAwait(true);
+                    pid = await LaunchAccountAsync(row, OneWindowMode.Refuse, target, FlaggedLaunchMode.Refuse, fromAutoRejoin: true).ConfigureAwait(true);
                 }
                 catch (Exception ex)
                 {
@@ -4677,6 +4869,23 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
         var reason = action.FailedJoin ? "failed join" : "dropped out";
         var unflaggedTarget = row.JoinViaFriend ? null : target;
+
+        // The one-window state is checked before anything is stopped: a stop that cannot be followed by a
+        // relaunch only closes the person's window. The account's own client does not count, since the stop
+        // takes it. Nothing is stopped or spent, so the next tick decides again from fresh state; the
+        // Refuse-mode launch below still covers a window that opens while the client exits.
+        if (CheckOneWindow(LaunchOrigin.Automatic, excludePid: OwnClientPid(id)) is OneWindowVerdict.Refuse refused)
+        {
+            if (_waitingForOneWindowLogged.Add(id))
+            {
+                LogOneWindowRefusal(id, refused.Reason);
+            }
+            row.StatusText = Loc.Get("OneWindow_RowHeld");
+            _autoRejoin.NotifyRejoinSkipped(id);
+            return;
+        }
+        LeaveOneWindowWait(id);
+
         ExpectClose(id);
         var ownCloseRequest = _closeRequests.GetValueOrDefault(id);
         _instanceStopper.StopAccount(id);
@@ -4744,12 +4953,17 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             }
 
             _log.LogInformation("Auto-rejoin {AccountId}: {Reason} -> {TargetKind}", id, reason, target.GetType().Name);
-            var pid = await LaunchAccountAsync(row, target, FlaggedLaunchMode.Refuse, fromAutoRejoin: true).ConfigureAwait(true);
+            var oneWindowRefused = false;
+            var pid = await LaunchAccountAsync(row, OneWindowMode.Refuse, target, FlaggedLaunchMode.Refuse, fromAutoRejoin: true,
+                onOneWindowRefused: () => oneWindowRefused = true).ConfigureAwait(true);
             if (pid == 0)
             {
                 _log.LogInformation("Auto-rejoin {AccountId}: the relaunch didn't start.", id);
                 _autoRejoin.ClearInFlight(id);
-                MarkRelaunchPending(id, unflaggedTarget, now);
+                if (!oneWindowRefused)
+                {
+                    MarkRelaunchPending(id, unflaggedTarget, now);
+                }
             }
         }
         catch (Exception ex)
@@ -5537,7 +5751,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     {
         var panel = new AccountPanelViewModel(summary, _sessionHistory.ListAsync,
             () => _libraryCatalog is null ? Task.FromResult<IReadOnlyList<LibraryEntry>>([]) : _libraryCatalog.ListAsync(),
-            target => LaunchAccountAsync(summary, target),
+            target => LaunchAccountAsync(summary, OneWindowMode.Ask, target),
             () => { _factsService?.Enqueue(summary.Id); return Task.CompletedTask; },
             _gameIcons, _favorites, _ui,
             // The Favourites / Private servers headers' "See all" link opens the Library page, the same call
@@ -5777,7 +5991,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         }
         StatusBanner = Loc.Format("Shell_Msg_FollowingFromSource", target.RenderName, source.RenderName);
         var follow = new LaunchTarget.FollowFriend(targetUserId);
-        await LaunchAccountAsync(source, overrideTarget: follow);
+        await LaunchAccountAsync(source, OneWindowMode.Ask, overrideTarget: follow);
     }
 
     /// <summary>
@@ -5874,7 +6088,18 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     {
         var main = MainAccount;
         if (main is null) return;
-        await LaunchAccountAsync(main);
+        await LaunchAccountAsync(main, OneWindowMode.Ask);
+    }
+
+    /// <summary>
+    /// The launch-main-on-startup setting's launch. Nobody clicked, so it is refused in the one-window state;
+    /// the Start button and the tray's double-click go through <see cref="StartMainCommand"/> and are asked.
+    /// </summary>
+    internal async Task StartMainOnStartupAsync()
+    {
+        var main = MainAccount;
+        if (main is null) return;
+        await LaunchAccountAsync(main, OneWindowMode.Refuse);
     }
 
     private void ShowWebView2NotInstalledModal() => WebView2NotInstalledPrompt();
@@ -7519,7 +7744,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             int launched;
             try
             {
-                launched = await LaunchAccountAsync(row, target, fromSignInReset: true).ConfigureAwait(true);
+                // The automatic reset has nobody to ask; a clicked one does.
+                launched = await LaunchAccountAsync(row, automatic ? OneWindowMode.Refuse : OneWindowMode.Ask, target,
+                    fromSignInReset: true).ConfigureAwait(true);
             }
             catch (Exception ex)
             {
@@ -7850,6 +8077,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
     private MultiInstanceState _multiInstanceState = MultiInstanceState.Off;
 
+    /// <summary>False until the tray has reported once; until then <see cref="_multiInstanceState"/> is a placeholder.</summary>
+    private bool _trayStatusKnown;
+
     /// <summary>
     /// The multi-instance readout in the main window's footer (F-018).
     /// <para>
@@ -7891,6 +8121,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     private void OnTrayStatusChanged(object? sender, MultiInstanceState state) => _ui.Invoke(() =>
     {
         _multiInstanceState = state;
+        _trayStatusKnown = true;
         OnPropertyChanged(nameof(MultiInstanceSummary));
         OnPropertyChanged(nameof(MultiInstanceTooltip));
         OnPropertyChanged(nameof(MultiInstanceIsHealthy));

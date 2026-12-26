@@ -20,7 +20,7 @@ public class SignInResetViewModelTests
         public void Invoke(Action action) => action();
     }
 
-    private sealed class ListProbe : IRobloxRunningProbe
+    internal sealed class ListProbe : IRobloxRunningProbe
     {
         public List<RobloxProcessInfo> Players { get; } = [];
         public IReadOnlyList<int> GetRunningPlayerPids() => Players.Select(p => p.Pid).ToList();
@@ -35,7 +35,7 @@ public class SignInResetViewModelTests
     }
 
     /// <summary>A tray that keeps every balloon it was asked to show: title, body and the account a click would focus.</summary>
-    private sealed class RecordingTray : ITrayService
+    internal sealed class RecordingTray : ITrayService
     {
         public List<(string Title, string Body, Guid? Account)> Toasts { get; } = [];
         public void ShowToast(string title, string message, Guid? accountId = null)
@@ -50,7 +50,8 @@ public class SignInResetViewModelTests
         public void UpdateStatus(MultiInstanceState state) { }
         public void SetMemoryWarning(bool active) { }
         public void Dispose() { }
-        public event EventHandler<MultiInstanceState>? StatusChanged { add { } remove { } }
+        public event EventHandler<MultiInstanceState>? StatusChanged;
+        public void RaiseStatus(MultiInstanceState state) => StatusChanged?.Invoke(this, state);
         public event EventHandler? RequestOpenMainWindow { add { } remove { } }
         public event EventHandler? RequestToggleMutex { add { } remove { } }
         public event EventHandler? RequestStopAllInstances { add { } remove { } }
@@ -64,7 +65,7 @@ public class SignInResetViewModelTests
         public event EventHandler<Guid>? RequestFocusAccount { add { } remove { } }
     }
 
-    private sealed class Rig
+    internal sealed class Rig
     {
         public required MainViewModel Vm;
         public required RecordingTray Tray;
@@ -109,7 +110,7 @@ public class SignInResetViewModelTests
         }
     }
 
-    private static async Task<Rig> BuildAsync(bool autoReset = false, ToggleStreamerIdentity? streamer = null)
+    internal static async Task<Rig> BuildAsync(bool autoReset = false, ToggleStreamerIdentity? streamer = null)
     {
         var launcher = new MainViewModelTests.RecordingSuccessLauncher();
         var probe = new ListProbe();
@@ -120,6 +121,9 @@ public class SignInResetViewModelTests
         var other = new AccountSummary(await store.AddAsync("Bob", "", "c")) { RobloxUserId = 3 };
         vm.Accounts.Add(alt);
         vm.Accounts.Add(other);
+        // Multi-instance on, as in a normal session: these rigs open game windows, and with the lock not
+        // held a second window would be its own subject (OneWindowLaunchTests).
+        tray.RaiseStatus(MultiInstanceState.On);
         if (streamer is not null) { alt.AttachIdentityProvider(streamer); other.AttachIdentityProvider(streamer); }
         var rig = new Rig { Vm = vm, Tray = tray, Launcher = launcher, Tracker = tracker, Alt = alt, Other = other, StorePath = path, Probe = probe, Settings = settings };
         vm.SignInCheckDelay = _ => Task.CompletedTask;
@@ -148,7 +152,7 @@ public class SignInResetViewModelTests
         return rig;
     }
 
-    private static void Cleanup(Rig rig)
+    internal static void Cleanup(Rig rig)
     {
         rig.Vm.StopPeriodicRefresh();
         try { if (File.Exists(rig.StorePath)) File.Delete(rig.StorePath); } catch (IOException) { }
