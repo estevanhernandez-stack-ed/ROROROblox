@@ -99,6 +99,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// </summary>
     private readonly HashSet<Guid> _waitingForMainLogged = [];
 
+    /// <summary>Accounts whose "not rejoined: one-window state" line is logged for the current wait.</summary>
+    private readonly HashSet<Guid> _waitingForOneWindowLogged = [];
+
     /// <summary>
     /// Relaunch-pending: accounts whose client auto-rejoin STOPPED but then did not relaunch (the
     /// main left during the exit wait, or the launch returned 0 or threw). The monitor never acts on
@@ -2046,6 +2049,10 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         return true;
     }
 
+    private void LogOneWindowRefusal(Guid accountId, OneWindowReason reason)
+        => _log.LogInformation("Launch for {AccountId} not sent: one-window state ({Reason}); automatic launches are refused.",
+            accountId, reason);
+
     /// <summary>
     /// The one-window rule on this moment's inputs: the tray's state, who holds the singleton name, and how
     /// many Roblox clients have a window (<paramref name="excludePid"/> left out when it is not 0). Every
@@ -2066,7 +2073,11 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             windowed = 0;
         }
 
-        return OneWindowRule.Decide(_multiInstanceState, NameHolderProbe(), windowed, origin);
+        // Before the tray's first status the state is unknown, not Off: plugins start before it is painted,
+        // with the lock possibly held, and an unknown state refuses nothing.
+        return _trayStatusKnown
+            ? OneWindowRule.Decide(_multiInstanceState, NameHolderProbe(), windowed, origin)
+            : new OneWindowVerdict.Go();
     }
 
     /// <summary>
@@ -2119,8 +2130,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         if (oneWindow == OneWindowMode.Refuse
             && CheckOneWindow(LaunchOrigin.Automatic) is OneWindowVerdict.Refuse refused)
         {
-            _log.LogInformation("Launch for {AccountId} not sent: one-window state ({Reason}); automatic launches are refused.",
-                summary.Id, refused.Reason);
+            LogOneWindowRefusal(summary.Id, refused.Reason);
             summary.StatusText = Loc.Get("OneWindow_RowHeld");
             // A relaunch auto-rejoin owed is dropped, not held: nothing refused is retried on its own.
             var refusedId = summary.Id;
@@ -4490,6 +4500,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             // game, closed, turned off, gone). The next wait logs its own line.
             _waitingForMainLogged.RemoveWhere(id =>
                 !actions.Any(a => a is AutoRejoinAction.Rejoin && a.AccountId == id));
+            _waitingForOneWindowLogged.RemoveWhere(id =>
+                !actions.Any(a => a is AutoRejoinAction.Rejoin && a.AccountId == id));
 
             // Each action is handled on its own: a throw from one (a toast, a stop, a launch) is
             // logged and the loop moves on, so a later Rejoin in the same batch still reaches
@@ -4745,6 +4757,24 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
         var reason = action.FailedJoin ? "failed join" : "dropped out";
         var unflaggedTarget = row.JoinViaFriend ? null : target;
+
+        // The one-window state is checked before anything is stopped: a stop that cannot be followed by a
+        // relaunch only closes the person's window. The account's own client does not count, since the stop
+        // takes it. Nothing is stopped or spent, so the next tick decides again from fresh state; the
+        // Refuse-mode launch below still covers a window that opens while the client exits.
+        var ownPid = _processTracker.Attached.TryGetValue(id, out var own) ? own.Pid : 0;
+        if (CheckOneWindow(LaunchOrigin.Automatic, excludePid: ownPid) is OneWindowVerdict.Refuse refused)
+        {
+            if (_waitingForOneWindowLogged.Add(id))
+            {
+                LogOneWindowRefusal(id, refused.Reason);
+            }
+            row.StatusText = Loc.Get("OneWindow_RowHeld");
+            _autoRejoin.NotifyRejoinSkipped(id);
+            return;
+        }
+        _waitingForOneWindowLogged.Remove(id);
+
         ExpectClose(id);
         var ownCloseRequest = _closeRequests.GetValueOrDefault(id);
         _instanceStopper.StopAccount(id);
@@ -5923,6 +5953,17 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         var main = MainAccount;
         if (main is null) return;
         await LaunchAccountAsync(main, OneWindowMode.Ask);
+    }
+
+    /// <summary>
+    /// The launch-main-on-startup setting's launch. Nobody clicked, so it is refused in the one-window state;
+    /// the Start button and the tray's double-click go through <see cref="StartMainCommand"/> and are asked.
+    /// </summary>
+    internal async Task StartMainOnStartupAsync()
+    {
+        var main = MainAccount;
+        if (main is null) return;
+        await LaunchAccountAsync(main, OneWindowMode.Refuse);
     }
 
     private void ShowWebView2NotInstalledModal() => WebView2NotInstalledPrompt();
@@ -7901,6 +7942,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
     private MultiInstanceState _multiInstanceState = MultiInstanceState.Off;
 
+    /// <summary>False until the tray has reported once; until then <see cref="_multiInstanceState"/> is a placeholder.</summary>
+    private bool _trayStatusKnown;
+
     /// <summary>
     /// The multi-instance readout in the main window's footer (F-018).
     /// <para>
@@ -7942,6 +7986,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     private void OnTrayStatusChanged(object? sender, MultiInstanceState state) => _ui.Invoke(() =>
     {
         _multiInstanceState = state;
+        _trayStatusKnown = true;
         OnPropertyChanged(nameof(MultiInstanceSummary));
         OnPropertyChanged(nameof(MultiInstanceTooltip));
         OnPropertyChanged(nameof(MultiInstanceIsHealthy));

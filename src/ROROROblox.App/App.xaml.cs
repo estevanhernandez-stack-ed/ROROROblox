@@ -1109,7 +1109,9 @@ public partial class App : Application
                 else
                 {
                     _log?.LogInformation("Auto-launching main account {AccountId} per LaunchMainOnStartup", main.Id);
-                    Dispatcher.Invoke(() => vm.StartMainCommand.Execute(null));
+                    // Nobody clicked: this entry is refused in the one-window state, where the button asks.
+                    // Run as a command so a throw is reported the way the button's is.
+                    Dispatcher.Invoke(() => new RelayCommand(vm.StartMainOnStartupAsync).Execute(null));
                 }
             }
         }

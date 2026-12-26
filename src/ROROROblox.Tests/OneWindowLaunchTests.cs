@@ -35,9 +35,11 @@ public class OneWindowLaunchTests
             }
         }
 
-        public bool Refused(Guid accountId) => Lines.Any(l => l.Level == LogLevel.Information
+        public int Refusals(Guid accountId) => Lines.Count(l => l.Level == LogLevel.Information
             && l.Message.StartsWith($"Launch for {accountId} not sent: one-window state (", StringComparison.Ordinal)
             && l.Message.EndsWith("); automatic launches are refused.", StringComparison.Ordinal));
+
+        public bool Refused(Guid accountId) => Refusals(accountId) > 0;
     }
 
     /// <summary>The first launch fails outright; later ones start. Leaves auto-rejoin owing a relaunch.</summary>
@@ -55,6 +57,8 @@ public class OneWindowLaunchTests
         public Task<LaunchResult> LaunchAsync(string cookie, string? placeUrl = null, int? fpsCap = null, long? browserTrackerId = null)
             => throw new NotImplementedException();
     }
+
+    private const int AltPid = 4242;
 
     private static RobloxProcessInfo Windowed(int pid) => new(pid, HasWindow: true);
 
@@ -119,7 +123,8 @@ public class OneWindowLaunchTests
             f.Tracker.RaiseExited(new RobloxProcessEventArgs(id, 4242));
             return Task.CompletedTask;
         };
-        f.Tracker.RaiseAttached(new RobloxProcessEventArgs(alt.Id, 4242));
+        f.Tracker.AttachedMap[alt.Id] = new TrackedProcess(AltPid, t0);
+        f.Tracker.RaiseAttached(new RobloxProcessEventArgs(alt.Id, AltPid));
         f.Vm.ApplyPresence(P(alt.Id, true, t0));
         await f.Vm.RunAutoRejoinAsync(t0).WaitAsync(Limit);
         f.Vm.ApplyPresence(P(alt.Id, false, t0.AddMinutes(1)));
@@ -132,7 +137,7 @@ public class OneWindowLaunchTests
     [InlineData(MultiInstanceState.Off, NameHolder.Roblox)]
     [InlineData(MultiInstanceState.Off, NameHolder.None)]
     [InlineData(MultiInstanceState.Error, NameHolder.None)]
-    public async Task AutoRejoin_InTheOneWindowState_StartsNoClient_SaysWhy_AndOwesNothing(MultiInstanceState state, NameHolder holder)
+    public async Task AutoRejoin_InTheOneWindowState_StopsNothing_SaysWhyOnce_AndRejoinsWhenItEnds(MultiInstanceState state, NameHolder holder)
     {
         var launcher = new MainViewModelTests.RecordingSuccessLauncher();
         var f = Build(launcher);
@@ -141,21 +146,163 @@ public class OneWindowLaunchTests
             var t0 = DateTimeOffset.UtcNow;
             var alt = await DroppedAltAsync(f, t0);
             f.Set(state, holder, true);
+            f.Probe.Players.Add(Windowed(AltPid)); // its own window, and another account's
+
+            foreach (var minutes in new[] { 4.0, 4.5, 5, 30 })
+            {
+                await f.Vm.RunAutoRejoinAsync(t0.AddMinutes(minutes)).WaitAsync(Limit);
+            }
+
+            Assert.Empty(f.Stopper.StoppedAccountIds);
+            Assert.Empty(launcher.Launches);
+            Assert.Equal(Loc.Get("OneWindow_RowHeld"), alt.StatusText);
+            Assert.Equal(1, f.Log.Refusals(alt.Id)); // once per wait, not once per tick
+            Assert.True(alt.AutoRejoin);
+
+            // The state ends. No client was stopped, so the standing request is still good: no budget was spent.
+            f.Set(MultiInstanceState.On, NameHolder.None, true);
+            await f.Vm.RunAutoRejoinAsync(t0.AddMinutes(31)).WaitAsync(Limit);
+            Assert.Equal(alt.Id, Assert.Single(f.Stopper.StoppedAccountIds));
+            Assert.Single(launcher.Launches);
+        }
+        finally { f.Cleanup(); }
+    }
+
+    [Fact]
+    public async Task AutoRejoin_WhenTheOnlyGameWindowIsItsOwn_StopsAndRelaunches()
+    {
+        var launcher = new MainViewModelTests.RecordingSuccessLauncher();
+        var f = Build(launcher);
+        try
+        {
+            var t0 = DateTimeOffset.UtcNow;
+            var alt = await DroppedAltAsync(f, t0);
+            f.Set(MultiInstanceState.Off, NameHolder.Roblox);
+            f.Probe.Players.Add(Windowed(AltPid));
+            f.Vm.WaitForClientExitAsync = id =>
+            {
+                f.Probe.Players.Clear(); // the stop took its window with it
+                f.Tracker.RaiseExited(new RobloxProcessEventArgs(id, AltPid));
+                return Task.CompletedTask;
+            };
 
             await f.Vm.RunAutoRejoinAsync(t0.AddMinutes(4)).WaitAsync(Limit);
 
             Assert.Equal(alt.Id, Assert.Single(f.Stopper.StoppedAccountIds));
+            Assert.Single(launcher.Launches);
+            Assert.Equal(0, f.Log.Refusals(alt.Id));
+        }
+        finally { f.Cleanup(); }
+    }
+
+    [Fact]
+    public async Task AutoRejoin_AGameWindowThatOpensWhileTheClientExits_StillRefusesTheRelaunch_AndOwesNothing()
+    {
+        var launcher = new MainViewModelTests.RecordingSuccessLauncher();
+        var f = Build(launcher);
+        try
+        {
+            var t0 = DateTimeOffset.UtcNow;
+            var alt = await DroppedAltAsync(f, t0);
+            f.Set(MultiInstanceState.Off, NameHolder.Roblox);
+            f.Vm.WaitForClientExitAsync = id =>
+            {
+                f.Probe.Players.Add(Windowed(900));
+                f.Tracker.RaiseExited(new RobloxProcessEventArgs(id, AltPid));
+                return Task.CompletedTask;
+            };
+
+            await f.Vm.RunAutoRejoinAsync(t0.AddMinutes(4)).WaitAsync(Limit);
+
+            Assert.Single(f.Stopper.StoppedAccountIds);
             Assert.Empty(launcher.Launches);
             Assert.Equal(Loc.Get("OneWindow_RowHeld"), alt.StatusText);
             Assert.False(alt.IsLaunching);
-            Assert.True(f.Log.Refused(alt.Id));
+            Assert.Equal(1, f.Log.Refusals(alt.Id));
 
-            // The state ends. Nothing refused is retried on its own.
-            f.Set(MultiInstanceState.On, NameHolder.None, true);
-            await f.Vm.RunAutoRejoinAsync(t0.AddMinutes(4.5)).WaitAsync(Limit);
+            // The client was stopped: this one is dropped, not retried.
+            f.Set(MultiInstanceState.On, NameHolder.None);
             await f.Vm.RunAutoRejoinAsync(t0.AddMinutes(30)).WaitAsync(Limit);
             Assert.Empty(launcher.Launches);
-            Assert.True(alt.AutoRejoin); // not paused: the next drop is rejoined as usual
+        }
+        finally { f.Cleanup(); }
+    }
+
+    // ---- The launch at startup, and the button that shares its work --------------------------------
+
+    private static async Task<AccountSummary> MainRowAsync(Fixture f)
+    {
+        var main = new AccountSummary(await f.Store.AddAsync("Main", "", "m")) { RobloxUserId = 1, IsMain = true };
+        f.Vm.Accounts.Add(main);
+        return main;
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]  // the twin: no game window, and the main is launched
+    public async Task TheStartupLaunchOfTheMain_IsRefused_InTheOneWindowState(bool gameWindowOpen)
+    {
+        var launcher = new MainViewModelTests.RecordingSuccessLauncher();
+        var f = Build(launcher);
+        try
+        {
+            var main = await MainRowAsync(f);
+            f.Set(MultiInstanceState.Off, NameHolder.Roblox, gameWindowOpen ? [true] : []);
+
+            await f.Vm.StartMainOnStartupAsync().WaitAsync(Limit);
+
+            Assert.Equal(gameWindowOpen ? 0 : 1, launcher.Launches.Count);
+            Assert.Equal(gameWindowOpen ? 1 : 0, f.Log.Refusals(main.Id));
+            if (gameWindowOpen)
+            {
+                Assert.Equal(Loc.Get("OneWindow_RowHeld"), main.StatusText);
+            }
+        }
+        finally { f.Cleanup(); }
+    }
+
+    [Fact]
+    public async Task TheStartButton_IsAPersonsClick_AndIsNotRefused()
+    {
+        var launcher = new MainViewModelTests.RecordingSuccessLauncher();
+        var f = Build(launcher);
+        try
+        {
+            var main = await MainRowAsync(f);
+            f.Set(MultiInstanceState.Off, NameHolder.Roblox, true);
+
+            f.Vm.StartMainCommand.Execute(null); // fire-and-forget, and the cookie read is real file I/O
+
+            var deadline = DateTime.UtcNow + Limit;
+            while (launcher.Launches.Count == 0 && DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(5);
+            }
+
+            Assert.Single(launcher.Launches);
+            Assert.Equal(0, f.Log.Refusals(main.Id));
+        }
+        finally { f.Cleanup(); }
+    }
+
+    // ---- Before the tray has said anything ---------------------------------------------------------
+
+    [Fact]
+    public void BeforeTheTraysFirstStatus_TheStateIsUnknown_AndNothingIsAskedOrRefused()
+    {
+        var f = Build(new MainViewModelTests.RecordingSuccessLauncher());
+        try
+        {
+            // Plugins start before the tray's first status: the lock can be held while the field still says Off.
+            f.Probe.Players.Add(Windowed(900));
+
+            Assert.IsType<OneWindowVerdict.Go>(f.Vm.CheckOneWindow(LaunchOrigin.Person));
+            Assert.IsType<OneWindowVerdict.Go>(f.Vm.CheckOneWindow(LaunchOrigin.Automatic));
+
+            f.Tray.RaiseStatus(MultiInstanceState.Off);
+
+            Assert.IsType<OneWindowVerdict.Ask>(f.Vm.CheckOneWindow(LaunchOrigin.Person));
+            Assert.IsType<OneWindowVerdict.Refuse>(f.Vm.CheckOneWindow(LaunchOrigin.Automatic));
         }
         finally { f.Cleanup(); }
     }
