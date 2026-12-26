@@ -3185,6 +3185,44 @@ public partial class App : Application
         };
     }
 
+    /// <summary>
+    /// The launch warning's inputs and buttons: who holds the name, the banner's recovery for Close Roblox and
+    /// Retry (which takes the banner down too, as its own buttons do), and the tray toggle's acquire for Turn it
+    /// on. Neither recovery throws: the warning does not catch, and a throw from its click would be unhandled.
+    /// </summary>
+    internal static void WireOneWindowRecovery(MainViewModel vm, IMutexHolder mutex,
+        Func<bool, Task<bool>> recover, Func<bool> turnOn, ILogger? log)
+    {
+        vm.NameHolderProbe = mutex.HeldElsewhereBy;
+        vm.RecoverMultiInstance = async closeRobloxFirst =>
+        {
+            try
+            {
+                if (!await recover(closeRobloxFirst)) return false;
+                vm.SetContested(false);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                log?.LogWarning(ex, "Multi-instance recovery from the launch warning failed (closeRobloxFirst={CloseFirst}).",
+                    closeRobloxFirst);
+                return false;
+            }
+        };
+        vm.TurnMultiInstanceOn = () =>
+        {
+            try
+            {
+                return Task.FromResult(turnOn());
+            }
+            catch (Exception ex)
+            {
+                log?.LogWarning(ex, "Turning Multi-Instance on from the launch warning failed.");
+                return Task.FromResult(false);
+            }
+        };
+    }
+
     private void ToggleMutex(IMutexHolder mutex, ITrayService tray)
     {
         if (mutex.IsHeld)
@@ -3195,10 +3233,18 @@ public partial class App : Application
         }
         else
         {
-            var acquired = mutex.Acquire();
-            tray.UpdateStatus(acquired ? MultiInstanceState.On : MultiInstanceState.Error);
-            TryRaiseMutexBusEvent(acquired ? "On" : "Error");
+            AcquireMultiInstance(mutex, tray);
         }
+    }
+
+    /// <summary>Takes the lock and says so on the tray and the plugin bus. The tray toggle's "on" half, shared
+    /// with the launch warning's Turn it on. Returns whether the lock was taken.</summary>
+    private bool AcquireMultiInstance(IMutexHolder mutex, ITrayService tray)
+    {
+        var acquired = mutex.Acquire();
+        tray.UpdateStatus(acquired ? MultiInstanceState.On : MultiInstanceState.Error);
+        TryRaiseMutexBusEvent(acquired ? "On" : "Error");
+        return acquired;
     }
 
     /// <summary>How long Retry keeps re-attempting the singleton name before giving up.</summary>
@@ -3298,6 +3344,12 @@ public partial class App : Application
             {
                 // Live game windows among the processes — confirm before killing.
                 var confirm = new Modals.StopAllConfirmWindow(players.Count);
+                // Owned by the launch warning when that is what asked: the warning is topmost while the main
+                // window is hidden, and an unowned confirm would open behind it.
+                if (Current.Windows.OfType<Modals.OneWindowLaunchWindow>().FirstOrDefault(w => w.IsVisible) is { } warning)
+                {
+                    confirm.Owner = warning;
+                }
                 if (confirm.ShowDialog() != true) return mutex.IsHeld; // user cancelled
             }
             try { _services.GetRequiredService<IRobloxInstanceStopper>().StopAll(); }
@@ -3392,6 +3444,12 @@ public partial class App : Application
         {
             if (await TryRecoverMultiInstanceAsync(closeRobloxFirst: false)) vm.SetContested(false);
         };
+
+        // The same recovery behind the launch warning's buttons.
+        var mutex = _services.GetRequiredService<IMutexHolder>();
+        var tray = _services.GetRequiredService<ITrayService>();
+        WireOneWindowRecovery(vm, mutex, TryRecoverMultiInstanceAsync,
+            () => AcquireMultiInstance(mutex, tray), _log);
 
         watcher.Start();
     }

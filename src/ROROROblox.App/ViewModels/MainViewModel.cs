@@ -2069,6 +2069,18 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         return true;
     }
 
+    /// <summary>The account is no longer waiting on the one-window state: its row stops saying it was not
+    /// launched. A row that says something newer keeps it.</summary>
+    private void LeaveOneWindowWait(Guid accountId)
+    {
+        if (_waitingForOneWindowLogged.Remove(accountId)
+            && Accounts.FirstOrDefault(a => a.Id == accountId) is { } row
+            && row.StatusText == Loc.Get("OneWindow_RowHeld"))
+        {
+            row.StatusText = string.Empty;
+        }
+    }
+
     private void LogOneWindowRefusal(Guid accountId, OneWindowReason reason)
         => _log.LogInformation("Launch for {AccountId} not sent: one-window state ({Reason}); automatic launches are refused.",
             accountId, reason);
@@ -4527,8 +4539,12 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             // game, closed, turned off, gone). The next wait logs its own line.
             _waitingForMainLogged.RemoveWhere(id =>
                 !actions.Any(a => a is AutoRejoinAction.Rejoin && a.AccountId == id));
-            _waitingForOneWindowLogged.RemoveWhere(id =>
-                !actions.Any(a => a is AutoRejoinAction.Rejoin && a.AccountId == id));
+            foreach (var id in _waitingForOneWindowLogged
+                .Where(id => !actions.Any(a => a is AutoRejoinAction.Rejoin && a.AccountId == id))
+                .ToList())
+            {
+                LeaveOneWindowWait(id);
+            }
 
             // Each action is handled on its own: a throw from one (a toast, a stop, a launch) is
             // logged and the loop moves on, so a later Rejoin in the same batch still reaches
@@ -4800,7 +4816,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             _autoRejoin.NotifyRejoinSkipped(id);
             return;
         }
-        _waitingForOneWindowLogged.Remove(id);
+        LeaveOneWindowWait(id);
 
         ExpectClose(id);
         var ownCloseRequest = _closeRequests.GetValueOrDefault(id);

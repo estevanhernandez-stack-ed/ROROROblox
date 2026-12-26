@@ -72,12 +72,14 @@ public class OneWindowEntryFenceTests
         return problems;
     }
 
-    private static string ViewModelSource()
+    private static string ViewModelSource() => Source("ViewModels", "MainViewModel.cs");
+
+    private static string Source(params string[] path)
     {
         var dir = AppContext.BaseDirectory;
         while (dir is not null && !Directory.GetFiles(dir, "ROROROblox.slnx").Any()) dir = Path.GetDirectoryName(dir);
         Assert.False(dir is null, "Could not locate ROROROblox.slnx.");
-        return File.ReadAllText(Path.Combine(dir!, "src", "ROROROblox.App", "ViewModels", "MainViewModel.cs"));
+        return File.ReadAllText(Path.Combine([dir!, "src", "ROROROblox.App", .. path]));
     }
 
     [Fact]
@@ -99,6 +101,35 @@ public class OneWindowEntryFenceTests
     {
         var source = ViewModelSource();
         Assert.Contains("Task<int> LaunchAccountAsync(AccountSummary? summary, OneWindowMode oneWindow,", source, StringComparison.Ordinal);
+    }
+
+    // ---- The launch at startup is not the button ---------------------------------------------------
+
+    private static readonly Regex ButtonsCommandRun = new(@"\bStartMainCommand\s*\.\s*Execute\s*\(");
+
+    /// <summary>The source between two markers, comments left out. Both markers must be there.</summary>
+    private static string Between(string source, string from, string to)
+    {
+        var start = source.IndexOf(from, StringComparison.Ordinal);
+        Assert.True(start >= 0, $"marker not found: {from}");
+        var end = source.IndexOf(to, start, StringComparison.Ordinal);
+        Assert.True(end > start, $"marker not found after {from}: {to}");
+        return Comment.Replace(source[start..end], string.Empty);
+    }
+
+    /// <summary>Nobody clicked at startup, so that launch is refused where the button asks. Running the button's
+    /// command there would put the warning up, or launch into an open window, with no person behind it.</summary>
+    [Fact]
+    public void TheStartupLaunchOfTheMain_TakesTheStartupEntry_NotTheButtons()
+    {
+        var app = Source("App.xaml.cs");
+
+        var startup = Between(app, "GetLaunchMainOnStartupAsync()", "Auto-launch main threw");
+
+        Assert.Contains("vm.StartMainOnStartupAsync", startup, StringComparison.Ordinal);
+        Assert.DoesNotMatch(ButtonsCommandRun, startup);
+        // Positive control: the detector finds the command run where the app does run it (the tray's click).
+        Assert.Matches(ButtonsCommandRun, Comment.Replace(app, string.Empty));
     }
 
     [Fact]

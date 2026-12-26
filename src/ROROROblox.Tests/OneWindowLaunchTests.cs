@@ -1,10 +1,16 @@
 using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Threading;
 using Microsoft.Extensions.Logging;
 using ROROROblox.App.Localization;
+using ROROROblox.App.Modals;
 using ROROROblox.App.Notices;
 using ROROROblox.App.ViewModels;
 using ROROROblox.Core;
 using ROROROblox.Core.Diagnostics;
+using ROROROblox.Tests.Rendering;
 
 namespace ROROROblox.Tests;
 
@@ -561,6 +567,219 @@ public class OneWindowLaunchTests
 
             Assert.Equal(gameWindowOpen ? 0 : 1, launcher.Launches.Count);
             Assert.Equal(gameWindowOpen, f.Log.Refused(alt.Id));
+        }
+        finally { f.Cleanup(); }
+    }
+
+    // ---- The warning's buttons, wired as the app wires them (item 7) -------------------------------
+
+    private sealed class NamedMutex : IMutexHolder
+    {
+        public NameHolder Holder;
+        public bool IsHeld => false;
+        public string MutexName => "test";
+        public event EventHandler? MutexLost { add { } remove { } }
+        public bool Acquire() => false;
+        public void Release() { }
+        public bool IsHeldElsewhere() => Holder != NameHolder.None;
+        public NameHolder HeldElsewhereBy() => Holder;
+        public MutexAcquireOutcome TryAcquire() => MutexAcquireOutcome.HeldByRoblox;
+        public Task<MutexAcquireOutcome> TryAcquireWithRetryAsync(TimeSpan timeout, TimeSpan interval, CancellationToken cancellationToken = default)
+            => Task.FromResult(MutexAcquireOutcome.HeldByRoblox);
+        public void Dispose() { }
+    }
+
+    /// <summary>What the lock-taking work does when a button calls it.</summary>
+    public enum Lock { Taken, StillHeld, Throws }
+
+    /// <summary>
+    /// The real warning window over the recoveries the view model builds and the app wires, with the two pieces
+    /// of work that touch the singleton faked. The button is pressed for real; a failure must leave the window up.
+    /// </summary>
+    [WindowRenderTheory]
+    [InlineData("CloseRobloxButton", Lock.Taken)]
+    [InlineData("CloseRobloxButton", Lock.StillHeld)]
+    [InlineData("CloseRobloxButton", Lock.Throws)]
+    [InlineData("RetryButton", Lock.Taken)]
+    [InlineData("RetryButton", Lock.StillHeld)]
+    [InlineData("RetryButton", Lock.Throws)]
+    [InlineData("TurnOnButton", Lock.Taken)]
+    [InlineData("TurnOnButton", Lock.StillHeld)]
+    [InlineData("TurnOnButton", Lock.Throws)]
+    public async Task APressedButton_TakesTheLockBack_AndTheSameClickLaunches(string button, Lock result)
+    {
+        var launcher = new MainViewModelTests.RecordingSuccessLauncher();
+        var f = Build(launcher);
+        try
+        {
+            var alt = await AltRowAsync(f);
+            var turnedOff = button == "TurnOnButton";
+            var mutex = new NamedMutex();
+            var recoveries = new List<bool>();
+            var turnOns = 0;
+            bool Work()
+            {
+                if (result == Lock.Throws) throw new InvalidOperationException("boom");
+                if (result == Lock.StillHeld) return false;
+                f.Tray.RaiseStatus(MultiInstanceState.On);
+                return true;
+            }
+
+            App.App.WireOneWindowRecovery(f.Vm, mutex,
+                closeRobloxFirst => { recoveries.Add(closeRobloxFirst); return Task.FromResult(Work()); },
+                () => { turnOns++; return Work(); },
+                log: null);
+            mutex.Holder = turnedOff ? NameHolder.None : NameHolder.Roblox;
+            f.Tray.RaiseStatus(MultiInstanceState.Off);
+            f.Probe.Players.Add(Windowed(900));
+            f.Vm.SetContested(true);
+
+            var stayedOpen = false;
+            string? statusLine = null;
+            f.Vm.OneWindowPrompt = (ask, recovery) => ShowAndPress(ask, recovery, button, w =>
+            {
+                stayedOpen = w.IsVisible;
+                statusLine = w.IsVisible ? ((TextBlock)w.FindName("StatusLine")).Text : null;
+            });
+
+            f.Vm.LaunchAccountCommand.Execute(alt);
+            if (result == Lock.Taken)
+            {
+                await UntilAsync(() => launcher.Launches.Count == 1);
+            }
+
+            Assert.Equal(result == Lock.Taken ? 1 : 0, launcher.Launches.Count);
+            Assert.Equal(result != Lock.Taken, stayedOpen);
+            Assert.Equal(result == Lock.Taken ? null : Loc.Get(turnedOff ? "OneWindow_TurnOnFailed" : "OneWindow_StillHeld"), statusLine);
+            Assert.Equal(turnedOff ? [] : [button == "CloseRobloxButton"], recoveries);
+            Assert.Equal(turnedOff ? 1 : 0, turnOns);
+            // The banner comes down with a recovery, as it does from the banner's own buttons.
+            if (!turnedOff)
+            {
+                Assert.Equal(result == Lock.Taken, f.Vm.ContestedBannerText.Length == 0);
+            }
+        }
+        finally { f.Cleanup(); }
+    }
+
+    private static OneWindowOutcome ShowAndPress(OneWindowAsk ask, OneWindowRecovery recovery, string button,
+        Action<OneWindowLaunchWindow> after) =>
+        WindowRenderHost.Run(() =>
+        {
+            var w = new OneWindowLaunchWindow(ask, recovery)
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -10000,
+                Top = -10000,
+                ShowActivated = false,
+            };
+            Exception? failure = null;
+            w.ContentRendered += (_, _) => _ = w.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+            {
+                try
+                {
+                    var pressed = (Button)w.FindName(button);
+                    Assert.True(pressed.IsVisible && pressed.IsEnabled, $"{button} is not clickable");
+                    pressed.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                    WindowRenderHost.DrainQueue();
+                    after(w);
+                }
+                catch (Exception ex) { failure = ex; }
+                finally { if (w.IsVisible) w.Close(); }
+            }));
+            w.ShowDialog();
+            if (failure is not null)
+            {
+                throw new InvalidOperationException(failure.Message, failure);
+            }
+
+            return w.Outcome;
+        }, "one-window warning, wired");
+
+    [Theory]
+    [InlineData(NameHolder.Roblox)]
+    [InlineData(NameHolder.CompatibleTool)]
+    public void TheWiredProbe_AsksTheSingletonWhoHoldsTheName(NameHolder holder)
+    {
+        var f = Build(new MainViewModelTests.RecordingSuccessLauncher());
+        try
+        {
+            var mutex = new NamedMutex();
+            App.App.WireOneWindowRecovery(f.Vm, mutex, _ => Task.FromResult(false), () => false, log: null);
+            mutex.Holder = holder; // read when asked, not when wired
+
+            Assert.Equal(holder, f.Vm.NameHolderProbe());
+        }
+        finally { f.Cleanup(); }
+    }
+
+    // ---- The row text of a wait that is over -------------------------------------------------------
+
+    public enum WaitEnd { BackInGame, TurnedOff, StateEnds }
+
+    [Theory]
+    [InlineData(WaitEnd.BackInGame)]
+    [InlineData(WaitEnd.TurnedOff)]
+    [InlineData(WaitEnd.StateEnds)]
+    public async Task AWaitThatIsOver_TakesItsRowTextWithIt(WaitEnd end)
+    {
+        var launcher = new MainViewModelTests.RecordingSuccessLauncher();
+        var f = Build(launcher);
+        try
+        {
+            var t0 = DateTimeOffset.UtcNow;
+            var alt = await DroppedAltAsync(f, t0);
+            f.Set(MultiInstanceState.Off, NameHolder.Roblox, true);
+            await f.Vm.RunAutoRejoinAsync(t0.AddMinutes(4)).WaitAsync(Limit);
+            Assert.Equal(Loc.Get("OneWindow_RowHeld"), alt.StatusText);
+
+            var textAtStop = "not stopped";
+            var exit = f.Vm.WaitForClientExitAsync;
+            f.Vm.WaitForClientExitAsync = id =>
+            {
+                textAtStop = alt.StatusText;
+                return exit(id);
+            };
+            switch (end)
+            {
+                case WaitEnd.BackInGame:
+                    f.Vm.ApplyPresence(P(alt.Id, true, t0.AddMinutes(4.2)));
+                    break;
+                case WaitEnd.TurnedOff:
+                    alt.AutoRejoin = false;
+                    break;
+                default:
+                    f.Set(MultiInstanceState.On, NameHolder.None, true);
+                    break;
+            }
+
+            await f.Vm.RunAutoRejoinAsync(t0.AddMinutes(4.5)).WaitAsync(Limit);
+
+            Assert.NotEqual(Loc.Get("OneWindow_RowHeld"), alt.StatusText);
+            if (end == WaitEnd.StateEnds)
+            {
+                Assert.Equal(string.Empty, textAtStop); // gone before the stop, not only once the launch writes over it
+            }
+        }
+        finally { f.Cleanup(); }
+    }
+
+    [Fact]
+    public async Task AWaitThatIsOver_LeavesAnyOtherRowTextAlone()
+    {
+        var f = Build(new MainViewModelTests.RecordingSuccessLauncher());
+        try
+        {
+            var t0 = DateTimeOffset.UtcNow;
+            var alt = await DroppedAltAsync(f, t0);
+            f.Set(MultiInstanceState.Off, NameHolder.Roblox, true);
+            await f.Vm.RunAutoRejoinAsync(t0.AddMinutes(4)).WaitAsync(Limit);
+            alt.StatusText = "something newer";
+
+            f.Vm.ApplyPresence(P(alt.Id, true, t0.AddMinutes(4.2)));
+            await f.Vm.RunAutoRejoinAsync(t0.AddMinutes(4.5)).WaitAsync(Limit);
+
+            Assert.Equal("something newer", alt.StatusText);
         }
         finally { f.Cleanup(); }
     }
