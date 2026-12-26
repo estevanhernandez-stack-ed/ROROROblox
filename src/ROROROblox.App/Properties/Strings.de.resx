@@ -805,7 +805,7 @@
     <value>Roblox läuft bereits</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_RororoNeedsTheMultiInstance" xml:space="preserve">
-    <value>RoRoRo braucht die Multi-Instance-Sperre, aber Roblox hält sie — es läuft womöglich ganz ohne Fenster, versteckt in deinem Infobereich.</value>
+    <value>RoRoRo braucht die Multi-Instance-Sperre, aber Roblox hält sie. Es ist womöglich in einem Spiel offen oder läuft versteckt in deinem Infobereich.</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_StartAnyway" xml:space="preserve">
     <value>Trotzdem starten</value>
@@ -1762,7 +1762,7 @@
     <value> und </value>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>Roblox hat die Multi-Instance-Sperre — es läuft wahrscheinlich in deinem System-Tray. Bis die Sperre zurück ist, kann nur ein Konto in einem Spiel sein.</value>
+    <value>Roblox hat die Multi-Instance-Sperre. Es ist womöglich in einem Spiel offen oder versteckt in deinem System-Tray. Bis die Sperre zurück ist, kann nur ein Konto in einem Spiel sein.</value>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
     <value>Immer noch gesperrt — Roblox läuft noch.</value>
@@ -4066,7 +4066,7 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
     <value>Gerade kann nur ein Roblox-Fenster geöffnet werden.</value>
   </data>
   <data name="OneWindow_Reason_RobloxHoldsLock" xml:space="preserve">
-    <value>Roblox hält die Multi-Instance-Sperre. Es läuft womöglich versteckt in deinem System-Tray.</value>
+    <value>Roblox hält die Multi-Instance-Sperre. Es ist womöglich in einem Spiel offen oder läuft versteckt in deinem System-Tray.</value>
   </data>
   <data name="OneWindow_Reason_TurnedOff" xml:space="preserve">
     <value>Du hast Multi-Instance ausgeschaltet.</value>

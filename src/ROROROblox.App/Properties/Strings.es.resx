@@ -805,7 +805,7 @@
     <value>Roblox ya se está ejecutando</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_RororoNeedsTheMultiInstance" xml:space="preserve">
-    <value>RoRoRo necesita el bloqueo de multi-instancia, pero Roblox lo está reteniendo — puede que se esté ejecutando sin ninguna ventana, oculto en la bandeja del sistema.</value>
+    <value>RoRoRo necesita el bloqueo de multi-instancia, pero Roblox lo está reteniendo. Puede que esté abierto en un juego o ejecutándose oculto en la bandeja del sistema.</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_StartAnyway" xml:space="preserve">
     <value>Iniciar de todos modos</value>
@@ -1762,7 +1762,7 @@
     <value> y </value>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>Roblox tiene el bloqueo de multi-instance: probablemente esté en ejecución en la bandeja del sistema. Hasta que vuelva el bloqueo, solo una cuenta puede estar en un juego.</value>
+    <value>Roblox tiene el bloqueo de multi-instance. Puede que esté abierto en un juego u oculto en la bandeja del sistema. Hasta que vuelva el bloqueo, solo una cuenta puede estar en un juego.</value>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
     <value>Sigue bloqueado: Roblox aún está en ejecución.</value>
@@ -4066,7 +4066,7 @@ Las alertas llegarán a ese servidor, y también a tu teléfono, siempre que ten
     <value>Ahora mismo solo se puede abrir una ventana de Roblox.</value>
   </data>
   <data name="OneWindow_Reason_RobloxHoldsLock" xml:space="preserve">
-    <value>Roblox tiene el bloqueo de multi-instance. Puede que se esté ejecutando oculto en la bandeja del sistema.</value>
+    <value>Roblox tiene el bloqueo de multi-instance. Puede que esté abierto en un juego o ejecutándose oculto en la bandeja del sistema.</value>
   </data>
   <data name="OneWindow_Reason_TurnedOff" xml:space="preserve">
     <value>Desactivaste Multi-Instance.</value>

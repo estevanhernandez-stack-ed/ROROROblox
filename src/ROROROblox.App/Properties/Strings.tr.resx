@@ -805,7 +805,7 @@
     <value>Roblox zaten çalışıyor</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_RororoNeedsTheMultiInstance" xml:space="preserve">
-    <value>RoRoRo'nun Multi-Instance kilidine ihtiyacı var ama Roblox onu tutuyor. Hiç penceresi olmadan, sistem tepsisinde gizli çalışıyor olabilir.</value>
+    <value>RoRoRo'nun Multi-Instance kilidine ihtiyacı var ama Roblox onu tutuyor. Bir oyunda açık olabilir ya da sistem tepsisinde gizli çalışıyor olabilir.</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_StartAnyway" xml:space="preserve">
     <value>Yine de başlat</value>
@@ -1762,7 +1762,7 @@
     <value> ve </value>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>Multi-Instance kilidi Roblox'ta — büyük ihtimalle sistem tepsisinde çalışıyor. Kilit geri gelene kadar yalnızca bir hesap oyunda olabilir.</value>
+    <value>Multi-Instance kilidi Roblox'ta. Bir oyunda açık ya da sistem tepsisinde gizli olabilir. Kilit geri gelene kadar yalnızca bir hesap oyunda olabilir.</value>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
     <value>Hâlâ kilitli — Roblox hâlâ çalışıyor.</value>
@@ -4066,7 +4066,7 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
     <value>Şu anda yalnızca bir Roblox penceresi açılabilir.</value>
   </data>
   <data name="OneWindow_Reason_RobloxHoldsLock" xml:space="preserve">
-    <value>Multi-Instance kilidi Roblox'ta. Sistem tepsisinde gizli çalışıyor olabilir.</value>
+    <value>Multi-Instance kilidi Roblox'ta. Bir oyunda açık olabilir ya da sistem tepsisinde gizli çalışıyor olabilir.</value>
   </data>
   <data name="OneWindow_Reason_TurnedOff" xml:space="preserve">
     <value>Multi-Instance'ı kapattın.</value>

@@ -805,7 +805,7 @@
     <value>Roblox уже запущен</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_RororoNeedsTheMultiInstance" xml:space="preserve">
-    <value>RoRoRo нужна блокировка multi-instance, но её держит Roblox — возможно, он работает вообще без окна, скрытый в области уведомлений.</value>
+    <value>RoRoRo нужна блокировка multi-instance, но её держит Roblox. Возможно, он открыт в игре или работает скрытно в области уведомлений.</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_StartAnyway" xml:space="preserve">
     <value>Всё равно запустить</value>
@@ -1762,7 +1762,7 @@
     <value> и </value>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>Блокировка multi-instance у Roblox — вероятно, он работает в системном трее. Пока блокировка не вернётся, в игре может быть только один аккаунт.</value>
+    <value>Блокировка multi-instance у Roblox. Возможно, он открыт в игре или скрыт в системном трее. Пока блокировка не вернётся, в игре может быть только один аккаунт.</value>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
     <value>Всё ещё заблокировано — Roblox всё ещё работает.</value>
@@ -4066,7 +4066,7 @@ RoRoRo спрашивает про обводку кнопок только дл
     <value>Сейчас может открыться только одно окно Roblox.</value>
   </data>
   <data name="OneWindow_Reason_RobloxHoldsLock" xml:space="preserve">
-    <value>Roblox держит блокировку multi-instance. Возможно, он работает скрытно в системном трее.</value>
+    <value>Roblox держит блокировку multi-instance. Возможно, он открыт в игре или работает скрытно в системном трее.</value>
   </data>
   <data name="OneWindow_Reason_TurnedOff" xml:space="preserve">
     <value>Вы выключили Multi-Instance.</value>

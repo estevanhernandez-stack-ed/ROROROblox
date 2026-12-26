@@ -805,7 +805,7 @@
     <value>Roblox est déjà en cours d'exécution</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_RororoNeedsTheMultiInstance" xml:space="preserve">
-    <value>RoRoRo a besoin du verrou multi-instance, mais Roblox le détient — il est peut-être en cours d'exécution sans aucune fenêtre, caché dans votre barre d'état système.</value>
+    <value>RoRoRo a besoin du verrou multi-instance, mais Roblox le détient. Il est peut-être ouvert dans un jeu ou en cours d'exécution, caché dans votre barre d'état système.</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_StartAnyway" xml:space="preserve">
     <value>Démarrer quand même</value>
@@ -1762,7 +1762,7 @@
     <value> et </value>
   </data>
   <data name="Shell_MultiInstance_ContestedBanner" xml:space="preserve">
-    <value>Roblox détient le verrou multi-instance — il est probablement en cours d'exécution dans votre barre d'état système. Tant que le verrou n'est pas revenu, un seul compte peut être dans un jeu.</value>
+    <value>Roblox détient le verrou multi-instance. Il est peut-être ouvert dans un jeu ou caché dans votre barre d'état système. Tant que le verrou n'est pas revenu, un seul compte peut être dans un jeu.</value>
   </data>
   <data name="Shell_MultiInstance_StillLocked" xml:space="preserve">
     <value>Toujours verrouillé — Roblox est encore en cours d'exécution.</value>
@@ -4066,7 +4066,7 @@ Les alertes arriveront sur ce serveur — sur votre téléphone aussi, tant que 
     <value>Une seule fenêtre Roblox peut s'ouvrir pour le moment.</value>
   </data>
   <data name="OneWindow_Reason_RobloxHoldsLock" xml:space="preserve">
-    <value>Roblox détient le verrou multi-instance. Il est peut-être en cours d'exécution, caché dans votre barre d'état système.</value>
+    <value>Roblox détient le verrou multi-instance. Il est peut-être ouvert dans un jeu ou en cours d'exécution, caché dans votre barre d'état système.</value>
   </data>
   <data name="OneWindow_Reason_TurnedOff" xml:space="preserve">
     <value>Vous avez désactivé Multi-Instance.</value>
