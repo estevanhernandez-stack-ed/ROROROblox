@@ -15,7 +15,7 @@ public class OneWindowEntryFenceTests
     {
         ["DispatchBatchAsync"] = "LaunchAllCoreAsync and SquadLaunchAsync ask once, through AskBeforeBatch",
         ["ReleaseBatchAsync"] = "only reached from those two batches, after the ask",
-        ["LaunchForRecycleAsync"] = "Recycle checks before it stops the client",
+        ["LaunchForRecycleAsync"] = "only Recycle reaches it, and RecycleAccountAsync checks and asks before it stops the client",
     };
 
     private const int CallFloor = 15;

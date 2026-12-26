@@ -2112,6 +2112,19 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             : new OneWindowVerdict.Go();
     }
 
+    /// <summary>The one-window question for one account: a person's launch, and a Recycle before its stop.</summary>
+    private OneWindowOutcome AskForOneAccount(AccountSummary summary, OneWindowReason reason)
+    {
+        var answer = OneWindowPrompt(new OneWindowAsk(reason, [summary.RenderName], 1), OneWindowRecoveries());
+        _log.LogInformation("One-window warning for {AccountId} ({Reason}): {Answer}", summary.Id, reason, answer);
+        return answer;
+    }
+
+    /// <summary>The pid of this account's own client, 0 when none is tracked. A path that stops it before it
+    /// relaunches leaves it out of the one-window count.</summary>
+    private int OwnClientPid(Guid accountId)
+        => _processTracker.Attached.TryGetValue(accountId, out var own) ? own.Pid : 0;
+
     /// <summary>
     /// Returns the launcher pid (<c>RobloxPlayerLauncher.exe</c>, from <see cref="LaunchResult.Started"/>)
     /// on success, 0 otherwise. Fire-and-forget from every OTHER caller's POV — the real player
@@ -2174,9 +2187,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         // A person's launch is told first. Recovered and Launch anyway go on; Cancel starts nothing.
         if (oneWindow == OneWindowMode.Ask && CheckOneWindow(LaunchOrigin.Person) is OneWindowVerdict.Ask asked)
         {
-            var answer = OneWindowPrompt(new OneWindowAsk(asked.Reason, [summary.RenderName], 1), OneWindowRecoveries());
-            _log.LogInformation("One-window warning for {AccountId} ({Reason}): {Answer}", summary.Id, asked.Reason, answer);
-            if (answer == OneWindowOutcome.Cancel)
+            if (AskForOneAccount(summary, asked.Reason) == OneWindowOutcome.Cancel)
             {
                 summary.StatusText = string.Empty;
                 return 0;
@@ -2611,7 +2622,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         // AccountsSnapshot: safe off the UI thread too, matching every other id->summary lookup
         // in this file's plugin-adjacent seams (MainViewModelLaunchInvokerAdapter et al.).
         var summary = AccountsSnapshot.FirstOrDefault(a => a.Id == accountId);
-        // item 9: RecycleAccountAsync checks before it stops anything; the relaunch does not ask again.
+        // Checked: RecycleAccountAsync asked before it stopped anything, so the relaunch does not ask again.
         return summary is null ? Task.FromResult(0) : LaunchAccountAsync(summary, OneWindowMode.Checked, overrideTarget: target);
     }
 
@@ -2638,6 +2649,15 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     internal async Task<bool> RecycleAccountAsync(AccountSummary? summary)
     {
         if (summary is null) return false;
+
+        // The one-window question comes before anything is stopped or changed: a stop that cannot be followed by
+        // a relaunch only closes the person's window. The account's own client does not count, since the stop
+        // takes it. Cancel leaves everything running.
+        if (CheckOneWindow(LaunchOrigin.Person, excludePid: OwnClientPid(summary.Id)) is OneWindowVerdict.Ask asked
+            && AskForOneAccount(summary, asked.Reason) == OneWindowOutcome.Cancel)
+        {
+            return false;
+        }
 
         var resolved = summary.LastLaunchTarget ?? ResolveLaunchTarget(summary.SelectedGame, overrideTarget: null);
 
@@ -2886,7 +2906,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             {
                 return;
             }
-            (targets, var cutBanner) = batch;
+            (targets, var cut) = batch;
 
             // F-082, the preventive half. Batch launch is where oversubscription actually happens —
             // ten accounts want about 26.5 GB at the measured footprint, and a 16 GB machine has
@@ -2896,7 +2916,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             // same dialog would interrupt one-at-a-time play on a machine already near its limit.
             // That is nagging, and a nagged warning gets ignored by the time it finally matters.
             if (askHeadroom
-                && cutBanner is null // one account is the single-launch case, which is never asked
+                && cut is null // one account is the single-launch case, which is never asked
                 && targets.Count > 0
                 && !Modals.LaunchHeadroomWindow.ShouldProceed(
                     _memoryWatchdog.GetSnapshot(), _memoryWatchdog.ReserveBytes, targets.Count,
@@ -2946,7 +2966,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                         ? DispatchBatchAsync(cleared, overrideTarget: null, launchingBanner)
                         : ReleaseBatchAsync(cleared, overrideTarget: null, launchingBanner, startIndex: 0));
             }
-            StatusBanner = leftStoppedBanner ?? cutBanner ?? result.PartialBanner(targets.Count, Loc.Get("Shell_Launch_VerbMultiple"), plan.FollowMarkedCount, suppressFollowClause: !HasMultipleAccounts);
+            StatusBanner = leftStoppedBanner ?? cut?.BannerIfLaunched() ?? result.PartialBanner(targets.Count, Loc.Get("Shell_Launch_VerbMultiple"), plan.FollowMarkedCount, suppressFollowClause: !HasMultipleAccounts);
         }
         finally
         {
@@ -2957,9 +2977,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>
     /// The one-window question for a whole batch, asked once after its rows are chosen and before the first
     /// launch; the launches then pass <see cref="OneWindowMode.Checked"/>. Returns the rows to launch and, when
-    /// Launch anyway cut the batch to its first account, the banner that says so. Null on Cancel.
+    /// Launch anyway cut the batch to its first account, what to say afterwards. Null on Cancel.
     /// </summary>
-    private (List<AccountSummary> Targets, string? CutBanner)? AskBeforeBatch(List<AccountSummary> targets)
+    private (List<AccountSummary> Targets, CutBatch? Cut)? AskBeforeBatch(List<AccountSummary> targets)
     {
         if (targets.Count == 0 || CheckOneWindow(LaunchOrigin.Person) is not OneWindowVerdict.Ask asked)
         {
@@ -2983,7 +3003,14 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         // launched: a join-via-friend row waits for somebody else, so a direct row goes ahead of it.
         var direct = SquadLaunchPlan.Build(targets).Direct;
         var first = direct.Count > 0 ? direct[0] : targets[0];
-        return ([first], Loc.Format("OneWindow_BatchCut", first.RenderName, targets.Count - 1));
+        return ([first], new CutBatch(first, first.LastLaunchedAt, Loc.Format("OneWindow_BatchCut", first.RenderName, targets.Count - 1)));
+    }
+
+    /// <summary>A batch Launch anyway cut to one account. The banner says it was launched, so it is used only
+    /// once that row's last-launched stamp has moved; a failed launch keeps what the batch shows anyway.</summary>
+    private sealed record CutBatch(AccountSummary Kept, DateTimeOffset? LastLaunchedBefore, string Banner)
+    {
+        public string? BannerIfLaunched() => Kept.LastLaunchedAt != LastLaunchedBefore ? Banner : null;
     }
 
     /// <summary>
@@ -3449,7 +3476,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             {
                 return;
             }
-            (targets, var cutBanner) = batch;
+            (targets, var cut) = batch;
             var careful = await _settings.GetCarefulSquadLaunchAsync();
             var plan = SquadLaunchPlan.Build(targets);
             _log.LogInformation(
@@ -3521,7 +3548,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                             waitForLanding: careful));
             }
 
-            StatusBanner = leftStoppedBanner ?? cutBanner ?? result.PartialBanner(targets.Count, Loc.Get("Shell_Launch_VerbSquad"), plan.FollowMarkedCount, suppressFollowClause: !HasMultipleAccounts);
+            StatusBanner = leftStoppedBanner ?? cut?.BannerIfLaunched() ?? result.PartialBanner(targets.Count, Loc.Get("Shell_Launch_VerbSquad"), plan.FollowMarkedCount, suppressFollowClause: !HasMultipleAccounts);
 
             // Everyone was aimed at one specific server — check with presence who actually made it.
             // Fire-and-forget: the verdict is up to four minutes out (ServerLandingGate.MaxWait,
@@ -4849,8 +4876,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         // relaunch only closes the person's window. The account's own client does not count, since the stop
         // takes it. Nothing is stopped or spent, so the next tick decides again from fresh state; the
         // Refuse-mode launch below still covers a window that opens while the client exits.
-        var ownPid = _processTracker.Attached.TryGetValue(id, out var own) ? own.Pid : 0;
-        if (CheckOneWindow(LaunchOrigin.Automatic, excludePid: ownPid) is OneWindowVerdict.Refuse refused)
+        if (CheckOneWindow(LaunchOrigin.Automatic, excludePid: OwnClientPid(id)) is OneWindowVerdict.Refuse refused)
         {
             if (_waitingForOneWindowLogged.Add(id))
             {

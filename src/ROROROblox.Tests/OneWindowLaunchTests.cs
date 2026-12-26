@@ -110,6 +110,7 @@ public class OneWindowLaunchTests
         var stopper = new MainViewModelTests.FakeRobloxInstanceStopper();
         var log = new LogSink();
         var (vm, store, tracker, path) = MainViewModelTests.Build(launcher, instanceStopper: stopper, tray: tray,
+            memoryWatchdog: new MainViewModelTests.SpyMemoryWatchdog(),
             uiDispatcher: new InlineUi(), runningProbe: probe, log: log);
         return new Fixture { Vm = vm, Tray = tray, Probe = probe, Tracker = tracker, Stopper = stopper, Store = store, Log = log, Path = path };
     }
@@ -751,6 +752,103 @@ public class OneWindowLaunchTests
 
             Assert.Equal(["Direct"], launcher.Accounts);
             Assert.Equal(Loc.Format("OneWindow_BatchCut", rows[2].RenderName, 1), f.Vm.StatusBanner);
+        }
+        finally { f.Cleanup(); }
+    }
+
+    /// <summary>The one account a cut batch keeps fails to start: the banner must not say it was launched.</summary>
+    [Theory]
+    [InlineData(BatchPath.LaunchAll)]
+    [InlineData(BatchPath.SquadLaunch)]
+    public async Task ABatchLaunchedAnyway_WhoseOneLaunchFails_DoesNotSayItLaunched(BatchPath path)
+    {
+        var launcher = new FailsOnceLauncher();
+        var f = Build(launcher);
+        try
+        {
+            var rows = await RowsAsync(f, "One", "Two");
+            rows[0].StampLaunched(DateTimeOffset.UtcNow.AddDays(-1)); // launched before: that is not this launch
+            f.Set(MultiInstanceState.Off, NameHolder.Roblox, true);
+            f.Vm.OneWindowPrompt = (_, _) => OneWindowOutcome.LaunchAnyway;
+
+            await BatchAsync(f, path);
+
+            Assert.Equal(1, launcher.Calls);
+            Assert.NotEqual(Loc.Format("OneWindow_BatchCut", rows[0].RenderName, 1), f.Vm.StatusBanner);
+            Assert.NotEmpty(rows[0].StatusText); // the failure is what the person is shown
+        }
+        finally { f.Cleanup(); }
+    }
+
+    // ---- Recycle checks before it stops anything (item 9) -------------------------------------------
+
+    /// <summary>A running alt: its client is tracked and has a window.</summary>
+    private static async Task<AccountSummary> RunningAltAsync(Fixture f, params bool[] otherClientsHaveWindows)
+    {
+        var alt = await AltRowAsync(f);
+        f.Tracker.AttachedMap[alt.Id] = new TrackedProcess(AltPid, DateTimeOffset.UtcNow);
+        f.Set(MultiInstanceState.Off, NameHolder.Roblox, otherClientsHaveWindows);
+        f.Probe.Players.Add(Windowed(AltPid));
+        return alt;
+    }
+
+    [Fact]
+    public async Task Recycle_WhenTheOnlyGameWindowIsItsOwn_IsNotAsked()
+    {
+        var launcher = new MainViewModelTests.RecordingSuccessLauncher();
+        var f = Build(launcher);
+        try
+        {
+            var alt = await RunningAltAsync(f, false); // a tray client beside it: no window
+            var asked = 0;
+            f.Vm.OneWindowPrompt = (_, _) => { asked++; return OneWindowOutcome.Cancel; };
+
+            Assert.True(await f.Vm.RecycleAccountAsync(alt).WaitAsync(Limit));
+
+            Assert.Equal(0, asked);
+            Assert.Equal(alt.Id, Assert.Single(f.Stopper.StoppedAccountIds));
+            Assert.Single(launcher.Launches);
+        }
+        finally { f.Cleanup(); }
+    }
+
+    [Theory]
+    [InlineData(nameof(OneWindowOutcome.Recovered))]
+    [InlineData(nameof(OneWindowOutcome.LaunchAnyway))]
+    [InlineData(nameof(OneWindowOutcome.Cancel))]
+    public async Task Recycle_WithAnotherAccountsWindowOpen_AsksBeforeItStops(string answer)
+    {
+        var outcome = Enum.Parse<OneWindowOutcome>(answer);
+        var launcher = new MainViewModelTests.RecordingSuccessLauncher();
+        var f = Build(launcher);
+        try
+        {
+            var alt = await RunningAltAsync(f, true);
+            alt.StatusText = "In game";
+            var asks = new List<OneWindowAsk>();
+            var stoppedAtTheAsk = -1;
+            f.Vm.OneWindowPrompt = (ask, _) =>
+            {
+                asks.Add(ask);
+                stoppedAtTheAsk = f.Stopper.StoppedAccountIds.Count;
+                return outcome;
+            };
+
+            var recycled = await f.Vm.RecycleAccountAsync(alt).WaitAsync(Limit);
+
+            var asked = Assert.Single(asks); // once: the relaunch does not ask again
+            Assert.Equal(OneWindowReason.RobloxHoldsLock, asked.Reason);
+            Assert.Equal(alt.RenderName, Assert.Single(asked.AccountNames));
+            Assert.Equal(1, asked.RequestedCount);
+            Assert.Equal(0, stoppedAtTheAsk);
+            var goesOn = outcome != OneWindowOutcome.Cancel;
+            Assert.Equal(goesOn, recycled);
+            Assert.Equal(goesOn ? 1 : 0, f.Stopper.StoppedAccountIds.Count);
+            Assert.Equal(goesOn ? 1 : 0, launcher.Launches.Count);
+            if (!goesOn)
+            {
+                Assert.Equal("In game", alt.StatusText); // its client runs on: nothing to take off the row
+            }
         }
         finally { f.Cleanup(); }
     }
