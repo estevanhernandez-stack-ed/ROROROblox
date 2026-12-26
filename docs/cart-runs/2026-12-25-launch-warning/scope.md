@@ -4,6 +4,9 @@
 > launch warning", 18:41 CST). The owner gave no interview. Every line under "Assumed" is a call he
 > has not made. Scope only: no code, no spec, no plan yet.
 
+> **Corrected in /build, 2026-12-25.** What was built differs in detail; see the list at the top of
+> [`spec.md`](spec.md).
+
 ## Idea
 
 When RoRoRo does not hold the multi-instance lock and a Roblox game window is open, a launch says so

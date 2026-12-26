@@ -5,6 +5,37 @@
 > Code read on `main` at `276af2d7`. Line numbers are from that read and will drift. Find code by
 > the names given here, not by the numbers. No code is written by this document. Ships in 1.47.
 
+> **Corrected in /build, 2026-12-25.** The build differs from this spec in the places below. Where
+> they disagree, the code and this list are right. Bracketed notes mark the lines in the body.
+>
+> 1. `IsHeldElsewhere()` had 1 production caller (`MutexContestedWatcher`), not 23. That caller now
+>    reads `HeldElsewhereBy()`, so none is left.
+> 2. `OneWindow_BatchCut` in English is "Launched {0}. Left out: {1} more. Only one Roblox window can
+>    open right now."
+> 3. A startup launch does exist: `LaunchMainOnStartup` runs `StartMainOnStartupAsync` with `Refuse`.
+>    "No launch runs at startup on its own" is wrong, and so is the answer it gave to PRD open
+>    question 4.
+> 4. Auto-rejoin checks before the stop. A rejoin refused there stops nothing and is retried on a
+>    later tick, not dropped (**the owner has not confirmed this**). A pending relaunch already owed,
+>    and the `Refuse` backstop after a stop, still drop.
+> 5. Before the tray's first status, the check answers `Go`.
+> 6. The window is 700 px wide. There is no smoke route, and the routed modals do not open
+>    "directly" either. `docs/ui-coverage.json` holds the reason.
+> 7. Recycle asks the one-window question before the flagged-launch question.
+> 8. The plugin check runs after the row's own refusals (expired, sign in again, check pending,
+>    launching, running) and before the flagged-follow refusal, on the UI dispatcher.
+> 9. A batch's "first account" is the first direct row. Launch All asks before the headroom
+>    warning (F-082). A batch of 1 shows no cut banner, and the cut banner shows only if the launch
+>    happened.
+> 10. `OneWindowRecovery` has a fourth member, `HolderNow`, so Turn it on can switch to the Roblox
+>     wording.
+> 11. The stop-all confirm behind Close Roblox for me is owned by the warning when the warning is
+>     open.
+> 12. A refused automatic sign-in reset relaunch shows `OneWindow_RowHeld` on the row, not the
+>     reset's own words plus the reason. The reset's notice clears.
+> 13. Known leftover: a follow-the-main account can keep the held row text after the state ends
+>     while the main is not joinable.
+
 ## Stack
 
 There is no new stack, no new package and no new external service. The work is C# on .NET 10, WPF
@@ -82,7 +113,7 @@ launch works. That would break the PRD line "No launch is blocked that would hav
   `ExistsAsMutex()` → `CompatibleTool`; neither → `None`. Event is tested first, because an Event
   under the name is the state that stops multi-instance.
 - `IsHeldElsewhere()` stays, defined as `HeldElsewhereBy() != NameHolder.None`. Its 23 call sites
-  do not change.
+  do not change. [Corrected in /build: 1 production caller, which moved; see note 1.]
 - Two test fakes implement `IMutexHolder`: `DiagnosticsCollectorTests` and
   `MutexContestedWatcherTests`. Each gets the member.
 
@@ -284,7 +315,7 @@ Each entry point and the mode it passes:
 | Squad Launch (`DispatchBatchAsync`, `ReleaseBatchAsync`) | person | batch |
 
 **`StartMainAsync` is a person's launch.** It backs `StartMainCommand`, a button. No launch runs at
-startup on its own. This answers `prd.md` Open question 4.
+startup on its own. [Wrong: `LaunchMainOnStartup` does; see note 3.] This answers `prd.md` Open question 4.
 
 ### Batches
 
@@ -316,7 +347,7 @@ verdict is `Go`. The relaunch itself then passes `Checked`.
 
 ### Auto-rejoin and the pending relaunch
 
-Auto-rejoin passes `Refuse`. When a pending relaunch is refused, it is **removed** from
+[Changed in /build: auto-rejoin also checks before the stop; see note 4.] Auto-rejoin passes `Refuse`. When a pending relaunch is refused, it is **removed** from
 `_relaunchPending`, and the row text and log line say why. This answers `prd.md` Open question 2
 with the PRD default: drop, do not hold. Nothing refused is retried on its own. The account's next
 drop, after the state ends, rejoins as normal.
@@ -464,7 +495,7 @@ expects a warning.
   (`AppStorageTestIsolation`).
 - **The release smoke:** add a route in `docs/ui-routes.json` that opens `OneWindowLaunchWindow`
   on the made-up profile and closes it with Cancel. The smoke cannot create a real Roblox window,
-  so the route opens the window directly, as other routed modals do. If it cannot, the
+  so the route opens the window directly, as other routed modals do. [Not so; see note 6.] If it cannot, the
   `ui-coverage.json` row records it as not routed, with the reason.
 - **The gate:** the full suite on x64 and arm64 (`ci.yml`), plus a local full run before every
   commit.

@@ -6,6 +6,10 @@
 > **Assumed** where it appears and is listed again under "Open questions". No code, no technical
 > design. Ships in 1.47.
 
+> **Corrected in /build, 2026-12-25.** The build differs from this PRD in places (the startup
+> launch, auto-rejoin, the sign-in reset's words, the smoke route). See the list at the top of
+> [`spec.md`](spec.md).
+
 ## Problem statement
 
 A RoRoRo user who does not hold the multi-instance lock gets exactly one Roblox window, whatever
@@ -99,9 +103,9 @@ it asks; if not, it is refused.
   - [ ] Auto-rejoin does not launch in the one-window state. The account's row shows why, in the
         words the warning uses, and the log says why.
   - [ ] A pending relaunch does not launch in the one-window state. It is dropped, not queued,
-        and the row and the log say so. **Assumed:** a later attempt would carry the same risk.
+        and the row and the log say so. [Changed in /build for a rejoin that has stopped nothing yet: spec note 4.] **Assumed:** a later attempt would carry the same risk.
   - [ ] The automatic sign-in reset's relaunch does not launch in the one-window state. It ends
-        with the reset's own words plus the reason.
+        with the reset's own words plus the reason. [Built as the row's held text: spec note 12.]
   - [ ] A plugin's launch request in the one-window state is refused before any client starts.
         It gets the reason code `multi-instance-off` and a one-line message. The reply's shape is
         unchanged; a plugin built against the current contract reads the code as an unknown
