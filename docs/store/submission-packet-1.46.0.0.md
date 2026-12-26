@@ -159,7 +159,9 @@ No translation changed after the check.
 - **Committed** 2026-12-19 09:19 CST on the owner's word, "Send it" (from his phone, through another
   session, in answer to "Should I send 1.46 to certification?"). The console's gate check passed on
   both package hashes; status `CommitStarted`, then `PreProcessing` at 09:22 with no errors.
-- **Not done (waits for the owner):** the hub privacy change.
+- **Hub privacy page:** merged 2026-12-22 as hub PR #385 (`626Labs-LLC/626Labs-LLC.github.io`), the
+  prepared passage applied unchanged. Deploy check 2026-12-24: `client-log-samples` 1 time on
+  https://626labs.dev/privacy.html, the old sentence 0 times. Nothing on 1.46 is open.
 
 ## Publish
 
