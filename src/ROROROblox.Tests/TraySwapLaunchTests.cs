@@ -90,13 +90,14 @@ public class TraySwapLaunchTests
     /// own copy of Roblox's stored identity. After a successful swap the pre-launch clear names
     /// <see cref="FreshTray"/>, as Roblox's record did live.
     /// </summary>
-    private static Rig Build(IRobloxLauncher? launcher = null, bool withSwapper = true)
+    private static Rig Build(IRobloxLauncher? launcher = null, bool withSwapper = true, ToggleStreamerIdentity? streamer = null)
     {
         var stopper = new MainViewModelTests.FakeRobloxInstanceStopper { HandoffPlan = HandoffTo(OldTray) };
         var swapper = new FakeTraySwapper();
         swapper.OnSwapped = () => stopper.HandoffPlan = HandoffTo(FreshTray, parentPid: 4242);
         var (vm, store, tracker, path) = MainViewModelTests.Build(
-            launcher ?? new MainViewModelTests.RecordingSuccessLauncher(), instanceStopper: stopper, uiDispatcher: new InlineUi());
+            launcher ?? new MainViewModelTests.RecordingSuccessLauncher(), instanceStopper: stopper, uiDispatcher: new InlineUi(),
+            streamerIdentity: streamer);
 
         var dir = Path.Combine(Path.GetTempPath(), $"rororo-trayswap-{Guid.NewGuid():N}");
         Directory.CreateDirectory(dir);
@@ -383,6 +384,27 @@ public class TraySwapLaunchTests
         Assert.Single(rig.Swapper.Calls);        // only the first launch swapped
         Assert.Single(launcher.Launches);
         Assert.True(rig.Vm.HandoffRefusedShowing);
+        Assert.Equal(first.RenderName, rig.Vm.HandoffRefusedOwner);
+    }
+
+    [Fact]
+    public async Task TurningStreamerModeOn_MasksTheOwnerInTheHandoffRefusedLine() // #359
+    {
+        var streamer = new ToggleStreamerIdentity();
+        using var rig = Build(new MainViewModelTests.RecordingSuccessLauncher(), streamer: streamer);
+        var first = await rig.AddAsync("FirstFake", 1);
+        var second = await rig.AddAsync("SecondFake", 2);
+        first.AttachIdentityProvider(streamer);
+        second.AttachIdentityProvider(streamer);
+        rig.Vm.HandoffGateWait = TimeSpan.FromMilliseconds(50);
+
+        await rig.Vm.LaunchAccountForPluginAsync(first, new LaunchTarget.Place(5)).WaitAsync(Limit);
+        await rig.Vm.LaunchAccountForPluginAsync(second, new LaunchTarget.Place(5)).WaitAsync(Limit);
+        Assert.Contains("FirstFake", rig.Vm.RobloxLine.Top!.Text);
+
+        await streamer.SetActiveAsync(true);
+
+        Assert.DoesNotContain("FirstFake", rig.Vm.RobloxLine.Top!.Text);
         Assert.Equal(first.RenderName, rig.Vm.HandoffRefusedOwner);
     }
 }
