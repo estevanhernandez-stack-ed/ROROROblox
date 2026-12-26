@@ -96,7 +96,7 @@
   every one. The full suite passes.
   **Checkpoint 1:** report items 1 to 4 and the suite result.
 
-- [ ] **5. A launch carries a required one-window mode, and automatic launches are refused**
+- [x] **5. A launch carries a required one-window mode, and automatic launches are refused**
   Spec ref: `spec.md > App: inputs to the rule`, `> App: where the check runs > LaunchAccountAsync gets a required mode`, `> Auto-rejoin and the pending relaunch`, `> The entry points`
   What to build:
   - Add `OneWindowMode` to `MainViewModel`, as a required parameter of `LaunchAccountAsync`.
@@ -122,7 +122,7 @@
   Verify: The `OneWindowLaunchTests` automatic cases fail before and pass after. The fence fails
   when one call's mode is removed (try it, then restore it). The full suite passes.
 
-- [ ] **6. A person's launch shows the warning, and its buttons do what they say**
+- [x] **6. A person's launch shows the warning, and its buttons do what they say**
   Spec ref: `spec.md > App: the warning window` (all subsections)
   What to build:
   - Add `Modals/OneWindowLaunchWindow.xaml(.cs)` with:
@@ -149,7 +149,7 @@
   `TypeLadderFenceTests`, `ButtonRankFenceTests` and `ButtonStateGateTests` pass. The full suite
   passes.
 
-- [ ] **7. Close Roblox, Retry and Turn it on actually recover the lock**
+- [x] **7. Close Roblox, Retry and Turn it on actually recover the lock**
   Spec ref: `spec.md > App: the warning window > Recovery funcs`
   What to build:
   - In `App.xaml.cs`, set `NameHolderProbe` to `mutex.HeldElsewhereBy`.
@@ -171,7 +171,7 @@
     not run.
   - The full suite passes.
 
-- [ ] **8. Batches ask once, and Launch anyway on a batch opens only the first**
+- [x] **8. Batches ask once, and Launch anyway on a batch opens only the first**
   Spec ref: `spec.md > App: where the check runs > Batches`
   What to build:
   - `LaunchAllCoreAsync` and the Squad Launch path (`DispatchBatchAsync`, `ReleaseBatchAsync`)
