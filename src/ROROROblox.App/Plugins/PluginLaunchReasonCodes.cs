@@ -36,4 +36,12 @@ public static class PluginLaunchReasonCodes
     /// plugin: the state clears when a person launches the account from RoRoRo and it joins a game.
     /// </summary>
     public const string HumanCheckPending = "human-check-pending";
+
+    /// <summary>
+    /// The one-window state: Multi-Instance is not on (Roblox holds the lock, the lock was lost, or it was
+    /// turned off) and a game window is open, so a new client would go to the window already there. A
+    /// plugin's launch is refused before any client starts. Retryable: the state clears when the lock is
+    /// back, or when no game window is open.
+    /// </summary>
+    public const string MultiInstanceOff = "multi-instance-off";
 }
