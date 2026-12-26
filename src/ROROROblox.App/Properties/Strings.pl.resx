@@ -778,7 +778,7 @@
     <value>Zapisz</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_AlreadyHaveAnotherCopyOf" xml:space="preserve">
-    <value>Masz już inną kopię RoRoRo lub zgodne narzędzie trzymające blokadę? Uruchom mimo to — Multi-Instance działa dalej, a RoRoRo pokaże baner, gdy nie trzyma blokady.</value>
+    <value>„Uruchom mimo to” zachowuje działanie Multi-Instance tylko wtedy, gdy blokadę trzyma inna kopia RoRoRo lub zgodne narzędzie. Jeśli trzyma ją Roblox, można otworzyć tylko jedno konto, dopóki nie zamkniesz Roblox.</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_ChooseQuitRobloxThenHit" xml:space="preserve">
     <value>Wybierz Zakończ Roblox — a następnie naciśnij Ponów</value>
@@ -4061,5 +4061,56 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
   </data>
   <data name="SignInToast_Body" xml:space="preserve">
     <value>Zresetowanie zapisanego logowania Roblox już to naprawiało. Kliknij tutaj, aby otworzyć RoRoRo, a potem kliknij "{0}".</value>
+  </data>
+  <data name="OneWindow_Title" xml:space="preserve">
+    <value>Teraz można otworzyć tylko jedno okno Roblox.</value>
+  </data>
+  <data name="OneWindow_Reason_RobloxHoldsLock" xml:space="preserve">
+    <value>Roblox trzyma blokadę multi-instance. Może działać ukryty w zasobniku systemowym.</value>
+  </data>
+  <data name="OneWindow_Reason_TurnedOff" xml:space="preserve">
+    <value>Multi-Instance zostało przez ciebie wyłączone.</value>
+  </data>
+  <data name="OneWindow_Reason_LockLost" xml:space="preserve">
+    <value>RoRoRo straciło blokadę multi-instance.</value>
+  </data>
+  <data name="OneWindow_Account" xml:space="preserve">
+    <value>Wybrane konto: {0}.</value>
+  </data>
+  <data name="OneWindow_Batch" xml:space="preserve">
+    <value>Liczba wybranych kont: {0}.</value>
+  </data>
+  <data name="OneWindow_AnywayMeans" xml:space="preserve">
+    <value>Jeśli uruchomisz mimo to, Roblox użyje okna, które jest już otwarte.</value>
+  </data>
+  <data name="OneWindow_AnywayMeansBatch" xml:space="preserve">
+    <value>Jeśli uruchomisz mimo to, otworzy się tylko {0}. Pozostałe zostaną pominięte.</value>
+  </data>
+  <data name="OneWindow_CloseRoblox" xml:space="preserve">
+    <value>Zamknij Roblox za mnie</value>
+  </data>
+  <data name="OneWindow_Retry" xml:space="preserve">
+    <value>Ponów</value>
+  </data>
+  <data name="OneWindow_TurnOn" xml:space="preserve">
+    <value>Włącz</value>
+  </data>
+  <data name="OneWindow_LaunchAnyway" xml:space="preserve">
+    <value>Uruchom mimo to</value>
+  </data>
+  <data name="OneWindow_Cancel" xml:space="preserve">
+    <value>Anuluj</value>
+  </data>
+  <data name="OneWindow_StillHeld" xml:space="preserve">
+    <value>Roblox nadal trzyma blokadę.</value>
+  </data>
+  <data name="OneWindow_TurnOnFailed" xml:space="preserve">
+    <value>Roblox przejął blokadę wcześniej.</value>
+  </data>
+  <data name="OneWindow_RowHeld" xml:space="preserve">
+    <value>Nie uruchomiono: teraz można otworzyć tylko jedno okno Roblox.</value>
+  </data>
+  <data name="OneWindow_BatchCut" xml:space="preserve">
+    <value>Uruchomiono {0}. Liczba pominiętych kont: {1}. Teraz można otworzyć tylko jedno okno Roblox.</value>
   </data>
 </root>

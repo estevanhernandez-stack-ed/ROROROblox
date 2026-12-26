@@ -778,7 +778,7 @@
     <value>Kaydet</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_AlreadyHaveAnotherCopyOf" xml:space="preserve">
-    <value>Kilidi tutan başka bir RoRoRo kopyan ya da uyumlu bir araç mı var? Yine de başlat. Multi-Instance çalışmaya devam eder ve RoRoRo kilidi tutmadığı sürece bir uyarı gösterir.</value>
+    <value>"Yine de başlat", Multi-Instance'ın çalışmasını yalnızca kilidi başka bir RoRoRo kopyası ya da uyumlu bir araç tutuyorsa sürdürür. Kilit Roblox'taysa, Roblox'u kapatana kadar yalnızca bir hesap açılabilir.</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_ChooseQuitRobloxThenHit" xml:space="preserve">
     <value>Quit Roblox'u (Roblox'tan çık) seç, sonra Yeniden dene'ye bas</value>
@@ -4061,5 +4061,56 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
   </data>
   <data name="SignInToast_Body" xml:space="preserve">
     <value>Roblox'un kayıtlı girişini sıfırlamak bunu daha önce düzeltti. RoRoRo'yu açmak için buraya tıkla, ardından "{0}" düğmesine bas.</value>
+  </data>
+  <data name="OneWindow_Title" xml:space="preserve">
+    <value>Şu anda yalnızca bir Roblox penceresi açılabilir.</value>
+  </data>
+  <data name="OneWindow_Reason_RobloxHoldsLock" xml:space="preserve">
+    <value>Multi-Instance kilidi Roblox'ta. Sistem tepsisinde gizli çalışıyor olabilir.</value>
+  </data>
+  <data name="OneWindow_Reason_TurnedOff" xml:space="preserve">
+    <value>Multi-Instance'ı kapattın.</value>
+  </data>
+  <data name="OneWindow_Reason_LockLost" xml:space="preserve">
+    <value>RoRoRo, Multi-Instance kilidini kaybetti.</value>
+  </data>
+  <data name="OneWindow_Account" xml:space="preserve">
+    <value>İstediğin hesap: {0}.</value>
+  </data>
+  <data name="OneWindow_Batch" xml:space="preserve">
+    <value>İstediğin hesap sayısı: {0}.</value>
+  </data>
+  <data name="OneWindow_AnywayMeans" xml:space="preserve">
+    <value>Yine de başlatırsan Roblox zaten açık olan pencereyi kullanır.</value>
+  </data>
+  <data name="OneWindow_AnywayMeansBatch" xml:space="preserve">
+    <value>Yine de başlatırsan yalnızca {0} açılır. Diğerleri dışarıda kalır.</value>
+  </data>
+  <data name="OneWindow_CloseRoblox" xml:space="preserve">
+    <value>Roblox'u benim için kapat</value>
+  </data>
+  <data name="OneWindow_Retry" xml:space="preserve">
+    <value>Yeniden dene</value>
+  </data>
+  <data name="OneWindow_TurnOn" xml:space="preserve">
+    <value>Aç</value>
+  </data>
+  <data name="OneWindow_LaunchAnyway" xml:space="preserve">
+    <value>Yine de başlat</value>
+  </data>
+  <data name="OneWindow_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="OneWindow_StillHeld" xml:space="preserve">
+    <value>Kilit hâlâ Roblox'ta.</value>
+  </data>
+  <data name="OneWindow_TurnOnFailed" xml:space="preserve">
+    <value>Kilidi önce Roblox aldı.</value>
+  </data>
+  <data name="OneWindow_RowHeld" xml:space="preserve">
+    <value>Başlatılmadı: şu anda yalnızca bir Roblox penceresi açılabilir.</value>
+  </data>
+  <data name="OneWindow_BatchCut" xml:space="preserve">
+    <value>{0} başlatıldı. Dışarıda kalan hesap sayısı: {1}. Şu anda yalnızca bir Roblox penceresi açılabilir.</value>
   </data>
 </root>

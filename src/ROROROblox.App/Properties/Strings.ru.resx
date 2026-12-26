@@ -778,7 +778,7 @@
     <value>Сохранить</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_AlreadyHaveAnotherCopyOf" xml:space="preserve">
-    <value>Другая копия RoRoRo или совместимый инструмент уже держит блокировку? Всё равно запустите — multi-instance продолжит работать, а RoRoRo покажет баннер, пока блокировка не у него.</value>
+    <value>«Всё равно запустить» сохраняет работу multi-instance, только если блокировку держит другая копия RoRoRo или совместимый инструмент. Если её держит Roblox, можно открыть только один аккаунт, пока вы не закроете Roblox.</value>
   </data>
   <data name="RobloxAlreadyRunningWindow_ChooseQuitRobloxThenHit" xml:space="preserve">
     <value>Выберите «Выйти из Roblox» — затем нажмите «Повторить»</value>
@@ -4061,5 +4061,56 @@ RoRoRo спрашивает про обводку кнопок только дл
   </data>
   <data name="SignInToast_Body" xml:space="preserve">
     <value>Сброс сохранённого входа Roblox уже помогал в таких случаях. Нажмите здесь, чтобы открыть RoRoRo, затем нажмите «{0}».</value>
+  </data>
+  <data name="OneWindow_Title" xml:space="preserve">
+    <value>Сейчас может открыться только одно окно Roblox.</value>
+  </data>
+  <data name="OneWindow_Reason_RobloxHoldsLock" xml:space="preserve">
+    <value>Roblox держит блокировку multi-instance. Возможно, он работает скрытно в системном трее.</value>
+  </data>
+  <data name="OneWindow_Reason_TurnedOff" xml:space="preserve">
+    <value>Вы выключили Multi-Instance.</value>
+  </data>
+  <data name="OneWindow_Reason_LockLost" xml:space="preserve">
+    <value>RoRoRo потерял блокировку multi-instance.</value>
+  </data>
+  <data name="OneWindow_Account" xml:space="preserve">
+    <value>Вы запросили: {0}.</value>
+  </data>
+  <data name="OneWindow_Batch" xml:space="preserve">
+    <value>Запрошено аккаунтов: {0}.</value>
+  </data>
+  <data name="OneWindow_AnywayMeans" xml:space="preserve">
+    <value>Если всё равно запустить, Roblox использует уже открытое окно.</value>
+  </data>
+  <data name="OneWindow_AnywayMeansBatch" xml:space="preserve">
+    <value>Если всё равно запустить, откроется только {0}. Остальные будут пропущены.</value>
+  </data>
+  <data name="OneWindow_CloseRoblox" xml:space="preserve">
+    <value>Закрыть Roblox за меня</value>
+  </data>
+  <data name="OneWindow_Retry" xml:space="preserve">
+    <value>Повторить</value>
+  </data>
+  <data name="OneWindow_TurnOn" xml:space="preserve">
+    <value>Включить</value>
+  </data>
+  <data name="OneWindow_LaunchAnyway" xml:space="preserve">
+    <value>Всё равно запустить</value>
+  </data>
+  <data name="OneWindow_Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="OneWindow_StillHeld" xml:space="preserve">
+    <value>Блокировка всё ещё у Roblox.</value>
+  </data>
+  <data name="OneWindow_TurnOnFailed" xml:space="preserve">
+    <value>Roblox занял блокировку первым.</value>
+  </data>
+  <data name="OneWindow_RowHeld" xml:space="preserve">
+    <value>Не запущено: сейчас может открыться только одно окно Roblox.</value>
+  </data>
+  <data name="OneWindow_BatchCut" xml:space="preserve">
+    <value>Запущен {0}. Пропущено аккаунтов: {1}. Сейчас может открыться только одно окно Roblox.</value>
   </data>
 </root>
