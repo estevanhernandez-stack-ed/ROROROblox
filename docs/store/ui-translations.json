@@ -13,8 +13,8 @@
     "tr",
     "id"
   ],
-  "sourceCommit": "7d933960",
-  "generatedUtc": "2026-12-14T15:44:57+00:00",
+  "sourceCommit": "55563f94",
+  "generatedUtc": "2026-12-26T05:25:55+00:00",
   "sourceOfTruth": "src/ROROROblox.App/Properties/Strings.resx (en) + docs/store/translations/ui-<culture>.json — corrections are edits to the ui-<culture>.json, then re-run gen-culture-resx.py and this script",
   "fields": [
     {
@@ -3589,16 +3589,16 @@
     },
     {
       "field": "RobloxAlreadyRunningWindow_AlreadyHaveAnotherCopyOf",
-      "en": "Already have another copy of RoRoRo or a compatible tool holding the lock? Start anyway — multi-instance keeps working, and RoRoRo will show a banner while it doesn't hold the lock.",
+      "en": "Start anyway keeps multi-instance working only if another copy of RoRoRo or a compatible tool holds the lock. If Roblox holds it, only one account can open until you close Roblox.",
       "translations": {
-        "fr": "Une autre copie de RoRoRo ou un outil compatible détient déjà le verrou ? Démarrez quand même — le multi-instance continue de fonctionner, et RoRoRo affichera une bannière tant qu'il ne détient pas le verrou.",
-        "de": "Hält bereits eine andere Kopie von RoRoRo oder ein kompatibles Tool die Sperre? Starte trotzdem — Multi-Instance funktioniert weiter, und RoRoRo zeigt ein Banner, solange es die Sperre nicht hält.",
-        "ru": "Другая копия RoRoRo или совместимый инструмент уже держит блокировку? Всё равно запустите — multi-instance продолжит работать, а RoRoRo покажет баннер, пока блокировка не у него.",
-        "pt-br": "Já tem outra cópia do RoRoRo ou uma ferramenta compatível segurando a trava? Inicie mesmo assim — a multi-instância continua funcionando, e o RoRoRo mostrará um banner enquanto não segurar a trava.",
-        "pl": "Masz już inną kopię RoRoRo lub zgodne narzędzie trzymające blokadę? Uruchom mimo to — Multi-Instance działa dalej, a RoRoRo pokaże baner, gdy nie trzyma blokady.",
-        "es": "¿Ya tienes otra copia de RoRoRo o una herramienta compatible reteniendo el bloqueo? Inícialo de todos modos — Multi-Instance sigue funcionando, y RoRoRo mostrará un aviso mientras no retiene el bloqueo.",
-        "tr": "Kilidi tutan başka bir RoRoRo kopyan ya da uyumlu bir araç mı var? Yine de başlat. Multi-Instance çalışmaya devam eder ve RoRoRo kilidi tutmadığı sürece bir uyarı gösterir.",
-        "id": "Sudah ada salinan RoRoRo lain atau alat kompatibel yang memegang kunci? Mulai saja — multi-instance tetap berfungsi, dan RoRoRo menampilkan banner selama belum memegang kunci."
+        "fr": "« Démarrer quand même » ne garde le multi-instance actif que si une autre copie de RoRoRo ou un outil compatible détient le verrou. Si Roblox le détient, un seul compte peut s'ouvrir jusqu'à ce que vous fermiez Roblox.",
+        "de": "„Trotzdem starten“ hält Multi-Instance nur am Laufen, wenn eine andere Kopie von RoRoRo oder ein kompatibles Tool die Sperre hält. Hält Roblox sie, kann nur ein Konto geöffnet werden, bis du Roblox schließt.",
+        "ru": "«Всё равно запустить» сохраняет работу multi-instance, только если блокировку держит другая копия RoRoRo или совместимый инструмент. Если её держит Roblox, можно открыть только один аккаунт, пока вы не закроете Roblox.",
+        "pt-br": "\"Iniciar mesmo assim\" mantém a multi-instância funcionando só se outra cópia do RoRoRo ou uma ferramenta compatível estiver segurando a trava. Se o Roblox estiver segurando, só uma conta pode abrir até você fechar o Roblox.",
+        "pl": "„Uruchom mimo to” zachowuje działanie Multi-Instance tylko wtedy, gdy blokadę trzyma inna kopia RoRoRo lub zgodne narzędzie. Jeśli trzyma ją Roblox, można otworzyć tylko jedno konto, dopóki nie zamkniesz Roblox.",
+        "es": "«Iniciar de todos modos» mantiene Multi-Instance solo si otra copia de RoRoRo o una herramienta compatible retiene el bloqueo. Si lo retiene Roblox, solo se puede abrir una cuenta hasta que cierres Roblox.",
+        "tr": "\"Yine de başlat\", Multi-Instance'ın çalışmasını yalnızca kilidi başka bir RoRoRo kopyası ya da uyumlu bir araç tutuyorsa sürdürür. Kilit Roblox'taysa, Roblox'u kapatana kadar yalnızca bir hesap açılabilir.",
+        "id": "\"Mulai saja\" menjaga multi-instance tetap berfungsi hanya kalau salinan RoRoRo lain atau alat kompatibel yang memegang kunci. Kalau Roblox yang memegangnya, hanya satu akun yang bisa terbuka sampai kamu menutup Roblox."
       }
     },
     {
@@ -8181,16 +8181,16 @@
     },
     {
       "field": "Shell_MultiInstance_ContestedBanner",
-      "en": "Roblox has the multi-instance lock — it's probably running in your system tray.",
+      "en": "Roblox has the multi-instance lock — it's probably running in your system tray. Until it's back, only one account can be in a game.",
       "translations": {
-        "fr": "Roblox détient le verrou multi-instance — il est probablement en cours d'exécution dans votre barre d'état système.",
-        "de": "Roblox hat die Multi-Instance-Sperre — es läuft wahrscheinlich in deinem System-Tray.",
-        "ru": "Блокировка multi-instance у Roblox — вероятно, он работает в системном трее.",
-        "pt-br": "O Roblox tem o bloqueio de multi-instance — ele provavelmente está em execução na bandeja do sistema.",
-        "pl": "Roblox ma blokadę multi-instance — prawdopodobnie działa w zasobniku systemowym.",
-        "es": "Roblox tiene el bloqueo de multi-instance: probablemente esté en ejecución en la bandeja del sistema.",
-        "tr": "Multi-Instance kilidi Roblox'ta — büyük ihtimalle sistem tepsisinde çalışıyor.",
-        "id": "Roblox memegang kunci multi-instance — kemungkinan dia berjalan di baki sistemmu."
+        "fr": "Roblox détient le verrou multi-instance — il est probablement en cours d'exécution dans votre barre d'état système. Tant que le verrou n'est pas revenu, un seul compte peut être dans un jeu.",
+        "de": "Roblox hat die Multi-Instance-Sperre — es läuft wahrscheinlich in deinem System-Tray. Bis die Sperre zurück ist, kann nur ein Konto in einem Spiel sein.",
+        "ru": "Блокировка multi-instance у Roblox — вероятно, он работает в системном трее. Пока блокировка не вернётся, в игре может быть только один аккаунт.",
+        "pt-br": "O Roblox tem o bloqueio de multi-instance — ele provavelmente está em execução na bandeja do sistema. Até o bloqueio voltar, só uma conta pode estar em um jogo.",
+        "pl": "Roblox ma blokadę multi-instance — prawdopodobnie działa w zasobniku systemowym. Dopóki blokada nie wróci, tylko jedno konto może być w grze.",
+        "es": "Roblox tiene el bloqueo de multi-instance: probablemente esté en ejecución en la bandeja del sistema. Hasta que vuelva el bloqueo, solo una cuenta puede estar en un juego.",
+        "tr": "Multi-Instance kilidi Roblox'ta — büyük ihtimalle sistem tepsisinde çalışıyor. Kilit geri gelene kadar yalnızca bir hesap oyunda olabilir.",
+        "id": "Roblox memegang kunci multi-instance — kemungkinan dia berjalan di baki sistemmu. Sampai kuncinya kembali, hanya satu akun yang bisa berada di dalam game."
       }
     },
     {
@@ -14830,6 +14830,20 @@
       }
     },
     {
+      "field": "Plugin_Cap_InstalledPlugins",
+      "en": "See which plugins you have installed and their versions — nothing else about them.",
+      "translations": {
+        "fr": "Voir quels plugins vous avez installés et leurs versions — rien d'autre à leur sujet.",
+        "de": "Sehen, welche Plugins du installiert hast und in welcher Version — sonst nichts über sie.",
+        "ru": "Видеть, какие плагины у вас установлены, и их версии — больше ничего о них.",
+        "pt-br": "Ver quais plugins você instalou e as versões deles — nada além disso sobre eles.",
+        "pl": "Zobacz, jakie wtyczki masz zainstalowane i w jakich wersjach — nic więcej o nich.",
+        "es": "Ver qué plugins tienes instalados y sus versiones: nada más sobre ellos.",
+        "tr": "Yüklü eklentilerini ve sürümlerini gör, onlar hakkında başka hiçbir şeyi değil.",
+        "id": "Lihat plugin apa saja yang kamu instal dan versinya — tidak ada hal lain tentang plugin itu."
+      }
+    },
+    {
       "field": "Plugin_Cap_LaunchTarget",
       "en": "Allow the plugin to launch one of your accounts into a Roblox server it chooses, from a link, a friend, or one specific server.",
       "translations": {
@@ -15163,6 +15177,20 @@
         "es": "Instalación cancelada.",
         "tr": "Yükleme iptal edildi.",
         "id": "Instalasi dibatalkan."
+      }
+    },
+    {
+      "field": "Plugin_InstallAddressHasQuery",
+      "en": "RoRoRo can't install from a link that has a ? or # in it. Paste the link without that part.",
+      "translations": {
+        "fr": "RoRoRo ne peut pas installer depuis un lien qui contient ? ou #. Collez le lien sans cette partie.",
+        "de": "RoRoRo kann nicht über einen Link installieren, der ein ? oder # enthält. Füge den Link ohne diesen Teil ein.",
+        "ru": "RoRoRo не может установить плагин по ссылке, в которой есть ? или #. Вставьте ссылку без этой части.",
+        "pt-br": "O RoRoRo não consegue instalar a partir de um link que contém ? ou #. Cole o link sem essa parte.",
+        "pl": "RoRoRo nie może zainstalować z linku, który zawiera ? lub #. Wklej link bez tej części.",
+        "es": "RoRoRo no puede instalar desde un enlace que contiene ? o #. Pega el enlace sin esa parte.",
+        "tr": "RoRoRo, içinde ? veya # olan bir bağlantıdan yükleme yapamaz. Bağlantıyı o kısım olmadan yapıştır.",
+        "id": "RoRoRo tidak bisa memasang dari tautan yang berisi ? atau #. Tempel tautannya tanpa bagian itu."
       }
     },
     {
@@ -18817,6 +18845,244 @@
         "es": "Restablecer el inicio de sesión guardado de Roblox ya lo ha solucionado antes. Haz clic aquí para abrir RoRoRo y luego pulsa \"{0}\".",
         "tr": "Roblox'un kayıtlı girişini sıfırlamak bunu daha önce düzeltti. RoRoRo'yu açmak için buraya tıkla, ardından \"{0}\" düğmesine bas.",
         "id": "Mereset login tersimpan milik Roblox pernah memperbaikinya. Klik di sini untuk membuka RoRoRo, lalu tekan \"{0}\"."
+      }
+    },
+    {
+      "field": "OneWindow_Title",
+      "en": "Only one Roblox window can open right now.",
+      "translations": {
+        "fr": "Une seule fenêtre Roblox peut s'ouvrir pour le moment.",
+        "de": "Gerade kann nur ein Roblox-Fenster geöffnet werden.",
+        "ru": "Сейчас может открыться только одно окно Roblox.",
+        "pt-br": "Só uma janela do Roblox pode abrir agora.",
+        "pl": "Teraz można otworzyć tylko jedno okno Roblox.",
+        "es": "Ahora mismo solo se puede abrir una ventana de Roblox.",
+        "tr": "Şu anda yalnızca bir Roblox penceresi açılabilir.",
+        "id": "Saat ini hanya satu jendela Roblox yang bisa terbuka."
+      }
+    },
+    {
+      "field": "OneWindow_Reason_RobloxHoldsLock",
+      "en": "Roblox is holding the multi-instance lock. It may be running hidden in your system tray.",
+      "translations": {
+        "fr": "Roblox détient le verrou multi-instance. Il est peut-être en cours d'exécution, caché dans votre barre d'état système.",
+        "de": "Roblox hält die Multi-Instance-Sperre. Es läuft womöglich versteckt in deinem System-Tray.",
+        "ru": "Roblox держит блокировку multi-instance. Возможно, он работает скрытно в системном трее.",
+        "pt-br": "O Roblox está com o bloqueio de multi-instance. Ele pode estar em execução, escondido na bandeja do sistema.",
+        "pl": "Roblox trzyma blokadę multi-instance. Może działać ukryty w zasobniku systemowym.",
+        "es": "Roblox tiene el bloqueo de multi-instance. Puede que se esté ejecutando oculto en la bandeja del sistema.",
+        "tr": "Multi-Instance kilidi Roblox'ta. Sistem tepsisinde gizli çalışıyor olabilir.",
+        "id": "Roblox memegang kunci multi-instance. Mungkin ia berjalan tersembunyi di baki sistemmu."
+      }
+    },
+    {
+      "field": "OneWindow_Reason_TurnedOff",
+      "en": "You turned Multi-Instance off.",
+      "translations": {
+        "fr": "Vous avez désactivé Multi-Instance.",
+        "de": "Du hast Multi-Instance ausgeschaltet.",
+        "ru": "Вы выключили Multi-Instance.",
+        "pt-br": "Você desligou o Multi-Instance.",
+        "pl": "Multi-Instance zostało przez ciebie wyłączone.",
+        "es": "Desactivaste Multi-Instance.",
+        "tr": "Multi-Instance'ı kapattın.",
+        "id": "Kamu mematikan Multi-Instance."
+      }
+    },
+    {
+      "field": "OneWindow_Reason_LockLost",
+      "en": "RoRoRo lost the multi-instance lock.",
+      "translations": {
+        "fr": "RoRoRo a perdu le verrou multi-instance.",
+        "de": "RoRoRo hat die Multi-Instance-Sperre verloren.",
+        "ru": "RoRoRo потерял блокировку multi-instance.",
+        "pt-br": "O RoRoRo perdeu o bloqueio de multi-instance.",
+        "pl": "RoRoRo straciło blokadę multi-instance.",
+        "es": "RoRoRo perdió el bloqueo de multi-instance.",
+        "tr": "RoRoRo, Multi-Instance kilidini kaybetti.",
+        "id": "RoRoRo kehilangan kunci multi-instance."
+      }
+    },
+    {
+      "field": "OneWindow_Account",
+      "en": "You asked for {0}.",
+      "translations": {
+        "fr": "Vous avez demandé {0}.",
+        "de": "Angefragt: {0}.",
+        "ru": "Вы запросили: {0}.",
+        "pt-br": "Você pediu {0}.",
+        "pl": "Wybrane konto: {0}.",
+        "es": "Pediste {0}.",
+        "tr": "İstediğin hesap: {0}.",
+        "id": "Kamu meminta {0}."
+      }
+    },
+    {
+      "field": "OneWindow_Batch",
+      "en": "You asked for {0} accounts.",
+      "translations": {
+        "fr": "Comptes demandés : {0}.",
+        "de": "Angefragte Konten: {0}.",
+        "ru": "Запрошено аккаунтов: {0}.",
+        "pt-br": "Contas que você pediu: {0}.",
+        "pl": "Liczba wybranych kont: {0}.",
+        "es": "Cuentas que pediste: {0}.",
+        "tr": "İstediğin hesap sayısı: {0}.",
+        "id": "Kamu meminta {0} akun."
+      }
+    },
+    {
+      "field": "OneWindow_AnywayMeans",
+      "en": "If you launch anyway, Roblox uses the window that is already open.",
+      "translations": {
+        "fr": "Si vous lancez quand même, Roblox utilise la fenêtre déjà ouverte.",
+        "de": "Wenn du trotzdem startest, nutzt Roblox das bereits geöffnete Fenster.",
+        "ru": "Если всё равно запустить, Roblox использует уже открытое окно.",
+        "pt-br": "Se você iniciar mesmo assim, o Roblox usa a janela que já está aberta.",
+        "pl": "Jeśli uruchomisz mimo to, Roblox użyje okna, które jest już otwarte.",
+        "es": "Si inicias de todos modos, Roblox usa la ventana que ya está abierta.",
+        "tr": "Yine de başlatırsan Roblox zaten açık olan pencereyi kullanır.",
+        "id": "Kalau tetap diluncurkan, Roblox memakai jendela yang sudah terbuka."
+      }
+    },
+    {
+      "field": "OneWindow_AnywayMeansBatch",
+      "en": "If you launch anyway, only {0} opens. The rest are left out.",
+      "translations": {
+        "fr": "Si vous lancez quand même, seul {0} s'ouvre. Les autres sont laissés de côté.",
+        "de": "Wenn du trotzdem startest, öffnet sich nur {0}. Die übrigen werden ausgelassen.",
+        "ru": "Если всё равно запустить, откроется только {0}. Остальные будут пропущены.",
+        "pt-br": "Se você iniciar mesmo assim, só {0} abre. As demais ficam de fora.",
+        "pl": "Jeśli uruchomisz mimo to, otworzy się tylko {0}. Pozostałe zostaną pominięte.",
+        "es": "Si inicias de todos modos, solo se abre {0}. Las demás se quedan fuera.",
+        "tr": "Yine de başlatırsan yalnızca {0} açılır. Diğerleri dışarıda kalır.",
+        "id": "Kalau tetap diluncurkan, hanya {0} yang terbuka. Sisanya dilewati."
+      }
+    },
+    {
+      "field": "OneWindow_CloseRoblox",
+      "en": "Close Roblox for me",
+      "translations": {
+        "fr": "Fermer Roblox pour moi",
+        "de": "Roblox für mich schließen",
+        "ru": "Закрыть Roblox за меня",
+        "pt-br": "Fechar o Roblox para mim",
+        "pl": "Zamknij Roblox za mnie",
+        "es": "Cerrar Roblox por mí",
+        "tr": "Roblox'u benim için kapat",
+        "id": "Tutup Roblox untukku"
+      }
+    },
+    {
+      "field": "OneWindow_Retry",
+      "en": "Retry",
+      "translations": {
+        "fr": "Réessayer",
+        "de": "Erneut versuchen",
+        "ru": "Повторить",
+        "pt-br": "Tentar novamente",
+        "pl": "Ponów",
+        "es": "Reintentar",
+        "tr": "Yeniden dene",
+        "id": "Coba lagi"
+      }
+    },
+    {
+      "field": "OneWindow_TurnOn",
+      "en": "Turn it on",
+      "translations": {
+        "fr": "Activer",
+        "de": "Einschalten",
+        "ru": "Включить",
+        "pt-br": "Ligar",
+        "pl": "Włącz",
+        "es": "Activar",
+        "tr": "Aç",
+        "id": "Nyalakan"
+      }
+    },
+    {
+      "field": "OneWindow_LaunchAnyway",
+      "en": "Launch anyway",
+      "translations": {
+        "fr": "Lancer quand même",
+        "de": "Trotzdem starten",
+        "ru": "Всё равно запустить",
+        "pt-br": "Iniciar mesmo assim",
+        "pl": "Uruchom mimo to",
+        "es": "Iniciar de todos modos",
+        "tr": "Yine de başlat",
+        "id": "Luncurkan saja"
+      }
+    },
+    {
+      "field": "OneWindow_Cancel",
+      "en": "Cancel",
+      "translations": {
+        "fr": "Annuler",
+        "de": "Abbrechen",
+        "ru": "Отмена",
+        "pt-br": "Cancelar",
+        "pl": "Anuluj",
+        "es": "Cancelar",
+        "tr": "İptal",
+        "id": "Batal"
+      }
+    },
+    {
+      "field": "OneWindow_StillHeld",
+      "en": "Roblox still has the lock.",
+      "translations": {
+        "fr": "Roblox détient toujours le verrou.",
+        "de": "Roblox hält die Sperre noch.",
+        "ru": "Блокировка всё ещё у Roblox.",
+        "pt-br": "O Roblox ainda está com o bloqueio.",
+        "pl": "Roblox nadal trzyma blokadę.",
+        "es": "Roblox sigue teniendo el bloqueo.",
+        "tr": "Kilit hâlâ Roblox'ta.",
+        "id": "Roblox masih memegang kunci."
+      }
+    },
+    {
+      "field": "OneWindow_TurnOnFailed",
+      "en": "Roblox took the lock first.",
+      "translations": {
+        "fr": "Roblox a pris le verrou en premier.",
+        "de": "Roblox war bei der Sperre schneller.",
+        "ru": "Roblox занял блокировку первым.",
+        "pt-br": "O Roblox pegou o bloqueio primeiro.",
+        "pl": "Roblox przejął blokadę wcześniej.",
+        "es": "Roblox tomó el bloqueo primero.",
+        "tr": "Kilidi önce Roblox aldı.",
+        "id": "Roblox lebih dulu mengambil kunci."
+      }
+    },
+    {
+      "field": "OneWindow_RowHeld",
+      "en": "Not launched: only one Roblox window can open right now.",
+      "translations": {
+        "fr": "Non lancé : une seule fenêtre Roblox peut s'ouvrir pour le moment.",
+        "de": "Nicht gestartet: Gerade kann nur ein Roblox-Fenster geöffnet werden.",
+        "ru": "Не запущено: сейчас может открыться только одно окно Roblox.",
+        "pt-br": "Não iniciado: só uma janela do Roblox pode abrir agora.",
+        "pl": "Nie uruchomiono: teraz można otworzyć tylko jedno okno Roblox.",
+        "es": "No se inició: ahora mismo solo se puede abrir una ventana de Roblox.",
+        "tr": "Başlatılmadı: şu anda yalnızca bir Roblox penceresi açılabilir.",
+        "id": "Tidak diluncurkan: saat ini hanya satu jendela Roblox yang bisa terbuka."
+      }
+    },
+    {
+      "field": "OneWindow_BatchCut",
+      "en": "Launched {0}. Left out: {1} more. Only one Roblox window can open right now.",
+      "translations": {
+        "fr": "{0} a été lancé. Comptes laissés de côté : {1}. Une seule fenêtre Roblox peut s'ouvrir pour le moment.",
+        "de": "{0} wurde gestartet. Weitere ausgelassen: {1}. Gerade kann nur ein Roblox-Fenster geöffnet werden.",
+        "ru": "Запущен {0}. Пропущено аккаунтов: {1}. Сейчас может открыться только одно окно Roblox.",
+        "pt-br": "{0} foi iniciada. Contas deixadas de fora: {1}. Só uma janela do Roblox pode abrir agora.",
+        "pl": "Uruchomiono {0}. Liczba pominiętych kont: {1}. Teraz można otworzyć tylko jedno okno Roblox.",
+        "es": "Se inició {0}. Cuentas que se quedaron fuera: {1}. Ahora mismo solo se puede abrir una ventana de Roblox.",
+        "tr": "{0} başlatıldı. Dışarıda kalan hesap sayısı: {1}. Şu anda yalnızca bir Roblox penceresi açılabilir.",
+        "id": "{0} diluncurkan. {1} lainnya dilewati: saat ini hanya satu jendela Roblox yang bisa terbuka."
       }
     }
   ]
