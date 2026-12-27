@@ -2958,3 +2958,15 @@ One swap. The direct download has not been run.
 **Decision:** the window is 700 px. `OneWindowLaunchWindowRenderTests` checks every line and button in all 9 languages. `docs/ui-coverage.json` records it as not routed: every trigger is a launch control on the deny list, the profile has no Roblox window, and no switch is added to open it for the smoke.
 **Consequences:** no release lane starts this window. A sandbox rehearsal could, and would need a stand-in that holds the singleton name and a step that clicks Launch.
 **Evidence:** `2136d78d`, `91276b4c`; `docs/ui-coverage.json`.
+
+### 2026-12-27 — The local release smoke runs on a quiet PC; 3 walk failures under load were not a code fault
+**Context:** the 1.47 sideload smoke failed its UI walk in runs 1 to 3, on a different page each time. Runs 1 and 2 had 6 Roblox game windows open; in run 3 RoRoRo's start was ending 6 hidden clients. The app log was clean each time. The runner lane passed 38 of 38 on x64 and arm64 on the same commit.
+**Decision (the owner, "yes run the smoke a 4th time"):** run 4 on a quiet PC, which passed 27 of 27, is the report the gate read. The failed reports stay as evidence in the packet, not in `dist/`.
+**Consequences:** close every Roblox game before the local smoke and the Sandbox lane. A walk failure on a loaded PC is re-run quiet before anyone digs.
+**Evidence:** `docs/store/submission-packet-1.47.0.0.md` section 6; dashboard decision kz8uxopV5nJPScPEjJvt.
+
+### 2026-12-27 — 1.47 published on certification with no Publish click; the publish mode is read before every commit
+**Context:** the session told the owner 1.47 would wait for his Publish click, carrying `Manual` over from 1.43.1 and 1.44. After the commit the submission read `targetPublishMode` Immediate, and certification published it in under 45 minutes. 1.46 also went live with no recorded click.
+**Decision (the owner, "let it go live as it is"):** no discard. The content was what he had approved: the gated packages by hash, the reviewed What's new and the pasted reviewer letter.
+**Consequences:** before every Store commit the session reads `targetPublishMode` and says in the commit ask whether the release publishes on certification or waits for Publish now. After the commit the only lever is `discard`.
+**Evidence:** submission 1152921505702855978; dashboard decisions 2AZ8BjnEOGPKUjacce10 and dVerwHcRPKWEY9hSUVEz.
