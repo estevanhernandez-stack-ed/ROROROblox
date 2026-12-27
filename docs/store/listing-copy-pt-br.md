@@ -94,29 +94,31 @@ Problemas conhecidos do Roblox — problemas do lado do Roblox, o que fazer e o 
 Entrar de novo se cair — um alt expulso ou preso fora do jogo é fechado e entra de novo sozinho, nunca a sua conta principal
 ```
 
-## What's new in this version (v1.46.0.0, ≤1500 chars)
+## What's new in this version (v1.47.0.0, ≤1500 chars)
 
-> **Synced 2026-12-18** from `whats-new-1.46.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-27** from `whats-new-1.47.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.46.0.0
+v1.47.0.0
 
-Alertas de queda e de verificação agora chegam à sua área de trabalho
+O RoRoRo agora avisa quando só uma janela do Roblox pode abrir
 
-• Novo: quando uma conta cai de um jogo ou para numa
-  verificação humana, o RoRoRo mostra uma notificação na área
-  de trabalho, mesmo que você nunca tenha configurado alertas.
-  Mude ou desligue isso nas Configurações.
-• Mudou: colar o link de um plugin mostra a tela de
-  consentimento antes de qualquer download.
-• Mudou: uma entrada recusada num servidor privado só conta
-  como verificação humana quando o Roblox a marca assim.
-• Novo: quando o Roblox recusa uma entrada de um jeito que o
-  RoRoRo ainda não conhece, o RoRoRo guarda no seu PC uma
-  cópia curta desse trecho do log do Roblox, sem os dados de
-  login. Nada é enviado para lugar nenhum.
-• Corrigido: salvar podia falhar quando outro programa estava
-  com o arquivo aberto. Agora o RoRoRo tenta de novo.
+• Novo: quando o Multi-Instance está desligado, ou o Roblox
+  está com o bloqueio de multi-instance, uma inicialização
+  mostra um aviso que diz o motivo. Dali, o RoRoRo pode fechar
+  o Roblox para você, verificar de novo, religar o
+  Multi-Instance ou iniciar mesmo assim.
+• Novo: iniciar várias contas pergunta só uma vez. Iniciar
+  mesmo assim abre uma conta e diz quantas ficaram de fora.
+• Mudou: enquanto só uma janela pode abrir, a reentrada
+  automática espera e tenta de novo depois, e a inicialização
+  por um plugin é recusada. A linha da conta diz o motivo.
+• Mudou: nesse estado, o Recycle pergunta antes de parar
+  qualquer coisa.
+• Corrigido: ligar o modo streamer agora esconde também os
+  nomes de contas que já estavam na tela.
+• Corrigido: duas contas podiam receber o mesmo apelido de
+  streamer. Um apelido repetido agora ganha um número.
 
 Saia do RoRoRo antes de atualizar pela Store: clique com o
 botão direito no ícone da bandeja e escolha “Sair”. Uma

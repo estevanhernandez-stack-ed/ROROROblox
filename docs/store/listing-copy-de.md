@@ -94,32 +94,33 @@ Bekannte Roblox-Probleme — Probleme auf Roblox-Seite, was zu tun ist und welch
 Erneut beitreten, wenn es ausfällt — ein Alt, der gekickt wurde oder außerhalb des Spiels hängt, wird geschlossen und tritt von selbst erneut bei, nie dein Hauptkonto
 ```
 
-## What's new in this version (v1.46.0.0, ≤1500 chars)
+## What's new in this version (v1.47.0.0, ≤1500 chars)
 
-> **Synced 2026-12-18** from `whats-new-1.46.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-27** from `whats-new-1.47.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.46.0.0
+v1.47.0.0
 
-Abbruch- und Bot-Prüfungs-Hinweise erreichen jetzt deinen Desktop
+RoRoRo sagt dir jetzt, wenn sich nur ein Roblox-Fenster öffnen kann
 
-• Neu: Fliegt ein Konto aus einem Spiel oder bleibt es an
-  einer Bot-Prüfung hängen, zeigt RoRoRo eine
-  Desktop-Benachrichtigung, auch wenn du nie
-  Benachrichtigungen eingerichtet hast. Ändern oder
-  ausschalten kannst du das in den Einstellungen.
-• Geändert: Fügst du den Link eines Plugins ein, erscheint das
-  Zustimmungsfenster, bevor etwas heruntergeladen wird.
-• Geändert: Ein abgelehnter Beitritt zu einem privaten Server
-  zählt nur dann als Bot-Prüfung, wenn Roblox ihn so
-  kennzeichnet.
-• Neu: Lehnt Roblox einen Beitritt auf eine Art ab, die RoRoRo
-  noch nicht kennt, behält RoRoRo eine kurze Kopie dieses
-  Teils des Roblox-Protokolls auf deinem PC, ohne
-  Anmeldedaten. Nichts wird irgendwohin gesendet.
-• Behoben: Ein Speichern konnte fehlschlagen, wenn ein anderes
-  Programm die Datei geöffnet hatte. RoRoRo versucht es jetzt
-  erneut.
+• Neu: Ist Multi-Instance aus oder hält Roblox die
+  Multi-Instance-Sperre, zeigt ein Start eine Warnung mit dem
+  Grund. Von dort aus kann RoRoRo Roblox für dich schließen,
+  erneut prüfen, Multi-Instance wieder einschalten oder
+  trotzdem starten.
+• Neu: Startest du mehrere Konten, fragt RoRoRo nur einmal.
+  Startest du trotzdem, öffnet sich ein Konto, und RoRoRo sagt
+  dir, wie viele ausgelassen wurden.
+• Geändert: Solange sich nur ein Fenster öffnen kann, wartet
+  der automatische Neubeitritt und versucht es später erneut,
+  und der Start durch ein Plugin wird abgelehnt. Die Zeile des
+  Kontos sagt, warum.
+• Geändert: In diesem Zustand fragt Recycle, bevor es etwas
+  beendet.
+• Behoben: Schaltest du den Streamer-Modus ein, werden jetzt
+  auch Kontonamen verborgen, die schon zu sehen waren.
+• Behoben: Zwei Konten konnten denselben Streamer-Alias
+  bekommen. Ein wiederholter Alias bekommt jetzt eine Zahl.
 
 Beende RoRoRo, bevor du aus dem Store aktualisierst: Rechtsklick
 auf das Symbol im Infobereich, dann „Beenden“. Ein Update, das

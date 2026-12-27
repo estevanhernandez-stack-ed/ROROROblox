@@ -94,31 +94,33 @@ Problèmes Roblox connus — les problèmes côté Roblox, que faire, et la fonc
 Rejoindre à nouveau s'il décroche — un alt expulsé ou coincé hors du jeu est fermé et rejoint à nouveau tout seul, jamais votre compte principal
 ```
 
-## What's new in this version (v1.46.0.0, ≤1500 chars)
+## What's new in this version (v1.47.0.0, ≤1500 chars)
 
-> **Synced 2026-12-18** from `whats-new-1.46.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-27** from `whats-new-1.47.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.46.0.0
+v1.47.0.0
 
-Les alertes de déconnexion et de vérification arrivent sur votre bureau
+RoRoRo vous dit maintenant quand une seule fenêtre Roblox peut s'ouvrir
 
-• Nouveau : quand un compte est éjecté d'un jeu ou bloqué par
-  une vérification humaine, RoRoRo affiche une notification
-  sur le bureau, même si vous n'avez jamais configuré
-  d'alertes. Modifiez-la ou désactivez-la dans les Paramètres.
-• Modifié : coller le lien d'un plugin affiche la fenêtre
-  d'accord avant tout téléchargement.
-• Modifié : un refus d'accès à un serveur privé ne compte
-  comme une vérification humaine que si Roblox l'indique comme
-  tel.
-• Nouveau : quand Roblox refuse une connexion d'une façon que
-  RoRoRo ne connaît pas encore, RoRoRo garde sur votre PC une
-  courte copie de ce passage du journal de Roblox, sans les
-  données de connexion. Rien n'est envoyé nulle part.
-• Corrigé : un enregistrement pouvait échouer quand un autre
-  programme tenait le fichier ouvert. RoRoRo réessaie
-  maintenant.
+• Nouveau : quand Multi-Instance est désactivé, ou que Roblox
+  détient le verrou multi-instance, un lancement affiche un
+  avertissement qui dit pourquoi. De là, RoRoRo peut fermer
+  Roblox pour vous, vérifier à nouveau, réactiver
+  Multi-Instance ou lancer quand même.
+• Nouveau : lancer plusieurs comptes ne demande qu'une fois.
+  Lancer quand même ouvre un compte et vous dit combien ont
+  été laissés de côté.
+• Modifié : tant qu'une seule fenêtre peut s'ouvrir, la
+  reconnexion automatique attend et réessaie plus tard, et le
+  lancement par un plugin est refusé. La ligne du compte dit
+  pourquoi.
+• Modifié : dans cet état, Recycle demande avant d'arrêter
+  quoi que ce soit.
+• Corrigé : activer le mode streamer masque maintenant les
+  noms de comptes déjà affichés.
+• Corrigé : deux comptes pouvaient recevoir le même alias de
+  streamer. Un alias répété prend maintenant un numéro.
 
 Quittez RoRoRo avant de mettre à jour depuis le Store : clic
 droit sur l'icône de la zone de notification, puis « Quitter ».
