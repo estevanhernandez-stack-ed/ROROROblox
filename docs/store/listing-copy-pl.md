@@ -93,30 +93,33 @@ Znane problemy Roblox — problemy po stronie Roblox, co robić i która funkcja
 Dołącz ponownie, jeśli wypadnie — alt wyrzucony albo taki, który utknął poza grą, jest zamykany i sam dołącza ponownie, nigdy twoje główne konto
 ```
 
-## What's new in this version (v1.46.0.0, ≤1500 chars)
+## What's new in this version (v1.47.0.0, ≤1500 chars)
 
-> **Synced 2026-12-18** from `whats-new-1.46.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-27** from `whats-new-1.47.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.46.0.0
+v1.47.0.0
 
-Alerty o wyrzuceniu i weryfikacji trafiają teraz na pulpit
+RoRoRo mówi teraz, kiedy może otworzyć się tylko jedno okno Roblox
 
-• Nowość: gdy konto wypadnie z gry albo zatrzyma się na
-  weryfikacji człowieka, RoRoRo pokazuje powiadomienie na
-  pulpicie, nawet jeśli nigdy nie ustawiałeś alertów. Zmienisz
-  to lub wyłączysz w Ustawieniach.
-• Zmiana: po wklejeniu linku do pluginu okno zgody pojawia się
-  przed jakimkolwiek pobieraniem.
-• Zmiana: odrzucone wejście na serwer prywatny liczy się jako
-  weryfikacja człowieka tylko wtedy, gdy Roblox tak je
-  oznaczy.
-• Nowość: gdy Roblox odrzuci wejście w sposób, którego RoRoRo
-  jeszcze nie zna, RoRoRo zachowuje na twoim PC krótką kopię
-  tego fragmentu dziennika Robloxa, bez danych logowania. Nic
-  nie jest nigdzie wysyłane.
-• Poprawka: zapis mógł się nie udać, gdy inny program trzymał
-  otwarty plik. RoRoRo próbuje teraz ponownie.
+• Nowość: gdy Multi-Instance jest wyłączone albo Roblox
+  trzyma blokadę multi-instance, uruchomienie pokazuje
+  ostrzeżenie z powodem. Stamtąd RoRoRo może zamknąć Roblox
+  za ciebie, sprawdzić ponownie, z powrotem włączyć
+  Multi-Instance albo uruchomić mimo to.
+• Nowość: uruchamianie kilku kont pyta tylko raz.
+  Uruchomienie mimo to otwiera jedno konto i mówi, ile
+  pominięto.
+• Zmiana: dopóki może otworzyć się tylko jedno okno,
+  automatyczne ponowne dołączanie czeka i próbuje później,
+  a uruchomienie przez plugin jest odrzucane. Wiersz konta
+  mówi dlaczego.
+• Zmiana: w tym stanie Recycle pyta, zanim cokolwiek
+  zatrzyma.
+• Poprawka: włączenie trybu streamera ukrywa teraz także
+  nazwy kont, które były już na ekranie.
+• Poprawka: dwa konta mogły dostać ten sam alias streamera.
+  Powtórzony alias dostaje teraz numer.
 
 Zakończ RoRoRo przed aktualizacją ze Store: kliknij prawym
 przyciskiem ikonę w zasobniku i wybierz „Zakończ”. Aktualizacja,

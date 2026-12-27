@@ -73,29 +73,33 @@ Masalah Roblox yang diketahui: masalah di sisi Roblox, cara mengatasinya, dan fi
 Gabung lagi kalau terputus: alt yang tertendang atau tersangkut di luar game ditutup dan bergabung lagi sendiri, tidak pernah akun utama
 ```
 
-## What's new in this version (v1.46.0.0, ≤1500 chars)
+## What's new in this version (v1.47.0.0, ≤1500 chars)
 
-> **Synced 2026-12-18** from `whats-new-1.46.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-27** from `whats-new-1.47.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.46.0.0
+v1.47.0.0
 
-Peringatan terputus dan verifikasi kini sampai ke desktopmu
+RoRoRo kini memberi tahu saat hanya satu jendela Roblox yang bisa terbuka
 
-• Baru: saat sebuah akun terlempar dari game atau tertahan di
-  verifikasi manusia, RoRoRo menampilkan notifikasi desktop,
-  meskipun kamu belum pernah mengatur peringatan. Ubah atau
-  matikan di Pengaturan.
-• Berubah: menempelkan tautan plugin menampilkan layar
-  persetujuan sebelum ada yang diunduh.
-• Berubah: masuk ke server privat yang ditolak baru dihitung
-  sebagai verifikasi manusia jika Roblox menandainya begitu.
-• Baru: saat Roblox menolak masuk dengan cara yang belum
-  dikenal RoRoRo, RoRoRo menyimpan salinan singkat bagian log
-  Roblox itu di PC-mu, tanpa data masuk. Tidak ada yang
-  dikirim ke mana pun.
-• Perbaikan: menyimpan bisa gagal saat program lain sedang
-  membuka file itu. Sekarang RoRoRo mencoba lagi.
+• Baru: saat Multi-Instance mati, atau Roblox memegang kunci
+  multi-instance, peluncuran menampilkan peringatan beserta
+  alasannya. Dari situ RoRoRo bisa menutup Roblox untukmu,
+  memeriksa lagi, menyalakan lagi Multi-Instance, atau tetap
+  meluncurkan.
+• Baru: meluncurkan beberapa akun hanya bertanya sekali.
+  Tetap meluncurkan membuka satu akun dan memberi tahu berapa
+  yang dilewati.
+• Berubah: selama hanya satu jendela yang bisa terbuka,
+  gabung ulang otomatis menunggu dan mencoba lagi nanti, dan
+  peluncuran oleh plugin ditolak. Baris akun itu menyebutkan
+  alasannya.
+• Berubah: dalam keadaan itu, Recycle bertanya sebelum
+  menghentikan apa pun.
+• Perbaikan: menyalakan mode streamer kini juga
+  menyembunyikan nama akun yang sudah tampil di layar.
+• Perbaikan: dua akun bisa mendapat alias streamer yang sama.
+  Alias yang berulang kini diberi nomor.
 
 Keluar dari RoRoRo sebelum memperbarui dari Store: klik kanan
 ikon baki sistem dan pilih Keluar. Pembaruan yang masuk saat

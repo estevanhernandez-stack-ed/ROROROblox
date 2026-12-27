@@ -73,29 +73,33 @@ Bilinen Roblox sorunları: Roblox tarafındaki sorunlar, ne yapmalı ve yardımc
 Düşerse yeniden katıl: oyunun dışına atılan ya da takılan bir alt hesap kapatılır ve kendiliğinden yeniden katılır, ana hesabın asla
 ```
 
-## What's new in this version (v1.46.0.0, ≤1500 chars)
+## What's new in this version (v1.47.0.0, ≤1500 chars)
 
-> **Synced 2026-12-18** from `whats-new-1.46.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2026-12-27** from `whats-new-1.47.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.46.0.0
+v1.47.0.0
 
-Düşme ve doğrulama uyarıları artık masaüstüne geliyor
+RoRoRo artık yalnızca bir Roblox penceresi açılabildiğinde sana söylüyor
 
-• Yeni: bir hesap oyundan düştüğünde ya da bir insan
-  doğrulamasında takıldığında, uyarıları hiç ayarlamamış olsan
-  bile RoRoRo masaüstünde bir bildirim gösteriyor. Bunu
-  Ayarlar'dan değiştirebilir ya da kapatabilirsin.
-• Değişti: bir eklentinin bağlantısını yapıştırınca, herhangi
-  bir şey indirilmeden önce onay ekranı açılıyor.
-• Değişti: reddedilen bir özel sunucu girişi, yalnızca Roblox
-  onu böyle işaretlediğinde insan doğrulaması sayılıyor.
-• Yeni: Roblox bir girişi RoRoRo'nun henüz tanımadığı bir
-  şekilde reddettiğinde, RoRoRo Roblox kaydının o kısmının
-  kısa bir kopyasını giriş bilgileri çıkarılmış olarak
-  bilgisayarında tutuyor. Hiçbir yere bir şey gönderilmiyor.
-• Düzeltme: başka bir program dosyayı açık tutarken kaydetme
-  başarısız olabiliyordu. RoRoRo artık yeniden deniyor.
+• Yeni: Multi-Instance kapalıyken ya da Multi-Instance kilidi
+  Roblox'tayken, bir başlatma nedenini söyleyen bir uyarı
+  gösteriyor. Oradan RoRoRo Roblox'u senin için kapatabilir,
+  yeniden kontrol edebilir, Multi-Instance'ı yeniden açabilir
+  ya da yine de başlatabilir.
+• Yeni: birkaç hesabı başlatmak yalnızca bir kez soruyor.
+  Yine de başlatırsan bir hesap açılıyor ve kaç hesabın
+  dışarıda kaldığı söyleniyor.
+• Değişti: yalnızca bir pencere açılabildiği sürece otomatik
+  yeniden katılma bekliyor ve daha sonra yeniden deniyor, bir
+  eklentinin başlatması ise reddediliyor. Hesabın satırı
+  nedenini söylüyor.
+• Değişti: bu durumda Recycle bir şeyi durdurmadan önce
+  soruyor.
+• Düzeltme: yayıncı modunu açmak artık ekranda zaten olan
+  hesap adlarını da gizliyor.
+• Düzeltme: iki hesap aynı yayıncı takma adını alabiliyordu.
+  Tekrarlanan bir takma ad artık bir numara alıyor.
 
 Store'dan güncellemeden önce RoRoRo'dan çık: tepsi simgesine
 sağ tıkla ve Çıkış'ı seç. RoRoRo çalışırken gelen bir güncelleme
