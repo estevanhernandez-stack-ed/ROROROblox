@@ -498,6 +498,7 @@
   "Plugin_UpdateCancelled": "Actualización cancelada. {0} no ha cambiado.",
   "Plugin_Updated": "{0} actualizado a {1}.",
   "PluginsPage_Autostart": "Inicio automático",
+  "PluginsPage_BrowsePluginsOnTheWeb": "Explora complementos y copia enlaces de instalación en el mercado web.",
   "PluginsPage_CheckForUpdates": "Buscar actualizaciones",
   "PluginsPage_EachPluginRunsInIts": "Cada complemento se ejecuta en su propio proceso y solo ve lo que le concedes.",
   "PluginsPage_Install": "Instalar",
