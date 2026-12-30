@@ -25,7 +25,6 @@ the oldest from the night before), so the PC half has to be read the same day or
 | 12-05 09:18 | ItsJustEstePapa | at launch (a Follow), into a swapped tray client started after the stamp | 1 | check drawn at 09:18:28; 24 s later the refusal was reported again; client closed at 09:19:04 | cleared on the phone (owner, 14:51); what it asked is not recorded | on the phone, before the 09:48:27 sign-in; joined at 09:51:46 |
 | 12-05 10:00 | CECPapa | at launch (a Follow), brand-new client, 16 s after the owner signed the account in again in RoRoRo's sign-in window | 1 | check drawn at 10:00:12 and left 37 min; the client closed at 10:38:04 without joining | hold alone, passed (owner, 11:03) | same morning, by 11:03 |
 | 12-05 13:05 | ItsJustEstePapa | mid-session, on the game's teleport (in game since 09:51, 19 joins accepted, sign-in 3 h 17 min old) | 0 | check drawn at 13:05:57 and left 37 min; the game kept running in the old server; client closed at 13:42:46 | hold alone, passed (owner, 15:00) | about two hours, by 15:00 |
-| 12-05 13:05 | ItsJustEstePapa | mid-session, on the game's teleport (in game since 09:51, 19 joins accepted, sign-in 3 h 17 min old) | 0 | check drawn at 13:05:57 and left 37 min; the game kept running in the old server; client closed at 13:42:46 | not yet recorded | |
 | 12-06 23:31 | ELeonDog (the owner reported it flagged earlier the same evening, time not recorded; at 21:51 to 21:53 it had been launched, stopped after 24 s and relaunched in a staged check of the Store build) | at launch, into the tray client its own game had left 7 s before (Store build 1.42.2, owner path); the check was drawn under ItsJustEstePapa in a window titled ELeonDog (owner's screenshot) | 1 seen (23:31); the 23:29 launch ran 89 s and what it showed was not recorded | not recorded; the client closed at 23:33 | not recorded | owner: cleared on the phone by 23:36; the 23:35 launch took the same route (the stamp line again read `was ItsJustEstePapa`) and what it showed was not recorded |
 | 12-09 17:50 | PapasbbBri (read on 12-10 from the retained client log, session A in `docs/cart-runs/2026-12-10-say-why-not-landed/known-answers.md`) | mid-session, on the game's teleport (in game since 16:35, eight reloads) | 0 | 4 min 53 s, then Roblox disconnected with 278; the window stayed up, dead, until 21:04, 3 h 9 min later, and RoRoRo said nothing | not recorded | not recorded |
 
@@ -409,7 +408,7 @@ whether either check was answered on the PC before its window closed.
 
 ## What the rows say so far
 
-- **Ten rows when this was written (fourteen with the later ones), too few to conclude from on how hard a challenge is to clear.** Read these as leads.
+- **Ten rows when this was written (sixteen with the later ones), too few to conclude from on how hard a challenge is to clear.** Read these as leads.
 - **The hard ones were all on the evening of 12-03.** Three accounts, each launched into the refusal
   at least once, each with a phone check that looped until morning.
 - **The easy ones were all on 12-04.** Three, cleared on the phone on the first try.
