@@ -1,0 +1,63 @@
+{
+  "product": "RoRoRo",
+  "storeId": "9NMJCS390KWB",
+  "dataset": "app-ui-strings",
+  "sourceLanguage": "en",
+  "languages": [
+    "fr",
+    "de",
+    "ru",
+    "pt-br",
+    "pl",
+    "es",
+    "tr",
+    "id"
+  ],
+  "sourceCommit": "c1c69747",
+  "generatedUtc": "2026-12-31T19:16:22+00:00",
+  "sourceOfTruth": "src/ROROROblox.App/Properties/Strings.resx (en) + docs/store/translations/ui-<culture>.json — corrections are edits to the ui-<culture>.json, then re-run gen-culture-resx.py and this script",
+  "fields": [
+    {
+      "field": "PluginsPage_BrowsePluginsOnTheWeb",
+      "en": "Browse plugins and copy install links on the web marketplace.",
+      "translations": {
+        "fr": "Parcourez les plugins et copiez les liens d'installation sur la place de marché web.",
+        "de": "Plugins im Web-Marktplatz ansehen und Installationslinks kopieren.",
+        "ru": "Смотрите плагины и копируйте ссылки для установки в веб-каталоге.",
+        "pt-br": "Veja os plugins e copie os links de instalação no marketplace da web.",
+        "pl": "Przeglądaj wtyczki i kopiuj linki instalacyjne w sklepie internetowym.",
+        "es": "Explora complementos y copia enlaces de instalación en el mercado web.",
+        "tr": "Eklentilere göz at ve yükleme bağlantılarını web pazar yerinden kopyala.",
+        "id": "Jelajahi plugin dan salin tautan instalasi di marketplace web."
+      }
+    },
+    {
+      "field": "AboutPage_GetHelpOnDiscord",
+      "en": "Get help on the 626 Labs Discord",
+      "translations": {
+        "fr": "Obtenir de l'aide sur le Discord de 626 Labs",
+        "de": "Hilfe im Discord von 626 Labs erhalten",
+        "ru": "Получить помощь в Discord 626 Labs",
+        "pt-br": "Obter ajuda no Discord da 626 Labs",
+        "pl": "Uzyskaj pomoc na Discordzie 626 Labs",
+        "es": "Obtener ayuda en el Discord de 626 Labs",
+        "tr": "626 Labs Discord sunucusunda yardım al",
+        "id": "Dapatkan bantuan di Discord 626 Labs"
+      }
+    },
+    {
+      "field": "AboutPage_WatchTheUrTaskWalkthrough",
+      "en": "Watch the Ur Task walkthrough on YouTube",
+      "translations": {
+        "fr": "Regarder la présentation d'Ur Task sur YouTube",
+        "de": "Video zu Ur Task auf YouTube ansehen",
+        "ru": "Смотреть обзор Ur Task на YouTube",
+        "pt-br": "Assistir ao tutorial do Ur Task no YouTube",
+        "pl": "Obejrzyj przewodnik po Ur Task na YouTube",
+        "es": "Ver el tutorial de Ur Task en YouTube",
+        "tr": "Ur Task tanıtım videosunu YouTube'da izle",
+        "id": "Tonton panduan Ur Task di YouTube"
+      }
+    }
+  ]
+}

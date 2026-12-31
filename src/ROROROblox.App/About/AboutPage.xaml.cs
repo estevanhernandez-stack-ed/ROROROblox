@@ -19,6 +19,11 @@ internal partial class AboutPage : UserControl
     private const string RepoUrl = "https://github.com/estevanhernandez-stack-ed/ROROROblox";
     private const string IssuesUrl = "https://github.com/estevanhernandez-stack-ed/ROROROblox/issues";
 
+    // The same invite and video the 626labs.dev RoRoRo pages use (626labs-hub, 2026-12-31). Help
+    // questions go to the Discord's #issues; a support bundle still goes by email, never here.
+    private const string DiscordUrl = "https://discord.gg/xe2AFGJQMn";
+    private const string WalkthroughVideoUrl = "https://youtu.be/hXA3ou_kLHc";
+
     // Easter egg: clicking the version number 6 OR 7 times reveals "Koii 4 eva". The exact target
     // is randomized per construction so the click count is non-deterministic. A page is constructed
     // once per shell lifetime, so "per construction" means per shell — the egg survives navigating
@@ -71,6 +76,8 @@ internal partial class AboutPage : UserControl
 
     private void OnRepoClick(object sender, RoutedEventArgs e) => OpenUrl(RepoUrl);
     private void OnIssuesClick(object sender, RoutedEventArgs e) => OpenUrl(IssuesUrl);
+    private void OnDiscordClick(object sender, RoutedEventArgs e) => OpenUrl(DiscordUrl);
+    private void OnWalkthroughVideoClick(object sender, RoutedEventArgs e) => OpenUrl(WalkthroughVideoUrl);
 
     private void OnLicenseClick(object sender, RoutedEventArgs e)
     {

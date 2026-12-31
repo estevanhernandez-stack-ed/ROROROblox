@@ -1509,6 +1509,12 @@
   <data name="AboutPage_ReportAnIssue" xml:space="preserve">
     <value>Sorun bildir</value>
   </data>
+  <data name="AboutPage_GetHelpOnDiscord" xml:space="preserve">
+    <value>626 Labs Discord sunucusunda yardım al</value>
+  </data>
+  <data name="AboutPage_WatchTheUrTaskWalkthrough" xml:space="preserve">
+    <value>Ur Task tanıtım videosunu YouTube'da izle</value>
+  </data>
   <data name="AboutPage_OpenLogFolder" xml:space="preserve">
     <value>Günlük klasörünü aç</value>
   </data>

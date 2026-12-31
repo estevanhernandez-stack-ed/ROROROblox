@@ -1978,6 +1978,14 @@
     <value>Report an issue</value>
     <comment>src/ROROROblox.App/About/AboutPage.xaml Hyperlink (hand-converted from staged)</comment>
   </data>
+  <data name="AboutPage_GetHelpOnDiscord" xml:space="preserve">
+    <value>Get help on the 626 Labs Discord</value>
+    <comment>AboutPage.xaml hyperlink. Opens the 626 Labs Discord invite. "626 Labs" and "Discord" are names and stay as written.</comment>
+  </data>
+  <data name="AboutPage_WatchTheUrTaskWalkthrough" xml:space="preserve">
+    <value>Watch the Ur Task walkthrough on YouTube</value>
+    <comment>AboutPage.xaml hyperlink. Opens a video of the Ur Task plugin. "Ur Task" is a product name and "YouTube" a site name; both stay in English.</comment>
+  </data>
   <data name="AboutPage_OpenLogFolder" xml:space="preserve">
     <value>Open log folder</value>
     <comment>src/ROROROblox.App/About/AboutPage.xaml Hyperlink (hand-converted from staged)</comment>
