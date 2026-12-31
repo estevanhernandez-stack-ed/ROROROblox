@@ -304,6 +304,22 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
+                    <!-- Nothing installed while catalog rows fill the list: the empty message sits
+                         here as a line, not as the centred message below, which drew across the
+                         Available rows until 2026-12-31. -->
+                    <StackPanel Margin="6,4,0,4"
+                                Visibility="{Binding ShowEmptyListLine, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <TextBlock Text="{loc:Loc PluginsPage_NoPluginsInstalled}"
+                                   FontSize="{DynamicResource BodyFontSize}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource MutedTextBrush}" />
+                        <TextBlock Text="{loc:Loc PluginsPage_PasteAReleaseUrlAbove}"
+                                   FontSize="{DynamicResource BodyFontSize}"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   Margin="0,2,0,0"
+                                   Opacity="0.7" />
+                    </StackPanel>
+
                     <!-- Available (marketplace) — present only when unpackaged. Bound to a VM
                          collection that is always empty in a packaged (Store/sideload) build, and
                          the whole block collapses on MarketplaceEnabled so nothing paints there. -->
@@ -377,7 +393,7 @@
 
                 <StackPanel HorizontalAlignment="Center"
                             VerticalAlignment="Center"
-                            Visibility="{Binding Plugins.Count, Converter={StaticResource ZeroToVisibilityConverterLocal}}">
+                            Visibility="{Binding ShowEmptyListMessage, Converter={StaticResource BoolToVisibilityConverter}}">
                     <TextBlock Text="{loc:Loc PluginsPage_NoPluginsInstalled}"
                                FontSize="{DynamicResource HeadingFontSize}"
                                Foreground="{DynamicResource MutedTextBrush}"

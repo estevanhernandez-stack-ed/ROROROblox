@@ -93,6 +93,81 @@ public class PluginsViewModelMarketplaceTests : IDisposable
         Assert.NotEqual(vm.MarketplaceEnabled, vm.ShowWebMarketplaceLink);
     }
 
+    // The empty message drew across the Available rows on an unpackaged build with nothing
+    // installed (a centred overlay keyed on Plugins.Count alone, from 6ce93c53 to 2026-12-31).
+    private void RemoveInstalledFake() => Directory.Delete(Path.Combine(_pluginsRoot, PluginId), recursive: true);
+
+    [Fact]
+    public async Task Unpackaged_NothingInstalled_CatalogRows_EmptyMessageIsALineNotTheFullMessage()
+    {
+        RemoveInstalledFake();
+        var vm = BuildVm(isPackaged: false);
+
+        await vm.LoadAsync();
+
+        Assert.Empty(vm.Plugins);
+        Assert.Equal(2, vm.Available.Count);
+        Assert.True(vm.ShowEmptyListLine);
+        Assert.False(vm.ShowEmptyListMessage);
+    }
+
+    [Fact]
+    public async Task Packaged_NothingInstalled_ShowsTheFullMessage()
+    {
+        RemoveInstalledFake();
+        var vm = BuildVm(isPackaged: true);
+
+        await vm.LoadAsync();
+
+        Assert.True(vm.ShowEmptyListMessage);
+        Assert.False(vm.ShowEmptyListLine);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SomethingInstalled_ShowsNeitherEmptyMessage(bool isPackaged)
+    {
+        var vm = BuildVm(isPackaged);
+
+        await vm.LoadAsync();
+
+        Assert.NotEmpty(vm.Plugins);
+        Assert.False(vm.ShowEmptyListMessage);
+        Assert.False(vm.ShowEmptyListLine);
+    }
+
+    [Fact]
+    public async Task CatalogRowsArriving_RaiseBothEmptyFlags()
+    {
+        RemoveInstalledFake();
+        var vm = BuildVm(isPackaged: false);
+        var raised = new List<string?>();
+        vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        await vm.LoadAsync();
+
+        Assert.Contains(nameof(PluginsViewModel.ShowEmptyListMessage), raised);
+        Assert.Contains(nameof(PluginsViewModel.ShowEmptyListLine), raised);
+    }
+
+    [Fact]
+    public void PluginsPage_EmptyMessagesBindToTheFlags_NotToPluginsCountAlone()
+    {
+        var xaml = File.ReadAllText(Path.Combine(RepoRoot(), "src", "ROROROblox.App", "Plugins", "PluginsPage.xaml"));
+
+        Assert.Contains("Visibility=\"{Binding ShowEmptyListMessage, Converter={StaticResource BoolToVisibilityConverter}}\"", xaml, StringComparison.Ordinal);
+        Assert.Contains("Visibility=\"{Binding ShowEmptyListLine, Converter={StaticResource BoolToVisibilityConverter}}\"", xaml, StringComparison.Ordinal);
+        Assert.DoesNotContain("{Binding Plugins.Count", xaml, StringComparison.Ordinal);
+    }
+
+    private static string RepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "ROROROblox.slnx"))) dir = dir.Parent;
+        return dir?.FullName ?? throw new InvalidOperationException("ROROROblox.slnx not found above the test output");
+    }
+
     [Fact]
     public void WebMarketplaceUrl_IsTheHttpsPageTheReadmeLinks()
     {

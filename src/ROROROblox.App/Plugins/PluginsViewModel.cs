@@ -96,6 +96,10 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable, IP
         // Subscribe to supervisor exit events (commit 3 wires the banner update). Detached
         // in Dispose so the window's Closed handler can unhook us cleanly.
         _supervisor.PluginExited += OnPluginExited;
+
+        // The two empty-state flags read both lists, so either list changing can flip them.
+        Plugins.CollectionChanged += OnListsChanged;
+        Available.CollectionChanged += OnListsChanged;
     }
 
     public ObservableCollection<PluginRow> Plugins { get; } = new();
@@ -120,6 +124,26 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable, IP
 
     /// <summary>The web marketplace link shows only where the in-app marketplace does not.</summary>
     public bool ShowWebMarketplaceLink => !MarketplaceEnabled;
+
+    /// <summary>
+    /// "No plugins installed" as a message across the whole list area: nothing installed and no
+    /// catalog rows either (every packaged build, and an unpackaged one whose catalog did not load).
+    /// Until 2026-12-31 the message showed whenever nothing was installed, and it was a centred
+    /// overlay, so on an unpackaged build it drew across the Available rows beneath it.
+    /// </summary>
+    public bool ShowEmptyListMessage => Plugins.Count == 0 && Available.Count == 0;
+
+    /// <summary>
+    /// The same message as a line in the list, above Available: nothing installed, but catalog rows
+    /// fill the list area. Never true at the same time as <see cref="ShowEmptyListMessage"/>.
+    /// </summary>
+    public bool ShowEmptyListLine => Plugins.Count == 0 && Available.Count > 0;
+
+    private void OnListsChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    {
+        Raise(nameof(ShowEmptyListMessage));
+        Raise(nameof(ShowEmptyListLine));
+    }
 
     public ICommand UpdatePluginCommand { get; }
     public ICommand InstallFromCatalogCommand { get; }
@@ -938,6 +962,8 @@ internal sealed class PluginsViewModel : INotifyPropertyChanged, IDisposable, IP
         if (_disposed) return;
         _disposed = true;
         _supervisor.PluginExited -= OnPluginExited;
+        Plugins.CollectionChanged -= OnListsChanged;
+        Available.CollectionChanged -= OnListsChanged;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
