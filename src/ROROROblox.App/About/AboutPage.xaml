@@ -157,6 +157,14 @@
                                Click="OnIssuesClick"><Run Text="{loc:Loc AboutPage_ReportAnIssue}" /></Hyperlink>
                 </TextBlock>
                 <TextBlock FontSize="{DynamicResource BodyFontSize}" Margin="0,0,0,4">
+                    <Hyperlink x:Name="DiscordLink" Foreground="{DynamicResource WhiteBrush}"
+                               Click="OnDiscordClick"><Run Text="{loc:Loc AboutPage_GetHelpOnDiscord}" /></Hyperlink>
+                </TextBlock>
+                <TextBlock FontSize="{DynamicResource BodyFontSize}" Margin="0,0,0,4">
+                    <Hyperlink x:Name="WalkthroughVideoLink" Foreground="{DynamicResource WhiteBrush}"
+                               Click="OnWalkthroughVideoClick"><Run Text="{loc:Loc AboutPage_WatchTheUrTaskWalkthrough}" /></Hyperlink>
+                </TextBlock>
+                <TextBlock FontSize="{DynamicResource BodyFontSize}" Margin="0,0,0,4">
                     <Hyperlink x:Name="LicenseLink" Foreground="{DynamicResource WhiteBrush}"
                                Click="OnLicenseClick"><Run Text="{loc:Loc AboutPage_OpenLogFolder}" /></Hyperlink>
                 </TextBlock>

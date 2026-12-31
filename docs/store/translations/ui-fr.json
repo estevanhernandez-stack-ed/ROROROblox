@@ -7,6 +7,8 @@
   "AboutPage_MultiLauncherForWindows": "Multi-lanceur pour Windows.",
   "AboutPage_OpenLogFolder": "Ouvrir le dossier des journaux",
   "AboutPage_ReportAnIssue": "Signaler un problème",
+  "AboutPage_GetHelpOnDiscord": "Obtenir de l'aide sur le Discord de 626 Labs",
+  "AboutPage_WatchTheUrTaskWalkthrough": "Regarder la présentation d'Ur Task sur YouTube",
   "AboutPage_RobloxIsATrademarkOf": "« Roblox » est une marque déposée de Roblox Corporation. RoRoRo n'est pas affilié à Roblox Corporation, ni approuvé ou parrainé par celle-ci.",
   "AboutPage_Rororo": "RoRoRo",
   "AboutPage_RunMultipleRobloxClientsSide": "Exécutez plusieurs clients Roblox côte à côte, connectés avec différents comptes enregistrés. Retient le mutex singleton de Roblox pour que les clients suivants ne se le disputent pas ; utilise le flux de ticket d'authentification documenté de Roblox pour les lancements par compte. Réimplémentation propre ; pas un fork.",
