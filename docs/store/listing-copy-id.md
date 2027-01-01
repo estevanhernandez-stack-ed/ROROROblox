@@ -73,33 +73,18 @@ Masalah Roblox yang diketahui: masalah di sisi Roblox, cara mengatasinya, dan fi
 Gabung lagi kalau terputus: alt yang tertendang atau tersangkut di luar game ditutup dan bergabung lagi sendiri, tidak pernah akun utama
 ```
 
-## What's new in this version (v1.47.0.0, ≤1500 chars)
+## What's new in this version (v1.48.0.0, ≤1500 chars)
 
-> **Synced 2026-12-27** from `whats-new-1.47.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2027-01-01** from `whats-new-1.48.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.47.0.0
+v1.48.0.0
 
-RoRoRo kini memberi tahu saat hanya satu jendela Roblox yang bisa terbuka
+Halaman Tentang kini menunjukkan jalan ke bantuan, panduan, dan masukan
 
-• Baru: saat Multi-Instance mati, atau Roblox memegang kunci
-  multi-instance, peluncuran menampilkan peringatan beserta
-  alasannya. Dari situ RoRoRo bisa menutup Roblox untukmu,
-  memeriksa lagi, menyalakan lagi Multi-Instance, atau tetap
-  meluncurkan.
-• Baru: meluncurkan beberapa akun hanya bertanya sekali.
-  Tetap meluncurkan membuka satu akun dan memberi tahu berapa
-  yang dilewati.
-• Berubah: selama hanya satu jendela yang bisa terbuka,
-  gabung ulang otomatis menunggu dan mencoba lagi nanti, dan
-  peluncuran oleh plugin ditolak. Baris akun itu menyebutkan
-  alasannya.
-• Berubah: dalam keadaan itu, Recycle bertanya sebelum
-  menghentikan apa pun.
-• Perbaikan: menyalakan mode streamer kini juga
-  menyembunyikan nama akun yang sudah tampil di layar.
-• Perbaikan: dua akun bisa mendapat alias streamer yang sama.
-  Alias yang berulang kini diberi nomor.
+• Baru: halaman Tentang kini menautkan ke bantuan di Discord
+  626Labs, panduan Ur Task di YouTube, dan formulir untuk
+  mengirim masukan ke 626Labs.
 
 Keluar dari RoRoRo sebelum memperbarui dari Store: klik kanan
 ikon baki sistem dan pilih Keluar. Pembaruan yang masuk saat

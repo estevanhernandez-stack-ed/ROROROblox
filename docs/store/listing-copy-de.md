@@ -94,33 +94,18 @@ Bekannte Roblox-Probleme — Probleme auf Roblox-Seite, was zu tun ist und welch
 Erneut beitreten, wenn es ausfällt — ein Alt, der gekickt wurde oder außerhalb des Spiels hängt, wird geschlossen und tritt von selbst erneut bei, nie dein Hauptkonto
 ```
 
-## What's new in this version (v1.47.0.0, ≤1500 chars)
+## What's new in this version (v1.48.0.0, ≤1500 chars)
 
-> **Synced 2026-12-27** from `whats-new-1.47.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2027-01-01** from `whats-new-1.48.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.47.0.0
+v1.48.0.0
 
-RoRoRo sagt dir jetzt, wenn sich nur ein Roblox-Fenster öffnen kann
+Die Seite „Über“ zeigt dir jetzt den Weg zu Hilfe, einem Video und Feedback
 
-• Neu: Ist Multi-Instance aus oder hält Roblox die
-  Multi-Instance-Sperre, zeigt ein Start eine Warnung mit dem
-  Grund. Von dort aus kann RoRoRo Roblox für dich schließen,
-  erneut prüfen, Multi-Instance wieder einschalten oder
-  trotzdem starten.
-• Neu: Startest du mehrere Konten, fragt RoRoRo nur einmal.
-  Startest du trotzdem, öffnet sich ein Konto, und RoRoRo sagt
-  dir, wie viele ausgelassen wurden.
-• Geändert: Solange sich nur ein Fenster öffnen kann, wartet
-  der automatische Neubeitritt und versucht es später erneut,
-  und der Start durch ein Plugin wird abgelehnt. Die Zeile des
-  Kontos sagt, warum.
-• Geändert: In diesem Zustand fragt Recycle, bevor es etwas
-  beendet.
-• Behoben: Schaltest du den Streamer-Modus ein, werden jetzt
-  auch Kontonamen verborgen, die schon zu sehen waren.
-• Behoben: Zwei Konten konnten denselben Streamer-Alias
-  bekommen. Ein wiederholter Alias bekommt jetzt eine Zahl.
+• Neu: Die Seite „Über“ verlinkt auf Hilfe im Discord von
+  626Labs, das Video zu Ur Task auf YouTube und ein Formular,
+  mit dem du 626Labs Feedback senden kannst.
 
 Beende RoRoRo, bevor du aus dem Store aktualisierst: Rechtsklick
 auf das Symbol im Infobereich, dann „Beenden“. Ein Update, das

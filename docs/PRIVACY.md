@@ -99,7 +99,7 @@ RORORO initiates HTTPS connections **only** to the hosts in this table (the plug
 
 RORORO sends a `User-Agent` header of `RORORO/<version>` on every request. We do **not** spoof a browser UA. We are transparent and identifiable to the receiving servers.
 
-RORORO makes **no other network connections**. There are no analytics endpoints, telemetry endpoints, or third-party SDKs. Status.io (above) is a service RoRoRo reads a public page from, not an SDK and not an analytics endpoint, and it receives no information about you beyond the address any web request carries. The "What changed" link on the Roblox update notice opens Roblox's release notes in your browser; RoRoRo does not fetch that page.
+RORORO makes **no other network connections**. There are no analytics endpoints, telemetry endpoints, or third-party SDKs. Status.io (above) is a service RoRoRo reads a public page from, not an SDK and not an analytics endpoint, and it receives no information about you beyond the address any web request carries. The "What changed" link on the Roblox update notice opens Roblox's release notes in your browser; RoRoRo does not fetch that page. *(v1.48+)* The About page's links (help on the 626Labs Discord, the Ur Task walkthrough on YouTube, the 626Labs feedback form) and the Store edition's link to the plugin page on 626labs.dev open in your browser too; RoRoRo does not fetch them. The feedback link carries RoRoRo's version number in its address, and nothing else about you.
 
 ---
 

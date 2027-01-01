@@ -1,0 +1,36 @@
+{
+  "product": "RoRoRo",
+  "storeId": "9NMJCS390KWB",
+  "sourceLanguage": "en",
+  "languages": [
+    "fr",
+    "de",
+    "ru",
+    "pt-br",
+    "pl",
+    "es",
+    "tr",
+    "id"
+  ],
+  "sourceCommit": "71bbde52",
+  "generatedUtc": "2027-01-01T22:37:37+00:00",
+  "sourceOfTruth": "docs/store/listing-copy*.md — corrections are edits there, then re-run this script",
+  "fields": [
+    {
+      "field": "whatsNew",
+      "en": "v1.48.0.0\n\nThe About page now points you to help, a walkthrough and feedback\n\n• New: the About page links to help on the 626Labs Discord,\n  the Ur Task walkthrough on YouTube, and a form to send\n  feedback to 626Labs.\n\nQuit RoRoRo before updating from the Store: right-click the tray\nicon and choose Quit. An update that lands while RoRoRo is\nrunning can fail to install.\n\nNothing else moved. Accounts, themes, plugins, history and every\nother setting carry over untouched.",
+      "translations": {
+        "fr": "v1.48.0.0\n\nLa page À propos vous mène maintenant à l'aide, à une présentation et aux avis\n\n• Nouveau : la page À propos renvoie vers de l'aide sur le\n  Discord de 626Labs, la présentation d'Ur Task sur YouTube et\n  un formulaire pour envoyer un avis à 626Labs.\n\nQuittez RoRoRo avant de mettre à jour depuis le Store : clic\ndroit sur l'icône de la zone de notification, puis « Quitter ».\nUne mise à jour qui arrive pendant que RoRoRo tourne peut\néchouer à s'installer.\n\nRien d'autre n'a changé. Comptes, thèmes, plugins, historique et\ntous les autres réglages sont conservés tels quels.",
+        "de": "v1.48.0.0\n\nDie Seite „Über“ zeigt dir jetzt den Weg zu Hilfe, einem Video und Feedback\n\n• Neu: Die Seite „Über“ verlinkt auf Hilfe im Discord von\n  626Labs, das Video zu Ur Task auf YouTube und ein Formular,\n  mit dem du 626Labs Feedback senden kannst.\n\nBeende RoRoRo, bevor du aus dem Store aktualisierst: Rechtsklick\nauf das Symbol im Infobereich, dann „Beenden“. Ein Update, das\nbei laufendem RoRoRo eintrifft, kann sich nicht installieren.\n\nSonst hat sich nichts geändert. Konten, Designs, Plugins,\nVerlauf und alle anderen Einstellungen bleiben, wie sie sind.",
+        "ru": "v1.48.0.0\n\nСтраница «О программе» теперь ведёт к помощи, обзору и отзывам\n\n• Новое: на странице «О программе» есть ссылки на помощь в\n  Discord 626Labs, обзор Ur Task на YouTube и форму, через\n  которую можно отправить отзыв в 626Labs.\n\nВыйдите из RoRoRo перед обновлением из Store: щёлкните правой\nкнопкой по значку в трее и выберите «Выйти». Обновление,\nпришедшее при работающем RoRoRo, может не установиться.\n\nБольше ничего не изменилось. Аккаунты, темы, плагины, история и\nвсе остальные настройки остаются как были.",
+        "pt-br": "v1.48.0.0\n\nA página Sobre agora leva a ajuda, a um tutorial e ao feedback\n\n• Novo: a página Sobre tem links para ajuda no Discord da\n  626Labs, o tutorial do Ur Task no YouTube e um formulário\n  para enviar feedback à 626Labs.\n\nSaia do RoRoRo antes de atualizar pela Store: clique com o\nbotão direito no ícone da bandeja e escolha “Sair”. Uma\natualização que chega com o RoRoRo aberto pode falhar ao\ninstalar.\n\nNada mais mudou. Contas, temas, plugins, histórico e todas as\noutras configurações continuam como estavam.",
+        "pl": "v1.48.0.0\n\nStrona O programie prowadzi teraz do pomocy, przewodnika i opinii\n\n• Nowość: strona O programie ma linki do pomocy na Discordzie\n  626Labs, przewodnika po Ur Task na YouTube i formularza,\n  przez który wyślesz opinię do 626Labs.\n\nZakończ RoRoRo przed aktualizacją ze Store: kliknij prawym\nprzyciskiem ikonę w zasobniku i wybierz „Zakończ”. Aktualizacja,\nktóra nadejdzie przy uruchomionym RoRoRo, może się nie\nzainstalować.\n\nNic więcej się nie zmieniło. Konta, motywy, pluginy, historia i\nwszystkie inne ustawienia zostają bez zmian.",
+        "es": "v1.48.0.0\n\nLa página Acerca de ahora te lleva a la ayuda, a un tutorial y a los comentarios\n\n• Nuevo: la página Acerca de enlaza a la ayuda en el Discord\n  de 626Labs, el tutorial de Ur Task en YouTube y un\n  formulario para enviar comentarios a 626Labs.\n\nSal de RoRoRo antes de actualizar desde la Store: haz clic\nderecho en el icono de la bandeja y elige «Salir». Una\nactualización que llega con RoRoRo abierto puede fallar al\ninstalarse.\n\nNada más cambió. Cuentas, temas, plugins, historial y todos los\ndemás ajustes se mantienen intactos.",
+        "tr": "v1.48.0.0\n\nHakkında sayfası artık yardıma, rehber videosuna ve geri bildirime yol gösteriyor\n\n• Yeni: Hakkında sayfası; 626Labs Discord sunucusundaki\n  yardıma, YouTube'daki Ur Task rehber videosuna ve 626Labs'a\n  geri bildirim gönderebileceğin bir forma bağlantı veriyor.\n\nStore'dan güncellemeden önce RoRoRo'dan çık: tepsi simgesine\nsağ tıkla ve Çıkış'ı seç. RoRoRo çalışırken gelen bir güncelleme\nyüklenemeyebilir.\n\nBaşka bir şey değişmedi. Hesaplar, temalar, eklentiler, geçmiş\nve diğer tüm ayarlar olduğu gibi kalır.",
+        "id": "v1.48.0.0\n\nHalaman Tentang kini menunjukkan jalan ke bantuan, panduan, dan masukan\n\n• Baru: halaman Tentang kini menautkan ke bantuan di Discord\n  626Labs, panduan Ur Task di YouTube, dan formulir untuk\n  mengirim masukan ke 626Labs.\n\nKeluar dari RoRoRo sebelum memperbarui dari Store: klik kanan\nikon baki sistem dan pilih Keluar. Pembaruan yang masuk saat\nRoRoRo sedang berjalan bisa gagal terinstal.\n\nTidak ada yang lain berubah. Akun, tema, plugin, riwayat, dan\nsemua pengaturan lain tetap seperti semula."
+      },
+      "charCap": 1500,
+      "version": "1.48.0.0"
+    }
+  ]
+}
