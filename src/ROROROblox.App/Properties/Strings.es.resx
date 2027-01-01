@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AboutPage_A626LabsProduct" xml:space="preserve">
-    <value>Un producto de 626 Labs</value>
+    <value>Un producto de 626Labs</value>
   </data>
   <data name="AboutPage_CookiesAreEncryptedWithWindows" xml:space="preserve">
     <value>Las cookies se cifran con Windows DPAPI por usuario. Nunca salen de este equipo. Una copia de accounts.dat trasladada a otro PC no se podrá descifrar.</value>
@@ -3748,10 +3748,10 @@ Las alertas llegarán a ese servidor, y también a tu teléfono, siempre que ten
     <value>{0} se cerró solo justo después de iniciarse. Puede que ya haya otra copia en marcha. Ciérrala y pulsa Iniciar en su fila.</value>
   </data>
   <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
-    <value>{0} no puede iniciarse en este PC. Reiniciarlo no lo arreglará: envía tu registro de RoRoRo a 626 Labs. Iniciar está en su fila de la lista.</value>
+    <value>{0} no puede iniciarse en este PC. Reiniciarlo no lo arreglará: envía tu registro de RoRoRo a 626Labs. Iniciar está en su fila de la lista.</value>
   </data>
   <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
-    <value>{0} se detiene una y otra vez al iniciarse. Reiniciarlo no lo arreglará: envía tu registro de RoRoRo a 626 Labs. Iniciar está en su fila de la lista.</value>
+    <value>{0} se detiene una y otra vez al iniciarse. Reiniciarlo no lo arreglará: envía tu registro de RoRoRo a 626Labs. Iniciar está en su fila de la lista.</value>
   </data>
   <data name="Library_Box_Placeholder" xml:space="preserve">
     <value>Busca tus juegos o pega un enlace de Roblox</value>

@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AboutPage_A626LabsProduct" xml:space="preserve">
-    <value>Ein Produkt von 626 Labs</value>
+    <value>Ein Produkt von 626Labs</value>
   </data>
   <data name="AboutPage_CookiesAreEncryptedWithWindows" xml:space="preserve">
     <value>Cookies werden pro Benutzer mit Windows DPAPI verschlüsselt. Sie verlassen diesen Rechner nie. Eine auf einen anderen PC kopierte accounts.dat lässt sich nicht entschlüsseln.</value>
@@ -3748,10 +3748,10 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
     <value>{0} hat sich direkt nach dem Start selbst beendet. Vielleicht läuft schon eine andere Kopie davon. Schließ diese, dann klick in der Zeile auf Starten.</value>
   </data>
   <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
-    <value>{0} kann auf diesem PC nicht starten. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626 Labs. Starten ist in der Zeile in der Liste.</value>
+    <value>{0} kann auf diesem PC nicht starten. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626Labs. Starten ist in der Zeile in der Liste.</value>
   </data>
   <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
-    <value>{0} bricht beim Starten immer wieder ab. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626 Labs. Starten ist in der Zeile in der Liste.</value>
+    <value>{0} bricht beim Starten immer wieder ab. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626Labs. Starten ist in der Zeile in der Liste.</value>
   </data>
   <data name="Library_Box_Placeholder" xml:space="preserve">
     <value>Spiele durchsuchen oder Roblox-Link einfügen</value>

@@ -13,10 +13,24 @@
     "tr",
     "id"
   ],
-  "sourceCommit": "0c66f78a",
-  "generatedUtc": "2027-01-01T01:30:06+00:00",
+  "sourceCommit": "69a66e78",
+  "generatedUtc": "2027-01-01T03:10:51+00:00",
   "sourceOfTruth": "src/ROROROblox.App/Properties/Strings.resx (en) + docs/store/translations/ui-<culture>.json — corrections are edits to the ui-<culture>.json, then re-run gen-culture-resx.py and this script",
   "fields": [
+    {
+      "field": "AboutPage_A626LabsProduct",
+      "en": "A 626Labs product",
+      "translations": {
+        "fr": "Un produit 626Labs",
+        "de": "Ein Produkt von 626Labs",
+        "ru": "Продукт 626Labs",
+        "pt-br": "Um produto da 626Labs",
+        "pl": "Produkt 626Labs",
+        "es": "Un producto de 626Labs",
+        "tr": "Bir 626Labs ürünü",
+        "id": "Produk 626Labs"
+      }
+    },
     {
       "field": "PluginsPage_BrowsePluginsOnTheWeb",
       "en": "Browse plugins and copy install links on the web marketplace.",
@@ -69,8 +83,36 @@
         "pt-br": "Enviar feedback à 626Labs",
         "pl": "Wyślij opinię do 626Labs",
         "es": "Enviar comentarios a 626Labs",
-        "tr": "626Labs'e geri bildirim gönder",
+        "tr": "626Labs'a geri bildirim gönder",
         "id": "Kirim masukan ke 626Labs"
+      }
+    },
+    {
+      "field": "Plugin_CouldNotStartBanner",
+      "en": "{0} can't start on this PC. Restarting won't fix it: send your RoRoRo log to 626Labs. Launch is on its row in the list.",
+      "translations": {
+        "fr": "{0} ne peut pas démarrer sur ce PC. Un redémarrage n'y changera rien : envoyez votre journal RoRoRo à 626Labs. Lancer se trouve sur sa ligne dans la liste.",
+        "de": "{0} kann auf diesem PC nicht starten. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626Labs. Starten ist in der Zeile in der Liste.",
+        "ru": "{0} не может запуститься на этом ПК. Перезапуск не поможет: отправьте журнал RoRoRo в 626Labs. Кнопка «Запустить» есть в его строке в списке.",
+        "pt-br": "{0} não consegue iniciar neste PC. Reiniciar não vai resolver: mande o seu log do RoRoRo para a 626Labs. Iniciar fica na linha dele na lista.",
+        "pl": "Nie można uruchomić {0} na tym komputerze. Ponowne uruchomienie tego nie naprawi: wyślij swój log RoRoRo do 626Labs. Przycisk Uruchom jest w jego wierszu na liście.",
+        "es": "{0} no puede iniciarse en este PC. Reiniciarlo no lo arreglará: envía tu registro de RoRoRo a 626Labs. Iniciar está en su fila de la lista.",
+        "tr": "{0} bu PC'de başlatılamıyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626Labs'a gönder. Başlat, listedeki satırında.",
+        "id": "{0} tidak bisa berjalan di PC ini. Memulai ulang tidak akan memperbaikinya: kirim log RoRoRo-mu ke 626Labs. Tombol Luncurkan ada di barisnya dalam daftar."
+      }
+    },
+    {
+      "field": "Plugin_KeepsFailingBanner",
+      "en": "{0} keeps stopping as it starts. Restarting won't fix it: send your RoRoRo log to 626Labs. Launch is on its row in the list.",
+      "translations": {
+        "fr": "{0} s'arrête à chaque démarrage. Un redémarrage n'y changera rien : envoyez votre journal RoRoRo à 626Labs. Lancer se trouve sur sa ligne dans la liste.",
+        "de": "{0} bricht beim Starten immer wieder ab. Ein Neustart behebt das nicht: Schick dein RoRoRo-Log an 626Labs. Starten ist in der Zeile in der Liste.",
+        "ru": "{0} раз за разом останавливается при запуске. Перезапуск не поможет: отправьте журнал RoRoRo в 626Labs. Кнопка «Запустить» есть в его строке в списке.",
+        "pt-br": "{0} continua parando ao iniciar. Reiniciar não vai resolver: mande o seu log do RoRoRo para a 626Labs. Iniciar fica na linha dele na lista.",
+        "pl": "{0} raz po raz przerywa działanie przy uruchamianiu. Ponowne uruchomienie tego nie naprawi: wyślij swój log RoRoRo do 626Labs. Przycisk Uruchom jest w jego wierszu na liście.",
+        "es": "{0} se detiene una y otra vez al iniciarse. Reiniciarlo no lo arreglará: envía tu registro de RoRoRo a 626Labs. Iniciar está en su fila de la lista.",
+        "tr": "{0} başlarken sürekli duruyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626Labs'a gönder. Başlat, listedeki satırında.",
+        "id": "{0} terus berhenti saat dimulai. Memulai ulang tidak akan memperbaikinya: kirim log RoRoRo-mu ke 626Labs. Tombol Luncurkan ada di barisnya dalam daftar."
       }
     }
   ]
