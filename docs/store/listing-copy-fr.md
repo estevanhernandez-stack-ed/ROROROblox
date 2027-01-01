@@ -94,33 +94,18 @@ Problèmes Roblox connus — les problèmes côté Roblox, que faire, et la fonc
 Rejoindre à nouveau s'il décroche — un alt expulsé ou coincé hors du jeu est fermé et rejoint à nouveau tout seul, jamais votre compte principal
 ```
 
-## What's new in this version (v1.47.0.0, ≤1500 chars)
+## What's new in this version (v1.48.0.0, ≤1500 chars)
 
-> **Synced 2026-12-27** from `whats-new-1.47.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2027-01-01** from `whats-new-1.48.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.47.0.0
+v1.48.0.0
 
-RoRoRo vous dit maintenant quand une seule fenêtre Roblox peut s'ouvrir
+La page À propos vous mène maintenant à l'aide, à une présentation et aux avis
 
-• Nouveau : quand Multi-Instance est désactivé, ou que Roblox
-  détient le verrou multi-instance, un lancement affiche un
-  avertissement qui dit pourquoi. De là, RoRoRo peut fermer
-  Roblox pour vous, vérifier à nouveau, réactiver
-  Multi-Instance ou lancer quand même.
-• Nouveau : lancer plusieurs comptes ne demande qu'une fois.
-  Lancer quand même ouvre un compte et vous dit combien ont
-  été laissés de côté.
-• Modifié : tant qu'une seule fenêtre peut s'ouvrir, la
-  reconnexion automatique attend et réessaie plus tard, et le
-  lancement par un plugin est refusé. La ligne du compte dit
-  pourquoi.
-• Modifié : dans cet état, Recycle demande avant d'arrêter
-  quoi que ce soit.
-• Corrigé : activer le mode streamer masque maintenant les
-  noms de comptes déjà affichés.
-• Corrigé : deux comptes pouvaient recevoir le même alias de
-  streamer. Un alias répété prend maintenant un numéro.
+• Nouveau : la page À propos renvoie vers de l'aide sur le
+  Discord de 626Labs, la présentation d'Ur Task sur YouTube et
+  un formulaire pour envoyer un avis à 626Labs.
 
 Quittez RoRoRo avant de mettre à jour depuis le Store : clic
 droit sur l'icône de la zone de notification, puis « Quitter ».

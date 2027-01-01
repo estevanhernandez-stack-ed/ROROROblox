@@ -93,33 +93,18 @@ Znane problemy Roblox — problemy po stronie Roblox, co robić i która funkcja
 Dołącz ponownie, jeśli wypadnie — alt wyrzucony albo taki, który utknął poza grą, jest zamykany i sam dołącza ponownie, nigdy twoje główne konto
 ```
 
-## What's new in this version (v1.47.0.0, ≤1500 chars)
+## What's new in this version (v1.48.0.0, ≤1500 chars)
 
-> **Synced 2026-12-27** from `whats-new-1.47.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2027-01-01** from `whats-new-1.48.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.47.0.0
+v1.48.0.0
 
-RoRoRo mówi teraz, kiedy może otworzyć się tylko jedno okno Roblox
+Strona O programie prowadzi teraz do pomocy, przewodnika i opinii
 
-• Nowość: gdy Multi-Instance jest wyłączone albo Roblox
-  trzyma blokadę multi-instance, uruchomienie pokazuje
-  ostrzeżenie z powodem. Stamtąd RoRoRo może zamknąć Roblox
-  za ciebie, sprawdzić ponownie, z powrotem włączyć
-  Multi-Instance albo uruchomić mimo to.
-• Nowość: uruchamianie kilku kont pyta tylko raz.
-  Uruchomienie mimo to otwiera jedno konto i mówi, ile
-  pominięto.
-• Zmiana: dopóki może otworzyć się tylko jedno okno,
-  automatyczne ponowne dołączanie czeka i próbuje później,
-  a uruchomienie przez plugin jest odrzucane. Wiersz konta
-  mówi dlaczego.
-• Zmiana: w tym stanie Recycle pyta, zanim cokolwiek
-  zatrzyma.
-• Poprawka: włączenie trybu streamera ukrywa teraz także
-  nazwy kont, które były już na ekranie.
-• Poprawka: dwa konta mogły dostać ten sam alias streamera.
-  Powtórzony alias dostaje teraz numer.
+• Nowość: strona O programie ma linki do pomocy na Discordzie
+  626Labs, przewodnika po Ur Task na YouTube i formularza,
+  przez który wyślesz opinię do 626Labs.
 
 Zakończ RoRoRo przed aktualizacją ze Store: kliknij prawym
 przyciskiem ikonę w zasobniku i wybierz „Zakończ”. Aktualizacja,

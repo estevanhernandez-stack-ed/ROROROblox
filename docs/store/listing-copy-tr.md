@@ -73,33 +73,18 @@ Bilinen Roblox sorunları: Roblox tarafındaki sorunlar, ne yapmalı ve yardımc
 Düşerse yeniden katıl: oyunun dışına atılan ya da takılan bir alt hesap kapatılır ve kendiliğinden yeniden katılır, ana hesabın asla
 ```
 
-## What's new in this version (v1.47.0.0, ≤1500 chars)
+## What's new in this version (v1.48.0.0, ≤1500 chars)
 
-> **Synced 2026-12-27** from `whats-new-1.47.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2027-01-01** from `whats-new-1.48.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.47.0.0
+v1.48.0.0
 
-RoRoRo artık yalnızca bir Roblox penceresi açılabildiğinde sana söylüyor
+Hakkında sayfası artık yardıma, rehber videosuna ve geri bildirime yol gösteriyor
 
-• Yeni: Multi-Instance kapalıyken ya da Multi-Instance kilidi
-  Roblox'tayken, bir başlatma nedenini söyleyen bir uyarı
-  gösteriyor. Oradan RoRoRo Roblox'u senin için kapatabilir,
-  yeniden kontrol edebilir, Multi-Instance'ı yeniden açabilir
-  ya da yine de başlatabilir.
-• Yeni: birkaç hesabı başlatmak yalnızca bir kez soruyor.
-  Yine de başlatırsan bir hesap açılıyor ve kaç hesabın
-  dışarıda kaldığı söyleniyor.
-• Değişti: yalnızca bir pencere açılabildiği sürece otomatik
-  yeniden katılma bekliyor ve daha sonra yeniden deniyor, bir
-  eklentinin başlatması ise reddediliyor. Hesabın satırı
-  nedenini söylüyor.
-• Değişti: bu durumda Recycle bir şeyi durdurmadan önce
-  soruyor.
-• Düzeltme: yayıncı modunu açmak artık ekranda zaten olan
-  hesap adlarını da gizliyor.
-• Düzeltme: iki hesap aynı yayıncı takma adını alabiliyordu.
-  Tekrarlanan bir takma ad artık bir numara alıyor.
+• Yeni: Hakkında sayfası; 626Labs Discord sunucusundaki
+  yardıma, YouTube'daki Ur Task rehber videosuna ve 626Labs'a
+  geri bildirim gönderebileceğin bir forma bağlantı veriyor.
 
 Store'dan güncellemeden önce RoRoRo'dan çık: tepsi simgesine
 sağ tıkla ve Çıkış'ı seç. RoRoRo çalışırken gelen bir güncelleme

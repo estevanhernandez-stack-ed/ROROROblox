@@ -94,33 +94,18 @@ Problemas conocidos de Roblox — problemas del lado de Roblox, qué hacer y la 
 Volver a unirse si se desconecta: un alt expulsado o atascado fuera del juego se cierra y vuelve a unirse solo, nunca tu cuenta principal
 ```
 
-## What's new in this version (v1.47.0.0, ≤1500 chars)
+## What's new in this version (v1.48.0.0, ≤1500 chars)
 
-> **Synced 2026-12-27** from `whats-new-1.47.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
+> **Synced 2027-01-01** from `whats-new-1.48.0.0.md`. The console and the export read this sheet, not the per-version file, so the two are synced by script at every release.
 
 ```
-v1.47.0.0
+v1.48.0.0
 
-RoRoRo ahora te avisa cuando solo se puede abrir una ventana de Roblox
+La página Acerca de ahora te lleva a la ayuda, a un tutorial y a los comentarios
 
-• Nuevo: cuando Multi-Instance está desactivado, o Roblox
-  tiene el bloqueo de multi-instance, un inicio muestra un
-  aviso que dice por qué. Desde ahí, RoRoRo puede cerrar
-  Roblox por ti, volver a comprobar, reactivar Multi-Instance
-  o iniciar de todos modos.
-• Nuevo: iniciar varias cuentas pregunta una sola vez.
-  Iniciar de todos modos abre una cuenta y te dice cuántas se
-  quedaron fuera.
-• Cambio: mientras solo se pueda abrir una ventana, el
-  reingreso automático espera y lo vuelve a intentar más
-  tarde, y el inicio desde un plugin se rechaza. La fila de
-  la cuenta dice por qué.
-• Cambio: en ese estado, Recycle pregunta antes de detener
-  nada.
-• Corregido: activar el modo streamer ahora oculta también
-  los nombres de cuentas que ya estaban en pantalla.
-• Corregido: dos cuentas podían recibir el mismo alias de
-  streamer. Un alias repetido ahora lleva un número.
+• Nuevo: la página Acerca de enlaza a la ayuda en el Discord
+  de 626Labs, el tutorial de Ur Task en YouTube y un
+  formulario para enviar comentarios a 626Labs.
 
 Sal de RoRoRo antes de actualizar desde la Store: haz clic
 derecho en el icono de la bandeja y elige «Salir». Una
