@@ -13,8 +13,8 @@
     "tr",
     "id"
   ],
-  "sourceCommit": "1a328fa3",
-  "generatedUtc": "2027-01-01T01:22:44+00:00",
+  "sourceCommit": "0c66f78a",
+  "generatedUtc": "2027-01-01T01:30:06+00:00",
   "sourceOfTruth": "src/ROROROblox.App/Properties/Strings.resx (en) + docs/store/translations/ui-<culture>.json — corrections are edits to the ui-<culture>.json, then re-run gen-culture-resx.py and this script",
   "fields": [
     {
@@ -7027,7 +7027,7 @@
         "pt-br": "Assistir ao tutorial do Ur Task no YouTube",
         "pl": "Obejrzyj przewodnik po Ur Task na YouTube",
         "es": "Ver el tutorial de Ur Task en YouTube",
-        "tr": "Ur Task tanıtım videosunu YouTube'da izle",
+        "tr": "Ur Task rehber videosunu YouTube'da izle",
         "id": "Tonton panduan Ur Task di YouTube"
       }
     },
