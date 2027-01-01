@@ -13,8 +13,8 @@
     "tr",
     "id"
   ],
-  "sourceCommit": "5565a3c5",
-  "generatedUtc": "2027-01-01T00:44:54+00:00",
+  "sourceCommit": "1a328fa3",
+  "generatedUtc": "2027-01-01T01:22:44+00:00",
   "sourceOfTruth": "src/ROROROblox.App/Properties/Strings.resx (en) + docs/store/translations/ui-<culture>.json — corrections are edits to the ui-<culture>.json, then re-run gen-culture-resx.py and this script",
   "fields": [
     {
@@ -7005,16 +7005,16 @@
     },
     {
       "field": "AboutPage_GetHelpOnDiscord",
-      "en": "Get help on the 626 Labs Discord",
+      "en": "Get help on the 626Labs Discord",
       "translations": {
-        "fr": "Obtenir de l'aide sur le Discord de 626 Labs",
-        "de": "Hilfe im Discord von 626 Labs erhalten",
-        "ru": "Получить помощь в Discord 626 Labs",
-        "pt-br": "Obter ajuda no Discord da 626 Labs",
-        "pl": "Uzyskaj pomoc na Discordzie 626 Labs",
-        "es": "Obtener ayuda en el Discord de 626 Labs",
-        "tr": "626 Labs Discord sunucusunda yardım al",
-        "id": "Dapatkan bantuan di Discord 626 Labs"
+        "fr": "Obtenir de l'aide sur le Discord de 626Labs",
+        "de": "Hilfe im Discord von 626Labs erhalten",
+        "ru": "Получить помощь в Discord 626Labs",
+        "pt-br": "Obter ajuda no Discord da 626Labs",
+        "pl": "Uzyskaj pomoc na Discordzie 626Labs",
+        "es": "Obtener ayuda en el Discord de 626Labs",
+        "tr": "626Labs Discord sunucusunda yardım al",
+        "id": "Dapatkan bantuan di Discord 626Labs"
       }
     },
     {

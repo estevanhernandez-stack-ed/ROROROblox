@@ -1979,8 +1979,8 @@
     <comment>src/ROROROblox.App/About/AboutPage.xaml Hyperlink (hand-converted from staged)</comment>
   </data>
   <data name="AboutPage_GetHelpOnDiscord" xml:space="preserve">
-    <value>Get help on the 626 Labs Discord</value>
-    <comment>AboutPage.xaml hyperlink. Opens the 626 Labs Discord invite. "626 Labs" and "Discord" are names and stay as written.</comment>
+    <value>Get help on the 626Labs Discord</value>
+    <comment>AboutPage.xaml hyperlink. Opens the 626Labs Discord invite. "626Labs" and "Discord" are names and stay as written.</comment>
   </data>
   <data name="AboutPage_WatchTheUrTaskWalkthrough" xml:space="preserve">
     <value>Watch the Ur Task walkthrough on YouTube</value>
