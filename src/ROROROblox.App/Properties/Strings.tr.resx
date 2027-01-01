@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AboutPage_A626LabsProduct" xml:space="preserve">
-    <value>Bir 626 Labs ürünü</value>
+    <value>Bir 626Labs ürünü</value>
   </data>
   <data name="AboutPage_CookiesAreEncryptedWithWindows" xml:space="preserve">
     <value>Çerezler, kullanıcı başına Windows DPAPI ile şifrelenir. Bu bilgisayardan asla çıkmaz. accounts.dat dosyasının başka bir PC'ye taşınan kopyasının şifresi çözülemez.</value>
@@ -1516,7 +1516,7 @@
     <value>Ur Task rehber videosunu YouTube'da izle</value>
   </data>
   <data name="AboutPage_SendFeedback" xml:space="preserve">
-    <value>626Labs'e geri bildirim gönder</value>
+    <value>626Labs'a geri bildirim gönder</value>
   </data>
   <data name="AboutPage_OpenLogFolder" xml:space="preserve">
     <value>Günlük klasörünü aç</value>
@@ -3748,10 +3748,10 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
     <value>{0} başladıktan hemen sonra kendi kendine kapandı. Başka bir kopyası zaten çalışıyor olabilir. Onu kapat, sonra satırındaki Başlat'a bas.</value>
   </data>
   <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
-    <value>{0} bu PC'de başlatılamıyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder. Başlat, listedeki satırında.</value>
+    <value>{0} bu PC'de başlatılamıyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626Labs'a gönder. Başlat, listedeki satırında.</value>
   </data>
   <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
-    <value>{0} başlarken sürekli duruyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626 Labs'a gönder. Başlat, listedeki satırında.</value>
+    <value>{0} başlarken sürekli duruyor. Yeniden başlatmak çözmez: RoRoRo günlüğünü 626Labs'a gönder. Başlat, listedeki satırında.</value>
   </data>
   <data name="Library_Box_Placeholder" xml:space="preserve">
     <value>Oyunlarında ara ya da bir Roblox bağlantısı yapıştır</value>

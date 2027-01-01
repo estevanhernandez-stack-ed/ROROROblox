@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AboutPage_A626LabsProduct" xml:space="preserve">
-    <value>Продукт 626 Labs</value>
+    <value>Продукт 626Labs</value>
   </data>
   <data name="AboutPage_CookiesAreEncryptedWithWindows" xml:space="preserve">
     <value>Файлы cookie шифруются с помощью Windows DPAPI для каждого пользователя. Они никогда не покидают этот компьютер. Копия accounts.dat, перенесённая на другой ПК, не расшифруется.</value>
@@ -3748,10 +3748,10 @@ RoRoRo спрашивает про обводку кнопок только дл
     <value>{0} закрылся сам сразу после запуска. Возможно, уже работает другая его копия. Закройте её и нажмите «Запустить» в его строке.</value>
   </data>
   <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
-    <value>{0} не может запуститься на этом ПК. Перезапуск не поможет: отправьте журнал RoRoRo в 626 Labs. Кнопка «Запустить» есть в его строке в списке.</value>
+    <value>{0} не может запуститься на этом ПК. Перезапуск не поможет: отправьте журнал RoRoRo в 626Labs. Кнопка «Запустить» есть в его строке в списке.</value>
   </data>
   <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
-    <value>{0} раз за разом останавливается при запуске. Перезапуск не поможет: отправьте журнал RoRoRo в 626 Labs. Кнопка «Запустить» есть в его строке в списке.</value>
+    <value>{0} раз за разом останавливается при запуске. Перезапуск не поможет: отправьте журнал RoRoRo в 626Labs. Кнопка «Запустить» есть в его строке в списке.</value>
   </data>
   <data name="Library_Box_Placeholder" xml:space="preserve">
     <value>Ищите свои игры или вставьте ссылку Roblox</value>

@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AboutPage_A626LabsProduct" xml:space="preserve">
-    <value>Produk 626 Labs</value>
+    <value>Produk 626Labs</value>
   </data>
   <data name="AboutPage_CookiesAreEncryptedWithWindows" xml:space="preserve">
     <value>Cookie dienkripsi dengan Windows DPAPI per pengguna. Cookie tidak pernah keluar dari perangkat ini. Salinan accounts.dat yang dipindah ke PC lain tidak akan bisa didekripsi.</value>
@@ -3748,10 +3748,10 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
     <value>{0} tertutup sendiri tepat setelah dimulai. Salinan lain mungkin sudah berjalan. Tutup salinan itu, lalu tekan Luncurkan di barisnya.</value>
   </data>
   <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
-    <value>{0} tidak bisa berjalan di PC ini. Memulai ulang tidak akan memperbaikinya: kirim log RoRoRo-mu ke 626 Labs. Tombol Luncurkan ada di barisnya dalam daftar.</value>
+    <value>{0} tidak bisa berjalan di PC ini. Memulai ulang tidak akan memperbaikinya: kirim log RoRoRo-mu ke 626Labs. Tombol Luncurkan ada di barisnya dalam daftar.</value>
   </data>
   <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
-    <value>{0} terus berhenti saat dimulai. Memulai ulang tidak akan memperbaikinya: kirim log RoRoRo-mu ke 626 Labs. Tombol Luncurkan ada di barisnya dalam daftar.</value>
+    <value>{0} terus berhenti saat dimulai. Memulai ulang tidak akan memperbaikinya: kirim log RoRoRo-mu ke 626Labs. Tombol Luncurkan ada di barisnya dalam daftar.</value>
   </data>
   <data name="Library_Box_Placeholder" xml:space="preserve">
     <value>Cari game-mu atau tempel tautan Roblox</value>

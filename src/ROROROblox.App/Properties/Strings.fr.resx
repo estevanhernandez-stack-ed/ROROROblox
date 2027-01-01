@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AboutPage_A626LabsProduct" xml:space="preserve">
-    <value>Un produit 626 Labs</value>
+    <value>Un produit 626Labs</value>
   </data>
   <data name="AboutPage_CookiesAreEncryptedWithWindows" xml:space="preserve">
     <value>Les cookies sont chiffrés avec Windows DPAPI, par utilisateur. Ils ne quittent jamais cette machine. Une copie de accounts.dat déplacée vers un autre PC ne se déchiffrera pas.</value>
@@ -3748,10 +3748,10 @@ Les alertes arriveront sur ce serveur — sur votre téléphone aussi, tant que 
     <value>{0} s'est fermé tout seul juste après le démarrage. Une autre copie tourne peut-être déjà. Fermez-la, puis cliquez sur Lancer sur sa ligne.</value>
   </data>
   <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
-    <value>{0} ne peut pas démarrer sur ce PC. Un redémarrage n'y changera rien : envoyez votre journal RoRoRo à 626 Labs. Lancer se trouve sur sa ligne dans la liste.</value>
+    <value>{0} ne peut pas démarrer sur ce PC. Un redémarrage n'y changera rien : envoyez votre journal RoRoRo à 626Labs. Lancer se trouve sur sa ligne dans la liste.</value>
   </data>
   <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
-    <value>{0} s'arrête à chaque démarrage. Un redémarrage n'y changera rien : envoyez votre journal RoRoRo à 626 Labs. Lancer se trouve sur sa ligne dans la liste.</value>
+    <value>{0} s'arrête à chaque démarrage. Un redémarrage n'y changera rien : envoyez votre journal RoRoRo à 626Labs. Lancer se trouve sur sa ligne dans la liste.</value>
   </data>
   <data name="Library_Box_Placeholder" xml:space="preserve">
     <value>Cherchez vos jeux ou collez un lien Roblox</value>

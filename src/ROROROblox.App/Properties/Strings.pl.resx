@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AboutPage_A626LabsProduct" xml:space="preserve">
-    <value>Produkt 626 Labs</value>
+    <value>Produkt 626Labs</value>
   </data>
   <data name="AboutPage_CookiesAreEncryptedWithWindows" xml:space="preserve">
     <value>Pliki cookie są szyfrowane za pomocą Windows DPAPI dla każdego użytkownika. Nigdy nie opuszczają tego komputera. Kopia accounts.dat przeniesiona na inny komputer nie zostanie odszyfrowana.</value>
@@ -3748,10 +3748,10 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
     <value>{0} zakończył działanie zaraz po uruchomieniu. Inna jego kopia może już działać. Zamknij ją, a potem naciśnij Uruchom w jego wierszu.</value>
   </data>
   <data name="Plugin_CouldNotStartBanner" xml:space="preserve">
-    <value>Nie można uruchomić {0} na tym komputerze. Ponowne uruchomienie tego nie naprawi: wyślij swój log RoRoRo do 626 Labs. Przycisk Uruchom jest w jego wierszu na liście.</value>
+    <value>Nie można uruchomić {0} na tym komputerze. Ponowne uruchomienie tego nie naprawi: wyślij swój log RoRoRo do 626Labs. Przycisk Uruchom jest w jego wierszu na liście.</value>
   </data>
   <data name="Plugin_KeepsFailingBanner" xml:space="preserve">
-    <value>{0} raz po raz przerywa działanie przy uruchamianiu. Ponowne uruchomienie tego nie naprawi: wyślij swój log RoRoRo do 626 Labs. Przycisk Uruchom jest w jego wierszu na liście.</value>
+    <value>{0} raz po raz przerywa działanie przy uruchamianiu. Ponowne uruchomienie tego nie naprawi: wyślij swój log RoRoRo do 626Labs. Przycisk Uruchom jest w jego wierszu na liście.</value>
   </data>
   <data name="Library_Box_Placeholder" xml:space="preserve">
     <value>Szukaj w swoich grach lub wklej link Roblox</value>
