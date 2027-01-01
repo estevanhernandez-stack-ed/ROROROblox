@@ -9,6 +9,7 @@
   "AboutPage_ReportAnIssue": "Laporkan masalah",
   "AboutPage_GetHelpOnDiscord": "Dapatkan bantuan di Discord 626 Labs",
   "AboutPage_WatchTheUrTaskWalkthrough": "Tonton panduan Ur Task di YouTube",
+  "AboutPage_SendFeedback": "Kirim masukan ke 626 Labs",
   "AboutPage_RobloxIsATrademarkOf": "\"Roblox\" adalah merek dagang Roblox Corporation. RoRoRo tidak berafiliasi dengan, didukung oleh, atau disponsori oleh Roblox Corporation.",
   "AboutPage_Rororo": "RoRoRo",
   "AboutPage_RunMultipleRobloxClientsSide": "Jalankan beberapa klien Roblox berdampingan, masing-masing masuk dengan akun tersimpan yang berbeda. Menahan mutex singleton Roblox supaya klien berikutnya tidak berebut; memakai alur tiket autentikasi Roblox yang terdokumentasi untuk peluncuran per akun. Implementasi ulang yang bersih; bukan fork.",

@@ -1515,6 +1515,9 @@
   <data name="AboutPage_WatchTheUrTaskWalkthrough" xml:space="preserve">
     <value>Ver el tutorial de Ur Task en YouTube</value>
   </data>
+  <data name="AboutPage_SendFeedback" xml:space="preserve">
+    <value>Enviar comentarios a 626 Labs</value>
+  </data>
   <data name="AboutPage_OpenLogFolder" xml:space="preserve">
     <value>Abrir carpeta de registros</value>
   </data>

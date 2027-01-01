@@ -1515,6 +1515,9 @@
   <data name="AboutPage_WatchTheUrTaskWalkthrough" xml:space="preserve">
     <value>Ur Task tanıtım videosunu YouTube'da izle</value>
   </data>
+  <data name="AboutPage_SendFeedback" xml:space="preserve">
+    <value>626 Labs'e geri bildirim gönder</value>
+  </data>
   <data name="AboutPage_OpenLogFolder" xml:space="preserve">
     <value>Günlük klasörünü aç</value>
   </data>

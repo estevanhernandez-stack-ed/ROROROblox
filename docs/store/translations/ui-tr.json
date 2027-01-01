@@ -9,6 +9,7 @@
   "AboutPage_ReportAnIssue": "Sorun bildir",
   "AboutPage_GetHelpOnDiscord": "626 Labs Discord sunucusunda yardım al",
   "AboutPage_WatchTheUrTaskWalkthrough": "Ur Task tanıtım videosunu YouTube'da izle",
+  "AboutPage_SendFeedback": "626 Labs'e geri bildirim gönder",
   "AboutPage_RobloxIsATrademarkOf": "\"Roblox\", Roblox Corporation'ın ticari markasıdır. RoRoRo, Roblox Corporation ile bağlantılı değildir; onun tarafından onaylanmamış, desteklenmemiş veya sponsor olunmamıştır.",
   "AboutPage_Rororo": "RoRoRo",
   "AboutPage_RunMultipleRobloxClientsSide": "Birden fazla Roblox istemcisini yan yana çalıştır, her biri farklı bir kayıtlı hesapla giriş yapmış olsun. Sonraki istemciler çekişmesin diye Roblox'un singleton mutex'ini tutar; hesap başına başlatmalarda Roblox'un belgelenmiş kimlik doğrulama bileti akışını kullanır. Sıfırdan yazıldı; fork değil.",

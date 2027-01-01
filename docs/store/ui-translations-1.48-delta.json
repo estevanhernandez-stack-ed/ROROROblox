@@ -13,8 +13,8 @@
     "tr",
     "id"
   ],
-  "sourceCommit": "c1c69747",
-  "generatedUtc": "2026-12-31T19:16:22+00:00",
+  "sourceCommit": "183b6b9c",
+  "generatedUtc": "2027-01-01T00:31:38+00:00",
   "sourceOfTruth": "src/ROROROblox.App/Properties/Strings.resx (en) + docs/store/translations/ui-<culture>.json — corrections are edits to the ui-<culture>.json, then re-run gen-culture-resx.py and this script",
   "fields": [
     {
@@ -57,6 +57,20 @@
         "es": "Ver el tutorial de Ur Task en YouTube",
         "tr": "Ur Task tanıtım videosunu YouTube'da izle",
         "id": "Tonton panduan Ur Task di YouTube"
+      }
+    },
+    {
+      "field": "AboutPage_SendFeedback",
+      "en": "Send feedback to 626 Labs",
+      "translations": {
+        "fr": "Envoyer un avis à 626 Labs",
+        "de": "Feedback an 626 Labs senden",
+        "ru": "Отправить отзыв в 626 Labs",
+        "pt-br": "Enviar feedback à 626 Labs",
+        "pl": "Wyślij opinię do 626 Labs",
+        "es": "Enviar comentarios a 626 Labs",
+        "tr": "626 Labs'e geri bildirim gönder",
+        "id": "Kirim masukan ke 626 Labs"
       }
     }
   ]
