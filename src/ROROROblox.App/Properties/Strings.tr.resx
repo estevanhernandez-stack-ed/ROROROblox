@@ -1510,10 +1510,13 @@
     <value>Sorun bildir</value>
   </data>
   <data name="AboutPage_GetHelpOnDiscord" xml:space="preserve">
-    <value>626 Labs Discord sunucusunda yardım al</value>
+    <value>626Labs Discord sunucusunda yardım al</value>
   </data>
   <data name="AboutPage_WatchTheUrTaskWalkthrough" xml:space="preserve">
-    <value>Ur Task tanıtım videosunu YouTube'da izle</value>
+    <value>Ur Task rehber videosunu YouTube'da izle</value>
+  </data>
+  <data name="AboutPage_SendFeedback" xml:space="preserve">
+    <value>626Labs'e geri bildirim gönder</value>
   </data>
   <data name="AboutPage_OpenLogFolder" xml:space="preserve">
     <value>Günlük klasörünü aç</value>

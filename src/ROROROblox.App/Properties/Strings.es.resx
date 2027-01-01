@@ -1510,10 +1510,13 @@
     <value>Informar de un problema</value>
   </data>
   <data name="AboutPage_GetHelpOnDiscord" xml:space="preserve">
-    <value>Obtener ayuda en el Discord de 626 Labs</value>
+    <value>Obtener ayuda en el Discord de 626Labs</value>
   </data>
   <data name="AboutPage_WatchTheUrTaskWalkthrough" xml:space="preserve">
     <value>Ver el tutorial de Ur Task en YouTube</value>
+  </data>
+  <data name="AboutPage_SendFeedback" xml:space="preserve">
+    <value>Enviar comentarios a 626Labs</value>
   </data>
   <data name="AboutPage_OpenLogFolder" xml:space="preserve">
     <value>Abrir carpeta de registros</value>

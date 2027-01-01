@@ -78,6 +78,8 @@ internal partial class AboutPage : UserControl
     private void OnIssuesClick(object sender, RoutedEventArgs e) => OpenUrl(IssuesUrl);
     private void OnDiscordClick(object sender, RoutedEventArgs e) => OpenUrl(DiscordUrl);
     private void OnWalkthroughVideoClick(object sender, RoutedEventArgs e) => OpenUrl(WalkthroughVideoUrl);
+    private void OnFeedbackClick(object sender, RoutedEventArgs e)
+        => OpenUrl(FeedbackUrl.For(Distribution.AppVersion.Display(new Distribution.Win32DistributionMode())));
 
     private void OnLicenseClick(object sender, RoutedEventArgs e)
     {

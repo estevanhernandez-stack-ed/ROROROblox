@@ -1510,10 +1510,13 @@
     <value>Laporkan masalah</value>
   </data>
   <data name="AboutPage_GetHelpOnDiscord" xml:space="preserve">
-    <value>Dapatkan bantuan di Discord 626 Labs</value>
+    <value>Dapatkan bantuan di Discord 626Labs</value>
   </data>
   <data name="AboutPage_WatchTheUrTaskWalkthrough" xml:space="preserve">
     <value>Tonton panduan Ur Task di YouTube</value>
+  </data>
+  <data name="AboutPage_SendFeedback" xml:space="preserve">
+    <value>Kirim masukan ke 626Labs</value>
   </data>
   <data name="AboutPage_OpenLogFolder" xml:space="preserve">
     <value>Buka folder log</value>

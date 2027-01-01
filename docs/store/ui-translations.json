@@ -13,8 +13,8 @@
     "tr",
     "id"
   ],
-  "sourceCommit": "c1c69747",
-  "generatedUtc": "2026-12-31T19:16:22+00:00",
+  "sourceCommit": "0c66f78a",
+  "generatedUtc": "2027-01-01T01:30:06+00:00",
   "sourceOfTruth": "src/ROROROblox.App/Properties/Strings.resx (en) + docs/store/translations/ui-<culture>.json — corrections are edits to the ui-<culture>.json, then re-run gen-culture-resx.py and this script",
   "fields": [
     {
@@ -7005,16 +7005,16 @@
     },
     {
       "field": "AboutPage_GetHelpOnDiscord",
-      "en": "Get help on the 626 Labs Discord",
+      "en": "Get help on the 626Labs Discord",
       "translations": {
-        "fr": "Obtenir de l'aide sur le Discord de 626 Labs",
-        "de": "Hilfe im Discord von 626 Labs erhalten",
-        "ru": "Получить помощь в Discord 626 Labs",
-        "pt-br": "Obter ajuda no Discord da 626 Labs",
-        "pl": "Uzyskaj pomoc na Discordzie 626 Labs",
-        "es": "Obtener ayuda en el Discord de 626 Labs",
-        "tr": "626 Labs Discord sunucusunda yardım al",
-        "id": "Dapatkan bantuan di Discord 626 Labs"
+        "fr": "Obtenir de l'aide sur le Discord de 626Labs",
+        "de": "Hilfe im Discord von 626Labs erhalten",
+        "ru": "Получить помощь в Discord 626Labs",
+        "pt-br": "Obter ajuda no Discord da 626Labs",
+        "pl": "Uzyskaj pomoc na Discordzie 626Labs",
+        "es": "Obtener ayuda en el Discord de 626Labs",
+        "tr": "626Labs Discord sunucusunda yardım al",
+        "id": "Dapatkan bantuan di Discord 626Labs"
       }
     },
     {
@@ -7027,8 +7027,22 @@
         "pt-br": "Assistir ao tutorial do Ur Task no YouTube",
         "pl": "Obejrzyj przewodnik po Ur Task na YouTube",
         "es": "Ver el tutorial de Ur Task en YouTube",
-        "tr": "Ur Task tanıtım videosunu YouTube'da izle",
+        "tr": "Ur Task rehber videosunu YouTube'da izle",
         "id": "Tonton panduan Ur Task di YouTube"
+      }
+    },
+    {
+      "field": "AboutPage_SendFeedback",
+      "en": "Send feedback to 626Labs",
+      "translations": {
+        "fr": "Envoyer un avis à 626Labs",
+        "de": "Feedback an 626Labs senden",
+        "ru": "Отправить отзыв в 626Labs",
+        "pt-br": "Enviar feedback à 626Labs",
+        "pl": "Wyślij opinię do 626Labs",
+        "es": "Enviar comentarios a 626Labs",
+        "tr": "626Labs'e geri bildirim gönder",
+        "id": "Kirim masukan ke 626Labs"
       }
     },
     {

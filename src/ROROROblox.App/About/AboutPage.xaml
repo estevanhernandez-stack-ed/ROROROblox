@@ -165,6 +165,10 @@
                                Click="OnWalkthroughVideoClick"><Run Text="{loc:Loc AboutPage_WatchTheUrTaskWalkthrough}" /></Hyperlink>
                 </TextBlock>
                 <TextBlock FontSize="{DynamicResource BodyFontSize}" Margin="0,0,0,4">
+                    <Hyperlink x:Name="FeedbackLink" Foreground="{DynamicResource WhiteBrush}"
+                               Click="OnFeedbackClick"><Run Text="{loc:Loc AboutPage_SendFeedback}" /></Hyperlink>
+                </TextBlock>
+                <TextBlock FontSize="{DynamicResource BodyFontSize}" Margin="0,0,0,4">
                     <Hyperlink x:Name="LicenseLink" Foreground="{DynamicResource WhiteBrush}"
                                Click="OnLicenseClick"><Run Text="{loc:Loc AboutPage_OpenLogFolder}" /></Hyperlink>
                 </TextBlock>
