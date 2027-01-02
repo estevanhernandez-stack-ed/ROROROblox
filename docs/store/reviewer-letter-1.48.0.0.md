@@ -2,19 +2,18 @@
 
 > **PREPARED 2027-01-01, NOT SUBMITTED.** Drafted from `git diff v1.47.0.0..main` (main `71bbde52`)
 > before the stamp. The paste-ready text is `reviewer-letter-1.48.0.0.paste.txt`, from the greeting
-> to `support@626labs.dev`; the text below the `---` is the same words (3,774 characters). **Partner
+> to `support@626labs.dev`; the text below the `---` is the same words (2,670 characters). **Partner
 > Center only:** the Additional Testing Information page holds the v1.47.0.0 letter: select
 > everything and replace it. The box takes 6,000 characters.
 >
 > **The 10.2.2 posture moved, and the letter leads with it.** Every letter from v1.22 to v1.47 said
 > the Store edition ships "no plugin catalog and no discovery surface". #360 (held out of 1.45, 1.46
 > and 1.47 for exactly that reason, `docs/decisions.md` 2026-12-14) puts a link to
-> `626labs.dev/rororo-plugins.html` on the Store edition's Plugins page, and that page lists the
-> input-sending plugins with their install links. The walkthrough link on the About page points at a
-> video of one of them. The letter says the second half of the old sentence is no longer true, names
-> the three plugins that send input, and keeps the parts that still hold: the app fetches nothing,
-> shows no list, and installs only through Install from URL and the consent sheet. **The owner reads
-> this wording before the Store commit.** If certification objects, the smallest change is to hide
+> `626labs.dev/rororo-plugins.html` on the Store edition's Plugins page. The letter names the link as
+> the change to that sentence, plainly and without naming plugins, and keeps what still holds: the
+> app fetches nothing and installs only through Install from URL and the consent sheet. **Trimmed on
+> the owner's word, 2027-01-01** ("are we over explaining", then "yes swap it in"): the first draft
+> named the three input-sending plugins and carried a FIX and a TEXT bullet; 3,774 characters. If certification objects, the smallest change is to hide
 > the Plugins link (and the walkthrough link) on the packaged build; both are one binding.
 >
 > **Section 2 needs no Roblox account.** All four links are visible on first run.
@@ -37,8 +36,7 @@ signed in as a different account the user saved. This is v1.48.0.0.
 Certification last saw v1.47.0.0, so this is one version's delta. The app
 makes no new network request, and there is no new manifest capability, no
 new plugin capability, and no input sent to any window. This version adds
-four links that open in the user's browser. One of them makes a sentence in
-our earlier letters untrue, so this letter starts there.
+four links that open in the user's browser.
 
 1. WHAT CHANGED
 
@@ -50,34 +48,14 @@ our earlier letters untrue, so this letter starts there.
   video on YouTube (https://youtu.be/hXA3ou_kLHc), and our feedback form
   (https://626labs.dev/feedback/?app=rororo&v=<version>). The feedback
   address carries the app's name and version number, and nothing else.
-- FIX: on the direct-download build, the "No plugins installed" message no
-  longer draws over the plugin catalog. The Store edition has no catalog,
-  so nothing changes there.
-- TEXT: "626Labs" is now written without a space in three strings, and one
-  Turkish word is corrected.
 
-PLUGINS (POLICY 10.2.2): WHAT CHANGED
+PLUGINS (POLICY 10.2.2)
 
-Our letters through v1.47 said the Store edition ships no plugin catalog
-and no discovery surface. The first half is still true. The second half is
-no longer true, and we want to say so plainly.
-
-The Plugins page now has one link to a page on our website that lists our
-plugins with their install links. Three of them (Ur Task, Ur OCR and Ur AFK)
-send keystrokes or clicks to Roblox windows for the user. That is why they
-are separate programs and not part of this app. The walkthrough video on
-the About page shows Ur Task.
-
-What did not change:
-
-- The app fetches nothing for this. The link opens the page in the user's
-  default browser. The app reads no catalog and shows no list of plugins.
-- Installing takes the same path as before. The user copies a link from the
-  page, pastes it into Install from URL, reads the consent sheet that lists
-  what the plugin asks for, and clicks Install. Nothing installs without
-  that click, and the SHA-256 check is unchanged.
-- The app itself still sends no input to any window and injects into
-  nothing.
+The Plugins page now links to our web page of RoRoRo plugins. Earlier
+letters said the Store edition has no discovery surface; this link is
+the change. The app fetches nothing for it: the page opens in the
+browser. Installing is unchanged: the user pastes a link into Install
+from URL, reads the consent sheet, and clicks Install.
 
 2. HOW TO SEE IT
 
