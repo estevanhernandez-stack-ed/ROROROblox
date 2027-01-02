@@ -111,13 +111,13 @@ public class SignInResetViewModelTests
         }
     }
 
-    internal static async Task<Rig> BuildAsync(bool autoReset = false, ToggleStreamerIdentity? streamer = null)
+    internal static async Task<Rig> BuildAsync(bool autoReset = false, ToggleStreamerIdentity? streamer = null, IRobloxUpdater? updater = null)
     {
         var launcher = new MainViewModelTests.RecordingSuccessLauncher();
         var probe = new ListProbe();
         var settings = new MainViewModelTests.FakeAppSettings { AutoResetRobloxSignIn = autoReset };
         var tray = new RecordingTray();
-        var (vm, store, tracker, path) = MainViewModelTests.Build(launcher, tray: tray, uiDispatcher: new InlineUi(), runningProbe: probe, settings: settings, streamerIdentity: streamer);
+        var (vm, store, tracker, path) = MainViewModelTests.Build(launcher, tray: tray, uiDispatcher: new InlineUi(), runningProbe: probe, settings: settings, streamerIdentity: streamer, robloxUpdater: updater);
         var alt = new AccountSummary(await store.AddAsync("Alt", "", "c")) { RobloxUserId = 2 };
         var other = new AccountSummary(await store.AddAsync("Bob", "", "c")) { RobloxUserId = 3 };
         vm.Accounts.Add(alt);
@@ -667,6 +667,40 @@ public class SignInResetViewModelTests
             Assert.Equal(1, rig.Vm.SignInOpenGames);
         }
         finally { Cleanup(rig); }
+    }
+
+    [Fact]
+    public async Task TheAutomaticReset_WaitsForARobloxUpdate_BeforeItTouchesAnything()
+    {
+        var updating = new TaskCompletionSource<RobloxUpdateResult>();
+        var tick = new TaskCompletionSource();
+        var rig = await BuildAsync(autoReset: true, updater: new PendingUpdater(updating.Task));
+        try
+        {
+            rig.Vm.RobloxUpdateHoldDelay = _ => tick.Task;
+            var update = rig.Vm.RunRobloxUpdateAsync();
+
+            await rig.RefuseALaunchAsync(new LaunchTarget.Place(8888), pid: 100);
+
+            Assert.False(rig.Vm.SignInAutoResetTask!.IsCompleted);
+            Assert.Equal(0, rig.Resets);
+            Assert.Single(rig.Launcher.Launches);
+            Assert.Equal(SignInLineState.Refused, rig.Vm.SignInState);
+
+            updating.SetResult(RobloxUpdateResult.Updated);
+            await update.WaitAsync(Limit);
+            tick.SetResult();
+            await rig.Vm.SignInAutoResetTask!.WaitAsync(Limit);
+
+            Assert.Equal(1, rig.Resets);
+            Assert.Equal(2, rig.Launcher.Launches.Count);
+        }
+        finally { Cleanup(rig); }
+    }
+
+    private sealed class PendingUpdater(Task<RobloxUpdateResult> result) : IRobloxUpdater
+    {
+        public Task<RobloxUpdateResult> UpdateAsync(Version? target, IProgress<string>? progress, CancellationToken ct) => result;
     }
 
     [Fact]
