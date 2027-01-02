@@ -48,7 +48,9 @@ public class MainViewModelTests
         IRobloxUpdateProbe? updateProbe = null,
         Core.StreamerMode.IStreamerIdentityProvider? streamerIdentity = null,
         CompatCheckResult? compatResult = null,
-        ROROROblox.Core.Compat.ISeenWorkingVersion? seenWorking = null)
+        ROROROblox.Core.Compat.ISeenWorkingVersion? seenWorking = null,
+        IRobloxUpdater? robloxUpdater = null,
+        Func<bool>? robloxInstalled = null)
     {
         var path = accountStorePath ?? Path.Combine(Path.GetTempPath(), $"rororo-mvm-test-{Guid.NewGuid():N}.dat");
         var accountStore = new AccountStore(path);
@@ -89,7 +91,10 @@ public class MainViewModelTests
             userIdBackfill: userIdBackfill,
             gameIcons: gameIcons,
             streamerIdentity: streamerIdentity,
-            seenWorking: seenWorking);
+            seenWorking: seenWorking,
+            robloxUpdater: robloxUpdater,
+            // Never the real registry read.
+            robloxInstalled: robloxInstalled ?? (() => true));
 
         // MainViewModel never disposes the window decorator (App.xaml.cs's DI container owns
         // that lifetime in production); its ctor starts a real 1.5s reapply Timer that would
@@ -2063,7 +2068,14 @@ public class MainViewModelTests
         // role; this one only needs to answer honestly for the ProcessTrackerAccountStopper wiring
         // test, which stops an account already present in AttachedMap.
         public bool IsTracking(Guid accountId) => AttachedMap.ContainsKey(accountId);
-        public bool RequestClose(Guid accountId) => true;
+        /// <summary>What asking a client to close does; null leaves it tracked.</summary>
+        public Action<Guid>? OnRequestClose;
+        public bool RequestClose(Guid accountId)
+        {
+            OnRequestClose?.Invoke(accountId);
+            return true;
+        }
+
         public bool Kill(Guid accountId) => true;
     }
 
@@ -2401,6 +2413,7 @@ public class MainViewModelTests
         public event EventHandler? RequestOpenMainWindow { add { } remove { } }
         public event EventHandler? RequestToggleMutex { add { } remove { } }
         public event EventHandler? RequestStopAllInstances { add { } remove { } }
+        public event EventHandler? RequestUpdateRoblox { add { } remove { } }
         public event EventHandler? RequestQuit { add { } remove { } }
         public event EventHandler? RequestOpenDiagnostics { add { } remove { } }
         public event EventHandler? RequestOpenLogs { add { } remove { } }

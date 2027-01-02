@@ -127,7 +127,7 @@ public sealed class RobloxUpdater : IRobloxUpdater
             {
                 _log.LogInformation("Roblox installer exited: installed {Installed}, before {Before}.", installed, before);
                 return parity is null
-                    ? CompareAfterExit(before, installed)
+                    ? await CompareAfterExitAsync(before, installed, progress, ct).ConfigureAwait(false)
                     : await ConfirmAsync(progress, ct).ConfigureAwait(false);
             }
 
@@ -141,11 +141,31 @@ public sealed class RobloxUpdater : IRobloxUpdater
         }
     }
 
-    private RobloxUpdateResult CompareAfterExit(Version? before, Version? after)
+    /// <summary>
+    /// No target to reach: the versions before and after decide. A version that did not rise is only
+    /// "already current" if Roblox's latest agrees: an installer that failed offline leaves the same
+    /// trace, so the latest is asked once, and a newer one means the run did not finish. An install
+    /// ahead of the latest (a rollback on Roblox's side) is not behind, and an unreadable latest
+    /// leaves the comparison as it was.
+    /// </summary>
+    private async Task<RobloxUpdateResult> CompareAfterExitAsync(
+        Version? before, Version? after, IProgress<string>? progress, CancellationToken ct)
     {
         var result = after is null ? RobloxUpdateResult.DidNotFinish
             : before is null || after > before ? RobloxUpdateResult.Updated
             : RobloxUpdateResult.AlreadyCurrent;
+
+        if (result == RobloxUpdateResult.AlreadyCurrent)
+        {
+            progress?.Report(RobloxUpdateProgress.Confirming);
+            var state = await _probe().GetUpdateStateAsync(ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+            if (state.Kind == RobloxUpdateKind.Pending && state.Direction != RobloxUpdateDirection.Older)
+            {
+                result = RobloxUpdateResult.DidNotFinish;
+            }
+        }
+
         _log.LogInformation("Roblox update result {Result}: before {Before}, after {After}.", result, before, after);
         return result;
     }

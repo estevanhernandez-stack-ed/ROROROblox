@@ -644,6 +644,9 @@ internal partial class MainWindow : FluentWindow
     /// Focus left the inline tag box with no Enter commit (click elsewhere / Tab away) — collapse
     /// back to the "+" pill, discarding any half-typed text. v1.6.0 (7a).
     /// </summary>
+    private void OnToolsMenuOpened(object sender, RoutedEventArgs e)
+        => (DataContext as ViewModels.MainViewModel)?.RefreshUpdateRobloxState();
+
     private void OnAddTagBoxLostFocus(object sender, RoutedEventArgs e)
     {
         if (sender is not Wpf.Ui.Controls.TextBox box) return;

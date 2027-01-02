@@ -143,6 +143,17 @@
                         Command="{Binding DataContext.ResetSignInCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         Visibility="{Binding ShowResetSignIn, Converter={StaticResource BoolToVisibilityConverter}}"
                         Padding="10,4" Margin="8,0,0,0" FontSize="{DynamicResource BodyFontSize}" />
+                <!-- Same cell as the reset button, which belongs to the sign-in notice only. -->
+                <Button Grid.Column="7"
+                        Grid.Row="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource CompactRowConverter}}"
+                        Style="{StaticResource CtaButtonStyle}"
+                        Content="{Binding DataContext.UpdateRobloxLabel, RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay}"
+                        AutomationProperties.Name="{Binding DataContext.UpdateRobloxLabel, RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay}"
+                        Command="{Binding DataContext.UpdateRobloxCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        ToolTip="{Binding DataContext.UpdateRobloxTooltip, RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay}"
+                        ToolTipService.ShowOnDisabled="True"
+                        Visibility="{Binding ShowUpdateRoblox, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Padding="10,4" Margin="8,0,0,0" FontSize="{DynamicResource BodyFontSize}" />
                 <!-- Same cell as the reset button: the opt-in belongs to the Info sentence, the reset to the warnings, never both. -->
                 <Button Grid.Column="7"
                         Grid.Row="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource CompactRowConverter}}"
@@ -1916,7 +1927,8 @@
                                 <ContextMenu Background="{DynamicResource NavyBrush}"
                                              BorderBrush="{DynamicResource DividerBrush}"
                                              BorderThickness="1"
-                                             Foreground="{DynamicResource WhiteBrush}">
+                                             Foreground="{DynamicResource WhiteBrush}"
+                                             Opened="OnToolsMenuOpened">
                                 <MenuItem Header="{loc:Loc MainWindow_History}"
                                 AutomationProperties.AutomationId="ToolsHistory"
                                           Command="{Binding OpenHistoryCommand}"
@@ -1944,6 +1956,12 @@
                                 <MenuItem Header="{loc:Loc MainWindow_OpenLogFolder}"
                                           Command="{Binding OpenLogFolderCommand}"
                                           ToolTip="{loc:Loc MainWindow_OpenTheFolderHoldingRororo}" />
+                                <MenuItem Header="{Binding UpdateRobloxLabel}"
+                                          AutomationProperties.AutomationId="DangerUpdateRoblox"
+                                          AutomationProperties.Name="{Binding UpdateRobloxLabel}"
+                                          Command="{Binding UpdateRobloxCommand}"
+                                          ToolTip="{Binding UpdateRobloxTooltip}"
+                                          ToolTipService.ShowOnDisabled="True" />
                                 <MenuItem Header="{loc:Loc MainWindow_StopAllRobloxInstances}"
                                 AutomationProperties.AutomationId="DangerStopAll"
                                           Command="{Binding StopAllCommand}"

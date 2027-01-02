@@ -1871,10 +1871,21 @@ public partial class App : Application
         // transposed subscription (Stop all wired to Quit) is a test failure instead of a silent
         // behaviour swap that compiles cleanly. StopAllInstances/OpenLogs route through
         // MainViewModel's commands so the tray and the Tools menu share one implementation.
+        if (tray is TrayService trayMenu)
+        {
+            trayMenu.UpdateRobloxMenuState = () =>
+            {
+                var vm = _services!.GetRequiredService<MainViewModel>();
+                return (vm.CanUpdateRoblox, vm.RobloxUpdateFlow?.IsRunning == true, vm.UpdateRobloxTooltip);
+            };
+        }
+
         Tray.TrayWiring.Connect(tray, new Tray.TrayHandlers(
             OpenMainWindow: () => SurfaceMainWindow(mainWindow),
             ToggleMutex: () => ToggleMutex(mutex, tray),
             StopAllInstances: () => _services!.GetRequiredService<MainViewModel>().StopAllCommand.Execute(null),
+            UpdateRoblox: () => Dispatcher.Invoke(
+                () => _services!.GetRequiredService<MainViewModel>().UpdateRobloxCommand.Execute(null)),
             Quit: RequestShutdown,
             OpenDiagnostics: () => OpenDiagnosticsFromTray(mainWindow),
             OpenLogs: () => _services!.GetRequiredService<MainViewModel>().OpenLogFolderCommand.Execute(null),

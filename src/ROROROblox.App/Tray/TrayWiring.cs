@@ -17,6 +17,7 @@ internal static class TrayWiring
         tray.RequestOpenMainWindow += (_, _) => handlers.OpenMainWindow();
         tray.RequestToggleMutex += (_, _) => handlers.ToggleMutex();
         tray.RequestStopAllInstances += (_, _) => handlers.StopAllInstances();
+        tray.RequestUpdateRoblox += (_, _) => handlers.UpdateRoblox();
         tray.RequestQuit += (_, _) => handlers.Quit();
         tray.RequestOpenDiagnostics += (_, _) => handlers.OpenDiagnostics();
         tray.RequestOpenLogs += (_, _) => handlers.OpenLogs();

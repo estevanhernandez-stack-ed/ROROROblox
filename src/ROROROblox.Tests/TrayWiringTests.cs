@@ -29,7 +29,8 @@ public class TrayWiringTests
             ActivateMain: () => fired.Add(nameof(TrayHandlers.ActivateMain)),
             OpenHistory: () => fired.Add(nameof(TrayHandlers.OpenHistory)),
             OpenPlugins: () => fired.Add(nameof(TrayHandlers.OpenPlugins)),
-            FocusAccount: id => fired.Add($"{nameof(TrayHandlers.FocusAccount)}:{id}"));
+            FocusAccount: id => fired.Add($"{nameof(TrayHandlers.FocusAccount)}:{id}"),
+            UpdateRoblox: () => fired.Add(nameof(TrayHandlers.UpdateRoblox)));
 
         TrayWiring.Connect(tray, handlers);
         return (tray, fired);
@@ -163,6 +164,7 @@ public class TrayWiringTests
     [InlineData(nameof(RecordingTray.RaiseOpenMainWindow), nameof(TrayHandlers.OpenMainWindow))]
     [InlineData(nameof(RecordingTray.RaiseToggleMutex), nameof(TrayHandlers.ToggleMutex))]
     [InlineData(nameof(RecordingTray.RaiseStopAllInstances), nameof(TrayHandlers.StopAllInstances))]
+    [InlineData(nameof(RecordingTray.RaiseUpdateRoblox), nameof(TrayHandlers.UpdateRoblox))]
     [InlineData(nameof(RecordingTray.RaiseQuit), nameof(TrayHandlers.Quit))]
     [InlineData(nameof(RecordingTray.RaiseOpenDiagnostics), nameof(TrayHandlers.OpenDiagnostics))]
     [InlineData(nameof(RecordingTray.RaiseOpenLogs), nameof(TrayHandlers.OpenLogs))]
@@ -244,6 +246,7 @@ internal sealed class RecordingTray : ITrayService
     public event EventHandler? RequestOpenMainWindow;
     public event EventHandler? RequestToggleMutex;
     public event EventHandler? RequestStopAllInstances;
+    public event EventHandler? RequestUpdateRoblox;
     public event EventHandler? RequestQuit;
     public event EventHandler? RequestOpenDiagnostics;
     public event EventHandler? RequestOpenLogs;
@@ -260,6 +263,7 @@ internal sealed class RecordingTray : ITrayService
     public void RaiseOpenMainWindow() => RequestOpenMainWindow?.Invoke(this, EventArgs.Empty);
     public void RaiseToggleMutex() => RequestToggleMutex?.Invoke(this, EventArgs.Empty);
     public void RaiseStopAllInstances() => RequestStopAllInstances?.Invoke(this, EventArgs.Empty);
+    public void RaiseUpdateRoblox() => RequestUpdateRoblox?.Invoke(this, EventArgs.Empty);
     public void RaiseQuit() => RequestQuit?.Invoke(this, EventArgs.Empty);
     public void RaiseOpenDiagnostics() => RequestOpenDiagnostics?.Invoke(this, EventArgs.Empty);
     public void RaiseOpenLogs() => RequestOpenLogs?.Invoke(this, EventArgs.Empty);
