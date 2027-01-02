@@ -1,0 +1,97 @@
+# RORORO -- hourly watch for a new Roblox Windows client.
+#
+# Opens one GitHub issue, "Roblox update waiting: <version>", when Roblox's latest Windows client
+# is higher than the baseline. The baseline is the highest of BASELINE below and every version
+# named in an earlier "Roblox update waiting:" issue, open or closed. So closing the issue does not
+# re-alert for the same version; only a newer one alerts again. While one such issue is open, no
+# second one is opened.
+#
+# Why: the Update Roblox spike (docs/cart-runs/2027-01-01-roblox-update-action/spike-runbook.md,
+# PR #411) needs a PC that has not yet installed a new Roblox version, and the first Roblox launch
+# on a PC installs it. The issue is the alert to run the spike before anyone plays.
+#
+# It reads one public endpoint with the RORORO User-Agent and writes nothing but the issue.
+# It changes no file and no release. Remove this workflow when the spike and the update-day runs
+# are done.
+
+name: roblox-watch
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: roblox-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BASELINE: '0.751.0.7511608'
+      PREFIX: 'Roblox update waiting:'
+    steps:
+      - name: Read the latest version and alert when it is new
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          body=$(curl -fsS --max-time 20 -A 'RORORO/1.48.0.0' \
+            https://clientsettingscdn.roblox.com/v2/client-version/WindowsPlayer)
+          latest=$(jq -r '.version // empty' <<<"$body")
+          upload=$(jq -r '.clientVersionUpload // empty' <<<"$body")
+          if ! [[ "$latest" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::No usable version in the endpoint's answer."
+            exit 1
+          fi
+
+          # 0 when $1 > $2, numerically part by part.
+          newer() {
+            local IFS=.
+            local -a a=($1) b=($2)
+            for i in 0 1 2 3; do
+              if (( 10#${a[$i]} > 10#${b[$i]} )); then return 0; fi
+              if (( 10#${a[$i]} < 10#${b[$i]} )); then return 1; fi
+            done
+            return 1
+          }
+
+          issues=$(gh issue list --repo "$GITHUB_REPOSITORY" --state all --limit 200 \
+            --search "in:title \"$PREFIX\"" --json number,title,state)
+
+          baseline="$BASELINE"
+          while IFS= read -r title; do
+            v=${title#"$PREFIX"}
+            v=${v//[[:space:]]/}
+            if [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] && newer "$v" "$baseline"; then
+              baseline="$v"
+            fi
+          done < <(jq -r --arg p "$PREFIX" '.[] | select(.title | startswith($p)) | .title' <<<"$issues")
+
+          echo "Latest $latest, baseline $baseline."
+          if ! newer "$latest" "$baseline"; then
+            echo "No new Roblox version."
+            exit 0
+          fi
+
+          open=$(jq -r --arg p "$PREFIX" '[.[] | select(.state == "OPEN" and (.title | startswith($p)))][0].number // empty' <<<"$issues")
+          if [[ -n "$open" ]]; then
+            echo "Issue #$open is still open; not opening another."
+            exit 0
+          fi
+
+          now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "$PREFIX $latest" \
+            --body "$(printf '%s\n' \
+              "- Roblox shipped Windows client $latest (clientVersionUpload $upload), read at $now from clientsettingscdn." \
+              "- Before anyone plays Roblox on one PC, run the Update Roblox spike there: docs/cart-runs/2027-01-01-roblox-update-action/spike-runbook.md on branch cart/build-roblox-update-action (PR #411)." \
+              "- The first Roblox launch on a PC installs the update and ends the chance for the spike on that PC." \
+              "- Close this issue after the spike runs, or when the chance is gone. The watch alerts again only for a version higher than this one.")"
