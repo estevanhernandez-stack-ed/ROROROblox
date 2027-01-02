@@ -57,7 +57,7 @@
   "CookieCaptureWindow_YourPasswordGoesOnlyTo": "Sua senha vai apenas para",
   "CoreMsg_Compat_Banner": "O Roblox {0} {1}. Testamos até a {2}. O Multi-instance pode não funcionar — avise a gente em https://github.com/estevanhernandez-stack-ed/ROROROblox/issues.",
   "CoreMsg_Compat_DowngradedTo": "revertido para",
-  "CoreMsg_Compat_UpdatedTo": "atualizado para",
+  "CoreMsg_Compat_NotSeenYet": "Roblox updated to {0}. RoRoRo hasn't run this version yet.",
   "CoreMsg_Cookie_CaptureFailed": "Falha ao capturar o cookie: {0}",
   "CoreMsg_Cookie_LoginRejected": "O Roblox não aceitou a sessão de login.",
   "CoreMsg_Cookie_ProfileFetchFailed": "Falha ao buscar o perfil: {0}",

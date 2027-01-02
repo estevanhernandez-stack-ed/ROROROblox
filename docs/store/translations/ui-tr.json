@@ -57,7 +57,7 @@
   "CookieCaptureWindow_YourPasswordGoesOnlyTo": "Parolan yalnızca",
   "CoreMsg_Compat_Banner": "Roblox {1} sürümüne {0}. En son {2} sürümüne kadar test ettik. Multi-Instance çalışmayabilir. Bize şuradan haber ver: https://github.com/estevanhernandez-stack-ed/ROROROblox/issues.",
   "CoreMsg_Compat_DowngradedTo": "düşürüldü",
-  "CoreMsg_Compat_UpdatedTo": "güncellendi",
+  "CoreMsg_Compat_NotSeenYet": "Roblox updated to {0}. RoRoRo hasn't run this version yet.",
   "CoreMsg_Cookie_CaptureFailed": "Çerez yakalanamadı: {0}",
   "CoreMsg_Cookie_LoginRejected": "Roblox giriş oturumunu kabul etmedi.",
   "CoreMsg_Cookie_ProfileFetchFailed": "Profil alınamadı: {0}",

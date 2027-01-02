@@ -7,35 +7,24 @@ using ROROROblox.Core.Theming;
 namespace ROROROblox.Tests;
 
 /// <summary>
-/// The two warning banners on the main window share ONE recipe, and the difference between them is
-/// carried by text and the warn glyph rather than by hue (v1.21 item 1's ruling, recorded on
-/// F-085).
-/// <para>
-/// WHY THIS EXISTS AS A SEPARATE GATE. Before v1.21 the Bloxstrap banner painted its own amber
-/// —<c>#3F3000</c> / <c>#8F7000</c> / <c>#FFE3A6</c> — and a comment called that amber deliberate,
-/// "distinct from the red-ish compat banner above it". Under <c>flatline</c> the compat banner goes
-/// grey and the Bloxstrap one stayed amber, so the distinction the comment claimed was carried by
-/// the defect: it survived only because one banner ignored the theme. Collapsing them onto one
-/// recipe removes the distinction unless something else carries it, and this file is what keeps
-/// that something in place.
-/// </para>
+/// The warning banner on the main window takes the themed warning recipe (v1.21 item 1's ruling,
+/// recorded on F-085): what tells a warning apart is its text and the warn glyph, never a hex of its
+/// own. It gated two banners until 2027-01-01, when the compat banner became a sentence on the Roblox
+/// line; the Bloxstrap banner is the one left.
 /// <para>
 /// WHAT IT DOES NOT DO. It does not render — see <c>ExpiredRowRedundancyTests</c>' note on the same
-/// limitation. The structural half (no literal, both bound to the same two tokens) and the measured
-/// half (the pair clears AA in every shipped theme) are both checkable headless; that the two
-/// banners READ as two different warnings when stacked is owed to a human at the capture round.
+/// limitation.
 /// </para>
 /// </summary>
 public class BannerRecipeTests
 {
     /// <summary>
-    /// The two banners, each identified by the binding that SHOWS it rather than by position, copy
+    /// The banners, each identified by the binding that SHOWS it rather than by position, copy
     /// or Grid.Row. Position and copy are both things an edit may legitimately move; a banner's
     /// visibility binding is the closest thing it has to an identity.
     /// </summary>
     private static readonly (string Label, string VisibilityBinding)[] Banners =
     [
-        ("compat", "RobloxCompatBanner"),
         ("bloxstrap", "BloxstrapWarningVisible"),
     ];
 

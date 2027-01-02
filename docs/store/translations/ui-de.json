@@ -57,7 +57,7 @@
   "CookieCaptureWindow_YourPasswordGoesOnlyTo": "Dein Passwort geht nur an",
   "CoreMsg_Compat_Banner": "Roblox wurde auf {1} {0}. Getestet haben wir bis {2}. Multi-Instance funktioniert möglicherweise nicht — sag uns Bescheid unter https://github.com/estevanhernandez-stack-ed/ROROROblox/issues.",
   "CoreMsg_Compat_DowngradedTo": "herabgestuft",
-  "CoreMsg_Compat_UpdatedTo": "aktualisiert",
+  "CoreMsg_Compat_NotSeenYet": "Roblox updated to {0}. RoRoRo hasn't run this version yet.",
   "CoreMsg_Cookie_CaptureFailed": "Cookie-Erfassung fehlgeschlagen: {0}",
   "CoreMsg_Cookie_LoginRejected": "Roblox hat die Anmeldesitzung nicht akzeptiert.",
   "CoreMsg_Cookie_ProfileFetchFailed": "Profilabruf fehlgeschlagen: {0}",

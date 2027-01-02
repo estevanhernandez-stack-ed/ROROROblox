@@ -46,7 +46,9 @@ public class MainViewModelTests
         string? accountStorePath = null,
         IGameIconCache? gameIcons = null,
         IRobloxUpdateProbe? updateProbe = null,
-        Core.StreamerMode.IStreamerIdentityProvider? streamerIdentity = null)
+        Core.StreamerMode.IStreamerIdentityProvider? streamerIdentity = null,
+        CompatCheckResult? compatResult = null,
+        ROROROblox.Core.Compat.ISeenWorkingVersion? seenWorking = null)
     {
         var path = accountStorePath ?? Path.Combine(Path.GetTempPath(), $"rororo-mvm-test-{Guid.NewGuid():N}.dat");
         var accountStore = new AccountStore(path);
@@ -60,7 +62,7 @@ public class MainViewModelTests
             api: api ?? new FakeRobloxApi(),
             accountStore: vmStore,
             launcher: launcher ?? new FakeRobloxLauncher(),
-            compatChecker: new FakeRobloxCompatChecker(),
+            compatChecker: new FakeRobloxCompatChecker(compatResult),
             settings: settings ?? new FakeAppSettings(),
             favorites: favorites ?? new FakeFavoriteGameStore(),
             processTracker: processTracker,
@@ -86,7 +88,8 @@ public class MainViewModelTests
             factsService: factsService,
             userIdBackfill: userIdBackfill,
             gameIcons: gameIcons,
-            streamerIdentity: streamerIdentity);
+            streamerIdentity: streamerIdentity,
+            seenWorking: seenWorking);
 
         // MainViewModel never disposes the window decorator (App.xaml.cs's DI container owns
         // that lifetime in production); its ctor starts a real 1.5s reapply Timer that would
@@ -1875,9 +1878,10 @@ public class MainViewModelTests
         public MemoryPressureSnapshot GetSnapshot() => new(0, 0, 0, false, null, []);
     }
 
-    private sealed class FakeRobloxCompatChecker : IRobloxCompatChecker
+    private sealed class FakeRobloxCompatChecker(CompatCheckResult? result = null) : IRobloxCompatChecker
     {
-        public Task<CompatCheckResult> CheckAsync() => throw new NotImplementedException();
+        public Task<CompatCheckResult> CheckAsync() =>
+            result is null ? throw new NotImplementedException() : Task.FromResult(result);
         public Task<(string Name, MutexNameSource Source)> ResolveMutexNameAsync() => throw new NotImplementedException();
     }
 
