@@ -1382,5 +1382,11 @@
   "Shell_RobloxUpdate_Choice_NotClosed": "Still open: {0}. Close it yourself, then try again. Roblox was not updated.",
   "Shell_RobloxUpdate_Choice_TryAgain": "Try again",
   "Shell_RobloxUpdate_Choice_Cancel": "Cancel",
-  "Tray_UpdateRoblox": "Update Roblox"
+  "Tray_UpdateRoblox": "Update Roblox",
+  "Shell_RobloxUpdate_Offer_Title": "Update Roblox first?",
+  "Shell_RobloxUpdate_Offer_Body": "Roblox has an update. Updating first keeps your batch from meeting it halfway.",
+  "Shell_RobloxUpdate_Offer_UpdateFirst": "Update Roblox first",
+  "Shell_RobloxUpdate_Offer_LaunchAnyway": "Launch anyway",
+  "Shell_RobloxUpdate_Offer_Cancel": "Cancel",
+  "Shell_RobloxUpdate_Held": "The batch is held: Roblox wasn't updated. Launch again and choose Launch anyway to start it as is."
 }

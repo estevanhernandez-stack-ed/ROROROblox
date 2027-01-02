@@ -5,6 +5,14 @@ using ROROROblox.Core.Diagnostics;
 
 namespace ROROROblox.App.Update;
 
+/// <summary>The answer to the update offer in front of a batch. Closing the window is Cancel.</summary>
+internal enum UpdateBeforeBatchChoice
+{
+    Cancel,
+    UpdateFirst,
+    LaunchAnyway,
+}
+
 /// <summary>The answer to an <see cref="UpdateRobloxAsk"/>. A closed window is <see cref="Cancel"/>.</summary>
 internal enum UpdateRobloxChoice
 {

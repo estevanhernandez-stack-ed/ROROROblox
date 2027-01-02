@@ -119,6 +119,10 @@ public class ModalDefaultButtonSafetyTests
     public void UpdateRobloxChoice_DefaultsToCancel()
         => Assert.Equal("Cancel", DefaultButtonLabel("UpdateRobloxChoiceWindow.xaml"));
 
+    [Fact]
+    public void UpdateBeforeBatch_DefaultsToCancel()
+        => Assert.Equal("Cancel", DefaultButtonLabel("UpdateBeforeBatchWindow.xaml"));
+
     [Theory]
     [InlineData("RobloxAlreadyRunningWindow.xaml")]
     [InlineData("StopAllConfirmWindow.xaml")]
@@ -129,6 +133,7 @@ public class ModalDefaultButtonSafetyTests
     [InlineData("FlaggedLaunchWindow.xaml")]
     [InlineData("OneWindowLaunchWindow.xaml")]
     [InlineData("UpdateRobloxChoiceWindow.xaml")]
+    [InlineData("UpdateBeforeBatchWindow.xaml")]
     public void EachModal_HasExactlyOneDefaultButton(string modalFile)
         => Assert.Single(Buttons(modalFile), IsDefault);
 
