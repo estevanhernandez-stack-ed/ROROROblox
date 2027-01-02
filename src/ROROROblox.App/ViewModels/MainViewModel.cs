@@ -1800,11 +1800,28 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         if (_seenWorking is null || !_versionAtAttach.TryGetValue(accountId, out var attached) || attached.Pid != pid) return;
         _versionAtAttach.Remove(accountId);
 
+        // The strap started that client, on a version it manages: it says nothing about Roblox's install.
+        if (StrapHandlesLaunches()) return;
+
         _seenWorking.Record(attached.Version);
         if (_compatDrift is { } drift && IsSeenWorking(drift))
         {
             _compatDrift = null;
             RecomputeRobloxLine();
+        }
+    }
+
+    /// <summary>Bloxstrap or Fishstrap owns the handler, asked now. Unreadable reads as no strap.</summary>
+    private bool StrapHandlesLaunches()
+    {
+        try
+        {
+            return _bloxstrapDetector.IsStrapHandlingLaunches();
+        }
+        catch (Exception ex)
+        {
+            _log.LogDebug(ex, "The strap check threw; treating it as no strap.");
+            return false;
         }
     }
 
@@ -8046,7 +8063,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             ContestedText: _contestedBannerText,
             Status: _robloxStatus,
             KnownIssueText: _knownIssuesNotice?.NoticeText ?? string.Empty,
-            DriftText: _compatDrift is { } drift ? CoreMessageCatalog.For(drift) : string.Empty,
+            // Asked at each draw: under a strap the strap manages Roblox's versions, so nothing is said.
+            DriftText: _compatDrift is { } drift && !StrapHandlesLaunches() ? CoreMessageCatalog.For(drift) : string.Empty,
             Update: _robloxUpdateState,
             HoldBannerShowing: _robloxUpdating,
             HasMultipleAccounts: HasMultipleAccounts,

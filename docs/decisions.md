@@ -3000,3 +3000,6 @@ One swap. The direct download has not been run.
 **Decision:** before each launch after the first, RoRoRo looks for a running Roblox installer. While one runs, the rest wait up to 5 minutes. If it is still running then, they are not launched and the banner says so.
 **Consequences:** at the cap, a batch can now wait up to 5 minutes more and end with accounts not launched, where it used to launch them into the install. A stuck installer process holds every batch for those 5 minutes. Under a strap nothing changes.
 **Evidence:** `MainViewModel.WaitOutMidBatchInstallAsync`, `ReleaseBatchAsync`; `MidBatchUpdateTests`; spec part 10.
+
+### 2027-01-01 — Correction: the drift sentence is now silent under a strap
+The entry above that reverses the 2026-11-26 ruling says the compat check does not look for a strap; `MainViewModel` now drops the sentence and records no seen-working version under Bloxstrap or Fishstrap (`CompatDriftLineTests`).
