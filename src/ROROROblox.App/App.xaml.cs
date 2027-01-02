@@ -1290,6 +1290,16 @@ public partial class App : Application
             AllowAutoRedirect = false,
         });
 
+        // Update Roblox on a click: starts Roblox's own installer and waits for the version to land.
+        // The probe comes through a factory, as it does for the feeds: it is a typed client.
+        services.AddSingleton<ROROROblox.Core.Diagnostics.IRobloxUpdater>(sp => new ROROROblox.Core.Diagnostics.RobloxUpdater(
+            sp.GetRequiredService<IBloxstrapDetector>(),
+            () => sp.GetRequiredService<IRobloxUpdateProbe>(),
+            sp.GetRequiredService<IProcessStarter>(),
+            new ROROROblox.Core.Diagnostics.RobloxInstallerLocator(),
+            TimeProvider.System,
+            sp.GetRequiredService<ILogger<ROROROblox.Core.Diagnostics.RobloxUpdater>>()));
+
         services.AddSingleton<IClientAppSettingsWriter, ClientAppSettingsWriter>();
         // Factory, not open registration: the writer's optional windowed enforcement reads the
         // "Keep Roblox windowed" setting per write (Este, 2026-09-05).
