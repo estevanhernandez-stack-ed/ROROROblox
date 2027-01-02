@@ -314,8 +314,7 @@ public sealed class RobloxCompatChecker : IRobloxCompatChecker
     {
         try
         {
-            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(HandlerCommandSubKey);
-            var exePath = ExtractHandlerExePath(key?.GetValue(null) as string);
+            var exePath = GetHandlerExePath();
             if (exePath is null || !File.Exists(exePath))
             {
                 return null;
@@ -330,6 +329,18 @@ public sealed class RobloxCompatChecker : IRobloxCompatChecker
             // which is the fallback signal, not an error worth surfacing.
             return null;
         }
+    }
+
+    /// <summary>
+    /// Where the <c>roblox-player</c> handler's <c>RobloxPlayerBeta.exe</c> should be, whether or not
+    /// it is there. <c>null</c> when the handler is absent or carries no <c>version-*</c> segment.
+    /// The one registry read behind <see cref="GetHandlerRobloxVersion"/> and
+    /// <c>RobloxInstallerLocator</c>. Throws what the registry throws; each caller degrades.
+    /// </summary>
+    internal static string? GetHandlerExePath()
+    {
+        using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(HandlerCommandSubKey);
+        return ExtractHandlerExePath(key?.GetValue(null) as string);
     }
 
     /// <summary>
