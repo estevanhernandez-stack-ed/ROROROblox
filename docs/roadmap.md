@@ -258,6 +258,8 @@ with `Version.TryParse`, which rejects Roblox's comma spelling. Fixing the parse
 on every install. Fix the parse and move the ceiling in one change and let the `compat` run own it,
 or remove the banner and say the known-issues feed is the mechanism.
 
+2027-01-02: built on branch `cart/build-roblox-update-action`, not released, spike pending.
+
 ### 9. Alert when a number stops, not only when it crosses (M)
 
 The alert router fires on a breach, a recovery, an idle account and an uptime mark. Nothing fires
