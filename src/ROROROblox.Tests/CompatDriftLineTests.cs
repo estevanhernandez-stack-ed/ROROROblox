@@ -44,10 +44,19 @@ public class CompatDriftLineTests : IDisposable
         }
     }
 
-    private static async Task<(MainViewModel Vm, AccountSummary Alt, MainViewModelTests.FakeRobloxProcessTracker Tracker, MemorySeen Seen, string Path)> BuildAsync()
+    private sealed class Strap : IBloxstrapDetector
+    {
+        public bool Handling { get; set; }
+        public bool IsBloxstrapHandler() => false;
+        public bool IsStrapHandlingLaunches() => Handling;
+    }
+
+    private static async Task<(MainViewModel Vm, AccountSummary Alt, MainViewModelTests.FakeRobloxProcessTracker Tracker, MemorySeen Seen, string Path)> BuildAsync(
+        Strap? strap = null)
     {
         var seen = new MemorySeen();
-        var (vm, store, tracker, path) = MainViewModelTests.Build(uiDispatcher: new InlineUi(), compatResult: Drifted, seenWorking: seen);
+        var (vm, store, tracker, path) = MainViewModelTests.Build(uiDispatcher: new InlineUi(), compatResult: Drifted, seenWorking: seen,
+            bloxstrapDetector: strap ?? new Strap());
         vm.SignInCheckDelay = _ => Task.CompletedTask;
         vm.RobloxVersionRead = () => Installed;
         var alt = new AccountSummary(await store.AddAsync("Alt", "", "c")) { RobloxUserId = 2 };
@@ -86,6 +95,46 @@ public class CompatDriftLineTests : IDisposable
     {
         var (vm, _, _, _, path) = await BuildAsync();
         try { Assert.Equal(Sentence, Line(vm)); }
+        finally { Cleanup(vm, path); }
+    }
+
+    [Fact]
+    public async Task UnderAStrap_TheSentenceIsNotSaid()
+    {
+        var (vm, _, _, _, path) = await BuildAsync(new Strap { Handling = true });
+        try { Assert.NotEqual(Sentence, Line(vm)); }
+        finally { Cleanup(vm, path); }
+    }
+
+    [Fact]
+    public async Task AStrapInstalledOrRemovedLater_IsHonouredAtTheNextDraw()
+    {
+        var strap = new Strap();
+        var (vm, _, _, _, path) = await BuildAsync(strap);
+        try
+        {
+            strap.Handling = true;
+            await vm.LoadCompatBannerAsync();
+            Assert.NotEqual(Sentence, Line(vm));
+
+            strap.Handling = false;
+            await vm.LoadCompatBannerAsync();
+            Assert.Equal(Sentence, Line(vm));
+        }
+        finally { Cleanup(vm, path); }
+    }
+
+    [Fact]
+    public async Task UnderAStrap_AJoinRecordsNothing()
+    {
+        var (vm, alt, tracker, seen, path) = await BuildAsync(new Strap { Handling = true });
+        try
+        {
+            tracker.RaiseAttached(new RobloxProcessEventArgs(alt.Id, 4242));
+            vm.ApplyPresence(InGame(alt.Id, DateTimeOffset.UtcNow.AddSeconds(1)));
+
+            Assert.Null(seen.Stored);
+        }
         finally { Cleanup(vm, path); }
     }
 
