@@ -1388,5 +1388,6 @@
   "Shell_RobloxUpdate_Offer_UpdateFirst": "Update Roblox first",
   "Shell_RobloxUpdate_Offer_LaunchAnyway": "Launch anyway",
   "Shell_RobloxUpdate_Offer_Cancel": "Cancel",
-  "Shell_RobloxUpdate_Held": "The batch is held: Roblox wasn't updated. Launch again and choose Launch anyway to start it as is."
+  "Shell_RobloxUpdate_Held": "The batch is held: Roblox wasn't updated. Launch again and choose Launch anyway to start it as is.",
+  "Shell_RobloxUpdate_InstallingMidBatch": "Roblox is installing an update. The rest of the batch launches after it."
 }

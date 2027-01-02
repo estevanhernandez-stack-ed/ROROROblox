@@ -4197,4 +4197,7 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
   <data name="Shell_RobloxUpdate_Held" xml:space="preserve">
     <value>The batch is held: Roblox wasn't updated. Launch again and choose Launch anyway to start it as is.</value>
   </data>
+  <data name="Shell_RobloxUpdate_InstallingMidBatch" xml:space="preserve">
+    <value>Roblox is installing an update. The rest of the batch launches after it.</value>
+  </data>
 </root>

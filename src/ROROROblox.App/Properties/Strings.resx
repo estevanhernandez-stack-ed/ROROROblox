@@ -3455,4 +3455,7 @@ Alerts will arrive in that server — on your phone too, as long as Discord is i
   <data name="Shell_RobloxUpdate_Offer_LaunchAnyway" xml:space="preserve"><value>Launch anyway</value><comment>Update Roblox (2027-01-01)</comment></data>
   <data name="Shell_RobloxUpdate_Offer_Cancel" xml:space="preserve"><value>Cancel</value><comment>Update Roblox (2027-01-01)</comment></data>
   <data name="Shell_RobloxUpdate_Held" xml:space="preserve"><value>The batch is held: Roblox wasn't updated. Launch again and choose Launch anyway to start it as is.</value><comment>Update Roblox (2027-01-01)</comment></data>
+  <data name="Shell_RobloxUpdate_InstallingMidBatch" xml:space="preserve">
+    <value>Roblox is installing an update. The rest of the batch launches after it.</value>
+  </data>
 </root>
