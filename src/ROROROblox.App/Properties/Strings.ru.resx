@@ -4125,4 +4125,58 @@ RoRoRo спрашивает про обводку кнопок только дл
   <data name="OneWindow_BatchCut" xml:space="preserve">
     <value>Запущен {0}. Пропущено аккаунтов: {1}. Сейчас может открыться только одно окно Roblox.</value>
   </data>
+  <data name="Shell_RobloxUpdate_MenuItem" xml:space="preserve">
+    <value>Update Roblox</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Tooltip_Strap" xml:space="preserve">
+    <value>Bloxstrap or Fishstrap manages Roblox updates on this PC.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Tooltip_NotInstalled" xml:space="preserve">
+    <value>Roblox isn't installed, so there's nothing to update.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Progress" xml:space="preserve">
+    <value>Updating Roblox...</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Updated" xml:space="preserve">
+    <value>Roblox is up to date ({0}).</value>
+  </data>
+  <data name="Shell_RobloxUpdate_AlreadyCurrent" xml:space="preserve">
+    <value>Roblox is already up to date.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_DidNotFinish" xml:space="preserve">
+    <value>Roblox didn't finish updating. Choose Update Roblox in Tools to try again.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_TookTooLong" xml:space="preserve">
+    <value>Roblox is still installing. Its installer is left running, so give it a few more minutes.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Title" xml:space="preserve">
+    <value>Update Roblox with games open?</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Body" xml:space="preserve">
+    <value>Games are open: {0}.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_OtherGameName" xml:space="preserve">
+    <value>a game {0} didn't launch</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Close" xml:space="preserve">
+    <value>Close them and update</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Keep" xml:space="preserve">
+    <value>Update and keep them</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_KeepWarning" xml:space="preserve">
+    <value>If you keep them, those games stay on the old version until you close them. Your next launch uses the new one.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_NotClosed" xml:space="preserve">
+    <value>Still open: {0}. Close it yourself, then try again. Roblox was not updated.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_TryAgain" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Tray_UpdateRoblox" xml:space="preserve">
+    <value>Update Roblox</value>
+  </data>
 </root>

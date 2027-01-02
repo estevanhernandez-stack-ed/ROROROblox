@@ -55,6 +55,7 @@ public class SignInResetViewModelTests
         public event EventHandler? RequestOpenMainWindow { add { } remove { } }
         public event EventHandler? RequestToggleMutex { add { } remove { } }
         public event EventHandler? RequestStopAllInstances { add { } remove { } }
+        public event EventHandler? RequestUpdateRoblox { add { } remove { } }
         public event EventHandler? RequestQuit { add { } remove { } }
         public event EventHandler? RequestOpenDiagnostics { add { } remove { } }
         public event EventHandler? RequestOpenLogs { add { } remove { } }

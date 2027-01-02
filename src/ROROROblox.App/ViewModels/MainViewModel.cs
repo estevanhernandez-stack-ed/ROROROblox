@@ -261,7 +261,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         LibraryCatalog? libraryCatalog = null,
         IGameIconCache? gameIcons = null,
         ITraySwapper? traySwapper = null,
-        ROROROblox.Core.Compat.ISeenWorkingVersion? seenWorking = null)
+        ROROROblox.Core.Compat.ISeenWorkingVersion? seenWorking = null,
+        IRobloxUpdater? robloxUpdater = null,
+        Func<bool>? robloxInstalled = null)
     {
         _seenWorking = seenWorking;
         (_factsService, _libraryCatalog, _gameIcons) = (factsService, libraryCatalog, gameIcons);
@@ -411,6 +413,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         DismissFpsCapWarningCommand = new RelayCommand(_ => _ = DismissFpsCapWarningAsync());
 
         StopAllCommand = new RelayCommand(StopAllInstances);
+        InitRobloxUpdate(robloxUpdater, robloxInstalled);
         OpenLogFolderCommand = new RelayCommand(() => _shellOpener.Open(AppLogging.LogDirectory));
         ShowWelcomeTourCommand = new RelayCommand(() => ShowWelcomeTour());
 
@@ -6540,6 +6543,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             _robloxUpdateState = update;
             _robloxStatus = status;
             RecomputeRobloxLine();
+            RefreshUpdateRobloxState();
         });
     }
 
@@ -7854,6 +7858,136 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             SignInGentleSpent: _signInGentleSpent,
             HandoffRefused: _handoffRefused,
             HandoffRefusedOwner: HandoffRefusedOwner)));
+    }
+
+    // === Update Roblox, on a click (2027-01-01) ===
+
+    private Update.RobloxUpdateFlow? _robloxUpdateFlow;
+    private Func<bool> _robloxInstalled = () => false;
+
+    /// <summary>The Update Roblox control: the Roblox line, the Tools menu and the tray all run this.</summary>
+    public ICommand UpdateRobloxCommand { get; private set; } = null!;
+
+    /// <summary>The games-are-open question; tests replace it.</summary>
+    internal Func<Update.UpdateRobloxAsk, Update.UpdateRobloxChoice> UpdateRobloxPrompt { get; set; }
+        = Modals.UpdateRobloxChoiceWindow.Ask;
+
+    /// <summary>Null when no updater was injected (tests that do not exercise it).</summary>
+    internal Update.RobloxUpdateFlow? RobloxUpdateFlow => _robloxUpdateFlow;
+
+    /// <summary>True while Roblox's installer is being run and watched.</summary>
+    public bool IsUpdatingRoblox => _robloxUpdateFlow?.IsUpdating == true;
+
+    /// <summary>The words on the control: it reads as in progress from the click until the run is over.</summary>
+    public string UpdateRobloxLabel => _robloxUpdateFlow?.IsRunning == true
+        ? Loc.Get("Shell_RobloxUpdate_Progress")
+        : Loc.Get("Shell_RobloxUpdate_MenuItem");
+
+    /// <summary>Why the control is disabled, or null.</summary>
+    public string? UpdateRobloxTooltip => UpdateRobloxUnavailable() switch
+    {
+        RobloxUpdateResult.StrapManaged => Loc.Get("Shell_RobloxUpdate_Tooltip_Strap"),
+        RobloxUpdateResult.NotInstalled => Loc.Get("Shell_RobloxUpdate_Tooltip_NotInstalled"),
+        _ => null,
+    };
+
+    internal bool CanUpdateRoblox
+        => _robloxUpdateFlow is { IsRunning: false } && UpdateRobloxUnavailable() is null;
+
+    private void InitRobloxUpdate(IRobloxUpdater? updater, Func<bool>? installed)
+    {
+        _robloxInstalled = installed ?? (() => new RobloxInstallerLocator().Find() is not null);
+        if (updater is not null)
+        {
+            _robloxUpdateFlow = new Update.RobloxUpdateFlow(updater, new Update.RobloxUpdateHost(
+                Unavailable: UpdateRobloxUnavailable,
+                OpenGames: OpenGameWindows,
+                RunningPids: () => _runningProbe.GetRunningPlayerPids(),
+                StopAccount: id => StopAccountAsync(Accounts.FirstOrDefault(a => a.Id == id)),
+                Ask: ask => UpdateRobloxPrompt(ask),
+                Target: () => _robloxUpdateState is { Kind: RobloxUpdateKind.Pending, Direction: RobloxUpdateDirection.Newer } held
+                    ? held.Latest
+                    : null,
+                InstalledVersion: () => RobloxVersionRead(),
+                Say: text => _ui.Invoke(() => StatusBanner = text),
+                Finished: OnRobloxUpdated,
+                Changed: OnRobloxUpdateFlowChanged), _log);
+        }
+
+        UpdateRobloxCommand = new RelayCommand(RunRobloxUpdateAsync, () => CanUpdateRoblox);
+    }
+
+    /// <summary>Run the update as the control does. Null when nothing was started.</summary>
+    internal Task<RobloxUpdateResult?> RunRobloxUpdateAsync()
+        => _robloxUpdateFlow?.RunAsync() ?? Task.FromResult<RobloxUpdateResult?>(null);
+
+    private RobloxUpdateResult? UpdateRobloxUnavailable()
+    {
+        if (_robloxUpdateFlow is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            if (_bloxstrapDetector.IsStrapHandlingLaunches())
+            {
+                return RobloxUpdateResult.StrapManaged;
+            }
+
+            return _robloxInstalled() ? null : RobloxUpdateResult.NotInstalled;
+        }
+        catch (Exception ex)
+        {
+            // Unreadable is not "cannot": the updater asks both again and says what it found.
+            _log.LogDebug(ex, "Reading whether Roblox can be updated here failed.");
+            return null;
+        }
+    }
+
+    /// <summary>The windowed Roblox clients, each named when RoRoRo launched it. Never the tray client.</summary>
+    private IReadOnlyList<Update.OpenGame> OpenGameWindows()
+    {
+        var tracked = _processTracker.Attached.ToDictionary(p => p.Value.Pid, p => p.Key);
+        return _runningProbe.GetRunningPlayers()
+            .Where(p => p.HasWindow)
+            .Select(p => tracked.TryGetValue(p.Pid, out var id) && Accounts.FirstOrDefault(a => a.Id == id) is { } row
+                ? new Update.OpenGame(p.Pid, id, row.RenderName)
+                : new Update.OpenGame(p.Pid, null, string.Empty))
+            .ToList();
+    }
+
+    /// <summary>The held feed reading is older than the update: compare it again, from disk only.</summary>
+    private void OnRobloxUpdated()
+    {
+        if (_robloxUpdateState.Latest is not { } latest)
+        {
+            return;
+        }
+
+        try
+        {
+            _robloxUpdateState = _updateProbe.CompareInstalledTo(latest);
+            RecomputeRobloxLine();
+        }
+        catch (Exception ex)
+        {
+            _log.LogDebug(ex, "Comparing the installed Roblox after the update failed.");
+        }
+    }
+
+    private void OnRobloxUpdateFlowChanged() => _ui.Invoke(() =>
+    {
+        OnPropertyChanged(nameof(IsUpdatingRoblox));
+        RefreshUpdateRobloxState();
+        RelayCommand.RaiseCanExecuteChanged();
+    });
+
+    /// <summary>Re-read the control's words; also called when the Tools menu opens (a strap can arrive any time).</summary>
+    internal void RefreshUpdateRobloxState()
+    {
+        OnPropertyChanged(nameof(UpdateRobloxLabel));
+        OnPropertyChanged(nameof(UpdateRobloxTooltip));
     }
 
     // === The header's update button (2026-11-17) ===

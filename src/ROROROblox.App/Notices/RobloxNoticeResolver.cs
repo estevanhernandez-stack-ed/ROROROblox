@@ -69,7 +69,8 @@ internal sealed record RobloxLineInputs(
 /// <param name="WithLink">The notice carries a link out: the status page for an outage, the release notes for a newer update.</param>
 /// <param name="WithOptIn">The notice carries "Do this automatically next time" (1.43.1); <paramref name="OptInLabel"/> is its words.</param>
 /// <param name="WithReset">The notice carries the reset button (1.43.1); <paramref name="ResetLabel"/> is its live words.</param>
-internal sealed record RobloxNotice(RobloxNoticeKind Kind, string Text, RobloxNoticeTone Tone, bool WithLink, bool WithReset = false, string ResetLabel = "", bool WithOptIn = false, string OptInLabel = "");
+/// <param name="WithAction">The notice carries the Update Roblox button (2027-01-01): an update notice with a newer Roblox out.</param>
+internal sealed record RobloxNotice(RobloxNoticeKind Kind, string Text, RobloxNoticeTone Tone, bool WithLink, bool WithReset = false, string ResetLabel = "", bool WithOptIn = false, string OptInLabel = "", bool WithAction = false);
 
 internal sealed record RobloxLineState(RobloxNotice? Top, IReadOnlyList<RobloxNotice> More)
 {
@@ -138,7 +139,8 @@ internal static class RobloxNoticeResolver
                 RobloxNoticeKind.Update,
                 Loc.Get(key),
                 RobloxNoticeTone.Info,
-                WithLink: inputs.Update.Direction == RobloxUpdateDirection.Newer));
+                WithLink: inputs.Update.Direction == RobloxUpdateDirection.Newer,
+                WithAction: inputs.Update.Direction == RobloxUpdateDirection.Newer));
         }
 
         if (inputs.DriftText.Length > 0)

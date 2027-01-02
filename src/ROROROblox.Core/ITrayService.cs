@@ -36,6 +36,9 @@ public interface ITrayService : IDisposable
     /// <summary>Fired when the user picks "Stop all Roblox instances" from the tray menu.</summary>
     event EventHandler RequestStopAllInstances;
 
+    /// <summary>Tray "Update Roblox" was clicked.</summary>
+    event EventHandler RequestUpdateRoblox;
+
     /// <summary>Fired when the user picks "Quit" from the tray menu.</summary>
     event EventHandler RequestQuit;
 

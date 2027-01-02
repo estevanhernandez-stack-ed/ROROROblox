@@ -32,6 +32,7 @@ public class ModalDefaultButtonSafetyTests
         { "LeftoverProcessesWindow.xaml", "Clean up + continue" },    // runs the stop-all teardown
         { "FlaggedLaunchWindow.xaml", "It's fixed, join directly" }, // joins directly: the captcha the flag avoids
         { "OneWindowLaunchWindow.xaml", "Close Roblox for me" },     // force-closes Roblox clients
+        { "UpdateRobloxChoiceWindow.xaml", "Close them and update" }, // closes game windows
     };
 
     [Theory]
@@ -114,6 +115,10 @@ public class ModalDefaultButtonSafetyTests
     public void OneWindowLaunchModal_DefaultsToRetry_InMarkup()
         => Assert.Equal("Retry", DefaultButtonLabel("OneWindowLaunchWindow.xaml"));
 
+    [Fact]
+    public void UpdateRobloxChoice_DefaultsToCancel()
+        => Assert.Equal("Cancel", DefaultButtonLabel("UpdateRobloxChoiceWindow.xaml"));
+
     [Theory]
     [InlineData("RobloxAlreadyRunningWindow.xaml")]
     [InlineData("StopAllConfirmWindow.xaml")]
@@ -123,6 +128,7 @@ public class ModalDefaultButtonSafetyTests
     [InlineData("LaunchHeadroomWindow.xaml")]
     [InlineData("FlaggedLaunchWindow.xaml")]
     [InlineData("OneWindowLaunchWindow.xaml")]
+    [InlineData("UpdateRobloxChoiceWindow.xaml")]
     public void EachModal_HasExactlyOneDefaultButton(string modalFile)
         => Assert.Single(Buttons(modalFile), IsDefault);
 

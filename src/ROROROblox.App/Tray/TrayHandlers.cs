@@ -19,4 +19,5 @@ internal sealed record TrayHandlers(
     Action ActivateMain,
     Action OpenHistory,
     Action OpenPlugins,
-    Action<Guid> FocusAccount);
+    Action<Guid> FocusAccount,
+    Action UpdateRoblox);
