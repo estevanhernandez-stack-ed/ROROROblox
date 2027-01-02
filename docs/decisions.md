@@ -2976,3 +2976,27 @@ One swap. The direct download has not been run.
 **Decision (the owner, "are we over explaining", then "yes swap it in"):** ship it, and the letter names the link as the change to that sentence in five lines, with no plugin named. The Store What's new leaves the link out, by the listing house rule.
 **Consequences:** 1.48 certified and published in about 1 h 25 min with this letter. If a later certification objects, hide the link on the packaged build.
 **Evidence:** submission 1152921505702918439; `docs/store/submission-packet-1.48.0.0.md`; dashboard decisions VX4yZVyxMjR9KofQh79K and kBgHBIcZRska8IzXxNS4.
+
+### 2027-01-01 — Roadmap 8: the ceiling stays and follows Roblox, drift clears on a join, and Update Roblox sits in four places
+**Context:** on a Roblox update day a batch launch meets the update halfway and fails (the owner's report; the mechanism is not measured). The compat check meant to warn about a new Roblox version had never fired, and its ceiling dated from 2026-07-10.
+**Decision (the owner, 2027-01-01):** the ceiling stays and is raised automatically when Roblox ships, with no confirm step. The drift sentence is a plain statement and shows until a launch on that version succeeds on this PC. With games open, Update Roblox offers to close them or to leave them on the old version with a warning. Update Roblox is on the Roblox line, in Tools, in the tray, and offered before a batch, not on a single launch. Calls written as Assumed and not ruled by the owner: the 5-minute cap, no offer for a batch nobody clicked, the plugin reason `roblox-updating`, and no download from the web.
+**Consequences:** RoRoRo now starts Roblox's own installer on a click, which the next reviewer letter names. The spike has not run, so nobody has seen that the installer updates Roblox when started with no arguments, or that it shows up mid-batch. The hourly ceiling job is built apart and held on another branch. Built, not released.
+**Evidence:** `docs/cart-runs/2027-01-01-roblox-update-action/` (scope, prd, spec); `RobloxUpdaterTests`, `RobloxUpdateFlowTests`, `UpdateBeforeBatchTests`, `RobloxUpdateHoldTests`, `MidBatchUpdateTests`, `SeenWorkingVersionTests`, `CompatDriftLineTests`.
+
+### 2027-01-01 — Correction: the pre-warm gate already reads the version fresh on every batch click
+**Context:** the roadmap 8 scope guessed that a batch misses an update because the update check runs every 30 minutes.
+**Decision:** the guess is wrong. `MainViewModel.DecidePreWarmAsync` calls `IRobloxUpdateProbe.GetUpdateStateAsync()` on each batch click. The offer before a batch uses that same reading and adds no read.
+**Consequences:** the cause of the failed batch stays unmeasured. One real update day, read from RoRoRo's log and Roblox's, is still owed.
+**Evidence:** `DecidePreWarmAsync`; `NoFeedInLaunchPathFenceTests`, which allows that one call by name; spec, "Corrections to the scope and PRD".
+
+### 2027-01-01 — The 2026-11-26 ruling that left the drift banner broken is reversed
+**Context:** on 2026-11-26 the owner ruled that the version-drift banner stays as it is, unable to fire, with a source fence against a repair by side effect.
+**Decision (the owner, roadmap 8):** repair it. The check reads the handler's version and parses the comma spelling, the sentence moves to the Roblox line as a plain statement, the warning strip and the pin tests are removed, and the ceiling moves to `0.751.0.7511608`.
+**Consequences:** the repair and the ceiling must ship together. `release.yml` attaches `roblox-compat.json` from the tag, so a normal release carries the new ceiling. While the ceiling job is held, each later Roblox release shows the sentence until a launch joins a game or the ceiling is raised by hand. The compat check does not look for Bloxstrap or Fishstrap, although the PRD asks for silence under a strap.
+**Evidence:** the 2026-11-26 entry "Owner rulings on the v1.41 spec"; `RobloxCompatDriftTests`.
+
+### 2027-01-01 — A batch that hits the 120 s pre-warm cap with the installer still running is held, not released
+**Context:** since v1.7 the pre-warm gate released the rest of a batch after 120 s, whatever the installer was doing.
+**Decision:** before each launch after the first, RoRoRo looks for a running Roblox installer. While one runs, the rest wait up to 5 minutes. If it is still running then, they are not launched and the banner says so.
+**Consequences:** at the cap, a batch can now wait up to 5 minutes more and end with accounts not launched, where it used to launch them into the install. A stuck installer process holds every batch for those 5 minutes. Under a strap nothing changes.
+**Evidence:** `MainViewModel.WaitOutMidBatchInstallAsync`, `ReleaseBatchAsync`; `MidBatchUpdateTests`; spec part 10.
