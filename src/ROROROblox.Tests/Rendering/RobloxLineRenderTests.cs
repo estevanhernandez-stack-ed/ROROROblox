@@ -99,7 +99,8 @@ public class RobloxLineRenderTests
                 for (var row = 2; row <= 5; row++)
                 {
                     var children = grid.Children.OfType<FrameworkElement>().Where(c => Grid.GetRow(c) == row).ToList();
-                    Assert.NotEmpty(children);
+                    // Row 4 held the compat banner until 2027-01-01; drift is a sentence on the Roblox line now.
+                    if (row != 4) Assert.NotEmpty(children);
                     heights[row - 2] = children.Sum(c => c.ActualHeight);
                 }
 

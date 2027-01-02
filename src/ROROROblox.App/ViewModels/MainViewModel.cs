@@ -209,7 +209,15 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     private Guid? _focusedAccountId;
 
     private string _statusBanner = string.Empty;
-    private string? _robloxCompatBanner;
+    /// <summary>What the compat check found, or null. The sentence is composed when the Roblox line is. UI thread only.</summary>
+    private CompatDrift? _compatDrift;
+    private readonly ROROROblox.Core.Compat.ISeenWorkingVersion? _seenWorking;
+
+    /// <summary>
+    /// The Roblox version each account's latest client was started on, read at its attach. Taken when that
+    /// client joins a game. UI thread only.
+    /// </summary>
+    private readonly Dictionary<Guid, (int Pid, Version Version)> _versionAtAttach = [];
     private bool _bloxstrapWarningVisible;
     private bool _isBusy;
     private bool _robloxUpdating;
@@ -252,8 +260,10 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         AccountUserIdBackfillService? userIdBackfill = null,
         LibraryCatalog? libraryCatalog = null,
         IGameIconCache? gameIcons = null,
-        ITraySwapper? traySwapper = null)
+        ITraySwapper? traySwapper = null,
+        ROROROblox.Core.Compat.ISeenWorkingVersion? seenWorking = null)
     {
+        _seenWorking = seenWorking;
         (_factsService, _libraryCatalog, _gameIcons) = (factsService, libraryCatalog, gameIcons);
         TraySwapper = traySwapper;
         _cookieCapture = cookieCapture;
@@ -291,6 +301,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             excerpts: new ClientLogExcerpts(() => ClientLogExcerptFolder ?? ClientLogExcerpts.DefaultFolder, _log));
         // Raised on the watch's own threads; marshalled like presence. Nothing here is awaited by a launch.
         ClientLogs.Changed += (_, change) => _ui.Invoke(() => ApplyLanding(change));
+        // A join on its own changes no state, so it has its own event: the version it ran on works here.
+        ClientLogs.Joined += (_, join) => _ui.Invoke(() => RecordSeenWorking(join.AccountId, join.Pid));
 
         // AccountRecycler (Task 8) is built here, not injected — its LaunchDelegate needs to call
         // back into THIS instance's own launch path (LaunchForRecycleAsync) so a recycle raises
@@ -1379,17 +1391,6 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// Yellow drift banner — populated when the installed Roblox version is outside the remote
-    /// known-good range fetched from <c>roblox-compat.json</c>. Null when no drift / fetch failed.
-    /// Spec §7.1.
-    /// </summary>
-    public string? RobloxCompatBanner
-    {
-        get => _robloxCompatBanner;
-        set => SetField(ref _robloxCompatBanner, value);
-    }
-
-    /// <summary>
     /// True when Bloxstrap is the registered <c>roblox-player</c> handler AND the user has
     /// not yet dismissed the warning. The MainWindow XAML binds a yellow banner to this.
     /// Resolves to false silently when registry access is denied — no scary error to the user.
@@ -1754,22 +1755,53 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// Fires the remote compat fetch + version-drift check. Best-effort; failures leave the
-    /// banner null. Called by App.OnStartup after the main window is loaded.
+    /// Fires the remote compat fetch + version-drift check and puts what it found on the Roblox line.
+    /// Best-effort; a failure says nothing. Called by App.OnStartup after the main window is loaded.
     /// </summary>
     public async Task LoadCompatBannerAsync()
     {
+        CompatDrift? found = null;
         try
         {
             var result = await _compatChecker.CheckAsync();
-            RobloxCompatBanner = result is { HasDrift: true, Drift: { } drift }
-                ? CoreMessageCatalog.For(drift)
-                : null;
+            found = result is { HasDrift: true, Drift: { } drift } ? drift : null;
         }
         catch (Exception ex)
         {
-            _log.LogDebug(ex, "Compat banner check failed; leaving null.");
-            RobloxCompatBanner = null;
+            _log.LogDebug(ex, "Compat check failed; saying nothing.");
+        }
+
+        _ui.Invoke(() =>
+        {
+            // A client may have joined on this version while the feed was being read.
+            _compatDrift = found is not null && IsSeenWorking(found) ? null : found;
+            RecomputeRobloxLine();
+        });
+    }
+
+    /// <summary>The Roblox version a launch would run now; tests supply their own.</summary>
+    internal Func<Version?> RobloxVersionRead { get; set; } = ROROROblox.Core.KnownIssues.RunningRobloxVersion.Read;
+
+    private bool IsSeenWorking(CompatDrift drift) =>
+        drift.Direction == CompatDriftDirection.UpdatedTo
+        && _seenWorking?.Read() is { } seen
+        && ROROROblox.Core.KnownIssues.RobloxVersion.TryParseInstalled(drift.InstalledVersion, out var installed)
+        && installed <= seen;
+
+    /// <summary>
+    /// This client joined a game: the version it was started on works on this PC. Recorded once a client,
+    /// and the drift sentence goes when the record covers it. UI thread only.
+    /// </summary>
+    private void RecordSeenWorking(Guid accountId, int pid)
+    {
+        if (_seenWorking is null || !_versionAtAttach.TryGetValue(accountId, out var attached) || attached.Pid != pid) return;
+        _versionAtAttach.Remove(accountId);
+
+        _seenWorking.Record(attached.Version);
+        if (_compatDrift is { } drift && IsSeenWorking(drift))
+        {
+            _compatDrift = null;
+            RecomputeRobloxLine();
         }
     }
 
@@ -4064,6 +4096,12 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             summary.RunningPid = e.Pid;
             summary.RunningSinceUtc = e.OccurredAtUtc;
             summary.StatusText = string.Empty;
+            // Read now, not at the join: Roblox can update while this client is still open.
+            _versionAtAttach.Remove(e.AccountId);
+            if (_seenWorking is not null && RobloxVersionRead() is { } version)
+            {
+                _versionAtAttach[e.AccountId] = (e.Pid, version);
+            }
             LiveProcessCount = _processTracker.Attached.Count;
             OnPropertyChanged(nameof(CompactRows));
             OnPropertyChanged(nameof(HasCompactRows));
@@ -4229,6 +4267,14 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 // WHICH server, not just which game (v1.14). Null when privacy or timing withheld
                 // the job id — Recycle then behaves exactly as it did before this feature.
                 summary.CurrentServer = e.Server;
+                // Presence is the join signal for a client whose log names nothing. Only for a client
+                // RoRoRo is running, not stopped at a check, and a reading taken since it attached:
+                // presence also reports games played on a phone.
+                if (summary is { IsRunning: true, CheckPending: false, RunningPid: { } pid }
+                    && e.OccurredAtUtc >= summary.RunningSinceUtc)
+                {
+                    RecordSeenWorking(summary.Id, pid);
+                }
             }
             else
             {
@@ -7793,7 +7839,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             ContestedText: _contestedBannerText,
             Status: _robloxStatus,
             KnownIssueText: _knownIssuesNotice?.NoticeText ?? string.Empty,
-            DriftText: string.Empty,
+            DriftText: _compatDrift is { } drift ? CoreMessageCatalog.For(drift) : string.Empty,
             Update: _robloxUpdateState,
             HoldBannerShowing: _robloxUpdating,
             HasMultipleAccounts: HasMultipleAccounts,

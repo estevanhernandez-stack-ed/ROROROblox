@@ -2154,8 +2154,8 @@
     <value>Couldn't clear history{0} Nothing was deleted.</value>
     <comment>Core message; resolved by CoreMessageCatalog (localized Phase D 2026-09-07)</comment>
   </data>
-  <data name="CoreMsg_Compat_UpdatedTo" xml:space="preserve">
-    <value>updated to</value>
+  <data name="CoreMsg_Compat_NotSeenYet" xml:space="preserve">
+    <value>Roblox updated to {0}. RoRoRo hasn't run this version yet.</value>
     <comment>Core message; resolved by CoreMessageCatalog (localized Phase D 2026-09-07)</comment>
   </data>
   <data name="CoreMsg_Compat_DowngradedTo" xml:space="preserve">

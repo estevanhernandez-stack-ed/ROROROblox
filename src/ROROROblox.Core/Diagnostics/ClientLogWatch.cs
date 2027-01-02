@@ -30,6 +30,9 @@ public sealed record LandingChange(Guid AccountId, LandingState State, bool Stal
 /// <summary>An account's client has exited and its log has had its last read. <see cref="FinalState"/> is what the log said at the end.</summary>
 public sealed record LandingEnded(Guid AccountId, int Pid, LandingState FinalState);
 
+/// <summary>An account's client joined a game, by its own log's join line. Once a client.</summary>
+public sealed record ClientJoined(Guid AccountId, int Pid);
+
 /// <summary>
 /// Finds each tracked Roblox client's log, binds it to its account, reads it on a timer and publishes one
 /// <see cref="LandingState"/> per account, in memory.
@@ -131,6 +134,12 @@ public sealed class ClientLogWatch : IDisposable
 
     /// <summary>A client exited and its log has been read to where it stood. Raised on a worker thread.</summary>
     public event EventHandler<LandingEnded>? Ended;
+
+    /// <summary>
+    /// A followed client's log showed a join. <see cref="Changed"/> cannot say it: a join with nothing wrong
+    /// before it changes no state. Raised on a worker thread.
+    /// </summary>
+    public event EventHandler<ClientJoined>? Joined;
 
     /// <summary>The account's state as last read. Memory only.</summary>
     public LandingState StateFor(Guid accountId) =>
@@ -243,13 +252,14 @@ public sealed class ClientLogWatch : IDisposable
     {
         var changes = new List<LandingChange>();
         var ended = new List<LandingEnded>();
+        var joined = new List<ClientJoined>();
         var excerpts = new List<ClientLogExcerptRequest>();
 
         try
         {
             lock (_pollLock)
             {
-                PollLocked(changes, ended);
+                PollLocked(changes, ended, joined);
                 TakeDueExcerpts(_clock.UtcNow, excerpts);
             }
         }
@@ -262,6 +272,11 @@ public sealed class ClientLogWatch : IDisposable
         foreach (var request in excerpts)
         {
             _excerpts?.Keep(request);
+        }
+
+        foreach (var join in joined)
+        {
+            Raise(Joined, join);
         }
 
         foreach (var change in changes)
@@ -338,7 +353,7 @@ public sealed class ClientLogWatch : IDisposable
         }
     }
 
-    private void PollLocked(List<LandingChange> changes, List<LandingEnded> ended)
+    private void PollLocked(List<LandingChange> changes, List<LandingEnded> ended, List<ClientJoined> joined)
     {
         var now = _clock.UtcNow;
         List<Launch> active;
@@ -375,6 +390,12 @@ public sealed class ClientLogWatch : IDisposable
         foreach (var launch in active)
         {
             launch.LastState = Fold(launch);
+            if (!launch.JoinReported && _tracks.Values.Any(t => t.Owner == launch && t.Own.SawJoin))
+            {
+                launch.JoinReported = true;
+                joined.Add(new ClientJoined(launch.AccountId, launch.Pid));
+            }
+
             if (!launch.Replaced)
             {
                 SetPublished(launch.AccountId, launch.LastState, now, changes);
@@ -807,6 +828,7 @@ public sealed class ClientLogWatch : IDisposable
 
         // Written under _pollLock.
         public bool Closed { get; set; }
+        public bool JoinReported { get; set; }
         public LandingState LastState { get; set; } = LandingState.None;
         public int UnpairedChecksLogged { get; set; }
     }

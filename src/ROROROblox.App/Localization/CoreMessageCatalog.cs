@@ -40,18 +40,19 @@ internal static class CoreMessageCatalog
         _ => throw new ArgumentOutOfRangeException(nameof(failed), failed.Kind, null),
     };
 
-    /// <summary>The version-drift banner (F-125 era; resource-backed Phase D). Core hands over the
-    /// direction + versions as <see cref="CompatDrift"/>; the sentence is composed here.</summary>
-    public static string For(CompatDrift drift)
+    /// <summary>The Roblox line's drift sentence. Core hands over the direction + versions as
+    /// <see cref="CompatDrift"/>; the sentence is composed here.</summary>
+    public static string For(CompatDrift drift) => drift.Direction switch
     {
-        var direction = drift.Direction switch
-        {
-            CompatDriftDirection.UpdatedTo => Loc.Get("CoreMsg_Compat_UpdatedTo"),
-            CompatDriftDirection.DowngradedTo => Loc.Get("CoreMsg_Compat_DowngradedTo"),
-            _ => throw new ArgumentOutOfRangeException(nameof(drift), drift.Direction, null),
-        };
-        return Loc.Format("CoreMsg_Compat_Banner", direction, drift.InstalledVersion, drift.TestedMaxVersion);
-    }
+        CompatDriftDirection.UpdatedTo => Loc.Format("CoreMsg_Compat_NotSeenYet", MajorMinor(drift.InstalledVersion)),
+        CompatDriftDirection.DowngradedTo => Loc.Format("CoreMsg_Compat_Banner",
+            Loc.Get("CoreMsg_Compat_DowngradedTo"), drift.InstalledVersion, drift.TestedMaxVersion),
+        _ => throw new ArgumentOutOfRangeException(nameof(drift), drift.Direction, null),
+    };
+
+    /// <summary>"0.751": the build number is noise to a reader.</summary>
+    private static string MajorMinor(string version) =>
+        Version.TryParse(version, out var parsed) ? $"{parsed.Major}.{parsed.Minor}" : version;
 
     /// <summary>The inline message the theme builder shows when a pasted blob is rejected. Core hands
     /// over the <see cref="InvalidThemeException.Kind"/> (+ Detail for the two kinds that carry data);

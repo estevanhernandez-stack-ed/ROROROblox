@@ -1641,8 +1641,8 @@
   <data name="CoreMsg_History_ClearFailed" xml:space="preserve">
     <value>No se pudo borrar el historial{0} No se eliminó nada.</value>
   </data>
-  <data name="CoreMsg_Compat_UpdatedTo" xml:space="preserve">
-    <value>se actualizó a</value>
+  <data name="CoreMsg_Compat_NotSeenYet" xml:space="preserve">
+    <value>Roblox updated to {0}. RoRoRo hasn't run this version yet.</value>
   </data>
   <data name="CoreMsg_Compat_DowngradedTo" xml:space="preserve">
     <value>se degradó a</value>

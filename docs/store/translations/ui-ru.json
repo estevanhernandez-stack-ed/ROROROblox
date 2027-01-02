@@ -57,7 +57,7 @@
   "CookieCaptureWindow_YourPasswordGoesOnlyTo": "Ваш пароль отправляется только на",
   "CoreMsg_Compat_Banner": "Roblox {0} {1}. Мы протестировали вплоть до {2}. Multi-instance может не работать — сообщите нам на https://github.com/estevanhernandez-stack-ed/ROROROblox/issues.",
   "CoreMsg_Compat_DowngradedTo": "понижен до",
-  "CoreMsg_Compat_UpdatedTo": "обновлён до",
+  "CoreMsg_Compat_NotSeenYet": "Roblox updated to {0}. RoRoRo hasn't run this version yet.",
   "CoreMsg_Cookie_CaptureFailed": "Не удалось получить cookie: {0}",
   "CoreMsg_Cookie_LoginRejected": "Roblox не принял сессию входа.",
   "CoreMsg_Cookie_ProfileFetchFailed": "Не удалось загрузить профиль: {0}",

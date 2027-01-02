@@ -161,38 +161,6 @@ public class ExpiredRowRedundancyTests
             + "\nAll themes measured: " + string.Join(", ", measured));
     }
 
-    [Fact]
-    public void TheCompatBannerPrefixesTheSameWarnGlyph()
-    {
-        // One warning vocabulary across the window: the memory chip, the idle chip and this banner
-        // all lead with the same glyph.
-        var doc = MainWindow();
-
-        var bound = doc.Descendants()
-            .Where(e => e.Name.LocalName == "Run")
-            .Where(r => r.Attribute("Text")?.Value == "{Binding RobloxCompatBanner}")
-            .ToList();
-
-        Assert.True(bound.Count == 1,
-            $"Expected the compat banner's text to be one bound Run, found {bound.Count}.");
-
-        var prefix = bound[0].ElementsBeforeSelf().LastOrDefault();
-        Assert.True(prefix is not null && prefix.Name.LocalName == "Run",
-            "The compat banner's bound text has no Run in front of it — the warn glyph is gone.");
-
-        Assert.Equal(WarnGlyph + " ", prefix!.Attribute("Text")?.Value);
-
-        // The glyph must never render on its own. The banner Border collapses on the same binding
-        // that feeds the text, so an empty compat result takes the whole thing — glyph included —
-        // off screen rather than leaving a bare triangle on the window.
-        var banner = bound[0].Ancestors().First(a => a.Name.LocalName == "Border");
-        Assert.Contains("RobloxCompatBanner", banner.Attribute("Visibility")?.Value ?? "");
-
-        // The Bloxstrap banner below this one used to be out of scope here, holding literal
-        // #3F3000 / #8F7000 and taking no glyph. v1.21 item 2 brought it onto the same recipe;
-        // TheBloxstrapBannerPrefixesTheSameWarnGlyph now covers it.
-    }
-
     /// <summary>
     /// The second half of the v1.21 item 1 ruling, in a gate. Once both banners share one recipe,
     /// the glyph and the text are the ONLY things separating them, so the glyph is no longer

@@ -57,7 +57,7 @@
   "CookieCaptureWindow_YourPasswordGoesOnlyTo": "Kata sandimu hanya dikirim ke",
   "CoreMsg_Compat_Banner": "Roblox {0} {1}. Kami sudah menguji sampai {2}. Multi-instance mungkin tidak berfungsi — kabari kami di https://github.com/estevanhernandez-stack-ed/ROROROblox/issues.",
   "CoreMsg_Compat_DowngradedTo": "diturunkan ke",
-  "CoreMsg_Compat_UpdatedTo": "diperbarui ke",
+  "CoreMsg_Compat_NotSeenYet": "Roblox updated to {0}. RoRoRo hasn't run this version yet.",
   "CoreMsg_Cookie_CaptureFailed": "Pengambilan cookie gagal: {0}",
   "CoreMsg_Cookie_LoginRejected": "Roblox tidak menerima sesi login.",
   "CoreMsg_Cookie_ProfileFetchFailed": "Gagal mengambil profil: {0}",
