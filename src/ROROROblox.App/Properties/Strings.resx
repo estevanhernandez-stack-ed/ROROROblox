@@ -3458,4 +3458,7 @@ Alerts will arrive in that server — on your phone too, as long as Discord is i
   <data name="Shell_RobloxUpdate_InstallingMidBatch" xml:space="preserve">
     <value>Roblox is installing an update. The rest of the batch launches after it.</value>
   </data>
+  <data name="Shell_RobloxUpdate_HeldMidBatch" xml:space="preserve">
+    <value>Roblox is still installing. The rest of the batch did not launch. Launch them again when it finishes.</value>
+  </data>
 </root>

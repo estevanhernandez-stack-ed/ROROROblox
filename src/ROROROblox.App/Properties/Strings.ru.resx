@@ -1642,7 +1642,7 @@
     <value>Не удалось очистить историю{0} Ничего не удалено.</value>
   </data>
   <data name="CoreMsg_Compat_NotSeenYet" xml:space="preserve">
-    <value>Roblox updated to {0}. RoRoRo hasn't run this version yet.</value>
+    <value>Roblox обновился до версии {0}. RoRoRo ещё не работал с этой версией.</value>
   </data>
   <data name="CoreMsg_Compat_DowngradedTo" xml:space="preserve">
     <value>понижен до</value>
@@ -4126,78 +4126,81 @@ RoRoRo спрашивает про обводку кнопок только дл
     <value>Запущен {0}. Пропущено аккаунтов: {1}. Сейчас может открыться только одно окно Roblox.</value>
   </data>
   <data name="Shell_RobloxUpdate_MenuItem" xml:space="preserve">
-    <value>Update Roblox</value>
+    <value>Обновить Roblox</value>
   </data>
   <data name="Shell_RobloxUpdate_Tooltip_Strap" xml:space="preserve">
-    <value>Bloxstrap or Fishstrap manages Roblox updates on this PC.</value>
+    <value>На этом ПК обновлениями Roblox управляет Bloxstrap или Fishstrap.</value>
   </data>
   <data name="Shell_RobloxUpdate_Tooltip_NotInstalled" xml:space="preserve">
-    <value>Roblox isn't installed, so there's nothing to update.</value>
+    <value>Roblox не установлен, поэтому обновлять нечего.</value>
   </data>
   <data name="Shell_RobloxUpdate_Progress" xml:space="preserve">
-    <value>Updating Roblox...</value>
+    <value>Обновление Roblox...</value>
   </data>
   <data name="Shell_RobloxUpdate_Updated" xml:space="preserve">
-    <value>Roblox is up to date ({0}).</value>
+    <value>Установлена последняя версия Roblox ({0}).</value>
   </data>
   <data name="Shell_RobloxUpdate_AlreadyCurrent" xml:space="preserve">
-    <value>Roblox is already up to date.</value>
+    <value>У вас уже последняя версия Roblox.</value>
   </data>
   <data name="Shell_RobloxUpdate_DidNotFinish" xml:space="preserve">
-    <value>Roblox didn't finish updating. Choose Update Roblox in Tools to try again.</value>
+    <value>Roblox не завершил обновление. Чтобы попробовать снова, выберите «Обновить Roblox» в меню «Инструменты».</value>
   </data>
   <data name="Shell_RobloxUpdate_TookTooLong" xml:space="preserve">
-    <value>Roblox is still installing. Its installer is left running, so give it a few more minutes.</value>
+    <value>Roblox ещё устанавливается. Его установщик продолжает работать, подождите ещё несколько минут.</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_Title" xml:space="preserve">
-    <value>Update Roblox with games open?</value>
+    <value>Обновить Roblox, пока открыты игры?</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_Body" xml:space="preserve">
-    <value>Games are open: {0}.</value>
+    <value>Открытые игры: {0}.</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_OtherGameName" xml:space="preserve">
-    <value>a game {0} didn't launch</value>
+    <value>игра, запущенная не через {0}</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_Close" xml:space="preserve">
-    <value>Close them and update</value>
+    <value>Закрыть их и обновить</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_Keep" xml:space="preserve">
-    <value>Update and keep them</value>
+    <value>Обновить и оставить их</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_KeepWarning" xml:space="preserve">
-    <value>If you keep them, those games stay on the old version until you close them. Your next launch uses the new one.</value>
+    <value>Если оставить их, эти игры останутся на старой версии, пока вы их не закроете. Следующий запуск будет уже на новой.</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_NotClosed" xml:space="preserve">
-    <value>Still open: {0}. Close it yourself, then try again. Roblox was not updated.</value>
+    <value>Всё ещё открыто: {0}. Закройте вручную и попробуйте снова. Roblox не обновлён.</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_TryAgain" xml:space="preserve">
-    <value>Try again</value>
+    <value>Повторить</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_Cancel" xml:space="preserve">
-    <value>Cancel</value>
+    <value>Отмена</value>
   </data>
   <data name="Tray_UpdateRoblox" xml:space="preserve">
-    <value>Update Roblox</value>
+    <value>Обновить Roblox</value>
   </data>
   <data name="Shell_RobloxUpdate_Offer_Title" xml:space="preserve">
-    <value>Update Roblox first?</value>
+    <value>Сначала обновить Roblox?</value>
   </data>
   <data name="Shell_RobloxUpdate_Offer_Body" xml:space="preserve">
-    <value>Roblox has an update. Updating first keeps your batch from meeting it halfway.</value>
+    <value>У Roblox есть обновление. Если обновить сначала, пакетный запуск не столкнётся с ним на полпути.</value>
   </data>
   <data name="Shell_RobloxUpdate_Offer_UpdateFirst" xml:space="preserve">
-    <value>Update Roblox first</value>
+    <value>Сначала обновить Roblox</value>
   </data>
   <data name="Shell_RobloxUpdate_Offer_LaunchAnyway" xml:space="preserve">
-    <value>Launch anyway</value>
+    <value>Всё равно запустить</value>
   </data>
   <data name="Shell_RobloxUpdate_Offer_Cancel" xml:space="preserve">
-    <value>Cancel</value>
+    <value>Отмена</value>
   </data>
   <data name="Shell_RobloxUpdate_Held" xml:space="preserve">
-    <value>The batch is held: Roblox wasn't updated. Launch again and choose Launch anyway to start it as is.</value>
+    <value>Пакетный запуск отложен: Roblox не обновлён. Запустите снова и выберите «Всё равно запустить», чтобы начать без обновления.</value>
   </data>
   <data name="Shell_RobloxUpdate_InstallingMidBatch" xml:space="preserve">
-    <value>Roblox is installing an update. The rest of the batch launches after it.</value>
+    <value>Roblox устанавливает обновление. Остальная часть пакета запустится после него.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_HeldMidBatch" xml:space="preserve">
+    <value>Roblox ещё устанавливается. Остальная часть пакета не запущена. Запустите её снова, когда установка закончится.</value>
   </data>
 </root>

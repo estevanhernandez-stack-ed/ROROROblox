@@ -1642,7 +1642,7 @@
     <value>Impossible d'effacer l'historique{0} Rien n'a été supprimé.</value>
   </data>
   <data name="CoreMsg_Compat_NotSeenYet" xml:space="preserve">
-    <value>Roblox updated to {0}. RoRoRo hasn't run this version yet.</value>
+    <value>Roblox est passé à la version {0}. RoRoRo n'a pas encore tourné avec cette version.</value>
   </data>
   <data name="CoreMsg_Compat_DowngradedTo" xml:space="preserve">
     <value>rétrogradé vers</value>
@@ -4126,78 +4126,81 @@ Les alertes arriveront sur ce serveur — sur votre téléphone aussi, tant que 
     <value>{0} a été lancé. Comptes laissés de côté : {1}. Une seule fenêtre Roblox peut s'ouvrir pour le moment.</value>
   </data>
   <data name="Shell_RobloxUpdate_MenuItem" xml:space="preserve">
-    <value>Update Roblox</value>
+    <value>Mettre à jour Roblox</value>
   </data>
   <data name="Shell_RobloxUpdate_Tooltip_Strap" xml:space="preserve">
-    <value>Bloxstrap or Fishstrap manages Roblox updates on this PC.</value>
+    <value>Sur ce PC, Bloxstrap ou Fishstrap gère les mises à jour de Roblox.</value>
   </data>
   <data name="Shell_RobloxUpdate_Tooltip_NotInstalled" xml:space="preserve">
-    <value>Roblox isn't installed, so there's nothing to update.</value>
+    <value>Roblox n'est pas installé, il n'y a donc rien à mettre à jour.</value>
   </data>
   <data name="Shell_RobloxUpdate_Progress" xml:space="preserve">
-    <value>Updating Roblox...</value>
+    <value>Mise à jour de Roblox...</value>
   </data>
   <data name="Shell_RobloxUpdate_Updated" xml:space="preserve">
-    <value>Roblox is up to date ({0}).</value>
+    <value>Roblox est à jour ({0}).</value>
   </data>
   <data name="Shell_RobloxUpdate_AlreadyCurrent" xml:space="preserve">
-    <value>Roblox is already up to date.</value>
+    <value>Roblox est déjà à jour.</value>
   </data>
   <data name="Shell_RobloxUpdate_DidNotFinish" xml:space="preserve">
-    <value>Roblox didn't finish updating. Choose Update Roblox in Tools to try again.</value>
+    <value>Roblox n'a pas terminé sa mise à jour. Choisissez « Mettre à jour Roblox » dans Outils pour réessayer.</value>
   </data>
   <data name="Shell_RobloxUpdate_TookTooLong" xml:space="preserve">
-    <value>Roblox is still installing. Its installer is left running, so give it a few more minutes.</value>
+    <value>Roblox est encore en cours d'installation. Son programme d'installation tourne toujours, laissez-lui encore quelques minutes.</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_Title" xml:space="preserve">
-    <value>Update Roblox with games open?</value>
+    <value>Mettre à jour Roblox avec des jeux ouverts ?</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_Body" xml:space="preserve">
-    <value>Games are open: {0}.</value>
+    <value>Jeux ouverts : {0}.</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_OtherGameName" xml:space="preserve">
-    <value>a game {0} didn't launch</value>
+    <value>un jeu que {0} n'a pas lancé</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_Close" xml:space="preserve">
-    <value>Close them and update</value>
+    <value>Les fermer et mettre à jour</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_Keep" xml:space="preserve">
-    <value>Update and keep them</value>
+    <value>Mettre à jour et les garder</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_KeepWarning" xml:space="preserve">
-    <value>If you keep them, those games stay on the old version until you close them. Your next launch uses the new one.</value>
+    <value>Si vous les gardez, ces jeux restent sur l'ancienne version jusqu'à ce que vous les fermiez. Votre prochain lancement utilisera la nouvelle.</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_NotClosed" xml:space="preserve">
-    <value>Still open: {0}. Close it yourself, then try again. Roblox was not updated.</value>
+    <value>Toujours ouvert : {0}. Fermez-le vous-même, puis réessayez. Roblox n'a pas été mis à jour.</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_TryAgain" xml:space="preserve">
-    <value>Try again</value>
+    <value>Réessayer</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_Cancel" xml:space="preserve">
-    <value>Cancel</value>
+    <value>Annuler</value>
   </data>
   <data name="Tray_UpdateRoblox" xml:space="preserve">
-    <value>Update Roblox</value>
+    <value>Mettre à jour Roblox</value>
   </data>
   <data name="Shell_RobloxUpdate_Offer_Title" xml:space="preserve">
-    <value>Update Roblox first?</value>
+    <value>Mettre d'abord Roblox à jour ?</value>
   </data>
   <data name="Shell_RobloxUpdate_Offer_Body" xml:space="preserve">
-    <value>Roblox has an update. Updating first keeps your batch from meeting it halfway.</value>
+    <value>Roblox a une mise à jour. La faire d'abord évite que votre lot tombe dessus en cours de route.</value>
   </data>
   <data name="Shell_RobloxUpdate_Offer_UpdateFirst" xml:space="preserve">
-    <value>Update Roblox first</value>
+    <value>Mettre d'abord Roblox à jour</value>
   </data>
   <data name="Shell_RobloxUpdate_Offer_LaunchAnyway" xml:space="preserve">
-    <value>Launch anyway</value>
+    <value>Lancer quand même</value>
   </data>
   <data name="Shell_RobloxUpdate_Offer_Cancel" xml:space="preserve">
-    <value>Cancel</value>
+    <value>Annuler</value>
   </data>
   <data name="Shell_RobloxUpdate_Held" xml:space="preserve">
-    <value>The batch is held: Roblox wasn't updated. Launch again and choose Launch anyway to start it as is.</value>
+    <value>Le lot est en attente : Roblox n'a pas été mis à jour. Relancez et choisissez « Lancer quand même » pour le démarrer tel quel.</value>
   </data>
   <data name="Shell_RobloxUpdate_InstallingMidBatch" xml:space="preserve">
-    <value>Roblox is installing an update. The rest of the batch launches after it.</value>
+    <value>Roblox installe une mise à jour. Le reste du lot sera lancé ensuite.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_HeldMidBatch" xml:space="preserve">
+    <value>Roblox est encore en cours d'installation. Le reste du lot n'a pas été lancé. Relancez-le quand elle sera terminée.</value>
   </data>
 </root>
