@@ -145,7 +145,21 @@ public sealed class RobloxUpdaterTests : IDisposable
 
         Assert.Equal(expected, await Run(null));
         Assert.Equal(3, _probe.Polls);
-        Assert.Equal(0, _probe.StateReads);
+        Assert.Equal(expected == RobloxUpdateResult.AlreadyCurrent ? 1 : 0, _probe.StateReads);
+    }
+
+    [Theory]
+    [InlineData(RobloxUpdateKind.Pending, RobloxUpdateDirection.Newer, RobloxUpdateResult.DidNotFinish)]
+    [InlineData(RobloxUpdateKind.Pending, RobloxUpdateDirection.Older, RobloxUpdateResult.AlreadyCurrent)]
+    [InlineData(RobloxUpdateKind.Current, RobloxUpdateDirection.None, RobloxUpdateResult.AlreadyCurrent)]
+    [InlineData(RobloxUpdateKind.Unknown, RobloxUpdateDirection.None, RobloxUpdateResult.AlreadyCurrent)]
+    public async Task NoTarget_UnchangedVersion_AsksTheLatestOnce(
+        RobloxUpdateKind kind, RobloxUpdateDirection direction, RobloxUpdateResult expected)
+    {
+        _probe.State = new RobloxUpdateState(kind, direction);
+
+        Assert.Equal(expected, await Run(null));
+        Assert.Equal(1, _probe.StateReads);
     }
 
     [Fact]
@@ -157,6 +171,7 @@ public sealed class RobloxUpdaterTests : IDisposable
         Assert.Equal(RobloxUpdateResult.AlreadyCurrent, await Run(Target));
         Assert.Single(_starter.Started);
         Assert.Equal(3, _probe.Polls);
+        Assert.Equal(1, _probe.StateReads);
     }
 
     [Theory]
