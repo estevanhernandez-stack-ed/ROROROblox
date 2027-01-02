@@ -2994,23 +2994,15 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 var main = MainAccount;
                 var mainCanLand = main is not null
                     && (plan.Direct.Contains(main) || main.IsRunning || main.IsLaunching || main.InGame);
-                var held = false;
-                (_, leftStoppedBanner) = await ReleaseFlaggedAfterAnchorAsync(
+                (_, leftStoppedBanner, var held) = await ReleaseFlaggedAfterAnchorAsync(
                     mainCanLand ? [main!] : [],
                     plan.Flagged,
                     CancellationToken.None,
                     waitingBanner: mainCanLand ? Loc.Format("Shell_Msg_WaitingForLanding", main!.RenderName) : null,
-                    joinDirectly: async cleared =>
-                    {
-                        if (plan.Direct.Count == 0)
-                        {
-                            held = !await DispatchBatchAsync(cleared, overrideTarget: null, launchingBanner, askUpdate: askUpdate);
-                        }
-                        else
-                        {
-                            await ReleaseBatchAsync(cleared, overrideTarget: null, launchingBanner, startIndex: 0);
-                        }
-                    });
+                    followsDirectBatch: plan.Direct.Count > 0,
+                    joinDirectly: async cleared => plan.Direct.Count == 0
+                        ? await DispatchBatchAsync(cleared, overrideTarget: null, launchingBanner, askUpdate: askUpdate)
+                        : await ReleaseBatchAsync(cleared, overrideTarget: null, launchingBanner, startIndex: 0, followsEarlierLaunch: true));
                 if (held)
                 {
                     return;
@@ -3144,7 +3136,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// True only for a batch of more than one account that a person clicked for: with Roblox behind, they
     /// are asked whether to update first. Nothing automatic sets it.
     /// </param>
-    /// <returns>False when that question left the batch unlaunched; the caller stops there.</returns>
+    /// <returns>False when the batch was stopped short: that question left it unlaunched, or a Roblox install
+    /// met mid-batch outlasted <see cref="MidBatchInstallCap"/>. The banner says which; the caller stops there.</returns>
     internal async Task<bool> DispatchBatchAsync(
         IReadOnlyList<AccountSummary> targets,
         LaunchTarget? overrideTarget,
@@ -3229,13 +3222,11 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             }
 
             // Release the REST through the existing throttled loop. #1 is already up.
-            await ReleaseBatchAsync(targets, overrideTarget, launchingBanner, startIndex: 1, waitForLanding).ConfigureAwait(true);
-            return true;
+            return await ReleaseBatchAsync(targets, overrideTarget, launchingBanner, startIndex: 1, waitForLanding).ConfigureAwait(true);
         }
 
         // --- Normal path: strap-handled OR no update pending OR a single-account batch. ---
-        await ReleaseBatchAsync(targets, overrideTarget, launchingBanner, startIndex: 0, waitForLanding).ConfigureAwait(true);
-        return true;
+        return await ReleaseBatchAsync(targets, overrideTarget, launchingBanner, startIndex: 0, waitForLanding).ConfigureAwait(true);
     }
 
     /// <summary>
@@ -3369,17 +3360,29 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// <paramref name="flaggedMode"/> is <see cref="FlaggedLaunchMode.Refuse"/> for every batch: a
     /// flagged row that can't follow is skipped rather than prompting per row, because the batch
     /// itself asks once (<see cref="ReleaseFlaggedAfterAnchorAsync"/>).
+    /// <para>
+    /// Before every launch but the batch's first, a running Roblox installer holds the rest
+    /// (<see cref="WaitOutMidBatchInstallAsync"/>). <paramref name="followsEarlierLaunch"/> says this list
+    /// is a later part of a batch that has already launched somebody, so its own first row is checked too.
+    /// </para>
     /// </summary>
-    private async Task ReleaseBatchAsync(
+    /// <returns>False when the install outlasted the cap and the rows not yet launched were left alone.</returns>
+    private async Task<bool> ReleaseBatchAsync(
         IReadOnlyList<AccountSummary> targets,
         LaunchTarget? overrideTarget,
         Func<AccountSummary, int, int, string> launchingBanner,
         int startIndex,
         bool waitForLanding = false,
-        FlaggedLaunchMode flaggedMode = FlaggedLaunchMode.Refuse)
+        FlaggedLaunchMode flaggedMode = FlaggedLaunchMode.Refuse,
+        bool followsEarlierLaunch = false)
     {
         for (var idx = startIndex; idx < targets.Count; idx++)
         {
+            if ((idx > 0 || followsEarlierLaunch) && !await WaitOutMidBatchInstallAsync(targets.Count - idx).ConfigureAwait(true))
+            {
+                return false;
+            }
+
             var summary = targets[idx];
             StatusBanner = launchingBanner(summary, idx + 1, targets.Count);
             await LaunchAccountAsync(summary, OneWindowMode.Checked, overrideTarget, flaggedMode).ConfigureAwait(true);
@@ -3397,6 +3400,60 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 await Task.Delay(InterLaunchThrottle).ConfigureAwait(true);
             }
         }
+
+        return true;
+    }
+
+    internal static readonly TimeSpan MidBatchInstallPoll = TimeSpan.FromSeconds(2);
+    internal static readonly TimeSpan MidBatchInstallCap = TimeSpan.FromMinutes(5);
+
+    /// <summary>The wait between two looks at the installer mid-batch; tests do not sleep.</summary>
+    internal Func<TimeSpan, Task> MidBatchInstallDelay { get; set; } = d => Task.Delay(d);
+
+    /// <summary>
+    /// A batch that meets a Roblox update anyway (update-action spec section 10): while the installer runs,
+    /// the accounts not launched yet wait, and go on by themselves when it is gone. The look is a local
+    /// process scan, never a feed. Under a strap nothing is looked at: the strap owns updates. With no
+    /// installer running this returns at once.
+    /// </summary>
+    /// <returns>False when the installer outlasted <see cref="MidBatchInstallCap"/>; the banner says the batch is held.</returns>
+    private async Task<bool> WaitOutMidBatchInstallAsync(int remaining)
+    {
+        if (!IsRobloxInstallingMidBatch())
+        {
+            return true;
+        }
+
+        _log.LogInformation("Roblox is installing mid-batch; holding {Remaining} account(s).", remaining);
+        StatusBanner = Loc.Get("Shell_RobloxUpdate_InstallingMidBatch");
+        for (var waited = TimeSpan.Zero; waited < MidBatchInstallCap; waited += MidBatchInstallPoll)
+        {
+            await MidBatchInstallDelay(MidBatchInstallPoll).ConfigureAwait(true);
+            if (!IsRobloxInstallingMidBatch())
+            {
+                _log.LogInformation("The mid-batch install is over; launching the rest.");
+                return true;
+            }
+        }
+
+        _log.LogWarning("The mid-batch install outlasted the {Cap}s cap; {Remaining} account(s) not launched.",
+            (int)MidBatchInstallCap.TotalSeconds, remaining);
+        StatusBanner = Loc.Get("Shell_RobloxUpdate_Held");
+        return false;
+    }
+
+    private bool IsRobloxInstallingMidBatch()
+    {
+        try
+        {
+            return !_bloxstrapDetector.IsStrapHandlingLaunches() && _updateProbe.IsInstallerRunning();
+        }
+        catch (Exception ex)
+        {
+            // Same answer as every other probe surprise on the launch path: do not hold.
+            _log.LogDebug(ex, "Looking for a running Roblox installer mid-batch failed.");
+            return false;
+        }
     }
 
     /// <summary>
@@ -3412,16 +3469,20 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// first (spec rules 1-2). Empty means nobody can anchor, so the ask comes straight away.</param>
     /// <param name="waitingBanner">Shown during the wait; defaults to the squad wording.</param>
     /// <param name="joinDirectly">The caller's direct path, taken only after the user chose
-    /// "join directly" and the flags were cleared. Gets only the rows whose flag actually cleared.</param>
-    /// <returns>The flagged rows released, and the banner to finish on when some were left
-    /// stopped (null when none were).</returns>
-    private async Task<(IReadOnlyList<AccountSummary> Released, string? LeftStoppedBanner)> ReleaseFlaggedAfterAnchorAsync(
+    /// "join directly" and the flags were cleared. Gets only the rows whose flag actually cleared.
+    /// False from it means the batch was stopped short.</param>
+    /// <param name="followsDirectBatch">A direct batch already launched, so the first flagged row is not
+    /// the batch's first launch (<see cref="ReleaseBatchAsync"/>).</param>
+    /// <returns>The flagged rows released, the banner to finish on when some were left
+    /// stopped (null when none were), and whether the batch was stopped short.</returns>
+    private async Task<(IReadOnlyList<AccountSummary> Released, string? LeftStoppedBanner, bool Held)> ReleaseFlaggedAfterAnchorAsync(
         IReadOnlyList<AccountSummary> anchors,
         IReadOnlyList<AccountSummary> flagged,
         CancellationToken ct,
         string? waitingBanner = null,
         bool careful = false,
-        Func<IReadOnlyList<AccountSummary>, Task>? joinDirectly = null)
+        bool followsDirectBatch = false,
+        Func<IReadOnlyList<AccountSummary>, Task<bool>>? joinDirectly = null)
     {
         // The user launched these rows as part of a batch. Some may never reach LaunchAccountAsync
         // (the ask below can be cancelled), so settle any relaunch auto-rejoin still owes them here.
@@ -3451,14 +3512,15 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         {
             _log.LogInformation("Join-via-friend: {Count} account(s) following anchor {Anchor} (userId {UserId}).",
                 flagged.Count, anchor.DisplayName, anchorUserId);
-            await ReleaseBatchAsync(
+            var completed = await ReleaseBatchAsync(
                 flagged,
                 overrideTarget: new LaunchTarget.FollowFriend(anchorUserId),
                 launchingBanner: (summary, n, total) => Loc.Format("Shell_Msg_JoiningViaAnchorProgress", summary.RenderName, anchor.RenderName, n, total),
                 startIndex: 0,
                 waitForLanding: careful,
-                flaggedMode: FlaggedLaunchMode.Refuse).ConfigureAwait(true);
-            return (flagged, null);
+                flaggedMode: FlaggedLaunchMode.Refuse,
+                followsEarlierLaunch: followsDirectBatch).ConfigureAwait(true);
+            return (flagged, null, !completed);
         }
 
         // No anchor: one ask for the whole group, never one per row and never a silent direct join.
@@ -3472,7 +3534,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         {
             case FlaggedLaunchChoice.FollowAccount f:
             {
-                await ReleaseBatchAsync(
+                var completed = await ReleaseBatchAsync(
                     flagged,
                     overrideTarget: new LaunchTarget.FollowFriend(f.UserId),
                     // The followed name is read per banner: the ask's copy predates any streamer-mode switch.
@@ -3481,8 +3543,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                             ?? f.UserId.ToString(System.Globalization.CultureInfo.InvariantCulture), n, total),
                     startIndex: 0,
                     waitForLanding: careful,
-                    flaggedMode: FlaggedLaunchMode.Refuse).ConfigureAwait(true);
-                return (flagged, null);
+                    flaggedMode: FlaggedLaunchMode.Refuse,
+                    followsEarlierLaunch: followsDirectBatch).ConfigureAwait(true);
+                return (flagged, null, !completed);
             }
             case FlaggedLaunchChoice.JoinDirectly:
             {
@@ -3495,20 +3558,21 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 }
                 var cleared = flagged.Where(r => !r.JoinViaFriend).ToList();
                 var stillFlagged = flagged.Where(r => r.JoinViaFriend).Select(r => r.RenderName).ToList();
+                var completed = true;
                 if (cleared.Count > 0 && joinDirectly is not null)
                 {
                     StatusBanner = candidates.Count == 0
                         ? Loc.Get("Shell_Msg_NoAnchorAccounts")
                         : Loc.Get("Shell_Msg_NoSquadLanded");
-                    await joinDirectly(cleared).ConfigureAwait(true);
+                    completed = await joinDirectly(cleared).ConfigureAwait(true);
                 }
                 // A row whose flag didn't save is still flagged, so it must not join directly.
                 return (cleared, stillFlagged.Count == 0
                     ? null
-                    : Loc.Format("Shell_Msg_FlaggedLeftStopped", string.Join(", ", stillFlagged)));
+                    : Loc.Format("Shell_Msg_FlaggedLeftStopped", string.Join(", ", stillFlagged)), !completed);
             }
             default:
-                return ([], Loc.Format("Shell_Msg_FlaggedLeftStopped", string.Join(", ", names)));
+                return ([], Loc.Format("Shell_Msg_FlaggedLeftStopped", string.Join(", ", names)), false);
         }
     }
 
@@ -3626,12 +3690,12 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             string? leftStoppedBanner = null;
             if (plan.Flagged.Count > 0)
             {
-                var held = false;
-                (releasedFlagged, leftStoppedBanner) = await ReleaseFlaggedAfterAnchorAsync(
+                (releasedFlagged, leftStoppedBanner, var held) = await ReleaseFlaggedAfterAnchorAsync(
                     plan.Direct,
                     plan.Flagged,
                     CancellationToken.None,
                     careful: careful,
+                    followsDirectBatch: plan.Direct.Count > 0,
                     joinDirectly: async cleared =>
                     {
                         if (plan.Direct.Count == 0)
@@ -3639,7 +3703,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                             // No Phase 1 ran, so the pre-warm gate never fired for this squad. Route
                             // through DispatchBatchAsync so an install-pending update still serializes
                             // #1, and #1 defines the server the rest aim at.
-                            held = !await DispatchBatchAsync(
+                            return await DispatchBatchAsync(
                                 cleared,
                                 overrideTarget: target,
                                 launchingBanner: (summary, n, total) => Loc.Format("Shell_Msg_JoiningServerFallbackProgress", summary.RenderName, n, total),
@@ -3651,12 +3715,13 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                         {
                             // Phase 1 already ran the pre-warm decision. A squad server read during
                             // phase 1 still applies: aim these at the server the direct batch is in.
-                            await ReleaseBatchAsync(
+                            return await ReleaseBatchAsync(
                                 cleared,
                                 overrideTarget: ServerInstanceTargeting.Upgrade(target, squadServer),
                                 launchingBanner: (summary, n, total) => Loc.Format("Shell_Msg_JoiningServerFallbackProgress", summary.RenderName, n, total),
                                 startIndex: 0,
-                                waitForLanding: careful);
+                                waitForLanding: careful,
+                                followsEarlierLaunch: true);
                         }
                     });
                 if (held)
