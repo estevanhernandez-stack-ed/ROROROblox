@@ -2970,3 +2970,9 @@ One swap. The direct download has not been run.
 **Decision (the owner, "let it go live as it is"):** no discard. The content was what he had approved: the gated packages by hash, the reviewed What's new and the pasted reviewer letter.
 **Consequences:** before every Store commit the session reads `targetPublishMode` and says in the commit ask whether the release publishes on certification or waits for Publish now. After the commit the only lever is `discard`.
 **Evidence:** submission 1152921505702855978; dashboard decisions 2AZ8BjnEOGPKUjacce10 and dVerwHcRPKWEY9hSUVEz.
+
+### 2027-01-01 — The Store edition links to the plugin web page, and the reviewer letter says so briefly
+**Context:** #360 puts a link to `626labs.dev/rororo-plugins.html` on the Store edition's Plugins page. Every letter from v1.22 to v1.47 said the Store edition has no discovery surface, which is why #360 was held out of 1.45 to 1.47.
+**Decision (the owner, "are we over explaining", then "yes swap it in"):** ship it, and the letter names the link as the change to that sentence in five lines, with no plugin named. The Store What's new leaves the link out, by the listing house rule.
+**Consequences:** 1.48 certified and published in about 1 h 25 min with this letter. If a later certification objects, hide the link on the packaged build.
+**Evidence:** submission 1152921505702918439; `docs/store/submission-packet-1.48.0.0.md`; dashboard decisions VX4yZVyxMjR9KofQh79K and kBgHBIcZRska8IzXxNS4.
