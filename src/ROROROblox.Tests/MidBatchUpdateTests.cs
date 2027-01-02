@@ -115,7 +115,7 @@ public sealed class MidBatchUpdateTests : IDisposable
 
         Assert.Equal(["Main"], _launcher.Cookies);
         Assert.Equal(150, _waits.Count); // 5 minutes of 2 s looks
-        Assert.Equal(Loc.Get("Shell_RobloxUpdate_Held"), _vm.StatusBanner);
+        Assert.Equal(Loc.Get("Shell_RobloxUpdate_HeldMidBatch"), _vm.StatusBanner);
         Assert.False(_vm.IsBusy);
     }
 
@@ -149,7 +149,7 @@ public sealed class MidBatchUpdateTests : IDisposable
 
         Assert.Equal(["Main"], _launcher.Cookies);
         Assert.Equal(150, _waits.Count);
-        Assert.Equal(Loc.Get("Shell_RobloxUpdate_Held"), _vm.StatusBanner);
+        Assert.Equal(Loc.Get("Shell_RobloxUpdate_HeldMidBatch"), _vm.StatusBanner);
     }
 
     [Fact]

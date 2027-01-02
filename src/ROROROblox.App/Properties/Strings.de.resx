@@ -1642,7 +1642,7 @@
     <value>Verlauf konnte nicht gelöscht werden{0} Es wurde nichts gelöscht.</value>
   </data>
   <data name="CoreMsg_Compat_NotSeenYet" xml:space="preserve">
-    <value>Roblox updated to {0}. RoRoRo hasn't run this version yet.</value>
+    <value>Roblox wurde auf {0} aktualisiert. RoRoRo ist mit dieser Version noch nicht gelaufen.</value>
   </data>
   <data name="CoreMsg_Compat_DowngradedTo" xml:space="preserve">
     <value>herabgestuft</value>
@@ -4126,78 +4126,81 @@ Benachrichtigungen kommen in diesem Server an — auch auf deinem Handy, solange
     <value>{0} wurde gestartet. Weitere ausgelassen: {1}. Gerade kann nur ein Roblox-Fenster geöffnet werden.</value>
   </data>
   <data name="Shell_RobloxUpdate_MenuItem" xml:space="preserve">
-    <value>Update Roblox</value>
+    <value>Roblox aktualisieren</value>
   </data>
   <data name="Shell_RobloxUpdate_Tooltip_Strap" xml:space="preserve">
-    <value>Bloxstrap or Fishstrap manages Roblox updates on this PC.</value>
+    <value>Auf diesem PC verwaltet Bloxstrap oder Fishstrap die Roblox-Updates.</value>
   </data>
   <data name="Shell_RobloxUpdate_Tooltip_NotInstalled" xml:space="preserve">
-    <value>Roblox isn't installed, so there's nothing to update.</value>
+    <value>Roblox ist nicht installiert, es gibt also nichts zu aktualisieren.</value>
   </data>
   <data name="Shell_RobloxUpdate_Progress" xml:space="preserve">
-    <value>Updating Roblox...</value>
+    <value>Roblox wird aktualisiert...</value>
   </data>
   <data name="Shell_RobloxUpdate_Updated" xml:space="preserve">
-    <value>Roblox is up to date ({0}).</value>
+    <value>Roblox ist auf dem neuesten Stand ({0}).</value>
   </data>
   <data name="Shell_RobloxUpdate_AlreadyCurrent" xml:space="preserve">
-    <value>Roblox is already up to date.</value>
+    <value>Roblox ist bereits auf dem neuesten Stand.</value>
   </data>
   <data name="Shell_RobloxUpdate_DidNotFinish" xml:space="preserve">
-    <value>Roblox didn't finish updating. Choose Update Roblox in Tools to try again.</value>
+    <value>Roblox hat das Update nicht abgeschlossen. Wähle unter „Werkzeuge“ den Punkt „Roblox aktualisieren“, um es erneut zu versuchen.</value>
   </data>
   <data name="Shell_RobloxUpdate_TookTooLong" xml:space="preserve">
-    <value>Roblox is still installing. Its installer is left running, so give it a few more minutes.</value>
+    <value>Roblox installiert noch. Sein Installer läuft weiter, gib ihm also noch ein paar Minuten.</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_Title" xml:space="preserve">
-    <value>Update Roblox with games open?</value>
+    <value>Roblox bei geöffneten Spielen aktualisieren?</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_Body" xml:space="preserve">
-    <value>Games are open: {0}.</value>
+    <value>Offene Spiele: {0}.</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_OtherGameName" xml:space="preserve">
-    <value>a game {0} didn't launch</value>
+    <value>ein Spiel, das nicht mit {0} gestartet wurde</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_Close" xml:space="preserve">
-    <value>Close them and update</value>
+    <value>Schließen und aktualisieren</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_Keep" xml:space="preserve">
-    <value>Update and keep them</value>
+    <value>Aktualisieren und offen lassen</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_KeepWarning" xml:space="preserve">
-    <value>If you keep them, those games stay on the old version until you close them. Your next launch uses the new one.</value>
+    <value>Wenn du sie offen lässt, bleiben diese Spiele auf der alten Version, bis du sie schließt. Dein nächster Start nutzt die neue.</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_NotClosed" xml:space="preserve">
-    <value>Still open: {0}. Close it yourself, then try again. Roblox was not updated.</value>
+    <value>Noch offen: {0}. Schließe es selbst und versuche es dann erneut. Roblox wurde nicht aktualisiert.</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_TryAgain" xml:space="preserve">
-    <value>Try again</value>
+    <value>Erneut versuchen</value>
   </data>
   <data name="Shell_RobloxUpdate_Choice_Cancel" xml:space="preserve">
-    <value>Cancel</value>
+    <value>Abbrechen</value>
   </data>
   <data name="Tray_UpdateRoblox" xml:space="preserve">
-    <value>Update Roblox</value>
+    <value>Roblox aktualisieren</value>
   </data>
   <data name="Shell_RobloxUpdate_Offer_Title" xml:space="preserve">
-    <value>Update Roblox first?</value>
+    <value>Zuerst Roblox aktualisieren?</value>
   </data>
   <data name="Shell_RobloxUpdate_Offer_Body" xml:space="preserve">
-    <value>Roblox has an update. Updating first keeps your batch from meeting it halfway.</value>
+    <value>Roblox hat ein Update. Wenn du zuerst aktualisierst, gerät dein Schub nicht mittendrin hinein.</value>
   </data>
   <data name="Shell_RobloxUpdate_Offer_UpdateFirst" xml:space="preserve">
-    <value>Update Roblox first</value>
+    <value>Zuerst Roblox aktualisieren</value>
   </data>
   <data name="Shell_RobloxUpdate_Offer_LaunchAnyway" xml:space="preserve">
-    <value>Launch anyway</value>
+    <value>Trotzdem starten</value>
   </data>
   <data name="Shell_RobloxUpdate_Offer_Cancel" xml:space="preserve">
-    <value>Cancel</value>
+    <value>Abbrechen</value>
   </data>
   <data name="Shell_RobloxUpdate_Held" xml:space="preserve">
-    <value>The batch is held: Roblox wasn't updated. Launch again and choose Launch anyway to start it as is.</value>
+    <value>Der Schub wartet: Roblox wurde nicht aktualisiert. Starte erneut und wähle „Trotzdem starten“, um ihn so zu starten.</value>
   </data>
   <data name="Shell_RobloxUpdate_InstallingMidBatch" xml:space="preserve">
-    <value>Roblox is installing an update. The rest of the batch launches after it.</value>
+    <value>Roblox installiert ein Update. Der Rest des Schubs startet danach.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_HeldMidBatch" xml:space="preserve">
+    <value>Roblox installiert noch. Der Rest des Schubs wurde nicht gestartet. Starte ihn erneut, wenn die Installation fertig ist.</value>
   </data>
 </root>

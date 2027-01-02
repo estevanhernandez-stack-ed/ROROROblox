@@ -3438,7 +3438,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
         _log.LogWarning("The mid-batch install outlasted the {Cap}s cap; {Remaining} account(s) not launched.",
             (int)MidBatchInstallCap.TotalSeconds, remaining);
-        StatusBanner = Loc.Get("Shell_RobloxUpdate_Held");
+        StatusBanner = Loc.Get("Shell_RobloxUpdate_HeldMidBatch");
         return false;
     }
 
