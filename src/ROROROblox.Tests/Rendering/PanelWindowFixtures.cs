@@ -48,9 +48,10 @@ internal static class PanelWindowFixtures
         Action? openLibrary = null,
         Action<MainViewModel>? configureVm = null,
         IUiDispatcher? uiDispatcher = null,
-        ROROROblox.Core.Library.IGamePulseService? pulse = null)
+        ROROROblox.Core.Library.IGamePulseService? pulse = null,
+        ROROROblox.Core.Diagnostics.IRobloxUpdater? robloxUpdater = null)
     {
-        var built = MainViewModelTests.Build(uiDispatcher: uiDispatcher);
+        var built = MainViewModelTests.Build(uiDispatcher: uiDispatcher, robloxUpdater: robloxUpdater);
         configureVm?.Invoke(built.Vm);
         var now = DateTimeOffset.UtcNow;
         if (savedGames)

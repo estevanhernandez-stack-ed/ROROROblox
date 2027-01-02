@@ -14,9 +14,7 @@ namespace ROROROblox.Core.KnownIssues;
 /// <para>
 /// <b>Installed</b>: <c>RobloxPlayerBeta.exe</c> reports its <c>FileVersion</c> as
 /// <c>0, 740, 0, 7400927</c>. <see cref="Version.TryParse(string?, out Version?)"/> rejects that form, so
-/// the spaces go and the commas become dots first. (The same raw string reaches
-/// <c>RobloxCompatChecker.CheckAsync</c>, which is why its drift banner cannot fire — recorded in the spec,
-/// deliberately not fixed here.)
+/// the spaces go and the commas become dots first.
 /// </para>
 /// </summary>
 public static class RobloxVersion

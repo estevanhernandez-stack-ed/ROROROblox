@@ -1,0 +1,57 @@
+<Window x:Class="ROROROblox.App.Modals.UpdateBeforeBatchWindow"
+        x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:loc="clr-namespace:ROROROblox.App.Localization"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{loc:Loc Shell_RobloxUpdate_Offer_Title}"
+        Width="640"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Icon="/ROROROblox.App;component/Tray/Resources/tray-on.ico"
+        Background="{DynamicResource BgBrush}">
+    <!-- Shown before a batch when Roblox has an update waiting: update first, launch as usual, or neither. -->
+    <Grid Margin="32">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Text="{loc:Loc Shell_RobloxUpdate_Offer_Title}"
+                   FontSize="{DynamicResource DisplayFontSize}" FontWeight="Bold"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource CyanBrush}" />
+
+        <TextBlock Grid.Row="1"
+                   Text="{loc:Loc Shell_RobloxUpdate_Offer_Body}"
+                   TextWrapping="Wrap"
+                   FontSize="{DynamicResource BodyFontSize}"
+                   Foreground="{DynamicResource WhiteBrush}"
+                   Margin="0,12,0,0" />
+
+        <WrapPanel Grid.Row="2" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="UpdateFirstButton"
+                    Content="{loc:Loc Shell_RobloxUpdate_Offer_UpdateFirst}"
+                    AutomationProperties.Name="{loc:Loc Shell_RobloxUpdate_Offer_UpdateFirst}"
+                    Style="{StaticResource CtaButtonStyle}"
+                    Padding="16,8" Margin="8,8,0,0"
+                    Click="OnUpdateFirstClick" />
+            <Button x:Name="LaunchAnywayButton"
+                    Content="{loc:Loc Shell_RobloxUpdate_Offer_LaunchAnyway}"
+                    AutomationProperties.Name="{loc:Loc Shell_RobloxUpdate_Offer_LaunchAnyway}"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    Padding="16,8" Margin="8,8,0,0"
+                    Click="OnLaunchAnywayClick" />
+            <Button x:Name="CancelButton"
+                    Content="{loc:Loc Shell_RobloxUpdate_Offer_Cancel}"
+                    AutomationProperties.Name="{loc:Loc Shell_RobloxUpdate_Offer_Cancel}"
+                    Style="{StaticResource SecondaryStrongButtonStyle}"
+                    Padding="16,8" Margin="8,8,0,0"
+                    IsCancel="True" IsDefault="True"
+                    Click="OnCancelClick" />
+        </WrapPanel>
+    </Grid>
+</Window>

@@ -1641,8 +1641,8 @@
   <data name="CoreMsg_History_ClearFailed" xml:space="preserve">
     <value>Tidak bisa menghapus riwayat{0} Tidak ada yang dihapus.</value>
   </data>
-  <data name="CoreMsg_Compat_UpdatedTo" xml:space="preserve">
-    <value>diperbarui ke</value>
+  <data name="CoreMsg_Compat_NotSeenYet" xml:space="preserve">
+    <value>Roblox diperbarui ke {0}. RoRoRo belum pernah dijalankan dengan versi ini.</value>
   </data>
   <data name="CoreMsg_Compat_DowngradedTo" xml:space="preserve">
     <value>diturunkan ke</value>
@@ -4124,5 +4124,83 @@ Peringatan akan masuk ke server itu — termasuk di ponselmu, selama Discord ter
   </data>
   <data name="OneWindow_BatchCut" xml:space="preserve">
     <value>{0} diluncurkan. Dilewati: {1} lagi. Saat ini hanya satu jendela Roblox yang bisa terbuka.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_MenuItem" xml:space="preserve">
+    <value>Perbarui Roblox</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Tooltip_Strap" xml:space="preserve">
+    <value>Di PC ini, pembaruan Roblox dikelola oleh Bloxstrap atau Fishstrap.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Tooltip_NotInstalled" xml:space="preserve">
+    <value>Roblox belum terinstal, jadi tidak ada yang perlu diperbarui.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Progress" xml:space="preserve">
+    <value>Memperbarui Roblox...</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Updated" xml:space="preserve">
+    <value>Roblox sudah versi terbaru ({0}).</value>
+  </data>
+  <data name="Shell_RobloxUpdate_AlreadyCurrent" xml:space="preserve">
+    <value>Roblox sudah versi terbaru.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_DidNotFinish" xml:space="preserve">
+    <value>Roblox belum selesai diperbarui. Pilih Perbarui Roblox di Alat untuk mencoba lagi.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_TookTooLong" xml:space="preserve">
+    <value>Roblox masih menginstal. Penginstalnya dibiarkan berjalan, jadi beri waktu beberapa menit lagi.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Title" xml:space="preserve">
+    <value>Perbarui Roblox saat game masih terbuka?</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Body" xml:space="preserve">
+    <value>Game yang terbuka: {0}.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_OtherGameName" xml:space="preserve">
+    <value>game yang tidak diluncurkan {0}</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Close" xml:space="preserve">
+    <value>Tutup lalu perbarui</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Keep" xml:space="preserve">
+    <value>Perbarui dan biarkan terbuka</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_KeepWarning" xml:space="preserve">
+    <value>Kalau dibiarkan terbuka, game itu tetap memakai versi lama sampai kamu menutupnya. Peluncuran berikutnya memakai versi baru.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_NotClosed" xml:space="preserve">
+    <value>Masih terbuka: {0}. Tutup sendiri, lalu coba lagi. Roblox tidak diperbarui.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_TryAgain" xml:space="preserve">
+    <value>Coba lagi</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Cancel" xml:space="preserve">
+    <value>Batal</value>
+  </data>
+  <data name="Tray_UpdateRoblox" xml:space="preserve">
+    <value>Perbarui Roblox</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Offer_Title" xml:space="preserve">
+    <value>Perbarui Roblox dulu?</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Offer_Body" xml:space="preserve">
+    <value>Roblox punya pembaruan. Memperbarui dulu mencegah batch-mu terkena pembaruan di tengah jalan.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Offer_UpdateFirst" xml:space="preserve">
+    <value>Perbarui Roblox dulu</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Offer_LaunchAnyway" xml:space="preserve">
+    <value>Luncurkan saja</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Offer_Cancel" xml:space="preserve">
+    <value>Batal</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Held" xml:space="preserve">
+    <value>Batch ditahan: Roblox tidak diperbarui. Luncurkan lagi dan pilih Luncurkan saja untuk menjalankannya apa adanya.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_InstallingMidBatch" xml:space="preserve">
+    <value>Roblox sedang menginstal pembaruan. Sisa batch diluncurkan setelahnya.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_HeldMidBatch" xml:space="preserve">
+    <value>Roblox masih menginstal. Sisa batch tidak diluncurkan. Luncurkan lagi setelah selesai.</value>
   </data>
 </root>

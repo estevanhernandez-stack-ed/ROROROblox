@@ -206,7 +206,7 @@ public sealed class RobloxFeedsWiringTests : IDisposable
         var vm = Vm(probe: probe);
         vm.RobloxFeeds = rig.Feeds;
 
-        var decision = await vm.DecidePreWarmAsync();
+        var decision = (await vm.DecidePreWarmAsync()).Decision;
 
         Assert.Equal(PreWarmDecision.LaunchAllNow, decision);
         Assert.Equal(1, probe.StateReads);
@@ -222,7 +222,7 @@ public sealed class RobloxFeedsWiringTests : IDisposable
         var vm = Vm(probe: probe);
         vm.RobloxFeeds = rig.Feeds;
 
-        var decision = await vm.DecidePreWarmAsync();
+        var decision = (await vm.DecidePreWarmAsync()).Decision;
 
         Assert.Equal(PreWarmDecision.PreWarmThenRelease, decision);
         Assert.Equal(PendingNewer, rig.Feeds.Update);
@@ -234,7 +234,7 @@ public sealed class RobloxFeedsWiringTests : IDisposable
         var probe = new FakeProbe { State = PendingNewer };
         var vm = Vm(probe: probe);
 
-        Assert.Equal(PreWarmDecision.PreWarmThenRelease, await vm.DecidePreWarmAsync());
+        Assert.Equal(PreWarmDecision.PreWarmThenRelease, (await vm.DecidePreWarmAsync()).Decision);
     }
 
     [Theory]

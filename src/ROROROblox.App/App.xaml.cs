@@ -1236,6 +1236,10 @@ public partial class App : Application
         // (load-bearing; see RobloxHttpClients for why, and for the test that reads both handlers).
         services.AddRobloxHttpClients();
 
+        // The newest Roblox version this PC has seen join a game; quiets the compat drift sentence.
+        services.AddSingleton<ROROROblox.Core.Compat.ISeenWorkingVersion>(
+            _ => new ROROROblox.Core.Compat.SeenWorkingVersion());
+
         // Compat checker uses its own HttpClient — different UA + different host pattern.
         services.AddHttpClient<IRobloxCompatChecker, RobloxCompatChecker>(client =>
         {
@@ -1285,6 +1289,16 @@ public partial class App : Application
             UseCookies = false,
             AllowAutoRedirect = false,
         });
+
+        // Update Roblox on a click: starts Roblox's own installer and waits for the version to land.
+        // The probe comes through a factory, as it does for the feeds: it is a typed client.
+        services.AddSingleton<ROROROblox.Core.Diagnostics.IRobloxUpdater>(sp => new ROROROblox.Core.Diagnostics.RobloxUpdater(
+            sp.GetRequiredService<IBloxstrapDetector>(),
+            () => sp.GetRequiredService<IRobloxUpdateProbe>(),
+            sp.GetRequiredService<IProcessStarter>(),
+            new ROROROblox.Core.Diagnostics.RobloxInstallerLocator(),
+            TimeProvider.System,
+            sp.GetRequiredService<ILogger<ROROROblox.Core.Diagnostics.RobloxUpdater>>()));
 
         services.AddSingleton<IClientAppSettingsWriter, ClientAppSettingsWriter>();
         // Factory, not open registration: the writer's optional windowed enforcement reads the
@@ -1857,10 +1871,21 @@ public partial class App : Application
         // transposed subscription (Stop all wired to Quit) is a test failure instead of a silent
         // behaviour swap that compiles cleanly. StopAllInstances/OpenLogs route through
         // MainViewModel's commands so the tray and the Tools menu share one implementation.
+        if (tray is TrayService trayMenu)
+        {
+            trayMenu.UpdateRobloxMenuState = () =>
+            {
+                var vm = _services!.GetRequiredService<MainViewModel>();
+                return (vm.CanUpdateRoblox, vm.RobloxUpdateFlow?.IsRunning == true, vm.UpdateRobloxTooltip);
+            };
+        }
+
         Tray.TrayWiring.Connect(tray, new Tray.TrayHandlers(
             OpenMainWindow: () => SurfaceMainWindow(mainWindow),
             ToggleMutex: () => ToggleMutex(mutex, tray),
             StopAllInstances: () => _services!.GetRequiredService<MainViewModel>().StopAllCommand.Execute(null),
+            UpdateRoblox: () => Dispatcher.Invoke(
+                () => _services!.GetRequiredService<MainViewModel>().UpdateRobloxCommand.Execute(null)),
             Quit: RequestShutdown,
             OpenDiagnostics: () => OpenDiagnosticsFromTray(mainWindow),
             OpenLogs: () => _services!.GetRequiredService<MainViewModel>().OpenLogFolderCommand.Execute(null),

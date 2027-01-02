@@ -209,7 +209,15 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     private Guid? _focusedAccountId;
 
     private string _statusBanner = string.Empty;
-    private string? _robloxCompatBanner;
+    /// <summary>What the compat check found, or null. The sentence is composed when the Roblox line is. UI thread only.</summary>
+    private CompatDrift? _compatDrift;
+    private readonly ROROROblox.Core.Compat.ISeenWorkingVersion? _seenWorking;
+
+    /// <summary>
+    /// The Roblox version each account's latest client was started on, read at its attach. Taken when that
+    /// client joins a game. UI thread only.
+    /// </summary>
+    private readonly Dictionary<Guid, (int Pid, Version Version)> _versionAtAttach = [];
     private bool _bloxstrapWarningVisible;
     private bool _isBusy;
     private bool _robloxUpdating;
@@ -252,8 +260,12 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         AccountUserIdBackfillService? userIdBackfill = null,
         LibraryCatalog? libraryCatalog = null,
         IGameIconCache? gameIcons = null,
-        ITraySwapper? traySwapper = null)
+        ITraySwapper? traySwapper = null,
+        ROROROblox.Core.Compat.ISeenWorkingVersion? seenWorking = null,
+        IRobloxUpdater? robloxUpdater = null,
+        Func<bool>? robloxInstalled = null)
     {
+        _seenWorking = seenWorking;
         (_factsService, _libraryCatalog, _gameIcons) = (factsService, libraryCatalog, gameIcons);
         TraySwapper = traySwapper;
         _cookieCapture = cookieCapture;
@@ -291,6 +303,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             excerpts: new ClientLogExcerpts(() => ClientLogExcerptFolder ?? ClientLogExcerpts.DefaultFolder, _log));
         // Raised on the watch's own threads; marshalled like presence. Nothing here is awaited by a launch.
         ClientLogs.Changed += (_, change) => _ui.Invoke(() => ApplyLanding(change));
+        // A join on its own changes no state, so it has its own event: the version it ran on works here.
+        ClientLogs.Joined += (_, join) => _ui.Invoke(() => RecordSeenWorking(join.AccountId, join.Pid));
 
         // AccountRecycler (Task 8) is built here, not injected — its LaunchDelegate needs to call
         // back into THIS instance's own launch path (LaunchForRecycleAsync) so a recycle raises
@@ -399,6 +413,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         DismissFpsCapWarningCommand = new RelayCommand(_ => _ = DismissFpsCapWarningAsync());
 
         StopAllCommand = new RelayCommand(StopAllInstances);
+        InitRobloxUpdate(robloxUpdater, robloxInstalled);
         OpenLogFolderCommand = new RelayCommand(() => _shellOpener.Open(AppLogging.LogDirectory));
         ShowWelcomeTourCommand = new RelayCommand(() => ShowWelcomeTour());
 
@@ -1379,17 +1394,6 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// Yellow drift banner — populated when the installed Roblox version is outside the remote
-    /// known-good range fetched from <c>roblox-compat.json</c>. Null when no drift / fetch failed.
-    /// Spec §7.1.
-    /// </summary>
-    public string? RobloxCompatBanner
-    {
-        get => _robloxCompatBanner;
-        set => SetField(ref _robloxCompatBanner, value);
-    }
-
-    /// <summary>
     /// True when Bloxstrap is the registered <c>roblox-player</c> handler AND the user has
     /// not yet dismissed the warning. The MainWindow XAML binds a yellow banner to this.
     /// Resolves to false silently when registry access is denied — no scary error to the user.
@@ -1754,22 +1758,70 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// Fires the remote compat fetch + version-drift check. Best-effort; failures leave the
-    /// banner null. Called by App.OnStartup after the main window is loaded.
+    /// Fires the remote compat fetch + version-drift check and puts what it found on the Roblox line.
+    /// Best-effort; a failure says nothing. Called by App.OnStartup after the main window is loaded.
     /// </summary>
     public async Task LoadCompatBannerAsync()
     {
+        CompatDrift? found = null;
         try
         {
             var result = await _compatChecker.CheckAsync();
-            RobloxCompatBanner = result is { HasDrift: true, Drift: { } drift }
-                ? CoreMessageCatalog.For(drift)
-                : null;
+            found = result is { HasDrift: true, Drift: { } drift } ? drift : null;
         }
         catch (Exception ex)
         {
-            _log.LogDebug(ex, "Compat banner check failed; leaving null.");
-            RobloxCompatBanner = null;
+            _log.LogDebug(ex, "Compat check failed; saying nothing.");
+        }
+
+        _ui.Invoke(() =>
+        {
+            // A client may have joined on this version while the feed was being read.
+            _compatDrift = found is not null && IsSeenWorking(found) ? null : found;
+            RecomputeRobloxLine();
+        });
+    }
+
+    /// <summary>The Roblox version a launch would run now; tests supply their own.</summary>
+    internal Func<Version?> RobloxVersionRead { get; set; } = ROROROblox.Core.KnownIssues.RunningRobloxVersion.Read;
+
+    private bool IsSeenWorking(CompatDrift drift) =>
+        drift.Direction == CompatDriftDirection.UpdatedTo
+        && _seenWorking?.Read() is { } seen
+        && ROROROblox.Core.KnownIssues.RobloxVersion.TryParseInstalled(drift.InstalledVersion, out var installed)
+        && installed <= seen;
+
+    /// <summary>
+    /// This client joined a game: the version it was started on works on this PC. Recorded once a client,
+    /// and the drift sentence goes when the record covers it. UI thread only.
+    /// </summary>
+    private void RecordSeenWorking(Guid accountId, int pid)
+    {
+        if (_seenWorking is null || !_versionAtAttach.TryGetValue(accountId, out var attached) || attached.Pid != pid) return;
+        _versionAtAttach.Remove(accountId);
+
+        // The strap started that client, on a version it manages: it says nothing about Roblox's install.
+        if (StrapHandlesLaunches()) return;
+
+        _seenWorking.Record(attached.Version);
+        if (_compatDrift is { } drift && IsSeenWorking(drift))
+        {
+            _compatDrift = null;
+            RecomputeRobloxLine();
+        }
+    }
+
+    /// <summary>Bloxstrap or Fishstrap owns the handler, asked now. Unreadable reads as no strap.</summary>
+    private bool StrapHandlesLaunches()
+    {
+        try
+        {
+            return _bloxstrapDetector.IsStrapHandlingLaunches();
+        }
+        catch (Exception ex)
+        {
+            _log.LogDebug(ex, "The strap check threw; treating it as no strap.");
+            return false;
         }
     }
 
@@ -2941,7 +2993,12 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             // Join-via-friend rows are held back: the direct rows go first exactly as before, then
             // the flagged rows follow a landed anchor (the main first), or the user is asked once.
             var plan = SquadLaunchPlan.Build(targets);
-            await DispatchBatchAsync(plan.Direct, overrideTarget: null, launchingBanner);
+            // A person clicked: a batch of more than one account may be offered the update first.
+            var askUpdate = targets.Count > 1;
+            if (!await DispatchBatchAsync(plan.Direct, overrideTarget: null, launchingBanner, askUpdate: askUpdate))
+            {
+                return;
+            }
 
             string? leftStoppedBanner = null;
             if (plan.Flagged.Count > 0)
@@ -2954,14 +3011,19 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 var main = MainAccount;
                 var mainCanLand = main is not null
                     && (plan.Direct.Contains(main) || main.IsRunning || main.IsLaunching || main.InGame);
-                (_, leftStoppedBanner) = await ReleaseFlaggedAfterAnchorAsync(
+                (_, leftStoppedBanner, var held) = await ReleaseFlaggedAfterAnchorAsync(
                     mainCanLand ? [main!] : [],
                     plan.Flagged,
                     CancellationToken.None,
                     waitingBanner: mainCanLand ? Loc.Format("Shell_Msg_WaitingForLanding", main!.RenderName) : null,
-                    joinDirectly: cleared => plan.Direct.Count == 0
-                        ? DispatchBatchAsync(cleared, overrideTarget: null, launchingBanner)
-                        : ReleaseBatchAsync(cleared, overrideTarget: null, launchingBanner, startIndex: 0));
+                    followsDirectBatch: plan.Direct.Count > 0,
+                    joinDirectly: async cleared => plan.Direct.Count == 0
+                        ? await DispatchBatchAsync(cleared, overrideTarget: null, launchingBanner, askUpdate: askUpdate)
+                        : await ReleaseBatchAsync(cleared, overrideTarget: null, launchingBanner, startIndex: 0, followsEarlierLaunch: true));
+                if (held)
+                {
+                    return;
+                }
             }
             StatusBanner = leftStoppedBanner ?? cut?.BannerIfLaunched() ?? result.PartialBanner(targets.Count, Loc.Get("Shell_Launch_VerbMultiple"), plan.FollowMarkedCount, suppressFollowClause: !HasMultipleAccounts);
         }
@@ -3087,19 +3149,55 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// in one public server — the server does not exist as an address until somebody is in it.
     /// Returning null keeps <paramref name="overrideTarget"/> for the tail.
     /// </param>
-    private async Task DispatchBatchAsync(
+    /// <param name="askUpdate">
+    /// True only for a batch of more than one account that a person clicked for: with Roblox behind, they
+    /// are asked whether to update first. Nothing automatic sets it.
+    /// </param>
+    /// <returns>False when the batch was stopped short: that question left it unlaunched, or a Roblox install
+    /// met mid-batch outlasted <see cref="MidBatchInstallCap"/>. The banner says which; the caller stops there.</returns>
+    internal async Task<bool> DispatchBatchAsync(
         IReadOnlyList<AccountSummary> targets,
         LaunchTarget? overrideTarget,
         Func<AccountSummary, int, int, string> launchingBanner,
         bool waitForLanding = false,
-        Func<AccountSummary, DateTimeOffset, Task<LaunchTarget?>>? resolveTailTarget = null)
+        Func<AccountSummary, DateTimeOffset, Task<LaunchTarget?>>? resolveTailTarget = null,
+        bool askUpdate = false)
     {
         if (targets.Count == 0)
         {
-            return;
+            return true;
         }
 
-        var decision = await DecidePreWarmAsync().ConfigureAwait(true);
+        var gate = await DecidePreWarmAsync().ConfigureAwait(true);
+
+        // The offer reads what the gate just read: nothing is fetched for it.
+        if (askUpdate
+            && _robloxUpdateFlow is not null
+            && gate.Update is { Kind: RobloxUpdateKind.Pending, Direction: RobloxUpdateDirection.Newer })
+        {
+            var answer = UpdateBeforeBatchPrompt();
+            _log.LogInformation("Roblox update offered before a batch: {Answer}", answer);
+            if (answer == Update.UpdateBeforeBatchChoice.Cancel)
+            {
+                StatusBanner = string.Empty;
+                return false;
+            }
+
+            if (answer == Update.UpdateBeforeBatchChoice.UpdateFirst)
+            {
+                if (await RunRobloxUpdateAsync().ConfigureAwait(true)
+                    is not (RobloxUpdateResult.Updated or RobloxUpdateResult.AlreadyCurrent))
+                {
+                    StatusBanner = Loc.Get("Shell_RobloxUpdate_Held");
+                    return false;
+                }
+
+                // Read again after the update. Asked once: whatever this says, the batch goes on.
+                gate = await DecidePreWarmAsync().ConfigureAwait(true);
+            }
+        }
+
+        var decision = gate.Decision;
 
         // Single-account batches can't benefit from serializing the update (there is no "rest"),
         // so they always go down the normal path — the lone launch IS the pre-warm. A tail-target
@@ -3141,12 +3239,20 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             }
 
             // Release the REST through the existing throttled loop. #1 is already up.
-            await ReleaseBatchAsync(targets, overrideTarget, launchingBanner, startIndex: 1, waitForLanding).ConfigureAwait(true);
-            return;
+            return await ReleaseBatchAsync(targets, overrideTarget, launchingBanner, startIndex: 1, waitForLanding).ConfigureAwait(true);
         }
 
         // --- Normal path: strap-handled OR no update pending OR a single-account batch. ---
-        await ReleaseBatchAsync(targets, overrideTarget, launchingBanner, startIndex: 0, waitForLanding).ConfigureAwait(true);
+        return await ReleaseBatchAsync(targets, overrideTarget, launchingBanner, startIndex: 0, waitForLanding).ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// What the gate decided, and the update reading it decided from (Unknown when a strap or version churn
+    /// answered without one).
+    /// </summary>
+    internal sealed record GateReading(PreWarmDecision Decision, RobloxUpdateState Update)
+    {
+        public static implicit operator GateReading(PreWarmDecision decision) => new(decision, RobloxUpdateState.Unknown);
     }
 
     /// <summary>
@@ -3155,7 +3261,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// answer), and we additionally swallow here so a probe surprise never stalls a batch — on any
     /// throw we fall back to <see cref="PreWarmDecision.LaunchAllNow"/> (today's behavior).
     /// </summary>
-    internal async Task<PreWarmDecision> DecidePreWarmAsync()
+    internal async Task<GateReading> DecidePreWarmAsync()
     {
         try
         {
@@ -3178,7 +3284,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             // gate saw (a plain call, not awaited), never asked.
             var state = await _updateProbe.GetUpdateStateAsync().ConfigureAwait(true);
             _robloxFeeds?.ReportUpdateState(state);
-            return PreWarmGate.Decide(strapHandling: false, state.Kind == RobloxUpdateKind.Pending, updateChurn: false);
+            return new GateReading(
+                PreWarmGate.Decide(strapHandling: false, state.Kind == RobloxUpdateKind.Pending, updateChurn: false),
+                state);
         }
         catch (Exception ex)
         {
@@ -3269,17 +3377,29 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// <paramref name="flaggedMode"/> is <see cref="FlaggedLaunchMode.Refuse"/> for every batch: a
     /// flagged row that can't follow is skipped rather than prompting per row, because the batch
     /// itself asks once (<see cref="ReleaseFlaggedAfterAnchorAsync"/>).
+    /// <para>
+    /// Before every launch but the batch's first, a running Roblox installer holds the rest
+    /// (<see cref="WaitOutMidBatchInstallAsync"/>). <paramref name="followsEarlierLaunch"/> says this list
+    /// is a later part of a batch that has already launched somebody, so its own first row is checked too.
+    /// </para>
     /// </summary>
-    private async Task ReleaseBatchAsync(
+    /// <returns>False when the install outlasted the cap and the rows not yet launched were left alone.</returns>
+    private async Task<bool> ReleaseBatchAsync(
         IReadOnlyList<AccountSummary> targets,
         LaunchTarget? overrideTarget,
         Func<AccountSummary, int, int, string> launchingBanner,
         int startIndex,
         bool waitForLanding = false,
-        FlaggedLaunchMode flaggedMode = FlaggedLaunchMode.Refuse)
+        FlaggedLaunchMode flaggedMode = FlaggedLaunchMode.Refuse,
+        bool followsEarlierLaunch = false)
     {
         for (var idx = startIndex; idx < targets.Count; idx++)
         {
+            if ((idx > 0 || followsEarlierLaunch) && !await WaitOutMidBatchInstallAsync(targets.Count - idx).ConfigureAwait(true))
+            {
+                return false;
+            }
+
             var summary = targets[idx];
             StatusBanner = launchingBanner(summary, idx + 1, targets.Count);
             await LaunchAccountAsync(summary, OneWindowMode.Checked, overrideTarget, flaggedMode).ConfigureAwait(true);
@@ -3297,6 +3417,60 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 await Task.Delay(InterLaunchThrottle).ConfigureAwait(true);
             }
         }
+
+        return true;
+    }
+
+    internal static readonly TimeSpan MidBatchInstallPoll = TimeSpan.FromSeconds(2);
+    internal static readonly TimeSpan MidBatchInstallCap = TimeSpan.FromMinutes(5);
+
+    /// <summary>The wait between two looks at the installer mid-batch; tests do not sleep.</summary>
+    internal Func<TimeSpan, Task> MidBatchInstallDelay { get; set; } = d => Task.Delay(d);
+
+    /// <summary>
+    /// A batch that meets a Roblox update anyway (update-action spec section 10): while the installer runs,
+    /// the accounts not launched yet wait, and go on by themselves when it is gone. The look is a local
+    /// process scan, never a feed. Under a strap nothing is looked at: the strap owns updates. With no
+    /// installer running this returns at once.
+    /// </summary>
+    /// <returns>False when the installer outlasted <see cref="MidBatchInstallCap"/>; the banner says the batch is held.</returns>
+    private async Task<bool> WaitOutMidBatchInstallAsync(int remaining)
+    {
+        if (!IsRobloxInstallingMidBatch())
+        {
+            return true;
+        }
+
+        _log.LogInformation("Roblox is installing mid-batch; holding {Remaining} account(s).", remaining);
+        StatusBanner = Loc.Get("Shell_RobloxUpdate_InstallingMidBatch");
+        for (var waited = TimeSpan.Zero; waited < MidBatchInstallCap; waited += MidBatchInstallPoll)
+        {
+            await MidBatchInstallDelay(MidBatchInstallPoll).ConfigureAwait(true);
+            if (!IsRobloxInstallingMidBatch())
+            {
+                _log.LogInformation("The mid-batch install is over; launching the rest.");
+                return true;
+            }
+        }
+
+        _log.LogWarning("The mid-batch install outlasted the {Cap}s cap; {Remaining} account(s) not launched.",
+            (int)MidBatchInstallCap.TotalSeconds, remaining);
+        StatusBanner = Loc.Get("Shell_RobloxUpdate_HeldMidBatch");
+        return false;
+    }
+
+    private bool IsRobloxInstallingMidBatch()
+    {
+        try
+        {
+            return !_bloxstrapDetector.IsStrapHandlingLaunches() && _updateProbe.IsInstallerRunning();
+        }
+        catch (Exception ex)
+        {
+            // Same answer as every other probe surprise on the launch path: do not hold.
+            _log.LogDebug(ex, "Looking for a running Roblox installer mid-batch failed.");
+            return false;
+        }
     }
 
     /// <summary>
@@ -3312,16 +3486,20 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// first (spec rules 1-2). Empty means nobody can anchor, so the ask comes straight away.</param>
     /// <param name="waitingBanner">Shown during the wait; defaults to the squad wording.</param>
     /// <param name="joinDirectly">The caller's direct path, taken only after the user chose
-    /// "join directly" and the flags were cleared. Gets only the rows whose flag actually cleared.</param>
-    /// <returns>The flagged rows released, and the banner to finish on when some were left
-    /// stopped (null when none were).</returns>
-    private async Task<(IReadOnlyList<AccountSummary> Released, string? LeftStoppedBanner)> ReleaseFlaggedAfterAnchorAsync(
+    /// "join directly" and the flags were cleared. Gets only the rows whose flag actually cleared.
+    /// False from it means the batch was stopped short.</param>
+    /// <param name="followsDirectBatch">A direct batch already launched, so the first flagged row is not
+    /// the batch's first launch (<see cref="ReleaseBatchAsync"/>).</param>
+    /// <returns>The flagged rows released, the banner to finish on when some were left
+    /// stopped (null when none were), and whether the batch was stopped short.</returns>
+    private async Task<(IReadOnlyList<AccountSummary> Released, string? LeftStoppedBanner, bool Held)> ReleaseFlaggedAfterAnchorAsync(
         IReadOnlyList<AccountSummary> anchors,
         IReadOnlyList<AccountSummary> flagged,
         CancellationToken ct,
         string? waitingBanner = null,
         bool careful = false,
-        Func<IReadOnlyList<AccountSummary>, Task>? joinDirectly = null)
+        bool followsDirectBatch = false,
+        Func<IReadOnlyList<AccountSummary>, Task<bool>>? joinDirectly = null)
     {
         // The user launched these rows as part of a batch. Some may never reach LaunchAccountAsync
         // (the ask below can be cancelled), so settle any relaunch auto-rejoin still owes them here.
@@ -3351,14 +3529,15 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         {
             _log.LogInformation("Join-via-friend: {Count} account(s) following anchor {Anchor} (userId {UserId}).",
                 flagged.Count, anchor.DisplayName, anchorUserId);
-            await ReleaseBatchAsync(
+            var completed = await ReleaseBatchAsync(
                 flagged,
                 overrideTarget: new LaunchTarget.FollowFriend(anchorUserId),
                 launchingBanner: (summary, n, total) => Loc.Format("Shell_Msg_JoiningViaAnchorProgress", summary.RenderName, anchor.RenderName, n, total),
                 startIndex: 0,
                 waitForLanding: careful,
-                flaggedMode: FlaggedLaunchMode.Refuse).ConfigureAwait(true);
-            return (flagged, null);
+                flaggedMode: FlaggedLaunchMode.Refuse,
+                followsEarlierLaunch: followsDirectBatch).ConfigureAwait(true);
+            return (flagged, null, !completed);
         }
 
         // No anchor: one ask for the whole group, never one per row and never a silent direct join.
@@ -3372,7 +3551,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         {
             case FlaggedLaunchChoice.FollowAccount f:
             {
-                await ReleaseBatchAsync(
+                var completed = await ReleaseBatchAsync(
                     flagged,
                     overrideTarget: new LaunchTarget.FollowFriend(f.UserId),
                     // The followed name is read per banner: the ask's copy predates any streamer-mode switch.
@@ -3381,8 +3560,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                             ?? f.UserId.ToString(System.Globalization.CultureInfo.InvariantCulture), n, total),
                     startIndex: 0,
                     waitForLanding: careful,
-                    flaggedMode: FlaggedLaunchMode.Refuse).ConfigureAwait(true);
-                return (flagged, null);
+                    flaggedMode: FlaggedLaunchMode.Refuse,
+                    followsEarlierLaunch: followsDirectBatch).ConfigureAwait(true);
+                return (flagged, null, !completed);
             }
             case FlaggedLaunchChoice.JoinDirectly:
             {
@@ -3395,20 +3575,21 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 }
                 var cleared = flagged.Where(r => !r.JoinViaFriend).ToList();
                 var stillFlagged = flagged.Where(r => r.JoinViaFriend).Select(r => r.RenderName).ToList();
+                var completed = true;
                 if (cleared.Count > 0 && joinDirectly is not null)
                 {
                     StatusBanner = candidates.Count == 0
                         ? Loc.Get("Shell_Msg_NoAnchorAccounts")
                         : Loc.Get("Shell_Msg_NoSquadLanded");
-                    await joinDirectly(cleared).ConfigureAwait(true);
+                    completed = await joinDirectly(cleared).ConfigureAwait(true);
                 }
                 // A row whose flag didn't save is still flagged, so it must not join directly.
                 return (cleared, stillFlagged.Count == 0
                     ? null
-                    : Loc.Format("Shell_Msg_FlaggedLeftStopped", string.Join(", ", stillFlagged)));
+                    : Loc.Format("Shell_Msg_FlaggedLeftStopped", string.Join(", ", stillFlagged)), !completed);
             }
             default:
-                return ([], Loc.Format("Shell_Msg_FlaggedLeftStopped", string.Join(", ", names)));
+                return ([], Loc.Format("Shell_Msg_FlaggedLeftStopped", string.Join(", ", names)), false);
         }
     }
 
@@ -3504,15 +3685,20 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 }
             : null;
 
+            // A person clicked: a batch of more than one account may be offered the update first.
+            var askUpdate = targets.Count > 1;
+
             // Phase 1 — direct batch (byte-identical to today when nothing is flagged + careful off).
-            if (plan.Direct.Count > 0)
-            {
-                await DispatchBatchAsync(
+            if (plan.Direct.Count > 0
+                && !await DispatchBatchAsync(
                     plan.Direct,
                     overrideTarget: target,
                     launchingBanner: (summary, n, total) => Loc.Format("Shell_Msg_JoiningServerProgress", summary.RenderName, n, total),
                     waitForLanding: careful,
-                    resolveTailTarget: resolveTailTarget);
+                    resolveTailTarget: resolveTailTarget,
+                    askUpdate: askUpdate))
+            {
+                return;
             }
 
             // Phases 2 and 3: flagged accounts wait for a landed direct-batch anchor and follow it.
@@ -3521,29 +3707,44 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             string? leftStoppedBanner = null;
             if (plan.Flagged.Count > 0)
             {
-                (releasedFlagged, leftStoppedBanner) = await ReleaseFlaggedAfterAnchorAsync(
+                (releasedFlagged, leftStoppedBanner, var held) = await ReleaseFlaggedAfterAnchorAsync(
                     plan.Direct,
                     plan.Flagged,
                     CancellationToken.None,
                     careful: careful,
-                    joinDirectly: cleared => plan.Direct.Count == 0
-                        // No Phase 1 ran, so the pre-warm gate never fired for this squad. Route
-                        // through DispatchBatchAsync so an install-pending update still serializes
-                        // #1, and #1 defines the server the rest aim at.
-                        ? DispatchBatchAsync(
-                            cleared,
-                            overrideTarget: target,
-                            launchingBanner: (summary, n, total) => Loc.Format("Shell_Msg_JoiningServerFallbackProgress", summary.RenderName, n, total),
-                            waitForLanding: careful,
-                            resolveTailTarget: resolveTailTarget)
-                        // Phase 1 already ran the pre-warm decision. A squad server read during
-                        // phase 1 still applies: aim these at the server the direct batch is in.
-                        : ReleaseBatchAsync(
-                            cleared,
-                            overrideTarget: ServerInstanceTargeting.Upgrade(target, squadServer),
-                            launchingBanner: (summary, n, total) => Loc.Format("Shell_Msg_JoiningServerFallbackProgress", summary.RenderName, n, total),
-                            startIndex: 0,
-                            waitForLanding: careful));
+                    followsDirectBatch: plan.Direct.Count > 0,
+                    joinDirectly: async cleared =>
+                    {
+                        if (plan.Direct.Count == 0)
+                        {
+                            // No Phase 1 ran, so the pre-warm gate never fired for this squad. Route
+                            // through DispatchBatchAsync so an install-pending update still serializes
+                            // #1, and #1 defines the server the rest aim at.
+                            return await DispatchBatchAsync(
+                                cleared,
+                                overrideTarget: target,
+                                launchingBanner: (summary, n, total) => Loc.Format("Shell_Msg_JoiningServerFallbackProgress", summary.RenderName, n, total),
+                                waitForLanding: careful,
+                                resolveTailTarget: resolveTailTarget,
+                                askUpdate: askUpdate);
+                        }
+                        else
+                        {
+                            // Phase 1 already ran the pre-warm decision. A squad server read during
+                            // phase 1 still applies: aim these at the server the direct batch is in.
+                            return await ReleaseBatchAsync(
+                                cleared,
+                                overrideTarget: ServerInstanceTargeting.Upgrade(target, squadServer),
+                                launchingBanner: (summary, n, total) => Loc.Format("Shell_Msg_JoiningServerFallbackProgress", summary.RenderName, n, total),
+                                startIndex: 0,
+                                waitForLanding: careful,
+                                followsEarlierLaunch: true);
+                        }
+                    });
+                if (held)
+                {
+                    return;
+                }
             }
 
             StatusBanner = leftStoppedBanner ?? cut?.BannerIfLaunched() ?? result.PartialBanner(targets.Count, Loc.Get("Shell_Launch_VerbSquad"), plan.FollowMarkedCount, suppressFollowClause: !HasMultipleAccounts);
@@ -4064,6 +4265,12 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             summary.RunningPid = e.Pid;
             summary.RunningSinceUtc = e.OccurredAtUtc;
             summary.StatusText = string.Empty;
+            // Read now, not at the join: Roblox can update while this client is still open.
+            _versionAtAttach.Remove(e.AccountId);
+            if (_seenWorking is not null && RobloxVersionRead() is { } version)
+            {
+                _versionAtAttach[e.AccountId] = (e.Pid, version);
+            }
             LiveProcessCount = _processTracker.Attached.Count;
             OnPropertyChanged(nameof(CompactRows));
             OnPropertyChanged(nameof(HasCompactRows));
@@ -4229,6 +4436,14 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 // WHICH server, not just which game (v1.14). Null when privacy or timing withheld
                 // the job id — Recycle then behaves exactly as it did before this feature.
                 summary.CurrentServer = e.Server;
+                // Presence is the join signal for a client whose log names nothing. Only for a client
+                // RoRoRo is running, not stopped at a check, and a reading taken since it attached:
+                // presence also reports games played on a phone.
+                if (summary is { IsRunning: true, CheckPending: false, RunningPid: { } pid }
+                    && e.OccurredAtUtc >= summary.RunningSinceUtc)
+                {
+                    RecordSeenWorking(summary.Id, pid);
+                }
             }
             else
             {
@@ -4589,6 +4804,16 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         _autoRejoinRunning = true;
         try
         {
+            // While Roblox's installer runs, nothing is rejoined. The monitor is still ticked, with every
+            // row held as a check-pending one is, so the update is not counted as time out of a game and
+            // its end releases no burst of rejoins.
+            var updating = IsUpdatingRoblox;
+            if (updating && !_rejoinHeldForUpdateLogged)
+            {
+                _rejoinHeldForUpdateLogged = true;
+                _log.LogInformation("Auto-rejoin held: Roblox is updating.");
+            }
+
             await RunPendingRelaunchesAsync(now).ConfigureAwait(true);
 
             // Every row, every tick: the monitor reads an absent id as a removed account.
@@ -4600,7 +4825,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                     r.Id, r.AutoRejoin, r.IsMain, r.IsRunning, r.InGame, r.CurrentServer,
                     StopInProgress: WasCloseExpected(r.Id, now),
                     PresenceKnown: IsPresenceKnown(r),
-                    CheckPending: r.CheckPending))
+                    CheckPending: r.CheckPending || updating))
                 .ToList();
             var actions = _autoRejoin.Tick(now, candidates);
 
@@ -4672,6 +4897,10 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
         foreach (var id in _relaunchPending.Keys.ToList())
         {
+            if (IsUpdatingRoblox)
+            {
+                return; // owed relaunches wait out the update: nothing dropped, no attempt spent
+            }
             if (!_relaunchPending.TryGetValue(id, out var pending))
             {
                 continue; // cleared by an earlier launch in this same loop
@@ -4828,8 +5057,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     {
         var id = action.AccountId;
         var row = Accounts.FirstOrDefault(a => a.Id == id);
-        if (row is null)
+        if (row is null || IsUpdatingRoblox)
         {
+            // The update can start between the tick's decision and this account's turn: nothing is stopped.
             _autoRejoin.NotifyRejoinSkipped(id);
             return;
         }
@@ -4935,6 +5165,15 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 // already stopped; it is not relaunched into a check, and the pause says so.
                 _log.LogWarning("Auto-rejoin {AccountId}: {Reason}, and a human check is waiting; not relaunching.", id, reason);
                 await PauseAutoRejoinAsync(id, AutoRejoinPauseReason.HumanCheck).ConfigureAwait(true);
+                return;
+            }
+
+            if (IsUpdatingRoblox)
+            {
+                // An update started while the client exited. The client is stopped, so the relaunch is owed.
+                _log.LogInformation("Auto-rejoin {AccountId}: Roblox started updating while the client exited.", id);
+                _autoRejoin.ClearInFlight(id);
+                MarkRelaunchPending(id, unflaggedTarget, now);
                 return;
             }
 
@@ -6097,6 +6336,19 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// </summary>
     internal async Task StartMainOnStartupAsync()
     {
+        if (IsUpdatingRoblox)
+        {
+            await WaitForRobloxUpdateToEndAsync("the startup launch").ConfigureAwait(true);
+
+            // The startup guards were read before the wait: read again what can have moved during it.
+            if (MainAccount is not { IsRunning: false, IsLaunching: false, SessionExpired: false }
+                || OpenGameWindows().Any(g => g.AccountId is null))
+            {
+                _log.LogInformation("Startup launch not sent: the main account or the open games changed during the update.");
+                return;
+            }
+        }
+
         var main = MainAccount;
         if (main is null) return;
         await LaunchAccountAsync(main, OneWindowMode.Refuse);
@@ -6494,6 +6746,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             _robloxUpdateState = update;
             _robloxStatus = status;
             RecomputeRobloxLine();
+            RefreshUpdateRobloxState();
         });
     }
 
@@ -7628,6 +7881,17 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// </summary>
     private async Task ResetSignInCoreAsync(bool automatic)
     {
+        if (automatic && IsUpdatingRoblox)
+        {
+            // Waited out before anything is closed or renamed, so the notice keeps its button and a person's
+            // own launches are not refused as "resetting" for the length of the update.
+            await WaitForRobloxUpdateToEndAsync("the automatic sign-in reset").ConfigureAwait(true);
+            if (_signInAutoResetRan)
+            {
+                return;
+            }
+        }
+
         if (_signInResetBusy || _signInResetLatched
             || _signInState is not (SignInLineState.Refused or SignInLineState.ClientsStillRunning or SignInLineState.FileBusy))
         {
@@ -7738,6 +8002,12 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 return;
             }
 
+            if (automatic && IsUpdatingRoblox)
+            {
+                // An update that started while the file was being set aside: the relaunch is nobody's click.
+                await WaitForRobloxUpdateToEndAsync("the sign-in reset's relaunch").ConfigureAwait(true);
+            }
+
             // The relaunch goes through the one launch path: stamp, fresh tray client, everything. Its dispatch
             // marks its record, and the ordinary post-attach check decides how the reset went.
             _signInResetRelaunchAccount = accountId;
@@ -7793,7 +8063,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             ContestedText: _contestedBannerText,
             Status: _robloxStatus,
             KnownIssueText: _knownIssuesNotice?.NoticeText ?? string.Empty,
-            DriftText: string.Empty,
+            // Asked at each draw: under a strap the strap manages Roblox's versions, so nothing is said.
+            DriftText: _compatDrift is { } drift && !StrapHandlesLaunches() ? CoreMessageCatalog.For(drift) : string.Empty,
             Update: _robloxUpdateState,
             HoldBannerShowing: _robloxUpdating,
             HasMultipleAccounts: HasMultipleAccounts,
@@ -7808,6 +8079,169 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             SignInGentleSpent: _signInGentleSpent,
             HandoffRefused: _handoffRefused,
             HandoffRefusedOwner: HandoffRefusedOwner)));
+    }
+
+    // === Update Roblox, on a click (2027-01-01) ===
+
+    private Update.RobloxUpdateFlow? _robloxUpdateFlow;
+    private Func<bool> _robloxInstalled = () => false;
+
+    /// <summary>The Update Roblox control: the Roblox line, the Tools menu and the tray all run this.</summary>
+    public ICommand UpdateRobloxCommand { get; private set; } = null!;
+
+    /// <summary>The games-are-open question; tests replace it.</summary>
+    internal Func<Update.UpdateRobloxAsk, Update.UpdateRobloxChoice> UpdateRobloxPrompt { get; set; }
+        = Modals.UpdateRobloxChoiceWindow.Ask;
+
+    /// <summary>The update-before-a-batch question; tests replace it.</summary>
+    internal Func<Update.UpdateBeforeBatchChoice> UpdateBeforeBatchPrompt { get; set; }
+        = Modals.UpdateBeforeBatchWindow.Ask;
+
+    /// <summary>Null when no updater was injected (tests that do not exercise it).</summary>
+    internal Update.RobloxUpdateFlow? RobloxUpdateFlow => _robloxUpdateFlow;
+
+    /// <summary>True while Roblox's installer is being run and watched.</summary>
+    public bool IsUpdatingRoblox => _robloxUpdateFlow?.IsUpdating == true;
+
+    // Launches nobody clicked wait out an update (spec section 9). A person's click is not held.
+
+    internal static readonly TimeSpan RobloxUpdateHoldPoll = TimeSpan.FromSeconds(1);
+
+    /// <summary>Past the updater's own 5-minute cap, so only a stuck flag is ever given up on.</summary>
+    internal static readonly TimeSpan RobloxUpdateHoldCap = TimeSpan.FromMinutes(6);
+
+    private bool _rejoinHeldForUpdateLogged;
+
+    /// <summary>The wait between two looks at <see cref="IsUpdatingRoblox"/>; tests do not sleep.</summary>
+    internal Func<TimeSpan, Task> RobloxUpdateHoldDelay { get; set; } = d => Task.Delay(d);
+
+    /// <summary>Poll until the update is over, or the cap: then the caller proceeds as it would have.</summary>
+    private async Task WaitForRobloxUpdateToEndAsync(string what)
+    {
+        _log.LogInformation("Holding {What}: Roblox is updating.", what);
+        for (var waited = TimeSpan.Zero; IsUpdatingRoblox && waited < RobloxUpdateHoldCap; waited += RobloxUpdateHoldPoll)
+        {
+            await RobloxUpdateHoldDelay(RobloxUpdateHoldPoll).ConfigureAwait(true);
+        }
+
+        _log.LogInformation("Released {What}: {Why}.", what, IsUpdatingRoblox ? "the wait for the update ran out" : "the update is over");
+    }
+
+    /// <summary>The words on the control: it reads as in progress from the click until the run is over.</summary>
+    public string UpdateRobloxLabel => _robloxUpdateFlow?.IsRunning == true
+        ? Loc.Get("Shell_RobloxUpdate_Progress")
+        : Loc.Get("Shell_RobloxUpdate_MenuItem");
+
+    /// <summary>Why the control is disabled, or null.</summary>
+    public string? UpdateRobloxTooltip => UpdateRobloxUnavailable() switch
+    {
+        RobloxUpdateResult.StrapManaged => Loc.Get("Shell_RobloxUpdate_Tooltip_Strap"),
+        RobloxUpdateResult.NotInstalled => Loc.Get("Shell_RobloxUpdate_Tooltip_NotInstalled"),
+        _ => null,
+    };
+
+    internal bool CanUpdateRoblox
+        => _robloxUpdateFlow is { IsRunning: false } && UpdateRobloxUnavailable() is null;
+
+    private void InitRobloxUpdate(IRobloxUpdater? updater, Func<bool>? installed)
+    {
+        _robloxInstalled = installed ?? (() => new RobloxInstallerLocator().Find() is not null);
+        if (updater is not null)
+        {
+            _robloxUpdateFlow = new Update.RobloxUpdateFlow(updater, new Update.RobloxUpdateHost(
+                Unavailable: UpdateRobloxUnavailable,
+                OpenGames: OpenGameWindows,
+                RunningPids: () => _runningProbe.GetRunningPlayerPids(),
+                StopAccount: id => StopAccountAsync(Accounts.FirstOrDefault(a => a.Id == id)),
+                Ask: ask => UpdateRobloxPrompt(ask),
+                Target: () => _robloxUpdateState is { Kind: RobloxUpdateKind.Pending, Direction: RobloxUpdateDirection.Newer } held
+                    ? held.Latest
+                    : null,
+                InstalledVersion: () => RobloxVersionRead(),
+                Say: text => _ui.Invoke(() => StatusBanner = text),
+                Finished: OnRobloxUpdated,
+                Changed: OnRobloxUpdateFlowChanged), _log);
+        }
+
+        UpdateRobloxCommand = new RelayCommand(RunRobloxUpdateAsync, () => CanUpdateRoblox);
+    }
+
+    /// <summary>Run the update as the control does. Null when nothing was started.</summary>
+    internal Task<RobloxUpdateResult?> RunRobloxUpdateAsync()
+        => _robloxUpdateFlow?.RunAsync() ?? Task.FromResult<RobloxUpdateResult?>(null);
+
+    private RobloxUpdateResult? UpdateRobloxUnavailable()
+    {
+        if (_robloxUpdateFlow is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            if (_bloxstrapDetector.IsStrapHandlingLaunches())
+            {
+                return RobloxUpdateResult.StrapManaged;
+            }
+
+            return _robloxInstalled() ? null : RobloxUpdateResult.NotInstalled;
+        }
+        catch (Exception ex)
+        {
+            // Unreadable is not "cannot": the updater asks both again and says what it found.
+            _log.LogDebug(ex, "Reading whether Roblox can be updated here failed.");
+            return null;
+        }
+    }
+
+    /// <summary>The windowed Roblox clients, each named when RoRoRo launched it. Never the tray client.</summary>
+    private IReadOnlyList<Update.OpenGame> OpenGameWindows()
+    {
+        var tracked = _processTracker.Attached.ToDictionary(p => p.Value.Pid, p => p.Key);
+        return _runningProbe.GetRunningPlayers()
+            .Where(p => p.HasWindow)
+            .Select(p => tracked.TryGetValue(p.Pid, out var id) && Accounts.FirstOrDefault(a => a.Id == id) is { } row
+                ? new Update.OpenGame(p.Pid, id, row.RenderName)
+                : new Update.OpenGame(p.Pid, null, string.Empty))
+            .ToList();
+    }
+
+    /// <summary>The held feed reading is older than the update: compare it again, from disk only.</summary>
+    private void OnRobloxUpdated()
+    {
+        if (_robloxUpdateState.Latest is not { } latest)
+        {
+            return;
+        }
+
+        try
+        {
+            _robloxUpdateState = _updateProbe.CompareInstalledTo(latest);
+            RecomputeRobloxLine();
+        }
+        catch (Exception ex)
+        {
+            _log.LogDebug(ex, "Comparing the installed Roblox after the update failed.");
+        }
+    }
+
+    private void OnRobloxUpdateFlowChanged() => _ui.Invoke(() =>
+    {
+        if (!IsUpdatingRoblox)
+        {
+            _rejoinHeldForUpdateLogged = false; // the next update logs its own hold
+        }
+
+        OnPropertyChanged(nameof(IsUpdatingRoblox));
+        RefreshUpdateRobloxState();
+        RelayCommand.RaiseCanExecuteChanged();
+    });
+
+    /// <summary>Re-read the control's words; also called when the Tools menu opens (a strap can arrive any time).</summary>
+    internal void RefreshUpdateRobloxState()
+    {
+        OnPropertyChanged(nameof(UpdateRobloxLabel));
+        OnPropertyChanged(nameof(UpdateRobloxTooltip));
     }
 
     // === The header's update button (2026-11-17) ===

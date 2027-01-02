@@ -4,12 +4,15 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using ROROROblox.Core.Compat;
+using ROROROblox.Core.KnownIssues;
 
 namespace ROROROblox.Core;
 
 /// <summary>
-/// Implementation of <see cref="IRobloxCompatChecker"/>. Reads installed Roblox via
-/// <c>FileVersionInfo</c> on <c>RobloxPlayerBeta.exe</c>; fetches remote config from
+/// Implementation of <see cref="IRobloxCompatChecker"/>. Reads the Roblox version a launch will run
+/// (the <c>roblox-player</c> handler's <c>RobloxPlayerBeta.exe</c>, else the newest installed folder)
+/// via <c>FileVersionInfo</c>; fetches remote config from
 /// <c>GitHub Releases / latest / download / roblox-compat.json</c>. Both calls are
 /// best-effort — any failure returns a no-drift result so the user sees a clean window.
 ///
@@ -40,6 +43,9 @@ public sealed class RobloxCompatChecker : IRobloxCompatChecker
     private readonly Action<string> _writeLastKnownMutex;
     private readonly ILogger<RobloxCompatChecker> _log;
     private readonly byte[] _pinnedPublicKey;
+    private readonly Func<string?> _handlerVersion;
+    private readonly Func<string?> _installedVersion;
+    private readonly ISeenWorkingVersion _seenWorking;
 
     /// <summary>
     /// ONE public ctor only — the typed-HttpClient DI activator requires exactly one applicable
@@ -50,25 +56,33 @@ public sealed class RobloxCompatChecker : IRobloxCompatChecker
     /// defaults to the pinned production key (<see cref="RobloxCompatSigningKey.PublicKeySpki"/>).
     /// Unit tests pass fakes/an explicit test keypair to drive the resolver's fallback ladder and the
     /// signature-verify gate without touching disk, the network, or the production private key
-    /// (which lives only in CI).
+    /// (which lives only in CI). <paramref name="seenWorking"/> comes from DI; the two version reads
+    /// default to this class's registry and disk readers.
     /// </summary>
     public RobloxCompatChecker(
         HttpClient httpClient,
         Func<string?>? readLastKnownMutex = null,
         Action<string>? writeLastKnownMutex = null,
         ILogger<RobloxCompatChecker>? log = null,
-        byte[]? pinnedPublicKey = null)
+        byte[]? pinnedPublicKey = null,
+        Func<string?>? handlerVersion = null,
+        Func<string?>? installedVersion = null,
+        ISeenWorkingVersion? seenWorking = null)
     {
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
         _readLastKnownMutex = readLastKnownMutex ?? ReadLastKnownMutexFromDisk;
         _writeLastKnownMutex = writeLastKnownMutex ?? WriteLastKnownMutexToDisk;
         _log = log ?? NullLogger<RobloxCompatChecker>.Instance;
         _pinnedPublicKey = pinnedPublicKey ?? RobloxCompatSigningKey.PublicKeySpki;
+        _handlerVersion = handlerVersion ?? GetHandlerRobloxVersion;
+        _installedVersion = installedVersion ?? GetInstalledRobloxVersion;
+        _seenWorking = seenWorking ?? new SeenWorkingVersion();
     }
 
     public async Task<CompatCheckResult> CheckAsync()
     {
-        var installed = GetInstalledRobloxVersion();
+        // Handler first, folder fallback; both in Roblox's "0, 751, 0, 7511608" spelling.
+        var installed = RunningRobloxVersion.Read(_handlerVersion, _installedVersion);
         if (installed is null)
         {
             // Roblox isn't installed — banner is item 9's "Roblox not installed" modal,
@@ -85,25 +99,30 @@ public sealed class RobloxCompatChecker : IRobloxCompatChecker
             return new CompatCheckResult(HasDrift: false, Drift: null);
         }
 
-        if (!Version.TryParse(installed, out var installedVer)
-            || !Version.TryParse(config.KnownGoodVersionMin, out var minVer)
-            || !Version.TryParse(config.KnownGoodVersionMax, out var maxVer))
+        if (!RobloxVersion.TryParseInstalled(config.KnownGoodVersionMin, out var minVer)
+            || !RobloxVersion.TryParseInstalled(config.KnownGoodVersionMax, out var maxVer))
         {
             return new CompatCheckResult(HasDrift: false, Drift: null);
         }
 
-        if (installedVer >= minVer && installedVer <= maxVer)
+        if (installed >= minVer && installed <= maxVer)
         {
             return new CompatCheckResult(HasDrift: false, Drift: null);
         }
 
-        var direction = installedVer > maxVer
+        // Above the ceiling, but a client on this PC already joined a game on it (or a newer one).
+        if (installed > maxVer && _seenWorking.Read() is { } seen && installed <= seen)
+        {
+            return new CompatCheckResult(HasDrift: false, Drift: null);
+        }
+
+        var direction = installed > maxVer
             ? CompatDriftDirection.UpdatedTo
             : CompatDriftDirection.DowngradedTo;
 
         return new CompatCheckResult(
             HasDrift: true,
-            Drift: new CompatDrift(direction, installed, config.KnownGoodVersionMax));
+            Drift: new CompatDrift(direction, installed.ToString(), config.KnownGoodVersionMax));
     }
 
     private async Task<RobloxCompatConfig?> FetchConfigAsync(TimeSpan timeout)
@@ -230,7 +249,7 @@ public sealed class RobloxCompatChecker : IRobloxCompatChecker
     /// the LOWER <c>0,733,448</c> created 08-10. Creation order does not track version order, so
     /// swapping the clock would not fix it either.</item>
     /// </list>
-    /// <para>It is kept as the compat banner's read and as a fallback for when the handler is
+    /// <para>It is kept as a fallback for when the handler is
     /// unreadable or owned by a strap. Exposed <c>internal</c> so <c>RobloxUpdateProbe</c> shares it.</para>
     /// </summary>
     internal static string? GetInstalledRobloxVersion()
@@ -295,8 +314,7 @@ public sealed class RobloxCompatChecker : IRobloxCompatChecker
     {
         try
         {
-            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(HandlerCommandSubKey);
-            var exePath = ExtractHandlerExePath(key?.GetValue(null) as string);
+            var exePath = GetHandlerExePath();
             if (exePath is null || !File.Exists(exePath))
             {
                 return null;
@@ -311,6 +329,18 @@ public sealed class RobloxCompatChecker : IRobloxCompatChecker
             // which is the fallback signal, not an error worth surfacing.
             return null;
         }
+    }
+
+    /// <summary>
+    /// Where the <c>roblox-player</c> handler's <c>RobloxPlayerBeta.exe</c> should be, whether or not
+    /// it is there. <c>null</c> when the handler is absent or carries no <c>version-*</c> segment.
+    /// The one registry read behind <see cref="GetHandlerRobloxVersion"/> and
+    /// <c>RobloxInstallerLocator</c>. Throws what the registry throws; each caller degrades.
+    /// </summary>
+    internal static string? GetHandlerExePath()
+    {
+        using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(HandlerCommandSubKey);
+        return ExtractHandlerExePath(key?.GetValue(null) as string);
     }
 
     /// <summary>

@@ -143,6 +143,17 @@
                         Command="{Binding DataContext.ResetSignInCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         Visibility="{Binding ShowResetSignIn, Converter={StaticResource BoolToVisibilityConverter}}"
                         Padding="10,4" Margin="8,0,0,0" FontSize="{DynamicResource BodyFontSize}" />
+                <!-- Same cell as the reset button, which belongs to the sign-in notice only. -->
+                <Button Grid.Column="7"
+                        Grid.Row="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource CompactRowConverter}}"
+                        Style="{StaticResource CtaButtonStyle}"
+                        Content="{Binding DataContext.UpdateRobloxLabel, RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay}"
+                        AutomationProperties.Name="{Binding DataContext.UpdateRobloxLabel, RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay}"
+                        Command="{Binding DataContext.UpdateRobloxCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        ToolTip="{Binding DataContext.UpdateRobloxTooltip, RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay}"
+                        ToolTipService.ShowOnDisabled="True"
+                        Visibility="{Binding ShowUpdateRoblox, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Padding="10,4" Margin="8,0,0,0" FontSize="{DynamicResource BodyFontSize}" />
                 <!-- Same cell as the reset button: the opt-in belongs to the Info sentence, the reset to the warnings, never both. -->
                 <Button Grid.Column="7"
                         Grid.Row="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource CompactRowConverter}}"
@@ -1726,7 +1737,7 @@
             <RowDefinition Height="Auto" />  <!-- Header -->
             <RowDefinition Height="Auto" />  <!-- Roblox-updating banner (v1.7.0 pre-warm) -->
             <RowDefinition Height="Auto" />  <!-- StatusBanner -->
-            <RowDefinition Height="Auto" />  <!-- Compat banner -->
+            <RowDefinition Height="Auto" />  <!-- Empty since 2027-01-01: drift moved to the Roblox line -->
             <RowDefinition Height="Auto" />  <!-- Bloxstrap warning banner -->
             <RowDefinition Height="*" />     <!-- Account list -->
             <RowDefinition Height="Auto" />  <!-- Footer -->
@@ -1916,7 +1927,8 @@
                                 <ContextMenu Background="{DynamicResource NavyBrush}"
                                              BorderBrush="{DynamicResource DividerBrush}"
                                              BorderThickness="1"
-                                             Foreground="{DynamicResource WhiteBrush}">
+                                             Foreground="{DynamicResource WhiteBrush}"
+                                             Opened="OnToolsMenuOpened">
                                 <MenuItem Header="{loc:Loc MainWindow_History}"
                                 AutomationProperties.AutomationId="ToolsHistory"
                                           Command="{Binding OpenHistoryCommand}"
@@ -1944,6 +1956,12 @@
                                 <MenuItem Header="{loc:Loc MainWindow_OpenLogFolder}"
                                           Command="{Binding OpenLogFolderCommand}"
                                           ToolTip="{loc:Loc MainWindow_OpenTheFolderHoldingRororo}" />
+                                <MenuItem Header="{Binding UpdateRobloxLabel}"
+                                          AutomationProperties.AutomationId="DangerUpdateRoblox"
+                                          AutomationProperties.Name="{Binding UpdateRobloxLabel}"
+                                          Command="{Binding UpdateRobloxCommand}"
+                                          ToolTip="{Binding UpdateRobloxTooltip}"
+                                          ToolTipService.ShowOnDisabled="True" />
                                 <MenuItem Header="{loc:Loc MainWindow_StopAllRobloxInstances}"
                                 AutomationProperties.AutomationId="DangerStopAll"
                                           Command="{Binding StopAllCommand}"
@@ -2474,40 +2492,10 @@
             </StackPanel>
         </Border>
 
-        <!-- Roblox compat banner (drift detection per spec §7.1) -->
-        <Border Grid.Row="4" Padding="24,10"
-                Background="{DynamicResource RowExpiredBgBrush}"
-                BorderBrush="{DynamicResource RowExpiredAccentBrush}"
-                BorderThickness="0,0,0,1"
-                Visibility="{Binding RobloxCompatBanner, Converter={StaticResource StringToVisibilityConverter}}">
-            <!-- The "▲ " is a literal Run rather than a prefix baked into RobloxCompatBanner, for
-                 two reasons. The string is the compat checker's own output (MainViewModel takes it
-                 straight from RobloxCompatResult.Banner) and presentation glyphs do not belong in a
-                 drift-detection result. And the glyph can never render on its own: the Border above
-                 collapses on the same binding via StringToVisibilityConverter, so no banner text
-                 means no banner at all.
-                 Same glyph the memory and idle chips use — one warning vocabulary across the
-                 window (spec §6.3). The two Runs sit on one line deliberately; a line break between
-                 them is significant whitespace. -->
-            <TextBlock FontSize="{DynamicResource BodyFontSize}"
-                       Foreground="{DynamicResource RowExpiredAccentBrush}"
-                       TextWrapping="Wrap"><Run Text="▲ " /><Run Text="{Binding RobloxCompatBanner}" /></TextBlock>
-        </Border>
-
         <!-- Bloxstrap warning banner — visible when BloxstrapWarningVisible is true.
-             Takes the SAME themed warning recipe as the compat banner one Grid row above, per the
-             v1.21 item 1 ruling recorded on F-085. This banner used to carry its own amber, and its
-             comment called that amber deliberate: "distinct from the red-ish compat banner above
-             it". Read both under flatline and the distinction turned out to be carried by the
-             defect — the compat banner is themed and goes grey, this one was frozen and stayed
-             amber, so the thing telling the reader these were two kinds of warning was the one
-             banner that ignored the theme.
-             The difference is now carried by TEXT and the "▲" glyph, not by hue, which is F-032's
-             precedent: MutedText vs White measured 1.00:1 under flatline, colour could not carry
-             "quiet", and weight took over. Two warnings should look like two warnings and read as
-             two warnings. Measured before the migration, not after — RowExpiredAccent on
-             RowExpiredBg is 7.13 / 6.58 / 7.13 / 7.33 across brand, midnight, magenta-heat and
-             flatline, so no foreground had to move. -->
+             The themed warning recipe (v1.21 item 1's ruling, recorded on F-085): no hex of its own,
+             and the text and the "▲" glyph say what it is. RowExpiredAccent on RowExpiredBg measured
+             7.13 / 6.58 / 7.13 / 7.33 across brand, midnight, magenta-heat and flatline. -->
         <Border Grid.Row="5"
                 Background="{DynamicResource RowExpiredBgBrush}"
                 BorderBrush="{DynamicResource RowExpiredAccentBrush}"
@@ -2522,7 +2510,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <!-- Two Runs on one line, matching the compat banner: a line break between them is
+                <!-- Two Runs on one line: a line break between them is
                      significant whitespace and would render as a space after the glyph. -->
                 <TextBlock Grid.Column="0"
                     VerticalAlignment="Center"

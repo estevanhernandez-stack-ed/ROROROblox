@@ -58,6 +58,7 @@ internal sealed class TrayService : ITrayService
     public event EventHandler? RequestOpenMainWindow;
     public event EventHandler? RequestToggleMutex;
     public event EventHandler? RequestStopAllInstances;
+    public event EventHandler? RequestUpdateRoblox;
     public event EventHandler? RequestQuit;
     public event EventHandler? RequestOpenDiagnostics;
     public event EventHandler? RequestOpenLogs;
@@ -67,6 +68,9 @@ internal sealed class TrayService : ITrayService
     public event EventHandler? RequestOpenPlugins;
     public event EventHandler<Guid>? RequestFocusAccount;
     public event EventHandler<MultiInstanceState>? StatusChanged;
+
+    /// <summary>What the Update Roblox item shows when the menu opens. Set by the App at startup.</summary>
+    internal Func<(bool Enabled, bool Running, string? Tooltip)>? UpdateRobloxMenuState { get; set; }
 
     public TrayService(
         IStreamerIdentityProvider streamerIdentity,
@@ -233,6 +237,22 @@ internal sealed class TrayService : ITrayService
         var stopAll = new MenuItem { Header = Loc.Get("Tray_StopAll") };
         stopAll.Click += (_, _) => RequestStopAllInstances?.Invoke(this, EventArgs.Empty);
         menu.Items.Add(stopAll);
+
+        var updateRoblox = new MenuItem { Header = Loc.Get("Tray_UpdateRoblox") };
+        System.Windows.Controls.ToolTipService.SetShowOnDisabled(updateRoblox, true);
+        updateRoblox.Click += (_, _) => RequestUpdateRoblox?.Invoke(this, EventArgs.Empty);
+        menu.Items.Add(updateRoblox);
+
+        // Asked when the menu opens, not pushed: a strap can take over, or an update can be running.
+        menu.Opened += (_, _) =>
+        {
+            var state = UpdateRobloxMenuState?.Invoke();
+            updateRoblox.IsEnabled = state?.Enabled ?? true;
+            updateRoblox.ToolTip = state?.Tooltip;
+            updateRoblox.Header = state?.Running == true
+                ? Loc.Get("Shell_RobloxUpdate_Progress")
+                : Loc.Get("Tray_UpdateRoblox");
+        };
 
         menu.Items.Add(new Separator());
 

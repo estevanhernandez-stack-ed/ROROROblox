@@ -20,6 +20,7 @@ public sealed class RobloxNoticeViewModel
         ShowKnownIssueActions = notice.Kind == RobloxNoticeKind.KnownIssue;
         ShowStatusLink = notice.Kind == RobloxNoticeKind.Outage && notice.WithLink;
         ShowWhatChanged = notice.Kind == RobloxNoticeKind.Update && notice.WithLink;
+        ShowUpdateRoblox = notice.WithAction;
         ShowResetSignIn = notice.WithReset;
         ResetSignInLabel = notice.ResetLabel;
         ShowOptInSignIn = notice.WithOptIn;
@@ -39,6 +40,9 @@ public sealed class RobloxNoticeViewModel
 
     public bool ShowWhatChanged { get; }
 
+    /// <summary>The Update Roblox button belongs to this notice.</summary>
+    public bool ShowUpdateRoblox { get; }
+
     /// <summary>The reset button for Roblox's refused sign-in (1.43.1) belongs to this notice.</summary>
     public bool ShowResetSignIn { get; }
 
@@ -55,7 +59,7 @@ public sealed class RobloxNoticeViewModel
     public bool ShowMoreToggle { get; }
 
     /// <summary>Something is drawn beside or, in compact mode, under the sentence.</summary>
-    public bool HasActions => ShowContestedActions || ShowKnownIssueActions || ShowStatusLink || ShowWhatChanged || ShowResetSignIn || ShowOptInSignIn || ShowMoreToggle;
+    public bool HasActions => ShowContestedActions || ShowKnownIssueActions || ShowStatusLink || ShowWhatChanged || ShowUpdateRoblox || ShowResetSignIn || ShowOptInSignIn || ShowMoreToggle;
 }
 
 /// <summary>

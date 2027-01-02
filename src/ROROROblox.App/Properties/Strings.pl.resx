@@ -1641,8 +1641,8 @@
   <data name="CoreMsg_History_ClearFailed" xml:space="preserve">
     <value>Nie udało się wyczyścić historii{0} Nic nie zostało usunięte.</value>
   </data>
-  <data name="CoreMsg_Compat_UpdatedTo" xml:space="preserve">
-    <value>zaktualizowany do</value>
+  <data name="CoreMsg_Compat_NotSeenYet" xml:space="preserve">
+    <value>Roblox zaktualizował się do wersji {0}. RoRoRo nie działał jeszcze z tą wersją.</value>
   </data>
   <data name="CoreMsg_Compat_DowngradedTo" xml:space="preserve">
     <value>cofnięty do</value>
@@ -4124,5 +4124,83 @@ Alerty będą docierać na ten serwer — również na twój telefon, o ile jest
   </data>
   <data name="OneWindow_BatchCut" xml:space="preserve">
     <value>Uruchomiono {0}. Liczba pominiętych kont: {1}. Teraz można otworzyć tylko jedno okno Roblox.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_MenuItem" xml:space="preserve">
+    <value>Zaktualizuj Roblox</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Tooltip_Strap" xml:space="preserve">
+    <value>Na tym komputerze aktualizacjami Roblox zarządza Bloxstrap lub Fishstrap.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Tooltip_NotInstalled" xml:space="preserve">
+    <value>Roblox nie jest zainstalowany, więc nie ma czego aktualizować.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Progress" xml:space="preserve">
+    <value>Aktualizowanie Roblox...</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Updated" xml:space="preserve">
+    <value>Roblox jest aktualny ({0}).</value>
+  </data>
+  <data name="Shell_RobloxUpdate_AlreadyCurrent" xml:space="preserve">
+    <value>Roblox jest już aktualny.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_DidNotFinish" xml:space="preserve">
+    <value>Roblox nie dokończył aktualizacji. Wybierz „Zaktualizuj Roblox” w menu Narzędzia, aby spróbować ponownie.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_TookTooLong" xml:space="preserve">
+    <value>Roblox nadal się instaluje. Jego instalator wciąż działa, więc daj mu jeszcze kilka minut.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Title" xml:space="preserve">
+    <value>Zaktualizować Roblox przy otwartych grach?</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Body" xml:space="preserve">
+    <value>Otwarte gry: {0}.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_OtherGameName" xml:space="preserve">
+    <value>gra, której nie uruchomił {0}</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Close" xml:space="preserve">
+    <value>Zamknij je i zaktualizuj</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Keep" xml:space="preserve">
+    <value>Zaktualizuj i zostaw je</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_KeepWarning" xml:space="preserve">
+    <value>Jeśli je zostawisz, te gry pozostaną na starej wersji, dopóki ich nie zamkniesz. Następne uruchomienie użyje nowej.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_NotClosed" xml:space="preserve">
+    <value>Nadal otwarte: {0}. Zamknij samodzielnie i spróbuj ponownie. Roblox nie został zaktualizowany.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_TryAgain" xml:space="preserve">
+    <value>Ponów</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Cancel" xml:space="preserve">
+    <value>Anuluj</value>
+  </data>
+  <data name="Tray_UpdateRoblox" xml:space="preserve">
+    <value>Zaktualizuj Roblox</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Offer_Title" xml:space="preserve">
+    <value>Najpierw zaktualizować Roblox?</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Offer_Body" xml:space="preserve">
+    <value>Roblox ma aktualizację. Jeśli zaktualizujesz najpierw, zbiorcze uruchomienie nie natrafi na nią w połowie.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Offer_UpdateFirst" xml:space="preserve">
+    <value>Najpierw zaktualizuj Roblox</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Offer_LaunchAnyway" xml:space="preserve">
+    <value>Uruchom mimo to</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Offer_Cancel" xml:space="preserve">
+    <value>Anuluj</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Held" xml:space="preserve">
+    <value>Zbiorcze uruchomienie wstrzymane: Roblox nie został zaktualizowany. Uruchom ponownie i wybierz „Uruchom mimo to”, aby wystartować bez aktualizacji.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_InstallingMidBatch" xml:space="preserve">
+    <value>Roblox instaluje aktualizację. Reszta kont uruchomi się po niej.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_HeldMidBatch" xml:space="preserve">
+    <value>Roblox nadal się instaluje. Pozostałe konta nie zostały uruchomione. Uruchom je ponownie po zakończeniu instalacji.</value>
   </data>
 </root>

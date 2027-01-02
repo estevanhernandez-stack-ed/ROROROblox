@@ -1641,8 +1641,8 @@
   <data name="CoreMsg_History_ClearFailed" xml:space="preserve">
     <value>Geçmiş temizlenemedi{0} Hiçbir şey silinmedi.</value>
   </data>
-  <data name="CoreMsg_Compat_UpdatedTo" xml:space="preserve">
-    <value>güncellendi</value>
+  <data name="CoreMsg_Compat_NotSeenYet" xml:space="preserve">
+    <value>Roblox {0} sürümüne güncellendi. RoRoRo bu sürümle henüz çalışmadı.</value>
   </data>
   <data name="CoreMsg_Compat_DowngradedTo" xml:space="preserve">
     <value>düşürüldü</value>
@@ -4124,5 +4124,83 @@ Uyarılar o sunucuya gelir — Discord yüklüyse telefonuna da.</value>
   </data>
   <data name="OneWindow_BatchCut" xml:space="preserve">
     <value>{0} başlatıldı. Dışarıda kalan hesap sayısı: {1}. Şu anda yalnızca bir Roblox penceresi açılabilir.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_MenuItem" xml:space="preserve">
+    <value>Roblox'u güncelle</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Tooltip_Strap" xml:space="preserve">
+    <value>Bu bilgisayarda Roblox güncellemelerini Bloxstrap veya Fishstrap yönetiyor.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Tooltip_NotInstalled" xml:space="preserve">
+    <value>Roblox yüklü değil, güncellenecek bir şey yok.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Progress" xml:space="preserve">
+    <value>Roblox güncelleniyor...</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Updated" xml:space="preserve">
+    <value>Roblox güncel ({0}).</value>
+  </data>
+  <data name="Shell_RobloxUpdate_AlreadyCurrent" xml:space="preserve">
+    <value>Roblox zaten güncel.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_DidNotFinish" xml:space="preserve">
+    <value>Roblox güncellemeyi bitirmedi. Yeniden denemek için Araçlar menüsünden Roblox'u güncelle seçeneğini seç.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_TookTooLong" xml:space="preserve">
+    <value>Roblox hâlâ yükleniyor. Yükleyicisi çalışmaya devam ediyor, birkaç dakika daha bekle.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Title" xml:space="preserve">
+    <value>Oyunlar açıkken Roblox güncellensin mi?</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Body" xml:space="preserve">
+    <value>Açık oyunlar: {0}.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_OtherGameName" xml:space="preserve">
+    <value>{0} dışında başlatılan bir oyun</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Close" xml:space="preserve">
+    <value>Kapat ve güncelle</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Keep" xml:space="preserve">
+    <value>Güncelle ve açık bırak</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_KeepWarning" xml:space="preserve">
+    <value>Açık bırakırsan o oyunlar sen kapatana kadar eski sürümde kalır. Sonraki başlatman yeni sürümü kullanır.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_NotClosed" xml:space="preserve">
+    <value>Hâlâ açık: {0}. Kendin kapat, sonra yeniden dene. Roblox güncellenmedi.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_TryAgain" xml:space="preserve">
+    <value>Yeniden dene</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Choice_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="Tray_UpdateRoblox" xml:space="preserve">
+    <value>Roblox'u güncelle</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Offer_Title" xml:space="preserve">
+    <value>Önce Roblox güncellensin mi?</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Offer_Body" xml:space="preserve">
+    <value>Roblox'un bir güncellemesi var. Önce güncellersen toplu başlatman yarı yolda güncellemeye takılmaz.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Offer_UpdateFirst" xml:space="preserve">
+    <value>Önce Roblox'u güncelle</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Offer_LaunchAnyway" xml:space="preserve">
+    <value>Yine de başlat</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Offer_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Held" xml:space="preserve">
+    <value>Toplu başlatma bekletildi: Roblox güncellenmedi. Yeniden başlat ve olduğu gibi çalıştırmak için Yine de başlat seçeneğini seç.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_InstallingMidBatch" xml:space="preserve">
+    <value>Roblox bir güncelleme yüklüyor. Toplu başlatmanın kalanı ondan sonra başlayacak.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_HeldMidBatch" xml:space="preserve">
+    <value>Roblox hâlâ yükleniyor. Toplu başlatmanın kalanı başlatılmadı. Yükleme bitince onları yeniden başlat.</value>
   </data>
 </root>

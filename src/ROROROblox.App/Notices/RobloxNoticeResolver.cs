@@ -5,7 +5,7 @@ using ROROROblox.Core.Feeds;
 namespace ROROROblox.App.Notices;
 
 /// <summary>Declaration order is the precedence: the first notice that is true is drawn, the rest wait behind "more".</summary>
-internal enum RobloxNoticeKind { StaleHandoff, SignInRefused, HandoffRefused, Contested, Outage, KnownIssue, Drift, Update }
+internal enum RobloxNoticeKind { StaleHandoff, SignInRefused, HandoffRefused, Contested, Outage, KnownIssue, Update, Drift }
 
 /// <summary>
 /// Where Roblox's refused sign-in stands on the Roblox line (1.43.1). Every state but <see cref="None"/> draws as
@@ -29,12 +29,12 @@ internal enum SignInLineState
     FileBusy,
 }
 
-/// <summary>A stale handoff, contested, outage and drift are warnings; a known issue and an update are plain statements (ruled A1, 2026-11-26).</summary>
+/// <summary>A stale handoff, contested and an outage are warnings; a known issue, an update (ruled A1, 2026-11-26) and drift (2027-01-01) are plain statements.</summary>
 public enum RobloxNoticeTone { Warning, Info }
 
 /// <param name="ContestedText">Empty when the name is not contested.</param>
 /// <param name="KnownIssueText">Empty when there is nothing to show or it was dismissed. Not blanked by a higher notice.</param>
-/// <param name="DriftText">Always empty in the app until the drift banner is repaired; the order is defined and tested anyway.</param>
+/// <param name="DriftText">Roblox's version is outside what the compat feed names and no client here has joined a game on it. Empty otherwise.</param>
 /// <param name="HoldBannerShowing"><c>MainViewModel.RobloxUpdating</c>: the hold banner already says the update is being installed.</param>
 /// <param name="StaleHandoff">The last launch died at start on Roblox's stale tray handoff (#309); cleared by the next launch or when no client is left.</param>
 /// <param name="StaleHandoffNames">The accounts whose clients hold the stale record, joined; empty when RoRoRo cannot name every one.</param>
@@ -69,7 +69,8 @@ internal sealed record RobloxLineInputs(
 /// <param name="WithLink">The notice carries a link out: the status page for an outage, the release notes for a newer update.</param>
 /// <param name="WithOptIn">The notice carries "Do this automatically next time" (1.43.1); <paramref name="OptInLabel"/> is its words.</param>
 /// <param name="WithReset">The notice carries the reset button (1.43.1); <paramref name="ResetLabel"/> is its live words.</param>
-internal sealed record RobloxNotice(RobloxNoticeKind Kind, string Text, RobloxNoticeTone Tone, bool WithLink, bool WithReset = false, string ResetLabel = "", bool WithOptIn = false, string OptInLabel = "");
+/// <param name="WithAction">The notice carries the Update Roblox button (2027-01-01): an update notice with a newer Roblox out.</param>
+internal sealed record RobloxNotice(RobloxNoticeKind Kind, string Text, RobloxNoticeTone Tone, bool WithLink, bool WithReset = false, string ResetLabel = "", bool WithOptIn = false, string OptInLabel = "", bool WithAction = false);
 
 internal sealed record RobloxLineState(RobloxNotice? Top, IReadOnlyList<RobloxNotice> More)
 {
@@ -130,11 +131,6 @@ internal static class RobloxNoticeResolver
             notices.Add(new(RobloxNoticeKind.KnownIssue, inputs.KnownIssueText, RobloxNoticeTone.Info, WithLink: false));
         }
 
-        if (inputs.DriftText.Length > 0)
-        {
-            notices.Add(new(RobloxNoticeKind.Drift, inputs.DriftText, RobloxNoticeTone.Warning, WithLink: false));
-        }
-
         if (inputs.Update.Kind == RobloxUpdateKind.Pending && !inputs.HoldBannerShowing)
         {
             // Compact has the least room, and the batch clause is the long half of the sentence.
@@ -143,7 +139,13 @@ internal static class RobloxNoticeResolver
                 RobloxNoticeKind.Update,
                 Loc.Get(key),
                 RobloxNoticeTone.Info,
-                WithLink: inputs.Update.Direction == RobloxUpdateDirection.Newer));
+                WithLink: inputs.Update.Direction == RobloxUpdateDirection.Newer,
+                WithAction: inputs.Update.Direction == RobloxUpdateDirection.Newer));
+        }
+
+        if (inputs.DriftText.Length > 0)
+        {
+            notices.Add(new(RobloxNoticeKind.Drift, inputs.DriftText, RobloxNoticeTone.Info, WithLink: false));
         }
 
         return notices.Count == 0

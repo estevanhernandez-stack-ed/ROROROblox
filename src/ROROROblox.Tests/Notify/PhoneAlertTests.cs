@@ -398,6 +398,7 @@ public class PhoneDispatchTests
         public event EventHandler? RequestOpenMainWindow;
         public event EventHandler? RequestToggleMutex;
         public event EventHandler? RequestStopAllInstances;
+        public event EventHandler? RequestUpdateRoblox;
         public event EventHandler? RequestQuit;
         public event EventHandler? RequestOpenDiagnostics;
         public event EventHandler? RequestOpenLogs;

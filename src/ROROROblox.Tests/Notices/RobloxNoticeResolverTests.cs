@@ -72,21 +72,21 @@ public sealed class RobloxNoticeResolverTests : IDisposable
     }
 
     [Fact]
-    public void TheOrderIsContestedOutageKnownIssueDriftUpdate_WithDriftTextPresent()
+    public void TheOrderIsContestedOutageKnownIssueUpdateDrift()
     {
         var state = RobloxNoticeResolver.Resolve(Everything());
 
         Assert.Equal(RobloxNoticeKind.Contested, state.Top!.Kind);
         Assert.Equal(
-            [RobloxNoticeKind.Outage, RobloxNoticeKind.KnownIssue, RobloxNoticeKind.Drift, RobloxNoticeKind.Update],
+            [RobloxNoticeKind.Outage, RobloxNoticeKind.KnownIssue, RobloxNoticeKind.Update, RobloxNoticeKind.Drift],
             state.More.Select(n => n.Kind).ToArray());
     }
 
     [Theory]
     [InlineData("Contested", "Outage")]
     [InlineData("Outage", "KnownIssue")]
-    [InlineData("KnownIssue", "Drift")]
-    [InlineData("Drift", "Update")]
+    [InlineData("KnownIssue", "Update")]
+    [InlineData("Update", "Drift")]
     public void EachNoticeBeatsTheOneBelowIt(string higherName, string lowerName)
     {
         var higher = Enum.Parse<RobloxNoticeKind>(higherName);
@@ -95,6 +95,15 @@ public sealed class RobloxNoticeResolverTests : IDisposable
 
         Assert.Equal(higher, state.Top!.Kind);
         Assert.Equal(lower, Assert.Single(state.More).Kind);
+    }
+
+    [Fact]
+    public void Drift_IsAPlainStatement_WithNoLink()
+    {
+        var notice = RobloxNoticeResolver.Resolve(Only(RobloxNoticeKind.Drift)).Top!;
+
+        Assert.Equal(RobloxNoticeTone.Info, notice.Tone);
+        Assert.False(notice.WithLink);
     }
 
     [Fact]
@@ -399,7 +408,7 @@ public sealed class RobloxNoticeResolverTests : IDisposable
     }
 
     [Fact]
-    public void ContestedOutageAndDriftAreWarnings_KnownIssueAndUpdateAreNot()
+    public void ContestedAndOutageAreWarnings_KnownIssueUpdateAndDriftAreNot()
     {
         var state = RobloxNoticeResolver.Resolve(Everything());
         var tones = new[] { state.Top! }.Concat(state.More).ToDictionary(n => n.Kind, n => n.Tone);
@@ -407,7 +416,7 @@ public sealed class RobloxNoticeResolverTests : IDisposable
         Assert.Equal(RobloxNoticeTone.Warning, tones[RobloxNoticeKind.Contested]);
         Assert.Equal(RobloxNoticeTone.Warning, tones[RobloxNoticeKind.Outage]);
         Assert.Equal(RobloxNoticeTone.Info, tones[RobloxNoticeKind.KnownIssue]);
-        Assert.Equal(RobloxNoticeTone.Warning, tones[RobloxNoticeKind.Drift]);
+        Assert.Equal(RobloxNoticeTone.Info, tones[RobloxNoticeKind.Drift]);
         Assert.Equal(RobloxNoticeTone.Info, tones[RobloxNoticeKind.Update]);
     }
 

@@ -188,9 +188,10 @@ public class UiCoverageLedgerTests
     {
         // 5 windows and 6 pages before 2026-12-11; 6 and 7 after (Import accounts, Known Roblox
         // issues). These move up when a route is added and never down without a line here saying
-        // which surface lost its route and why.
+        // which surface lost its route and why. 25 windows on 2027-01-01: Update Roblox's games-open window;
+        // 26 the same day: the offer in front of a batch.
         Assert.Equal(6, Rows("windows").Count(r => r.Status == "routed"));
         Assert.Equal(7, Rows("pages").Count(r => r.Status == "routed"));
-        Assert.Equal(24, Rows("windows").Count);
+        Assert.Equal(26, Rows("windows").Count);
     }
 }

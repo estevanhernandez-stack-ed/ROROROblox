@@ -99,7 +99,8 @@ public class RobloxLineRenderTests
                 for (var row = 2; row <= 5; row++)
                 {
                     var children = grid.Children.OfType<FrameworkElement>().Where(c => Grid.GetRow(c) == row).ToList();
-                    Assert.NotEmpty(children);
+                    // Row 4 held the compat banner until 2027-01-01; drift is a sentence on the Roblox line now.
+                    if (row != 4) Assert.NotEmpty(children);
                     heights[row - 2] = children.Sum(c => c.ActualHeight);
                 }
 
@@ -207,6 +208,13 @@ public class RobloxLineRenderTests
     /// <summary>An outage on top, a known issue and an update behind it: "+2 more".</summary>
     internal static readonly LineScene ThreeTrue = new() { Status = PartialJoin, KnownIssue = true, Update = NewerUpdate };
 
+    /// <summary>Gives the Update Roblox button a live command; no test here clicks it.</summary>
+    private sealed class IdleUpdater : IRobloxUpdater
+    {
+        public Task<RobloxUpdateResult> UpdateAsync(Version? target, IProgress<string>? progress, CancellationToken ct)
+            => Task.FromResult(RobloxUpdateResult.AlreadyCurrent);
+    }
+
     internal sealed record LineScene
     {
         public bool Contested { get; init; }
@@ -232,7 +240,8 @@ public class RobloxLineRenderTests
     {
         MainViewModel? vm = null;
         var window = PanelWindowFixtures.Build(
-            accounts: scene.Accounts, expanded: false, configureVm: v => vm = v, uiDispatcher: new KnownIssuesNoticeModelTests.InlineDispatcher());
+            accounts: scene.Accounts, expanded: false, configureVm: v => vm = v, uiDispatcher: new KnownIssuesNoticeModelTests.InlineDispatcher(),
+            robloxUpdater: new IdleUpdater());
         if (compact)
         {
             vm!.IsCompact = true;
@@ -312,7 +321,7 @@ public class RobloxLineRenderTests
             ("outage", Outage, [Loc.Get("RobloxLine_StatusLink")]),
             ("known issue", KnownIssueOnly, [Loc.Get("MainWindow_SeeKnownIssues"), Loc.Get("MainWindow_Dismiss")]),
             ("drift", Drift, []),
-            ("update", UpdateNewer, [Loc.Get("RobloxLine_WhatChanged")]),
+            ("update", UpdateNewer, [Loc.Get("RobloxLine_WhatChanged"), Loc.Get("Shell_RobloxUpdate_MenuItem")]),
             ("update, a rollback", UpdateRollback, []),
         };
 
@@ -347,6 +356,7 @@ public class RobloxLineRenderTests
         [
             Loc.Get("MainWindow_CloseRobloxForMe"), Loc.Get("MainWindow_Retry"), Loc.Get("RobloxLine_StatusLink"),
             Loc.Get("MainWindow_SeeKnownIssues"), Loc.Get("MainWindow_Dismiss"), Loc.Get("RobloxLine_WhatChanged"),
+            Loc.Get("Shell_RobloxUpdate_MenuItem"),
         ];
         Assert.Equal(expected.Order(), wired.Select(w => w.Label).Order());
         Assert.All(wired, w => Assert.True(w.Wired, $"'{w.Label}' has no live command"));
@@ -500,7 +510,7 @@ public class RobloxLineRenderTests
             [
                 "text", "button:" + Loc.Get("RobloxLine_StatusLink"), "toggle",
                 "text", "button:" + Loc.Get("MainWindow_SeeKnownIssues"), "button:" + Loc.Get("MainWindow_Dismiss"),
-                "text", "button:" + Loc.Get("RobloxLine_WhatChanged"),
+                "text", "button:" + Loc.Get("RobloxLine_WhatChanged"), "button:" + Loc.Get("Shell_RobloxUpdate_MenuItem"),
             ],
             read.order);
         Assert.Equal("2 more Roblox notices", read.toggleName);
