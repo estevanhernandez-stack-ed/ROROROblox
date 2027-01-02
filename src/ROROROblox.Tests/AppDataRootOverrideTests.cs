@@ -29,11 +29,11 @@ public class AppDataRootOverrideTests
     }
 
     [Fact]
-    public void SiteTable_HasAllTwentySites()
+    public void SiteTable_HasAllTwentyOneSites()
     {
         // Vacuity floor: the shared table is what both the default pins and the override check read.
         // An emptied table would pass every row below by having none.
-        Assert.Equal(20, AppDataRootPathPinTests.SiteTable.Count); // 20 since 1.46: client-log-samples (19 since 1.45: plugin-updates.json)
+        Assert.Equal(21, AppDataRootPathPinTests.SiteTable.Count); // 21: roblox-seen-working.txt (20 since 1.46: client-log-samples; 19 since 1.45: plugin-updates.json)
         Assert.Equal(AppDataRootPathPinTests.SiteTable.Count,
             AppDataRootPathPinTests.SiteTable.Select(r => r.Site).Distinct().Count());
     }

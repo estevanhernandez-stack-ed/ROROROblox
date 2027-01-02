@@ -23,7 +23,7 @@ namespace ROROROblox.Tests;
 /// literal folder name) so a typo in a file name, a dropped segment, or a changed folder fails here
 /// and not on a user's disk.
 /// <para>
-/// Twenty sites expose their path through the class (a public or internal member, or a private
+/// Twenty-one sites expose their path through the class (a public or internal member, or a private
 /// field read by reflection where the class cannot be built without WPF). Four have no seam: three
 /// registrations in <c>App.xaml.cs</c> (the webview2-data folder, the data-dir handed to the
 /// recorder and the Discord and phone-notify stores, and <c>consent.dat</c>) and the Diagnostics
@@ -39,7 +39,7 @@ public class AppDataRootPathPinTests
         [Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ROROROblox", .. parts]);
 
     /// <summary>
-    /// The one table of the nineteen sites that expose their path: name, how to resolve it, and the
+    /// The one table of the twenty-one sites that expose their path: name, how to resolve it, and the
     /// parts under the data folder it must equal. <see cref="AccessibleSites"/> (the default-path pins)
     /// and <c>AppDataRootOverrideTests</c> (the same sites under an override) both read it, so the two
     /// cannot drift apart: a site added or renamed here is checked both ways.
@@ -70,6 +70,7 @@ public class AppDataRootPathPinTests
         Row("GameIconCache.DefaultPath", () => GameIconCache.DefaultPath(), "game-icons.json");
         Row("PrivateServerStore.DefaultPath", () => PrivateServerStore.DefaultPath(), "private-servers.json");
         Row("RobloxCompatChecker.LastKnownMutexPath", () => RobloxCompatChecker.LastKnownMutexPath, "last-known-mutex.txt");
+        Row("SeenWorkingVersion.DefaultPath", () => ROROROblox.Core.Compat.SeenWorkingVersion.DefaultPath(), "roblox-seen-working.txt");
         Row("SessionHistoryStore.DefaultPath", () => SessionHistoryStore.DefaultPath(), "session-history.json");
         Row("SessionStatsStore.DefaultPath", () => SessionStatsStore.DefaultPath(), "session-stats.json");
         Row("FileStreamerIdentityStore.DefaultPath", () => FileStreamerIdentityStore.DefaultPath(), "streamer-identities.dat");

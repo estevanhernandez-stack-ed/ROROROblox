@@ -1236,6 +1236,10 @@ public partial class App : Application
         // (load-bearing; see RobloxHttpClients for why, and for the test that reads both handlers).
         services.AddRobloxHttpClients();
 
+        // The newest Roblox version this PC has seen join a game; quiets the compat drift sentence.
+        services.AddSingleton<ROROROblox.Core.Compat.ISeenWorkingVersion>(
+            _ => new ROROROblox.Core.Compat.SeenWorkingVersion());
+
         // Compat checker uses its own HttpClient — different UA + different host pattern.
         services.AddHttpClient<IRobloxCompatChecker, RobloxCompatChecker>(client =>
         {
