@@ -44,4 +44,10 @@ public static class PluginLaunchReasonCodes
     /// back, or when no game window is open.
     /// </summary>
     public const string MultiInstanceOff = "multi-instance-off";
+
+    /// <summary>
+    /// Roblox's installer is running, started by Update Roblox. A plugin's launch is refused before any
+    /// client starts. Retryable: the state clears when the update ends.
+    /// </summary>
+    public const string RobloxUpdating = "roblox-updating";
 }

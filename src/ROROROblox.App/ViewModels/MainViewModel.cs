@@ -4722,6 +4722,16 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         _autoRejoinRunning = true;
         try
         {
+            // While Roblox's installer runs, nothing is rejoined. The monitor is still ticked, with every
+            // row held as a check-pending one is, so the update is not counted as time out of a game and
+            // its end releases no burst of rejoins.
+            var updating = IsUpdatingRoblox;
+            if (updating && !_rejoinHeldForUpdateLogged)
+            {
+                _rejoinHeldForUpdateLogged = true;
+                _log.LogInformation("Auto-rejoin held: Roblox is updating.");
+            }
+
             await RunPendingRelaunchesAsync(now).ConfigureAwait(true);
 
             // Every row, every tick: the monitor reads an absent id as a removed account.
@@ -4733,7 +4743,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                     r.Id, r.AutoRejoin, r.IsMain, r.IsRunning, r.InGame, r.CurrentServer,
                     StopInProgress: WasCloseExpected(r.Id, now),
                     PresenceKnown: IsPresenceKnown(r),
-                    CheckPending: r.CheckPending))
+                    CheckPending: r.CheckPending || updating))
                 .ToList();
             var actions = _autoRejoin.Tick(now, candidates);
 
@@ -4805,6 +4815,10 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
         foreach (var id in _relaunchPending.Keys.ToList())
         {
+            if (IsUpdatingRoblox)
+            {
+                return; // owed relaunches wait out the update: nothing dropped, no attempt spent
+            }
             if (!_relaunchPending.TryGetValue(id, out var pending))
             {
                 continue; // cleared by an earlier launch in this same loop
@@ -4961,8 +4975,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     {
         var id = action.AccountId;
         var row = Accounts.FirstOrDefault(a => a.Id == id);
-        if (row is null)
+        if (row is null || IsUpdatingRoblox)
         {
+            // The update can start between the tick's decision and this account's turn: nothing is stopped.
             _autoRejoin.NotifyRejoinSkipped(id);
             return;
         }
@@ -5068,6 +5083,15 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 // already stopped; it is not relaunched into a check, and the pause says so.
                 _log.LogWarning("Auto-rejoin {AccountId}: {Reason}, and a human check is waiting; not relaunching.", id, reason);
                 await PauseAutoRejoinAsync(id, AutoRejoinPauseReason.HumanCheck).ConfigureAwait(true);
+                return;
+            }
+
+            if (IsUpdatingRoblox)
+            {
+                // An update started while the client exited. The client is stopped, so the relaunch is owed.
+                _log.LogInformation("Auto-rejoin {AccountId}: Roblox started updating while the client exited.", id);
+                _autoRejoin.ClearInFlight(id);
+                MarkRelaunchPending(id, unflaggedTarget, now);
                 return;
             }
 
@@ -6230,6 +6254,19 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// </summary>
     internal async Task StartMainOnStartupAsync()
     {
+        if (IsUpdatingRoblox)
+        {
+            await WaitForRobloxUpdateToEndAsync("the startup launch").ConfigureAwait(true);
+
+            // The startup guards were read before the wait: read again what can have moved during it.
+            if (MainAccount is not { IsRunning: false, IsLaunching: false, SessionExpired: false }
+                || OpenGameWindows().Any(g => g.AccountId is null))
+            {
+                _log.LogInformation("Startup launch not sent: the main account or the open games changed during the update.");
+                return;
+            }
+        }
+
         var main = MainAccount;
         if (main is null) return;
         await LaunchAccountAsync(main, OneWindowMode.Refuse);
@@ -7762,6 +7799,17 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// </summary>
     private async Task ResetSignInCoreAsync(bool automatic)
     {
+        if (automatic && IsUpdatingRoblox)
+        {
+            // Waited out before anything is closed or renamed, so the notice keeps its button and a person's
+            // own launches are not refused as "resetting" for the length of the update.
+            await WaitForRobloxUpdateToEndAsync("the automatic sign-in reset").ConfigureAwait(true);
+            if (_signInAutoResetRan)
+            {
+                return;
+            }
+        }
+
         if (_signInResetBusy || _signInResetLatched
             || _signInState is not (SignInLineState.Refused or SignInLineState.ClientsStillRunning or SignInLineState.FileBusy))
         {
@@ -7872,6 +7920,12 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 return;
             }
 
+            if (automatic && IsUpdatingRoblox)
+            {
+                // An update that started while the file was being set aside: the relaunch is nobody's click.
+                await WaitForRobloxUpdateToEndAsync("the sign-in reset's relaunch").ConfigureAwait(true);
+            }
+
             // The relaunch goes through the one launch path: stamp, fresh tray client, everything. Its dispatch
             // marks its record, and the ordinary post-attach check decides how the reset went.
             _signInResetRelaunchAccount = accountId;
@@ -7965,6 +8019,30 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
     /// <summary>True while Roblox's installer is being run and watched.</summary>
     public bool IsUpdatingRoblox => _robloxUpdateFlow?.IsUpdating == true;
+
+    // Launches nobody clicked wait out an update (spec section 9). A person's click is not held.
+
+    internal static readonly TimeSpan RobloxUpdateHoldPoll = TimeSpan.FromSeconds(1);
+
+    /// <summary>Past the updater's own 5-minute cap, so only a stuck flag is ever given up on.</summary>
+    internal static readonly TimeSpan RobloxUpdateHoldCap = TimeSpan.FromMinutes(6);
+
+    private bool _rejoinHeldForUpdateLogged;
+
+    /// <summary>The wait between two looks at <see cref="IsUpdatingRoblox"/>; tests do not sleep.</summary>
+    internal Func<TimeSpan, Task> RobloxUpdateHoldDelay { get; set; } = d => Task.Delay(d);
+
+    /// <summary>Poll until the update is over, or the cap: then the caller proceeds as it would have.</summary>
+    private async Task WaitForRobloxUpdateToEndAsync(string what)
+    {
+        _log.LogInformation("Holding {What}: Roblox is updating.", what);
+        for (var waited = TimeSpan.Zero; IsUpdatingRoblox && waited < RobloxUpdateHoldCap; waited += RobloxUpdateHoldPoll)
+        {
+            await RobloxUpdateHoldDelay(RobloxUpdateHoldPoll).ConfigureAwait(true);
+        }
+
+        _log.LogInformation("Released {What}: {Why}.", what, IsUpdatingRoblox ? "the wait for the update ran out" : "the update is over");
+    }
 
     /// <summary>The words on the control: it reads as in progress from the click until the run is over.</summary>
     public string UpdateRobloxLabel => _robloxUpdateFlow?.IsRunning == true
@@ -8066,6 +8144,11 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
     private void OnRobloxUpdateFlowChanged() => _ui.Invoke(() =>
     {
+        if (!IsUpdatingRoblox)
+        {
+            _rejoinHeldForUpdateLogged = false; // the next update logs its own hold
+        }
+
         OnPropertyChanged(nameof(IsUpdatingRoblox));
         RefreshUpdateRobloxState();
         RelayCommand.RaiseCanExecuteChanged();

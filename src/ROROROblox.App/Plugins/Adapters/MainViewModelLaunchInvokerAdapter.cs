@@ -50,6 +50,9 @@ internal sealed class MainViewModelLaunchInvokerAdapter : IPluginLaunchInvoker
     /// </summary>
     private const string HumanCheckMessage = "Roblox is asking this account for a human check; clear it in the Roblox app on a phone, then launch the account from RoRoRo.";
 
+    /// <summary>Roblox's installer is running (see <see cref="PluginLaunchReasonCodes.RobloxUpdating"/>).</summary>
+    private const string UpdatingMessage = "Roblox is updating. Try again when the update is over.";
+
     /// <summary>
     /// The one-window state (see <see cref="PluginLaunchReasonCodes.MultiInstanceOff"/>): this launch would
     /// take over the game window already open, and a plugin cannot be asked.
@@ -98,6 +101,11 @@ internal sealed class MainViewModelLaunchInvokerAdapter : IPluginLaunchInvoker
         if (summary.IsRunning)
         {
             return Task.FromResult<(bool, string?, int, string?)>((false, "Account is already running.", 0, null));
+        }
+        // A memory read of the view model's own flag.
+        if (_vm.IsUpdatingRoblox)
+        {
+            return Task.FromResult<(bool, string?, int, string?)>((false, UpdatingMessage, 0, PluginLaunchReasonCodes.RobloxUpdating));
         }
         // After the account's own refusals: they name a reason that outlasts the lock coming back.
         if (IsOneWindowRefused())
@@ -182,6 +190,7 @@ internal sealed class MainViewModelLaunchInvokerAdapter : IPluginLaunchInvoker
         if (summary.CheckPending) return (false, HumanCheckMessage, 0, PluginLaunchReasonCodes.HumanCheckPending);
         if (summary.IsLaunching) return (false, "Account is already launching.", 0, null);
         if (summary.IsRunning) return (false, "Account is already running.", 0, null);
+        if (_vm.IsUpdatingRoblox) return (false, UpdatingMessage, 0, PluginLaunchReasonCodes.RobloxUpdating);
         if (IsOneWindowRefused()) return (false, OneWindowMessage, 0, PluginLaunchReasonCodes.MultiInstanceOff);
 
         LaunchTarget target;
@@ -234,6 +243,9 @@ internal sealed class MainViewModelLaunchInvokerAdapter : IPluginLaunchInvoker
             }
             target = decision.Outcome == FlaggedLaunchOutcome.Follow ? decision.Target : resolved;
         }
+
+        // Asked again: an update can start while the share link resolves.
+        if (_vm.IsUpdatingRoblox) return (false, UpdatingMessage, 0, PluginLaunchReasonCodes.RobloxUpdating);
 
         // Same marshal as RequestLaunchAsync: the view model's own IUiDispatcher, a blocking Invoke
         // that runs inline when there is no dispatcher or we are already on it. It starts the launch
