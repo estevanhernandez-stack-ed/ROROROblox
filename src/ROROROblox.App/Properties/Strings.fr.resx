@@ -4179,4 +4179,22 @@ Les alertes arriveront sur ce serveur — sur votre téléphone aussi, tant que 
   <data name="Tray_UpdateRoblox" xml:space="preserve">
     <value>Update Roblox</value>
   </data>
+  <data name="Shell_RobloxUpdate_Offer_Title" xml:space="preserve">
+    <value>Update Roblox first?</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Offer_Body" xml:space="preserve">
+    <value>Roblox has an update. Updating first keeps your batch from meeting it halfway.</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Offer_UpdateFirst" xml:space="preserve">
+    <value>Update Roblox first</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Offer_LaunchAnyway" xml:space="preserve">
+    <value>Launch anyway</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Offer_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Shell_RobloxUpdate_Held" xml:space="preserve">
+    <value>The batch is held: Roblox wasn't updated. Launch again and choose Launch anyway to start it as is.</value>
+  </data>
 </root>

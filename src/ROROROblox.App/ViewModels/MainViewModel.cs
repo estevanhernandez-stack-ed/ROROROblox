@@ -2976,7 +2976,12 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             // Join-via-friend rows are held back: the direct rows go first exactly as before, then
             // the flagged rows follow a landed anchor (the main first), or the user is asked once.
             var plan = SquadLaunchPlan.Build(targets);
-            await DispatchBatchAsync(plan.Direct, overrideTarget: null, launchingBanner);
+            // A person clicked: a batch of more than one account may be offered the update first.
+            var askUpdate = targets.Count > 1;
+            if (!await DispatchBatchAsync(plan.Direct, overrideTarget: null, launchingBanner, askUpdate: askUpdate))
+            {
+                return;
+            }
 
             string? leftStoppedBanner = null;
             if (plan.Flagged.Count > 0)
@@ -2989,14 +2994,27 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 var main = MainAccount;
                 var mainCanLand = main is not null
                     && (plan.Direct.Contains(main) || main.IsRunning || main.IsLaunching || main.InGame);
+                var held = false;
                 (_, leftStoppedBanner) = await ReleaseFlaggedAfterAnchorAsync(
                     mainCanLand ? [main!] : [],
                     plan.Flagged,
                     CancellationToken.None,
                     waitingBanner: mainCanLand ? Loc.Format("Shell_Msg_WaitingForLanding", main!.RenderName) : null,
-                    joinDirectly: cleared => plan.Direct.Count == 0
-                        ? DispatchBatchAsync(cleared, overrideTarget: null, launchingBanner)
-                        : ReleaseBatchAsync(cleared, overrideTarget: null, launchingBanner, startIndex: 0));
+                    joinDirectly: async cleared =>
+                    {
+                        if (plan.Direct.Count == 0)
+                        {
+                            held = !await DispatchBatchAsync(cleared, overrideTarget: null, launchingBanner, askUpdate: askUpdate);
+                        }
+                        else
+                        {
+                            await ReleaseBatchAsync(cleared, overrideTarget: null, launchingBanner, startIndex: 0);
+                        }
+                    });
+                if (held)
+                {
+                    return;
+                }
             }
             StatusBanner = leftStoppedBanner ?? cut?.BannerIfLaunched() ?? result.PartialBanner(targets.Count, Loc.Get("Shell_Launch_VerbMultiple"), plan.FollowMarkedCount, suppressFollowClause: !HasMultipleAccounts);
         }
@@ -3122,19 +3140,54 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// in one public server — the server does not exist as an address until somebody is in it.
     /// Returning null keeps <paramref name="overrideTarget"/> for the tail.
     /// </param>
-    private async Task DispatchBatchAsync(
+    /// <param name="askUpdate">
+    /// True only for a batch of more than one account that a person clicked for: with Roblox behind, they
+    /// are asked whether to update first. Nothing automatic sets it.
+    /// </param>
+    /// <returns>False when that question left the batch unlaunched; the caller stops there.</returns>
+    internal async Task<bool> DispatchBatchAsync(
         IReadOnlyList<AccountSummary> targets,
         LaunchTarget? overrideTarget,
         Func<AccountSummary, int, int, string> launchingBanner,
         bool waitForLanding = false,
-        Func<AccountSummary, DateTimeOffset, Task<LaunchTarget?>>? resolveTailTarget = null)
+        Func<AccountSummary, DateTimeOffset, Task<LaunchTarget?>>? resolveTailTarget = null,
+        bool askUpdate = false)
     {
         if (targets.Count == 0)
         {
-            return;
+            return true;
         }
 
-        var decision = await DecidePreWarmAsync().ConfigureAwait(true);
+        var gate = await DecidePreWarmAsync().ConfigureAwait(true);
+
+        // The offer reads what the gate just read: nothing is fetched for it.
+        if (askUpdate
+            && _robloxUpdateFlow is not null
+            && gate.Update is { Kind: RobloxUpdateKind.Pending, Direction: RobloxUpdateDirection.Newer })
+        {
+            var answer = UpdateBeforeBatchPrompt();
+            _log.LogInformation("Roblox update offered before a batch: {Answer}", answer);
+            if (answer == Update.UpdateBeforeBatchChoice.Cancel)
+            {
+                StatusBanner = string.Empty;
+                return false;
+            }
+
+            if (answer == Update.UpdateBeforeBatchChoice.UpdateFirst)
+            {
+                if (await RunRobloxUpdateAsync().ConfigureAwait(true)
+                    is not (RobloxUpdateResult.Updated or RobloxUpdateResult.AlreadyCurrent))
+                {
+                    StatusBanner = Loc.Get("Shell_RobloxUpdate_Held");
+                    return false;
+                }
+
+                // Read again after the update. Asked once: whatever this says, the batch goes on.
+                gate = await DecidePreWarmAsync().ConfigureAwait(true);
+            }
+        }
+
+        var decision = gate.Decision;
 
         // Single-account batches can't benefit from serializing the update (there is no "rest"),
         // so they always go down the normal path — the lone launch IS the pre-warm. A tail-target
@@ -3177,11 +3230,21 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
             // Release the REST through the existing throttled loop. #1 is already up.
             await ReleaseBatchAsync(targets, overrideTarget, launchingBanner, startIndex: 1, waitForLanding).ConfigureAwait(true);
-            return;
+            return true;
         }
 
         // --- Normal path: strap-handled OR no update pending OR a single-account batch. ---
         await ReleaseBatchAsync(targets, overrideTarget, launchingBanner, startIndex: 0, waitForLanding).ConfigureAwait(true);
+        return true;
+    }
+
+    /// <summary>
+    /// What the gate decided, and the update reading it decided from (Unknown when a strap or version churn
+    /// answered without one).
+    /// </summary>
+    internal sealed record GateReading(PreWarmDecision Decision, RobloxUpdateState Update)
+    {
+        public static implicit operator GateReading(PreWarmDecision decision) => new(decision, RobloxUpdateState.Unknown);
     }
 
     /// <summary>
@@ -3190,7 +3253,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// answer), and we additionally swallow here so a probe surprise never stalls a batch — on any
     /// throw we fall back to <see cref="PreWarmDecision.LaunchAllNow"/> (today's behavior).
     /// </summary>
-    internal async Task<PreWarmDecision> DecidePreWarmAsync()
+    internal async Task<GateReading> DecidePreWarmAsync()
     {
         try
         {
@@ -3213,7 +3276,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             // gate saw (a plain call, not awaited), never asked.
             var state = await _updateProbe.GetUpdateStateAsync().ConfigureAwait(true);
             _robloxFeeds?.ReportUpdateState(state);
-            return PreWarmGate.Decide(strapHandling: false, state.Kind == RobloxUpdateKind.Pending, updateChurn: false);
+            return new GateReading(
+                PreWarmGate.Decide(strapHandling: false, state.Kind == RobloxUpdateKind.Pending, updateChurn: false),
+                state);
         }
         catch (Exception ex)
         {
@@ -3539,15 +3604,20 @@ internal sealed class MainViewModel : INotifyPropertyChanged
                 }
             : null;
 
+            // A person clicked: a batch of more than one account may be offered the update first.
+            var askUpdate = targets.Count > 1;
+
             // Phase 1 — direct batch (byte-identical to today when nothing is flagged + careful off).
-            if (plan.Direct.Count > 0)
-            {
-                await DispatchBatchAsync(
+            if (plan.Direct.Count > 0
+                && !await DispatchBatchAsync(
                     plan.Direct,
                     overrideTarget: target,
                     launchingBanner: (summary, n, total) => Loc.Format("Shell_Msg_JoiningServerProgress", summary.RenderName, n, total),
                     waitForLanding: careful,
-                    resolveTailTarget: resolveTailTarget);
+                    resolveTailTarget: resolveTailTarget,
+                    askUpdate: askUpdate))
+            {
+                return;
             }
 
             // Phases 2 and 3: flagged accounts wait for a landed direct-batch anchor and follow it.
@@ -3556,29 +3626,43 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             string? leftStoppedBanner = null;
             if (plan.Flagged.Count > 0)
             {
+                var held = false;
                 (releasedFlagged, leftStoppedBanner) = await ReleaseFlaggedAfterAnchorAsync(
                     plan.Direct,
                     plan.Flagged,
                     CancellationToken.None,
                     careful: careful,
-                    joinDirectly: cleared => plan.Direct.Count == 0
-                        // No Phase 1 ran, so the pre-warm gate never fired for this squad. Route
-                        // through DispatchBatchAsync so an install-pending update still serializes
-                        // #1, and #1 defines the server the rest aim at.
-                        ? DispatchBatchAsync(
-                            cleared,
-                            overrideTarget: target,
-                            launchingBanner: (summary, n, total) => Loc.Format("Shell_Msg_JoiningServerFallbackProgress", summary.RenderName, n, total),
-                            waitForLanding: careful,
-                            resolveTailTarget: resolveTailTarget)
-                        // Phase 1 already ran the pre-warm decision. A squad server read during
-                        // phase 1 still applies: aim these at the server the direct batch is in.
-                        : ReleaseBatchAsync(
-                            cleared,
-                            overrideTarget: ServerInstanceTargeting.Upgrade(target, squadServer),
-                            launchingBanner: (summary, n, total) => Loc.Format("Shell_Msg_JoiningServerFallbackProgress", summary.RenderName, n, total),
-                            startIndex: 0,
-                            waitForLanding: careful));
+                    joinDirectly: async cleared =>
+                    {
+                        if (plan.Direct.Count == 0)
+                        {
+                            // No Phase 1 ran, so the pre-warm gate never fired for this squad. Route
+                            // through DispatchBatchAsync so an install-pending update still serializes
+                            // #1, and #1 defines the server the rest aim at.
+                            held = !await DispatchBatchAsync(
+                                cleared,
+                                overrideTarget: target,
+                                launchingBanner: (summary, n, total) => Loc.Format("Shell_Msg_JoiningServerFallbackProgress", summary.RenderName, n, total),
+                                waitForLanding: careful,
+                                resolveTailTarget: resolveTailTarget,
+                                askUpdate: askUpdate);
+                        }
+                        else
+                        {
+                            // Phase 1 already ran the pre-warm decision. A squad server read during
+                            // phase 1 still applies: aim these at the server the direct batch is in.
+                            await ReleaseBatchAsync(
+                                cleared,
+                                overrideTarget: ServerInstanceTargeting.Upgrade(target, squadServer),
+                                launchingBanner: (summary, n, total) => Loc.Format("Shell_Msg_JoiningServerFallbackProgress", summary.RenderName, n, total),
+                                startIndex: 0,
+                                waitForLanding: careful);
+                        }
+                    });
+                if (held)
+                {
+                    return;
+                }
             }
 
             StatusBanner = leftStoppedBanner ?? cut?.BannerIfLaunched() ?? result.PartialBanner(targets.Count, Loc.Get("Shell_Launch_VerbSquad"), plan.FollowMarkedCount, suppressFollowClause: !HasMultipleAccounts);
@@ -7871,6 +7955,10 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>The games-are-open question; tests replace it.</summary>
     internal Func<Update.UpdateRobloxAsk, Update.UpdateRobloxChoice> UpdateRobloxPrompt { get; set; }
         = Modals.UpdateRobloxChoiceWindow.Ask;
+
+    /// <summary>The update-before-a-batch question; tests replace it.</summary>
+    internal Func<Update.UpdateBeforeBatchChoice> UpdateBeforeBatchPrompt { get; set; }
+        = Modals.UpdateBeforeBatchWindow.Ask;
 
     /// <summary>Null when no updater was injected (tests that do not exercise it).</summary>
     internal Update.RobloxUpdateFlow? RobloxUpdateFlow => _robloxUpdateFlow;

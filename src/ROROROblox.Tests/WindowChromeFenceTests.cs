@@ -57,6 +57,7 @@ public class WindowChromeFenceTests
         "RobloxAlreadyRunningWindow",
         "RobloxNotInstalledWindow",
         "StopAllConfirmWindow",
+        "UpdateBeforeBatchWindow",
         "UpdateRobloxChoiceWindow",
         "WebView2NotInstalledWindow",
     ];
